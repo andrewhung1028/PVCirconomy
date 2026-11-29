@@ -10,3 +10,10 @@ export function canAccess(email: string, resource: string, method = 'GET') {
   const role = staffRole(email);
   return role === 'admin' || (role === 'viewer' && method === 'GET' && ['orders', 'quotations'].includes(resource));
 }
+
+// Workspace receives the Microsoft sign-in address, which can use either company domain.
+export function canReadWorkspaceInquiries(email: string) {
+  const principal = email.trim().toLowerCase();
+  const inquiryPrincipal = principal === 'andrew@pvcirconomy.com' ? 'andrew@tsgc.com.tw' : principal;
+  return canAccess(inquiryPrincipal, 'inquiries', 'GET');
+}

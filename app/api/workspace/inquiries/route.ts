@@ -1,5 +1,5 @@
 import {createRemoteJWKSet, jwtVerify} from 'jose';
-import {canAccess} from '../../../../server/auth/roles';
+import {canReadWorkspaceInquiries} from '../../../../server/auth/roles';
 import {listInquirySubmissions} from '../../../../server/equipment-mou/submissions';
 
 const issuer = 'https://oidc.vercel.com/pv-circulator';
@@ -16,7 +16,7 @@ export async function GET(request: Request) {
   } catch { return reply({error:'unauthorized'},401); }
 
   // The authenticated Workspace backend supplies the signed-in Microsoft user.
-  if (!canAccess(request.headers.get('x-workspace-principal') || '', 'inquiries')) return reply({error:'forbidden'},403);
+  if (!canReadWorkspaceInquiries(request.headers.get('x-workspace-principal') || '')) return reply({error:'forbidden'},403);
   const before = new URL(request.url).searchParams.get('before');
   try {
     const page = await listInquirySubmissions(before);
