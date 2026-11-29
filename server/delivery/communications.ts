@@ -5,7 +5,7 @@ async function initialize(){if(!init)init=(async()=>{const sql=database();await 
 export function mailConfigured(){return !!authConfig()&&process.env.MICROSOFT_MAIL_ENABLED==='true'}
 export async function mailSettings(){await initialize();const sql=database();const [row]=await sql`SELECT sender FROM pv_mail_settings WHERE singleton=true`;return {sender:row.sender as string,configured:mailConfigured()}}
 export async function saveSender(sender:string,actor:string){await initialize();const sql=database();await sql`UPDATE pv_mail_settings SET sender=${sender},actor_email=${actor},updated_at=now() WHERE singleton=true`;return mailSettings()}
-export async function sendDocumentEmail(id: string, email: string, message: { subject: string; html: string }): Promise<string> {
+export async function sendDocumentEmail(id: string, email: string, message: { subject: string; html: string; cc?: string }): Promise<string> {
   if (!mailConfigured()) throw Error("mail_not_configured");
   const c = authConfig()!;
   const { sender } = await mailSettings();
@@ -35,7 +35,12 @@ export async function sendDocumentEmail(id: string, email: string, message: { su
       method: "POST",
       headers: { Authorization: "Bearer " + token.access_token, "Content-Type": "application/json" },
       body: JSON.stringify({
-        message: { subject: message.subject, body: { contentType: "HTML", content: message.html }, toRecipients: [{ emailAddress: { address: email } }] },
+        message: {
+          subject: message.subject,
+          body: { contentType: "HTML", content: message.html },
+          toRecipients: [{ emailAddress: { address: email } }],
+          ...(message.cc ? { ccRecipients: [{ emailAddress: { address: message.cc } }] } : {}),
+        },
         saveToSentItems: true,
       }),
       signal: AbortSignal.timeout(15000),
