@@ -261,6 +261,7 @@ export async function POST(request: Request) {
     const status = [content.dispatchStatus, `${content.buyerConfirmationLabel}  ${buyerConfirmedAt}`, equipmentSalesNextStep(input, terms)].map(escapeHtml).join("<br>");
     try {
       const acceptedAt = await sendDocumentEmail(token.id, contact.email, {
+        cc: "sales@pvcirconomy.com",
         subject: `PV Circulator · ${caseNumber} · ${content.title}`,
         html: `<h1>${escapeHtml(content.title)}</h1><p>${escapeHtml(equipmentCaseLabel(input.locale))} · ${escapeHtml(caseNumber)}</p><p>${escapeHtml(content.description)}</p>${articles}<p>${status}</p>`,
       });
