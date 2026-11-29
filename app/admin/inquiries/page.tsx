@@ -55,7 +55,7 @@ function InquiryRecord({ record }: { record: InquirySubmission }) {
   const field = (key: string) => fieldValue(key, entries.find(([name]) => name === key)?.[1] ?? "");
   const legacyGlassPrice = Boolean(field("glassOfftakePrice"));
   const date = new Date(record.submitted_at);
-  return <article className="pa-order pa-inquiry">
+  return <article id={`inquiry-${record.id}`} className="pa-order pa-inquiry">
     <div className="pa-order-heading">
       <h2>{field("company") || "未填公司名稱"}</h2>
       <span>#{record.id} · <time dateTime={date.toISOString()}>{submittedTime.format(date)}</time></span>
