@@ -16,7 +16,15 @@ try{
  const staff=await cookie();assert.equal((await fetch(base+'/api/admin/pricing/',{method:'POST',headers:{Cookie:staff,Origin:'https://evil.example','Content-Type':'application/json'},body:'{}'})).status,403);
  assert.equal((await fetch(base+'/api/admin/pricing/',{method:'POST',headers:{Cookie:staff,Origin:base,'Content-Type':'application/json'},body:JSON.stringify({rules:{},expectedVersion:tenant})})).status,400);
  const login=await fetch(base+'/api/auth/microsoft/login/',{redirect:'manual'});assert.equal(login.status,307);const location=new URL(login.headers.get('location'));assert.equal(location.hostname,'login.microsoftonline.com');assert.equal(location.searchParams.get('code_challenge_method'),'S256');assert.equal(location.searchParams.get('redirect_uri'),base+'/api/auth/microsoft/callback/');assert.ok(login.headers.get('set-cookie').includes('HttpOnly'));assert.ok(!location.href.includes('test-only-client-secret'));
- const signedIn=await fetch(base+'/api/auth/microsoft/login/',{redirect:'manual',headers:{Cookie:staff}});assert.equal(signedIn.status,307);assert.equal(signedIn.headers.get('location'),base+'/admin/pricing/');
+ for (const email of ['andrew@tsgc.com.tw', 'Andrew@PVCirconomy.com']) {
+   const headers = { Cookie: await cookie({email}) };
+   const session = await fetch(base + '/api/auth/session/', {headers}).then(r => r.json());
+   assert.equal(session.user.adminRole, 'admin');
+   const signedIn = await fetch(base + '/api/auth/microsoft/login/', {redirect: 'manual', headers});
+   assert.equal(signedIn.status, 307);
+   assert.equal(signedIn.headers.get('location'), base + '/admin/pricing/');
+   assert.equal((await fetch(base + '/admin/pricing/', {headers, redirect: 'manual'})).status, 200);
+ }
  const callback=await fetch(base+'/api/auth/microsoft/callback/?state=bad&code=bad',{redirect:'manual'});assert.equal(callback.status,307);assert.match(callback.headers.get('location'),/company_login_failed/);assert.ok(!callback.headers.get('set-cookie').includes('pv_staff_session='));
 
  const googleLogin=await fetch(base+'/api/auth/google/login/',{redirect:'manual'});assert.equal(googleLogin.status,307);const googleLocation=new URL(googleLogin.headers.get('location'));assert.equal(googleLocation.hostname,'accounts.google.com');assert.equal(googleLocation.searchParams.get('code_challenge_method'),'S256');assert.equal(googleLocation.searchParams.get('redirect_uri'),base+'/api/auth/google/callback/');assert.ok(!googleLocation.href.includes('test-google-secret'));
