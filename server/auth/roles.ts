@@ -1,6 +1,7 @@
 export type StaffRole = 'admin' | 'viewer' | 'denied';
 const roles: Record<string, StaffRole> = {
   'andrew@tsgc.com.tw': 'admin',
+  'andrew@pvcirconomy.com': 'admin',
   'terry.ko@pvcirconomy.com': 'viewer',
   'emily.cheng@tsgc.com.tw': 'viewer',
   'emily.cheng@pvcirconomy.com': 'viewer',
@@ -15,6 +16,5 @@ export function canAccess(email: string, resource: string, method = 'GET') {
 export function canReadWorkspaceInquiries(email: string) {
   const principal = email.trim().toLowerCase();
   if (principal === 'emily.cheng@tsgc.com.tw' || principal === 'emily.cheng@pvcirconomy.com') return staffRole(principal) !== 'denied';
-  const inquiryPrincipal = principal === 'andrew@pvcirconomy.com' ? 'andrew@tsgc.com.tw' : principal;
-  return canAccess(inquiryPrincipal, 'inquiries', 'GET');
+  return canAccess(principal, 'inquiries', 'GET');
 }
