@@ -7,17 +7,24 @@ import { parsePublicPreference, publicMarketFromCountry, publicPreferenceCookie 
 function publicDefaults(request: NextRequest) {
   if (request.method !== 'GET' && request.method !== 'HEAD') return NextResponse.next();
   const url = request.nextUrl.clone();
-  if (publicSolutionMarkets.some(market => market === url.searchParams.get('market'))) return NextResponse.next();
+  const explicit = publicSolutionMarkets.find(market => market === url.searchParams.get('market'));
   const preference = parsePublicPreference(request.cookies.get(publicPreferenceCookie)?.value);
   const country = request.headers.get('x-vercel-ip-country');
   const japanesePath = url.pathname.startsWith('/ja/');
   const localizedPath = japanesePath || url.pathname.startsWith('/zh/');
-  const market = preference?.market ?? (country ? publicMarketFromCountry(country) : japanesePath ? 'JP' : 'US');
+  const market = explicit ?? preference?.market ?? (country ? publicMarketFromCountry(country) : japanesePath ? 'JP' : 'US');
   const locale = preference?.locale ?? (country?.toUpperCase() === 'JP' ? 'ja-JP' : 'en-US');
-  if (url.pathname === '/') {
-    if (locale === 'en-US' && market === 'US') return NextResponse.next();
-    url.pathname = localizedPublicPath(locale, '/solutions/');
-  } else if (!localizedPath && locale !== 'en-US') {
+  const page = url.pathname.replace(/\/$/, '');
+  if (page === '' || /^(?:\/(?:ja|zh))?\/(?:solutions|pv-circulator)$/.test(page)) {
+    if (!page && market === 'US' && (explicit || locale === 'en-US')) return NextResponse.next();
+    let path = page || '/solutions';
+    if (!localizedPath && !explicit && locale !== 'en-US') path = localizedPublicPath(locale, path as `/${string}`);
+    url.pathname = `${path}/${market}/`;
+    return NextResponse.rewrite(url);
+  }
+  if (explicit) return NextResponse.next();
+  if (!/^\/(?:ja\/|zh\/)?(?:business-case|support|easycycle|material-upcycling)\/?$/.test(url.pathname)) return NextResponse.next();
+  if (!localizedPath && locale !== 'en-US') {
     url.pathname = localizedPublicPath(locale, url.pathname as `/${string}`);
   } else if (market === (japanesePath ? 'JP' : 'US')) {
     return NextResponse.next();
@@ -27,6 +34,15 @@ function publicDefaults(request: NextRequest) {
 }
 
 export async function proxy(request:NextRequest) {
+  const path = request.nextUrl.pathname;
+  if (path.includes('%')) {
+    try {
+      const decoded = decodeURIComponent(path);
+      if (/[\\\x00-\x1f\x7f]/.test(decoded) || /%2f/i.test(path)) return new NextResponse('Not found', {status: 404});
+    } catch {
+      return new NextResponse('Not found', {status: 404});
+    }
+  }
   if (request.nextUrl.pathname !== '/admin' && !request.nextUrl.pathname.startsWith('/admin/')) return publicDefaults(request);
   if((process.env.AUTH_SECRET||'').length<32)return new NextResponse('Authentication unavailable',{status:503});
   const token=request.cookies.get('pv_staff_session')?.value;
@@ -39,6 +55,7 @@ export async function proxy(request:NextRequest) {
   } catch {return new NextResponse('Unauthorized',{status:401});}
 }
 export const config={matcher:[
+  '/(.*%.*)',
   '/admin/:path*',
   '/',
   '/:page(solutions|pv-circulator|business-case|support|easycycle|material-upcycling)',
