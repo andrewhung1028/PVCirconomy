@@ -5,6 +5,7 @@ const config: NextConfig = {
   images: { unoptimized: true },
   redirects() {
     return [
+      { source: '/en/home/Solutions/', destination: '/solutions/', permanent: true },
       { source: '/services/', destination: '/?market=US#pricing', permanent: true },
       { source: '/contact/', destination: '/support/', permanent: true },
       {

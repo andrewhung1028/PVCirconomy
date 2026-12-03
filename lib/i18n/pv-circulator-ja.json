@@ -278,6 +278,7 @@
   "One goal: maximum material value.": "回収材料の価値を最大限に。",
   "Choose Economic, Basic or Premium to match your automation needs and material recovery goals. Add PLUS to expand feedstock compatibility across intact, broken and glass-glass PV modules.": "自動化と材料回収の目標に合わせて、Economic、Basic、Premium から選択できます。PLUS を追加すれば、未破損、破損、両面ガラスの各パネルに対応できます。",
   "Evaluate the economics of your configuration.": "選択した構成の事業収支を確認。",
+  "For an EU installation, choose the operating country and enter your monthly panel volume to estimate costs, material revenue and payback in the business case.": "EU に設置する場合は、事業収支の試算で操業国を選び、月間処理枚数を入力すると、費用、材料売上、投資回収期間を見積もれます。",
   "Explore processing costs, material recovery value and annual EBITDA based on your operating conditions.": "運転条件に基づく処理費、回収材料の価値、年間 EBITDA を確認できます。",
   "Calculate your business case": "事業収支を試算する",
   "Comparison of PV Circulator configurations": "PV Circulator の構成比較",
