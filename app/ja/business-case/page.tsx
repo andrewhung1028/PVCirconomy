@@ -1,19 +1,15 @@
+import { buildMetadata } from "@/lib/seo/metadata";
 import { publicSolutionMarketForPage } from "../../../lib/our-solution/market";
-import type { Metadata } from "next";
 import Calculator from "../../business-case/calculator";
 import { loadMasterData } from "../../../lib/business-case/master-data";
 import "../../business-case/calculator.css";
 
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = {
+export const metadata = buildMetadata("/business-case/", "ja-JP", {
   title: "事業収支シミュレーター | PV Circonomy",
   description: "太陽光パネルの処理条件を入力し、年間収支と投資回収期間を比較できます。",
-  alternates: {
-    canonical: "/ja/business-case/",
-    languages: { "en-US": "/business-case/", "ja-JP": "/ja/business-case/" },
-  },
-};
+});
 
 export default async function Page({ searchParams }: {
   searchParams: Promise<{ market?: string; region?: string; fee?: string; compare?: string; panelsPerMonth?: string | string[] }>;

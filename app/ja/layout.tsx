@@ -1,3 +1,4 @@
+import { SiteDocument } from "../components/site-document";
 import { Noto_Sans_JP } from "next/font/google";
 import type { ReactNode } from "react";
 
@@ -9,5 +10,5 @@ const noto = Noto_Sans_JP({
 });
 
 export default function JapaneseLayout({ children }: { children: ReactNode }) {
-  return <div className={`${noto.className} ${noto.variable}`} lang="ja">{children}</div>;
+  return <SiteDocument lang="ja"><div className={`${noto.className} ${noto.variable}`} lang="ja">{children}</div></SiteDocument>;
 }

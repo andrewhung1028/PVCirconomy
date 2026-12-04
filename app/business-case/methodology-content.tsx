@@ -1,7 +1,14 @@
+import { BreadcrumbJsonLd } from "@/lib/seo/json-ld";
 import { PublicHeader } from '../components/public-header';
 import japaneseCopy from '../../lib/i18n/business-case-methodology-ja.json';
 import chineseCopy from '../../lib/i18n/business-case-methodology-zh.json';
 import { localizedPublicPath, publicSolutionMarkets, type OurSolutionLocale } from '../../lib/our-solution/market';
+
+const businessCaseLabels = {
+  "en-US": "Business Case",
+  "ja-JP": "事業収支",
+  "zh-TW": "營運試算",
+} as const;
 
 const Table = ({ headers, rows }: { headers: string[]; rows: string[][] }) => (
   <div className="methodologyTableWrap">
@@ -27,6 +34,10 @@ export function BusinessCaseMethodology({ locale = 'en-US', region, market, pane
   return (
     <div className="bc-calculator bc-methodology"><div className="pv-review pv-light-nav">
       <PublicHeader locale={locale} solid solutionMarket={selectedMarket} languagePath="/business-case/methodology/" languageQuery={selector} disableRecycling={region === 'JP' || region?.startsWith('AU-')} />
+      <BreadcrumbJsonLd locale={locale} items={[
+        { path: "/business-case/", name: businessCaseLabels[locale] },
+        { path: "/business-case/methodology/", name: t("CALCULATION METHODOLOGY") },
+      ]} />
       <main className="methodologyPage">
       <div className="methodologyShell">
         <section className="methodologyHero">
