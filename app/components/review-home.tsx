@@ -1,7 +1,8 @@
 "use client";
 import {usePricing} from "./use-pricing";
 import {pricingMisc} from "../../lib/pricing-rules";
-import {ResidentialNote} from './residential-note';
+import { residentialCopy } from "@/lib/pickup";
+import { FaqJsonLd } from "@/lib/seo/json-ld";
 import { useEffect, useState } from "react";
 import { DeliveryPlanner } from "./delivery-planner";
 import type { QuotationBundle } from "../../lib/quotation-types";
@@ -16,6 +17,41 @@ const sections = [
   ["traceability", "Traceability"],
   ["faq", "FAQ"],
 ] as const;
+
+function recyclingFaq(processingNote: string, batchIntervalDays: number) {
+  return [
+    {
+      question: "What information do I need for an estimate?",
+      answer: "Have your panel manufacturer and model, rated watts, quantity, condition and US location ready. A label photo can help identify the panel. Model lookup covers panels in our verified database. Photo upload shows a preview only for now.",
+    },
+    {
+      question: "Does the price include transport?",
+      answer: `No. Processing and transport are quoted separately. ${processingNote} Truck processing rates are priced per accepted panel. Qualified Trailer processing rates settle by measured weight, including pallets and packaging; third-party scale tickets are accepted. You can arrange your own transport and select it during delivery planning.`,
+    },
+    {
+      question: "Can you receive broken or incomplete panels?",
+      answer: "Broken panels and panels missing frames or junction boxes can be reviewed. Tell us the affected quantities before shipping. Missing-component adjustments apply only to affected processing charges. Double-glass panels have no separate surcharge. Confirm the applicable rate and acceptance before delivery.",
+    },
+    {
+      question: "Can I split a large delivery into batches?",
+      answer: `Yes, with agreed dates and quantities. Batches may be ${batchIntervalDays} days apart. Minimum delivered quantities and the applicable volume rate must be agreed before shipment; receiving slots are held only after you submit an order request.`,
+    },
+    {
+      question: "What will my recycling passport show?",
+      answer: "Your recycling passport brings together batch records, material recovery information and supporting environmental data to help with project closeout, reporting and sustainability communications. Your service confirmation specifies the reporting scope and delivery timing.",
+      easyCycleLink: true,
+    },
+    {
+      question: "What happens if the received panels differ from my description?",
+      answer: "The receiving team documents differences and affected quantities with photos, explains any price change and obtains your approval before processing. Terms for cancellations, rejected loads and return transport are confirmed with you before shipment.",
+    },
+    {
+      question: "Does using this page submit an order?",
+      answer: "A request is submitted when you complete your delivery details and select Submit recycling order request. You receive a reference number and your selected time windows are held pending company confirmation. Generating or emailing a quotation alone does not submit an order request.",
+    },
+  ];
+}
+
 function Arrow() {
   return (
     <svg
@@ -30,8 +66,14 @@ function Arrow() {
   );
 }
 export function ReviewHome() {
-  const {pricing}=usePricing();
-  const defaults=pricingMisc(pricing?.rules);
+  const { pricing, loading } = usePricing();
+  const defaults = pricingMisc(pricing?.rules);
+  const processingNote = pricing
+    ? residentialCopy(pricing.transport, pricing.batchPricing)
+    : loading
+      ? "Loading processing rates…"
+      : "Processing rates are available in the estimator when current pricing loads.";
+  const faq = recyclingFaq(processingNote, defaults.batchIntervalDays);
   const [active, setActive] = useState("recycling");
   const [heroPlaying, setHeroPlaying] = useState(true);
   const [heroVideoReady, setHeroVideoReady] = useState(false);
@@ -433,80 +475,15 @@ export function ReviewHome() {
             </a>
           </div>
           <div className="pv-faq-answers">
-            <details className="pv-details">
-              <summary>What information do I need for an estimate?</summary>
-              <p>
-                Have your panel manufacturer and model, rated watts, quantity,
-                condition and US location ready. A label photo can help identify
-                the panel. Model lookup covers panels in our verified database.
-                Photo upload shows a preview only for now.
-              </p>
-            </details>
-            <details className="pv-details">
-              <summary>Does the price include transport?</summary>
-              <p>
-                No. Processing and transport are quoted separately. <ResidentialNote/> Truck
-                processing rates are priced per accepted panel. Qualified
-                Trailer processing rates settle by measured weight, including
-                pallets and packaging; third-party scale tickets are accepted.
-                You can arrange your own transport and select it during delivery
-                planning.
-              </p>
-            </details>
-            <details className="pv-details">
-              <summary>Can you receive broken or incomplete panels?</summary>
-              <p>
-                Broken panels and panels missing frames or junction boxes can be
-                reviewed. Tell us the affected quantities before shipping.
-                Missing-component adjustments apply only to affected processing
-                charges. Double-glass panels have no separate surcharge. Confirm
-                the applicable rate and acceptance before delivery.
-              </p>
-            </details>
-            <details className="pv-details">
-              <summary>Can I split a large delivery into batches?</summary>
-              <p>
-                Yes, with agreed dates and quantities. Batches may be {defaults.batchIntervalDays} days
-                apart. Minimum delivered quantities and the applicable volume
-                rate must be agreed before shipment; receiving slots are held
-                only after you submit an order request.
-              </p>
-            </details>
-            <details className="pv-details">
-              <summary>What will my recycling passport show?</summary>
-              <p>
-                Your recycling passport brings together batch records, material
-                recovery information and supporting environmental data to help
-                with project closeout, reporting and sustainability
-                communications. Your service confirmation specifies the
-                reporting scope and delivery timing.
-              </p>
-              <a className="pv-text-button" href="/easycycle/">
-                Explore EasyCycle →
-              </a>
-            </details>
-            <details className="pv-details">
-              <summary>
-                What happens if the received panels differ from my description?
-              </summary>
-              <p>
-                The receiving team documents differences and affected quantities
-                with photos, explains any price change and obtains your approval
-                before processing. Terms for cancellations, rejected loads and
-                return transport are confirmed with you before shipment.
-              </p>
-            </details>
-            <details className="pv-details">
-              <summary>Does using this page submit an order?</summary>
-              <p>
-                A request is submitted when you complete your delivery details
-                and select Submit recycling order request. You receive a
-                reference number and your selected time windows are held pending
-                company confirmation. Generating or emailing a quotation alone
-                does not submit an order request.
-              </p>
-            </details>
+            {faq.map(({ question, answer, easyCycleLink }) => (
+              <details key={question} className="pv-details">
+                <summary>{question}</summary>
+                <p>{answer}</p>
+                {easyCycleLink && <a className="pv-text-button" href="/easycycle/">Explore EasyCycle →</a>}
+              </details>
+            ))}
           </div>
+          <FaqJsonLd entries={faq} />
           <footer className="pv-footer">
             <span>© {new Date().getFullYear()} PV Circonomy</span>
             <span>USD processing quotations · valid for {defaults.quotationValidityDays} days</span>
