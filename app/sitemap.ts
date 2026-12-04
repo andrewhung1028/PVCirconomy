@@ -1,18 +1,14 @@
 import type { MetadataRoute } from "next";
-
-const origin = "https://www.pvcirconomy.com";
-const localized = ["solutions", "pv-circulator", "business-case", "business-case/methodology", "easycycle", "material-upcycling", "support"];
+import { englishPages, languageAlternates, localizedPages, ourSolutionLocales, publicUrl } from "@/lib/seo/urls";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
-    ...["/", "/about-us/", "/mission/", "/shop/", "/recycling-estimate/"].map(path => ({ url: origin + path })),
-    ...localized.flatMap(path => {
-      const languages = {
-        "en-US": origin + "/" + path + "/",
-        "ja-JP": origin + "/ja/" + path + "/",
-        "zh-TW": origin + "/zh/" + path + "/",
-      };
-      return Object.values(languages).map(url => ({ url, alternates: { languages } }));
-    }),
+    ...englishPages.map(path => ({ url: publicUrl(path) })),
+    ...localizedPages.flatMap(path =>
+      ourSolutionLocales.map(locale => ({
+        url: publicUrl(path, locale),
+        alternates: { languages: languageAlternates(path) },
+      })),
+    ),
   ];
 }
