@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { buildMetadata } from "@/lib/seo/metadata";
 import { unavailableSolutionMarket } from "../../../components/market-solution-preview";
 import { UnifiedPageRoute } from "../../../components/unified-page-route";
 import { OurSolutionZh } from "../../../components/our-solution-zh";
@@ -6,14 +6,10 @@ import { publicSolutionMarkets, type PublicSolutionMarket } from "../../../../li
 import { loadSolutionView } from "../../../../server/our-solution/public-view";
 
 
-export const metadata: Metadata = {
+export const metadata = buildMetadata("/solutions/", "zh-TW", {
   title: "太陽能板回收解決方案 | PV Circonomy",
   description: "了解 PV Circulator 如何逐層分離太陽能板、回收材料並追蹤回收紀錄。",
-  alternates: {
-    canonical: "/zh/solutions/",
-    languages: { "en-US": "/solutions/", "ja-JP": "/ja/solutions/", "zh-TW": "/zh/solutions/" },
-  },
-};
+});
 
 export const revalidate = 300;
 export const dynamicParams = false;
