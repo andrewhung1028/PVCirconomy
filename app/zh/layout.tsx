@@ -1,3 +1,4 @@
+import { SiteDocument } from "../components/site-document";
 import { Noto_Sans_TC } from "next/font/google";
 import type { ReactNode } from "react";
 
@@ -9,5 +10,5 @@ const noto = Noto_Sans_TC({
 });
 
 export default function TraditionalChineseLayout({ children }: { children: ReactNode }) {
-  return <div className={`${noto.className} ${noto.variable}`} lang="zh-TW">{children}</div>;
+  return <SiteDocument lang="zh-TW"><div className={`${noto.className} ${noto.variable}`} lang="zh-TW">{children}</div></SiteDocument>;
 }

@@ -1,16 +1,13 @@
-import type { Metadata } from "next";
+import { buildMetadata } from "@/lib/seo/metadata";
 import Calculator from "../../business-case/calculator";
 import { loadMasterData } from "../../../lib/business-case/master-data";
 import { publicSolutionMarketForPage } from "../../../lib/our-solution/market";
 import "../../business-case/calculator.css";
 
-export const metadata: Metadata = {
-  title: "營運試算 | PV Circonomy",
+export const metadata = buildMetadata("/business-case/", "zh-TW", {
+  title: "太陽能板回收營運試算 | PV Circonomy",
   description: "依據當地條件比較太陽能板回收成本、年度 EBITDA 及投資回收期。",
-  alternates: { canonical: "/zh/business-case/", languages: {
-    "en-US": "/business-case/", "ja-JP": "/ja/business-case/", "zh-TW": "/zh/business-case/",
-  } },
-};
+});
 
 export const dynamic = "force-dynamic";
 
