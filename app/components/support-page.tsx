@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { FaqJsonLd } from "@/lib/seo/json-ld";
 import { useState } from "react";
 import { businessCaseHref, localizedPublicPath, type OurSolutionLocale, type PublicSolutionMarket } from "../../lib/our-solution/market";
 import { PublicHeader } from "./public-header";
@@ -134,6 +135,9 @@ export function SupportPage({ locale, market }: { locale: OurSolutionLocale; mar
         </section>
       </div>
     </main>
+    <FaqJsonLd entries={available.flatMap(({ articles }) =>
+      articles.map(({ question, answer }) => ({ question: t(question), answer: t(answer) })),
+    )} />
     <footer className="pv-footer"><span>© {new Date().getFullYear()} PV Circonomy</span></footer>
   </div>;
 }

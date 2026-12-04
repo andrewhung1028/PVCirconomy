@@ -1,12 +1,11 @@
-import type { Metadata } from "next";
+import { buildMetadata } from "@/lib/seo/metadata";
 import { easyCyclePageJa } from "../../components/unified-page-data";
 import { UnifiedPageRoute } from "../../components/unified-page-route";
 
-export const metadata: Metadata = {
-  title: "EasyCycle | リサイクルパスポート",
+export const metadata = buildMetadata("/easycycle/", "ja-JP", {
+  title: "EasyCycle リサイクルパスポート | PV Circonomy",
   description: easyCyclePageJa.hero.description,
-  alternates: { canonical: "/ja/easycycle/", languages: { "en-US": "/easycycle/", "ja-JP": "/ja/easycycle/" } },
-};
+});
 
 export default function Page() {
   return <UnifiedPageRoute {...easyCyclePageJa} />;
