@@ -3,7 +3,6 @@ import Link from "next/link";
 import { PublicHeader } from "../components/public-header";
 import "../components/review-home.css";
 import styles from "./about-us.module.css";
-import { aboutUsBannerSrc } from "./banner-src";
 
 const description = "PV Circonomy's purpose is to accelerate the renewable energy transition.";
 
@@ -19,15 +18,6 @@ export default function AboutUsPage() {
       <PublicHeader />
 
       <main>
-        <figure className={styles.banner}>
-          <img
-            src={aboutUsBannerSrc}
-            width={1584}
-            height={396}
-            alt="PV Circulator with the lines Make recycling clear, Keep solar circular, and Accelerate the renewable energy transition"
-          />
-        </figure>
-
         <article className={styles.article} aria-labelledby="about-us-title">
           <h1 id="about-us-title">About us</h1>
 
@@ -40,7 +30,7 @@ export default function AboutUsPage() {
           <p>Regulation can require recycling, but only economic value creates the motivation to sustain it. Without economics, there is no circular economy.</p>
           <p>PV Circonomy was born from a research team at National University of Tainan, which in 2022 founded TSGC to turn years of research into industrial equipment: PV Circulator. It takes crystalline-silicon panels apart layer by layer, without chemicals, heat or process water, and preserves the physical properties of each material as much as possible. Because solar panels last for decades, the materials inside them at retirement differ little from the day they were made.</p>
 
-          <figure className={styles.breakout}>
+          <figure className={styles.machine}>
             <img src="/images/pvc-machine.webp" width={1536} height={1014} alt="PV Circulator industrial solar panel recycling line" />
           </figure>
 

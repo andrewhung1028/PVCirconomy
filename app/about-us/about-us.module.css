@@ -1,36 +1,20 @@
-/* Editorial layout after Vesta's About section (https://www.vesta.earth/the-project#About):
-   generous whitespace, a narrow measure, a large left-ruled pull-quote, a short rule,
-   and a mid-article image. Type uses existing Manrope tokens only. */
+/* Centered single-column About us. Type uses existing Manrope tokens only. */
 
 .page :global(.pv-header) {
   background: #fff;
 }
 
-.banner {
-  margin: 0;
-  padding-top: 96px;
-  background: #111;
-}
-
-.banner img {
-  display: block;
-  width: 100%;
-  height: auto;
-  max-height: 42svh;
-  object-fit: cover;
-  object-position: center;
-}
-
 .article {
-  max-width: 52ch;
-  margin: 0 auto 0 0;
-  padding: 96px clamp(28px, 6vw, 80px) 120px;
+  box-sizing: content-box;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 140px 28px 120px;
   font-size: var(--pv-type-body);
   line-height: var(--pv-body-leading);
 }
 
 .article h1 {
-  margin: 0 0 60px;
+  margin: 0 0 48px;
   font-size: var(--pv-type-section);
   font-weight: var(--pv-weight-bold);
   letter-spacing: var(--pv-heading-tracking);
@@ -38,7 +22,6 @@
 }
 
 .article p {
-  max-width: 52ch;
   margin: 0 0 1.35em;
   color: var(--pv-ink);
 }
@@ -48,7 +31,6 @@
 }
 
 .quote {
-  max-width: 52ch;
   margin: 2em 0;
   padding: 0 0 0 30px;
   border-inline-start: 2px solid var(--pv-yellow);
@@ -67,17 +49,16 @@
   opacity: .28;
 }
 
-.breakout {
+.machine {
   width: 100%;
   margin: 2.8em 0 3em;
   padding: 0;
 }
 
-.breakout img {
+.machine img {
   display: block;
   width: 100%;
   height: auto;
-  max-height: 52svh;
   object-fit: contain;
   background: #fff;
 }
@@ -92,16 +73,8 @@
 }
 
 @media (max-width: 760px) {
-  .banner {
-    padding-top: 84px;
-  }
-
-  .banner img {
-    max-height: 28svh;
-  }
-
   .article {
-    padding: 56px var(--pv-safe-inline-roomy, 28px) 80px;
+    padding: 108px var(--pv-safe-inline-roomy, 28px) 80px;
   }
 
   .article h1 {
@@ -111,10 +84,5 @@
 
   .quote {
     padding-left: 18px;
-  }
-
-  .breakout {
-    width: 100%;
-    margin-inline: 0;
   }
 }
