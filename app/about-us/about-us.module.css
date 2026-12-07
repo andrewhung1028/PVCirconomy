@@ -1,35 +1,85 @@
-.split {
-  display: grid;
-  grid-template-columns: minmax(0, 43fr) minmax(0, 57fr);
+/* Editorial layout after Vesta's About section (https://www.vesta.earth/the-project#About):
+   generous whitespace, a narrow measure, a large left-ruled pull-quote, a short rule,
+   and a mid-article image. Type uses existing Manrope tokens only. */
+
+.page :global(.pv-header) {
+  background: #fff;
 }
 
-.heading {
-  background: var(--pv-gray);
-  padding: var(--pv-right-heading-top) var(--pv-safe-inline-roomy) 60px;
-}
-
-.heading h1 {
+.banner {
   margin: 0;
+  padding-top: 96px;
+  background: #111;
+}
+
+.banner img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 42svh;
+  object-fit: cover;
+  object-position: center;
+}
+
+.article {
+  max-width: 52ch;
+  margin: 0 auto 0 0;
+  padding: 96px clamp(28px, 6vw, 80px) 120px;
+  font-size: var(--pv-type-body);
+  line-height: var(--pv-body-leading);
+}
+
+.article h1 {
+  margin: 0 0 60px;
   font-size: var(--pv-type-section);
   font-weight: var(--pv-weight-bold);
-  line-height: var(--pv-heading-leading);
   letter-spacing: var(--pv-heading-tracking);
+  line-height: var(--pv-heading-leading);
 }
 
-.split .copy {
-  padding: var(--pv-right-heading-top) var(--pv-safe-inline) 80px clamp(32px, 5vw, 80px);
-  font-size: var(--pv-type-body);
+.article p {
+  max-width: 52ch;
+  margin: 0 0 1.35em;
+  color: var(--pv-ink);
+}
+
+.article p strong {
+  font-weight: var(--pv-weight-bold);
 }
 
 .quote {
-  max-width: 65ch;
-  margin: 6px 0;
-  padding-inline-start: 20px;
+  max-width: 52ch;
+  margin: 2em 0;
+  padding: 0 0 0 30px;
   border-inline-start: 2px solid var(--pv-yellow);
   color: var(--pv-ink);
   font-size: var(--pv-type-subsection);
-  font-weight: var(--pv-weight-bold);
-  line-height: 1.3;
+  font-weight: var(--pv-weight-light);
+  line-height: 1.45;
+}
+
+.rule {
+  width: 6em;
+  max-width: 40%;
+  margin: 0 0 2.4em;
+  border: 0;
+  border-top: 1px solid var(--pv-ink);
+  opacity: .28;
+}
+
+.breakout {
+  width: 100%;
+  margin: 2.8em 0 3em;
+  padding: 0;
+}
+
+.breakout img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 52svh;
+  object-fit: contain;
+  background: #fff;
 }
 
 .slogan {
@@ -37,16 +87,34 @@
   color: var(--pv-ink);
 }
 
+.article :global(.pv-button) {
+  margin-top: 2.4em;
+}
+
 @media (max-width: 760px) {
-  .split {
-    grid-template-columns: minmax(0, 1fr);
+  .banner {
+    padding-top: 84px;
   }
 
-  .heading {
-    padding-block: 110px 32px;
+  .banner img {
+    max-height: 28svh;
   }
 
-  .split .copy {
-    padding: 32px var(--pv-safe-inline-roomy) 60px;
+  .article {
+    padding: 56px var(--pv-safe-inline-roomy, 28px) 80px;
+  }
+
+  .article h1 {
+    margin-bottom: 36px;
+    font-size: var(--pv-type-interface);
+  }
+
+  .quote {
+    padding-left: 18px;
+  }
+
+  .breakout {
+    width: 100%;
+    margin-inline: 0;
   }
 }
