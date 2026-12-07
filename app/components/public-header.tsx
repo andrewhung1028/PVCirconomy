@@ -124,7 +124,6 @@ export function PublicHeader({
   const [equipmentTitle, ...equipmentParagraphs] = isChinese && languagePath === "/pv-circulator/" && equipmentTopic === "businesscase"
     ? ["營運試算", "依營運地區比較回收費、材料收入、營運成本及年度 EBITDA。"]
     : equipmentCopy[locale][equipmentTopic];
-  const [companyTopic, setCompanyTopic] = useState<"about" | "mission" | "approach">("about");
   const header = useRef<HTMLElement>(null);
   const accountButton = useRef<HTMLButtonElement>(null);
   const panelOpener = useRef<HTMLButtonElement | null>(null);
@@ -228,10 +227,14 @@ export function PublicHeader({
           </button>
           <button
             type="button"
-            className="pv-nav-disabled"
-            disabled
-            aria-disabled="true"
-            title={label("Coming soon", "準備中", "準備中")}
+            aria-expanded={panel === "company"}
+            aria-controls="pv-company-panel"
+            onClick={(event) => {
+              panelOpener.current = event.currentTarget;
+              setMenu(false);
+              setRegion(false);
+              setPanel((value) => (value === "company" ? null : "company"));
+            }}
           >
             {label("Company", "会社情報", "公司資訊")}
           </button>
@@ -331,39 +334,9 @@ export function PublicHeader({
               </div>
             </>
           ) : (
-            <>
-              <nav className="pv-company-topics" aria-label="Company information">
-                {([
-                  ["about", "About us", "/about-us/"],
-                  ["mission", "Mission", "/mission/"],
-                  ["approach", "Our approach", "/our-approach/"],
-                ] as const).map(([id, label, href]) => (
-                  <Link
-                    key={id}
-                    href={href}
-                    data-preview-active={companyTopic === id}
-                    onMouseEnter={() => setCompanyTopic(id)}
-                    onFocus={() => setCompanyTopic(id)}
-                    onClick={closeAll}
-                  >
-                    {label}
-                  </Link>
-                ))}
-              </nav>
-              <div className="pv-company-content" aria-live="polite">
-                <h2>{({ about: "About us", mission: "Mission", approach: "Our approach" })[companyTopic]}</h2>
-                {companyTopic === "about" ? (
-                  <>
-                    <p>PV Circonomy provides US solar panel recycling services using PV Circulator, developed by its parent company TSGC.</p>
-                    <p>PV Circonomy also serves as a sales channel for PV Circulator equipment.</p>
-                  </>
-                ) : companyTopic === "mission" ? (
-                  <p>Make end-of-life solar panel recycling easier to understand, with clear processing estimates, delivery terms and visibility into the recycling journey.</p>
-                ) : (
-                  <p>Start with the panel model, quantity and condition. Separate processing from transport costs, agree receiving conditions and document the batch through its recycling journey.</p>
-                )}
-              </div>
-            </>
+            <nav className="pv-company-topics" aria-label={label("Company information", "会社情報", "公司資訊")}>
+              <Link href="/about-us/" onClick={closeAll}>About us</Link>
+            </nav>
           )}
         </div>
       )}
@@ -383,7 +356,12 @@ export function PublicHeader({
               setPanel("equipment");
               requestAnimationFrame(() => header.current?.querySelector<HTMLAnchorElement>("#pv-company-panel .pv-company-topics a")?.focus());
             }}>PV Circulator</button>
-            <button type="button" className="pv-nav-disabled" disabled aria-disabled="true">{label("Company", "会社情報", "公司資訊")} <small>{label("Coming soon", "準備中", "準備中")}</small></button>
+            <button type="button" aria-expanded={panel === "company"} aria-controls="pv-company-panel" onClick={() => {
+              panelOpener.current = accountButton.current;
+              setMenu(false);
+              setPanel("company");
+              requestAnimationFrame(() => header.current?.querySelector<HTMLAnchorElement>("#pv-company-panel .pv-company-topics a")?.focus());
+            }}>{label("Company", "会社情報", "公司資訊")}</button>
             <button type="button" className="pv-nav-disabled" disabled>{shopLabel} <small>{shopUnavailable}</small></button>
           </div>
           <h2>{label("Account", "アカウント", "帳戶")}</h2>

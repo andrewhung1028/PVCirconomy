@@ -1,0 +1,88 @@
+/* Centered single-column About us. Type uses existing Manrope tokens only. */
+
+.page :global(.pv-header) {
+  background: #fff;
+}
+
+.article {
+  box-sizing: content-box;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 140px 28px 120px;
+  font-size: var(--pv-type-body);
+  line-height: var(--pv-body-leading);
+}
+
+.article h1 {
+  margin: 0 0 48px;
+  font-size: var(--pv-type-section);
+  font-weight: var(--pv-weight-bold);
+  letter-spacing: var(--pv-heading-tracking);
+  line-height: var(--pv-heading-leading);
+}
+
+.article p {
+  margin: 0 0 1.35em;
+  color: var(--pv-ink);
+}
+
+.article p strong {
+  font-weight: var(--pv-weight-bold);
+}
+
+.quote {
+  margin: 2em 0;
+  padding: 0 0 0 30px;
+  border-inline-start: 2px solid var(--pv-yellow);
+  color: var(--pv-ink);
+  font-size: var(--pv-type-subsection);
+  font-weight: var(--pv-weight-light);
+  line-height: 1.45;
+}
+
+.rule {
+  width: 6em;
+  max-width: 40%;
+  margin: 0 0 2.4em;
+  border: 0;
+  border-top: 1px solid var(--pv-ink);
+  opacity: .28;
+}
+
+.machine {
+  width: 100%;
+  margin: 2.8em 0 3em;
+  padding: 0;
+}
+
+.machine img {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  background: #fff;
+}
+
+.slogan {
+  background: var(--pv-yellow);
+  color: var(--pv-ink);
+}
+
+.article :global(.pv-button) {
+  margin-top: 2.4em;
+}
+
+@media (max-width: 760px) {
+  .article {
+    padding: 108px var(--pv-safe-inline-roomy, 28px) 80px;
+  }
+
+  .article h1 {
+    margin-bottom: 36px;
+    font-size: var(--pv-type-interface);
+  }
+
+  .quote {
+    padding-left: 18px;
+  }
+}
