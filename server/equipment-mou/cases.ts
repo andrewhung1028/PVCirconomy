@@ -1,3 +1,5 @@
+import type { EquipmentMouInput } from "../../lib/equipment-mou";
+import type { inquiryText } from "../../lib/equipment-mou-copy";
 import { database } from "../db/client";
 
 let signingStoreReady: Promise<void> | undefined;
@@ -50,4 +52,22 @@ export async function linkSalesDocument(id: string, reference: string, kind: str
         WHERE id=${id}::uuid AND completed_at IS NOT NULL AND quotation_reference IS NOT NULL
         AND (contract_reference IS NULL OR contract_reference=${reference}) RETURNING id` : [];
   return rows.length === 1;
+}
+
+export async function getSignedMou(id: string) {
+  const caseId = salesCaseId(id);
+  if (!caseId) return null;
+  await initializeSigningStore();
+  const sql = database();
+  const [row] = await sql`SELECT id, signed_at, completed_at, document->'content' AS content,
+    document->'input'->>'locale' AS locale FROM pv_equipment_mou_acceptances
+    WHERE id = ${caseId}::uuid AND completed_at IS NOT NULL`;
+  if (!row) return null;
+  return {
+    id: String(row.id),
+    content: row.content as ReturnType<typeof inquiryText>,
+    locale: row.locale as EquipmentMouInput["locale"],
+    confirmedAt: new Date(row.signed_at).toISOString(),
+    completedAt: new Date(row.completed_at).toISOString(),
+  };
 }
