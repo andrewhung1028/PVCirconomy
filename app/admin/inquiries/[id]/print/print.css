@@ -1,28 +1,65 @@
 .signed-mou {
-  max-width: 52rem;
+  --mou-ink: #202425;
+  --mou-muted: #495050;
+  --mou-rule: #c9cdcc;
+  max-width: 53rem;
   margin: 0 auto;
-  padding: 24px;
-  color: var(--color-ink);
-  font: 14px/1.6 var(--font-sans);
+  padding: 24px clamp(16px, 4vw, 48px) 56px;
+  color: var(--mou-ink);
+  font: 15px/1.5 var(--font-sans);
   overflow-wrap: anywhere;
 }
-.signed-mou nav { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.signed-mou nav, .mou-letterhead { display: flex; align-items: center; justify-content: space-between; gap: 18px; }
+.signed-mou nav { margin-bottom: 32px; }
 .signed-mou nav a { color: inherit; text-decoration: underline; }
-.signed-mou button { padding: 10px 18px; border: 0; background: var(--color-ink); color: white; font: inherit; cursor: pointer; }
-.signed-mou h1 { font-size: 24px; }
-.signed-mou h2 { font-size: 18px; }
-.signed-mou :is(h1, h2) { line-height: 1.3; margin: 0 0 8px; break-after: avoid; }
-.signed-mou :is(header, section, footer) { margin-top: 20px; }
-.signed-mou :is(section, footer) { padding-top: 12px; border-top: 1px solid #ccc; }
-.signed-mou footer { background: transparent; color: inherit; padding-bottom: 0; }
-.signed-mou :is(p, ol) { margin: 4px 0; }
-.signed-mou ol { padding-inline-start: 1.5em; list-style: decimal; }
-.signed-mou table { border-collapse: collapse; width: 100%; }
-.signed-mou :is(th, td) { padding: 5px 0; vertical-align: top; border-bottom: 1px solid #ddd; }
-.signed-mou th { width: 42%; padding-inline-end: 12px; text-align: start; }
-.signed-mou td { text-align: end; white-space: pre-line; }
+.signed-mou button { padding: 10px 18px; border: 0; background: var(--mou-ink); color: white; cursor: pointer; }
+.mou-letterhead { padding-bottom: 12px; border-bottom: 1.5pt solid var(--mou-ink); }
+.mou-brand { display: inline-flex; align-items: center; gap: 8px; font-size: 19px; letter-spacing: -.035em; white-space: nowrap; }
+.mou-reference { text-align: end; }
+.mou-reference span, .mou-reference b { display: block; }
+.mou-reference span { font-size: .84em; color: var(--mou-muted); }
+.mou-reference b { font-size: .88em; font-weight: 650; font-variant-numeric: tabular-nums; }
+.signed-mou h1 { font-size: 2.2em; line-height: 1.12; margin: .62em 0 .15em; letter-spacing: -.025em; }
+.signed-mou header > p { color: var(--mou-muted); margin: 0; }
+.signed-mou section { margin-top: 1.5em; }
+.signed-mou h2 { font-size: 1.24em; line-height: 1.28; border-top: 1px solid var(--mou-rule); padding-top: .65em; margin: 0 0 .55em; break-after: avoid; }
+.signed-mou p { margin: .3em 0; orphans: 2; widows: 2; }
+.signed-mou ol { padding-inline-start: 1.65em; margin: 0; list-style: decimal; }
+.signed-mou li { padding-inline-start: .2em; margin-bottom: .43em; }
+.signed-mou li::marker { font-weight: 650; }
+.signed-mou .mou-parties { display: grid; grid-template-columns: 1fr 1fr; column-gap: 2.4em; }
+.mou-parties li p:first-child { font-weight: 750; }
+.signed-mou table { border-collapse: collapse; width: 100%; font-size: .94em; line-height: 1.38; }
+.signed-mou :is(th, td) { padding: .41em 0; vertical-align: top; border-bottom: 1px solid var(--mou-rule); text-align: start; }
+.signed-mou th { width: 35%; padding-inline-end: 1.3em; font-weight: 650; }
+.signed-mou td { white-space: pre-line; }
+.signed-mou .mou-numeric { text-align: end; font-variant-numeric: tabular-nums; }
+.signed-mou table + p { color: var(--mou-muted); font-size: .88em; margin-top: .65em; }
+.signed-mou footer { margin-top: 1.4em; padding: .9em 0 0; border-top: 1.5pt solid var(--mou-ink); color: inherit; background: transparent; break-inside: avoid; }
+.signed-mou footer p { font-size: .9em; font-variant-numeric: tabular-nums; }
+@media screen and (max-width: 580px) {
+  .mou-letterhead { align-items: flex-start; flex-direction: column; }
+  .mou-reference { text-align: start; }
+  .signed-mou .mou-parties { display: block; }
+}
+@page signedMou {
+  margin: 15mm 17mm 18mm;
+  @top-left { content: "PV Circonomy"; }
+  @top-right { content: "PV Circulator"; }
+  @bottom-right { content: counter(page) " / " counter(pages); }
+  font: 8pt sans-serif;
+  color: #495050;
+}
+@page signedMou:first {
+  @top-left { content: ""; }
+  @top-right { content: ""; }
+}
 @media print {
-  .signed-mou { padding: 0; max-width: none; color: black; }
+  .signed-mou { page: signedMou; max-width: none; padding: 0; font-size: 10pt; line-height: 1.43; }
   .signed-mou nav { display: none; }
-  .signed-mou :is(tr, footer) { break-inside: avoid; }
+  .signed-mou section { margin-top: 1.1em; }
+  .signed-mou section[data-article="8"] { break-inside: avoid; }
+  .signed-mou tr { break-inside: avoid; }
+  .signed-mou .mou-project-table { break-before: page; margin-top: 0; }
+  .signed-mou .mou-project-table > p:first-of-type { break-after: avoid; }
 }
