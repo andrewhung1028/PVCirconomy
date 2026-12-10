@@ -48,7 +48,7 @@ const sections = [
 ] as const;
 
 const performance = [
-  ["{throughput}\nPANEL/MIN", "Rated throughput", "About {panelsPerYear} panels/year at 8 h/day, 240 days/year ({panelsPerHour} panels/hour × {operatingHours} operating hours)."],
+  ["{throughput}\nPANEL/MIN", "Rated throughput", "about {panelsPerYear} panels/year, estimated at 16 h/day, 5 days/week, 52 weeks, 85% speed and 85% uptime"],
   ["{operators}\nOPERATOR", "Automated operation", "AI-assisted automation and centralized controls keep manual work to a minimum."],
   ["{recovery}% RECOVERY", "By weight", "Basic / Premium by input weight. Glass, aluminum frames and junction boxes are fully recovered; other streams have losses."],
   ["DRY PROCESS", "No secondary treatment", "No chemicals, heat or process water means no wastewater treatment and fewer consumables."],
@@ -346,8 +346,8 @@ function Specifications({ locale, market, economicRate, panelWeightKg, businessC
             <dl>{rows.map(([label, value]) => <div key={label}><dt>{t(label)}</dt><dd>{value}</dd></div>)}</dl>
             {group.title === "Performance" && <>
               <p className="pv-note">{t(variant === "plus"
-                ? "PLUS nameplate capacity is 5 panels/min × 8 h/day × 240 days/year. The capacity estimate uses a separate operating schedule."
-                : "Nameplate capacity for this line is 60 panels/hour × 8 h/day × 240 days/year. The capacity estimate uses a separate operating schedule.")}</p>
+                ? "Before the 85% speed and 85% uptime factors, 5 panels/min is 1,248,000 panels/year (300 panels/hour × 4,160 h/year)."
+                : "Before the 85% speed and 85% uptime factors, 1 panel/min is 249,600 panels/year (60 panels/hour × 4,160 h/year).")}</p>
               {variant === "economic" && <p className="pv-note">{t("Economic theoretical recovery uses the shared panel composition: 0% of backsheet, 50% of EVA and 100% of all other materials.")}</p>}
             </>}
             {group.title === "Dimensions & Weight" && footprint && <p className="pv-note">{formatCopy(t("Equipment footprint: {area} m². Operating space includes 1.5 m on each side. Confirm the combined layout when adding PLUS."), { area: unitNumber(footprint.equipmentArea) })}</p>}
@@ -428,8 +428,8 @@ export function PVCirculatorPage({ routes = [], reference, recovery, silverGrade
     throughput: number(rating.panelsPerMinute),
     operators: number(rating.direct),
     panelsPerHour: number(rating.panelsPerMinute * 60),
-    operatingHours: number(8 * 240),
-    panelsPerYear: number(rating.panelsPerMinute * 60 * 8 * 240),
+    operatingHours: number(16 * 5 * 52),
+    panelsPerYear: number(Math.round(rating.panelsPerMinute * 60 * 16 * 5 * 52 * 0.85 * 0.85 / 10000) * 10000),
     ...estimate.current,
     shiftHours: estimate.current.hours,
     workDays: number(Number(estimate.current.days) / 52),

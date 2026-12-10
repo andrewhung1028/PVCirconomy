@@ -11,8 +11,8 @@ export const equipmentConfigurationLabels = { economic: "Economic", basic: "Basi
 export const equipmentSpecificationGroups = [
   { title: "Performance", items: [
     ["Rated throughput", { economic: "1 panel/min", basic: "1 panel/min", premium: "1 panel/min", plus: "5 panel/min" }],
-    ["Annual capacity", { economic: "about 115,200 panels/year at 8 h/day, 240 days/year", basic: "about 115,200 panels/year at 8 h/day, 240 days/year", premium: "about 115,200 panels/year at 8 h/day, 240 days/year", plus: "about 576,000 panels/year at 5 panels/min, 8 h/day, 240 days/year" }],
-    ["Annual capacity (weight)", { economic: "2,304 t/year at 8 h/day, 240 days/year", basic: "2,304 t/year at 8 h/day, 240 days/year", premium: "2,304 t/year at 8 h/day, 240 days/year", plus: "11,520 t/year at 5 panels/min, 8 h/day, 240 days/year" }],
+    ["Annual capacity", { economic: "about 180,000 panels/year, estimated at 16 h/day, 5 days/week, 52 weeks, 85% speed and 85% uptime", basic: "about 180,000 panels/year, estimated at 16 h/day, 5 days/week, 52 weeks, 85% speed and 85% uptime", premium: "about 180,000 panels/year, estimated at 16 h/day, 5 days/week, 52 weeks, 85% speed and 85% uptime", plus: "about 900,000 panels/year, estimated at 5 panels/min, 16 h/day, 5 days/week, 52 weeks, 85% speed and 85% uptime" }],
+    ["Annual capacity (weight)", { economic: "Not restated for this schedule", basic: "Not restated for this schedule", premium: "Not restated for this schedule", plus: "Not restated for this schedule" }],
     ["Material recovery rate", { economic: ">90 wt.%", basic: "99.3 wt.%", premium: "99.3 wt.%", plus: ">90 wt.%" }],
     ["Equipment availability", { economic: ">90%", basic: ">90%", premium: ">90%", plus: ">90%" }],
     ["Energy consumption", { economic: "<1 kWh/panel", basic: "<1 kWh/panel", premium: "<1 kWh/panel", plus: "<1 kWh/panel" }],

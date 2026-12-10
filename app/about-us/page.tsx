@@ -32,7 +32,8 @@ export default function AboutUsPage() {
           <p>Regulation can require recycling, but only economic value creates the motivation to sustain it. Without economics, there is no circular economy.</p>
           <p>The problem was never the materials. It was that they could not be separated cleanly enough to keep their value. Shredding produces mixed fragments. <strong>Clean separation produces resources.</strong></p>
 
-          <h2>Circonomy</h2>
+          <h2>Material upcycling</h2>
+          <p>Hydrogen, silver and sodium silicate from recovered silicon and glass.</p>
           <p>Along the way, we recognized that a retired solar panel is not waste but one of the most promising resource streams of the coming decades. From first principles, a panel is simply glass, silicon, silver, aluminum, copper and polymers: materials refined at great energy cost and still intact at the end of the panel's life.</p>
           <p>Glass, about 70% of a panel's weight, can be cleaned to a grade fit to return to glass products. Low-impurity silicon powder can produce hydrogen and yield recovered silver. By-products can help clean water and store carbon. That hydrogen can feed on-site fuel cells, with no compression or storage, working alongside solar to generate power off-peak and bring renewable energy closer to baseload. Through PV Circulator, every material not only carries a detailed record of where it came from and where it went, but also makes solar recycling more valuable. A retired panel becomes material, and energy, for the next generation of renewable power.</p>
           <p>PV Circonomy was founded to complete this mission. We believe the end of a solar panel should be the beginning of renewable energy's next chapter: <span className={styles.slogan}>make recycling clear, keep solar circular, and accelerate the renewable energy transition</span>.</p>

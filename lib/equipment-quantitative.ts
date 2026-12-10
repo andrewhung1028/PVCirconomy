@@ -19,7 +19,7 @@ export const capacityCalendar = { weeksPerYear, monthsPerYear, calendarHours };
 export const capacityDefaultFields = [
   ["days", "每年工作日", 260, 1, 365, 1],
   ["shifts", "每日班次", 1, 1, 24, 1],
-  ["hours", "每班小時", 8, 0.25, 24, 0.25],
+  ["hours", "每班小時", 16, 0.25, 24, 0.25],
   ["maintenance", "班外維護（小時／月）", 8, 0, calendarHours / monthsPerYear],
   ["inShiftMaintenance", "班內維護（小時／週）", 4, 0, 168],
   ["uptime", "稼動率（%）", 85, 0, 100],
