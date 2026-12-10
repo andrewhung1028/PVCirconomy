@@ -1,4 +1,4 @@
-import { operatingFootprintLabel } from "../../lib/equipment-configurations";
+import { defaultEquipmentConfigurations, equipmentFootprint, operatingFootprintLabel } from "../../lib/equipment-configurations";
 import { economicsView } from "../../lib/our-solution-data";
 import { capacityTrend } from "../../lib/market-capacity";
 import { capacityHistory, impactRouteMetrics, model } from "../../lib/our-solution/model";
@@ -84,6 +84,9 @@ export async function loadSolutionView(market: PublicSolutionMarket, locale: Our
   return {
     market,
     economicsData,
+    basicEquipmentArea: equipmentFootprint(equipment.configurations.basic)?.equipmentArea
+      ?? equipmentFootprint(defaultEquipmentConfigurations.basic)?.equipmentArea
+      ?? 0,
     basicOperatingFootprint: operatingFootprintLabel(equipment.configurations.basic, locale),
     equipmentClaims: equipment.quantitative.claims,
     capacityTrend: capacityTrend(data),

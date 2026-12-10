@@ -42,7 +42,7 @@ const webNum = (data: OurSolutionView, key: string) => websiteNumber(data.websit
 const compactNumber = (value: number) => Number.isInteger(value) ? String(value) : value.toLocaleString("ja-JP", { maximumFractionDigits: 2 });
 const panelCount = new Intl.NumberFormat("ja-JP", { maximumFractionDigits: 0 });
 // Only fields used by the public story cross the server/client boundary.
-export type OurSolutionView = EconomicsView;
+export type OurSolutionView = EconomicsView & { basicEquipmentArea?: number };
 type WaveAssumptions = {
     defaultLifetime: 25 | 18 | 15 | 12;
     loss: "early" | "regular";
@@ -571,7 +571,7 @@ function methodSources(data: OurSolutionView) {
 function technologyRows(data: OurSolutionView): MethodRow[] {
     const n = (key: string) => webNum(data, key);
     const shredMin = n("methods.shredding.throughput_min_panels_per_hour"), shredMax = n("methods.shredding.throughput_max_panels_per_hour");
-    const pv = equipmentFootprint(defaultEquipmentConfigurations.basic)?.equipmentArea ?? 0;
+    const pv = data.basicEquipmentArea && data.basicEquipmentArea > 0 ? data.basicEquipmentArea : equipmentFootprint(defaultEquipmentConfigurations.basic)?.equipmentArea ?? 0;
     return [
         { label: "\u8A2D\u7F6E\u9762\u7A4D", shredding: `${compactNumber(n("methods.shredding.footprint_m2"))} m²`, thermal: `${compactNumber(n("methods.thermal.footprint_m2"))} m²`, circulator: `${compactNumber(pv)} m²` },
         { label: "\u30A8\u30CD\u30EB\u30AE\u30FC", shredding: `${compactNumber(n("methods.shredding.energy_kwh_per_panel"))} kWh／枚`, thermal: `${compactNumber(n("methods.thermal.energy_kwh_per_panel"))} kWh／枚`, circulator: `<${compactNumber(n("methods.circulator.energy_max_kwh_per_panel"))} kWh／枚` },
@@ -609,13 +609,14 @@ function materialRows(data: OurSolutionView): MethodRow[] {
         { label: "二次処理", shredding: `~${compactNumber(webNum(data, "methods.shredding.secondary_treatment_t_per_mw"))} t / MW`, thermal: `~${compactNumber(data.thermalSecondaryTreatmentTPerMw)} t / MW`, circulator: `~${compactNumber(webNum(data, "methods.circulator.secondary_treatment_t_per_mw"))} t / MW` },
     ];
 }
-function FootprintMethodVisual({data, basicOperatingFootprint = "—"}: {basicOperatingFootprint?: string;
+function FootprintMethodVisual({data, basicOperatingFootprint = "—", basicEquipmentArea}: {basicOperatingFootprint?: string; basicEquipmentArea?: number;
     data: OurSolutionView;
 }) {
-    const shredding = webNum(data, "methods.shredding.footprint_m2"), thermal = webNum(data, "methods.thermal.footprint_m2"), pv = equipmentFootprint(defaultEquipmentConfigurations.basic)?.equipmentArea ?? 0;
+    const comparison = { ...data, basicEquipmentArea };
+    const shredding = webNum(comparison, "methods.shredding.footprint_m2"), thermal = webNum(comparison, "methods.thermal.footprint_m2"), pv = comparison.basicEquipmentArea && comparison.basicEquipmentArea > 0 ? comparison.basicEquipmentArea : equipmentFootprint(defaultEquipmentConfigurations.basic)?.equipmentArea ?? 0;
     const reduction = (base: number, value: number) => Math.round((1 - value / base) * 100);
   const pvLabel = `${compactNumber(pv)} m²`;
-    return <div className="os-method-visual"><div className="os-method-top"><div className="os-method-chart-copy"><p>Basic の設備本体面積は仕様の長さ×幅で {pvLabel} です。この面積は破砕より約 {reduction(shredding,pv)}%、熱処理より約 {reduction(thermal,pv)}% 小さくなります。四方に 1.5 m を含めた推奨設置寸法は {basicOperatingFootprint} です。その他の構成は仕様をご確認ください。</p></div><div className="os-method-bars is-footprint" role="img" aria-label={`設置面積の比較：破砕法 ${shredding} m²、熱処理法 ${thermal} m²、PV Circulator ${pv} m²`}><div><span>破砕法</span><i style={{ width: "100%" }}/><strong>{compactNumber(shredding)} m²</strong></div><div><span>熱処理法</span><i style={{ width: `${thermal / shredding * 100}%` }}/><strong>{compactNumber(thermal)} m²</strong></div><div className="is-circulator"><span>PV Circulator</span><i style={{ width: `${pv / shredding * 100}%` }}/><strong>{pvLabel}</strong></div></div></div><MethodTable caption="リサイクル技術の比較" rows={technologyRows(data)}/><p className="os-chart-source">{methodSources(data)}</p></div>;
+    return <div className="os-method-visual"><div className="os-method-top"><div className="os-method-chart-copy"><p>Basic の設備本体面積は仕様の長さ×幅で {pvLabel} です。この面積は破砕より約 {reduction(shredding,pv)}%、熱処理より約 {reduction(thermal,pv)}% 小さくなります。四方に 1.5 m を含めた推奨設置寸法は {basicOperatingFootprint} です。その他の構成は仕様をご確認ください。</p></div><div className="os-method-bars is-footprint" role="img" aria-label={`設置面積の比較：破砕法 ${shredding} m²、熱処理法 ${thermal} m²、PV Circulator ${pv} m²`}><div><span>破砕法</span><i style={{ width: "100%" }}/><strong>{compactNumber(shredding)} m²</strong></div><div><span>熱処理法</span><i style={{ width: `${thermal / shredding * 100}%` }}/><strong>{compactNumber(thermal)} m²</strong></div><div className="is-circulator"><span>PV Circulator</span><i style={{ width: `${pv / shredding * 100}%` }}/><strong>{pvLabel}</strong></div></div></div><MethodTable caption="リサイクル技術の比較" rows={technologyRows(comparison)}/><p className="os-chart-source">{methodSources(data)}</p></div>;
 }
 function OperatingCostMethodVisual({ economicsData }: {
     economicsData: OurSolutionView;
@@ -959,9 +960,9 @@ function MaterialsSection({ data }: {
     </aside>
   </section>;
 }
-export function OurSolutionJa({ market, basicOperatingFootprint, equipmentClaims = defaultEquipmentQuantitative.claims, economicsData = economicsView(seededOurSolutionData), routeMetrics = [], breakeven = null, capacityTrend = defaultCapacityTrend, retirementWave = defaultRetirementWave, retirementMarketWaves = defaultRetirementMarketWaves, pressureData = defaultPressureData, waveAssumptions = defaultWaveAssumptions, priceSources = "\u30EF\u30FC\u30AF\u30D6\u30C3\u30AF\u306E\u4FA1\u683C", pricingRules = initialJapanRules, showPublicPricingBenchmark = true }: {
+export function OurSolutionJa({ market, basicOperatingFootprint, basicEquipmentArea = equipmentFootprint(defaultEquipmentConfigurations.basic)?.equipmentArea ?? 0, equipmentClaims = defaultEquipmentQuantitative.claims, economicsData = economicsView(seededOurSolutionData), routeMetrics = [], breakeven = null, capacityTrend = defaultCapacityTrend, retirementWave = defaultRetirementWave, retirementMarketWaves = defaultRetirementMarketWaves, pressureData = defaultPressureData, waveAssumptions = defaultWaveAssumptions, priceSources = "\u30EF\u30FC\u30AF\u30D6\u30C3\u30AF\u306E\u4FA1\u683C", pricingRules = initialJapanRules, showPublicPricingBenchmark = true }: {
     market?: PublicSolutionMarket;
-    basicOperatingFootprint?: string; equipmentClaims?: EquipmentClaims;
+    basicOperatingFootprint?: string; basicEquipmentArea?: number; equipmentClaims?: EquipmentClaims;
     economicsData?: OurSolutionView;
     routeMetrics?: ImpactRouteMetric[];
     breakeven?: BreakevenView;
@@ -1030,7 +1031,7 @@ export function OurSolutionJa({ market, basicOperatingFootprint, equipmentClaims
     ];
     const pvFacility = economicsSolutions(economicsData).circulator.facilityFootprint;
     const conventionalSlides: DeckSlide[] = [
-        { label: "\u30B9\u30DA\u30FC\u30B9\u3068\u6280\u8853", navigationLabel: "\u8A2D\u7F6E\u9762\u7A4D", visual: <FootprintMethodVisual basicOperatingFootprint={basicOperatingFootprint} data={economicsData}/>, noteTitle: "\u5C0F\u3055\u306A\u8A2D\u7F6E\u9762\u7A4D\u304C\u30EA\u30B5\u30A4\u30AF\u30EB\u306E\u5834\u6240\u3092\u5909\u9769", note: <><p>PV Circulator はモジュール式で配置可能なため、処理量の変化に応じて現場やその近くに処理能力を設置できます。考え方はシンプルで、パネルではなく機械を移動させます。</p><div className="os-deployment-time"><p><strong>{compactNumber(equipmentClaims.relocationHours)}</strong><span>時間</span></p><small>モジュール式の PV Circulator は、{compactNumber(equipmentClaims.relocationHours)}時間以内に設置または撤去でき、移設が可能です。</small></div></> },
+        { label: "\u30B9\u30DA\u30FC\u30B9\u3068\u6280\u8853", navigationLabel: "\u8A2D\u7F6E\u9762\u7A4D", visual: <FootprintMethodVisual basicOperatingFootprint={basicOperatingFootprint} basicEquipmentArea={basicEquipmentArea} data={economicsData}/>, noteTitle: "\u5C0F\u3055\u306A\u8A2D\u7F6E\u9762\u7A4D\u304C\u30EA\u30B5\u30A4\u30AF\u30EB\u306E\u5834\u6240\u3092\u5909\u9769", note: <><p>PV Circulator はモジュール式で配置可能なため、処理量の変化に応じて現場やその近くに処理能力を設置できます。考え方はシンプルで、パネルではなく機械を移動させます。</p><div className="os-deployment-time"><p><strong>{compactNumber(equipmentClaims.relocationHours)}</strong><span>時間</span></p><small>モジュール式の PV Circulator は、{compactNumber(equipmentClaims.relocationHours)}時間以内に設置または撤去でき、移設が可能です。</small></div></> },
         { label: "\u904B\u55B6\u30B3\u30B9\u30C8\uFF08OPEX\uFF09", navigationLabel: "運営コスト", visual: <OperatingCostMethodVisual economicsData={economicsData}/>, noteTitle: "PV Circulator \u304C\u904B\u55B6\u30B3\u30B9\u30C8\u69CB\u9020\u3092\u5909\u9769", note: <><p>自動化を優先します。搬送、測定、層分離の統合により反復作業を減らし、安定した出力を支えます。この運営シナリオでは、人員、電力、床面積の要件削減により、モデル上のパネル当たりコストが低下します。設備の減価償却費と施設外への輸送費は比較対象外です。</p><p className="os-operating-cost-note">主な運営コストは人件費と施設賃料です。PV Circulator は、1シフト当たり運転・構内物流スタッフ合計 {compactNumber(webNum(economicsData, "methods.circulator.total_staff_per_shift"))} 人を想定しています。</p><FacilityRentArea footprint={pvFacility} locale="ja-JP" /></> },
         { label: "\u4E8C\u6B21\u51E6\u7406\u3068\u6750\u6599", navigationLabel: "二次処理", visual: <MaterialMethodVisual data={economicsData}/>, noteTitle: "\u771F\u306E\u9055\u3044\u306F\u3001\u306A\u304A\u51E6\u7406\u304C\u5FC5\u8981\u306A\u6750\u6599\u306B\u3042\u308A\u307E\u3059\u3002", note: <p>PV Circulator は第一原理から出発します。太陽光パネルは層構造のため、製造工程を逆にたどり、層ごとに分離します。これにより、ガラス、シリコン（セル）粉末、ポリマーをそれぞれ独立した回収物として保持し、二次処理が必要な材料を減らします。</p> },
     ];

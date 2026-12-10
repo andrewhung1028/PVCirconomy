@@ -42,7 +42,7 @@ const webNum = (data: OurSolutionView, key: string) => websiteNumber(data.websit
 const compactNumber = (value: number) => Number.isInteger(value) ? String(value) : value.toLocaleString("zh-TW", { maximumFractionDigits: 2 });
 const panelCount = new Intl.NumberFormat("zh-TW", { maximumFractionDigits: 0 });
 // Only fields used by the public story cross the server/client boundary.
-export type OurSolutionView = EconomicsView;
+export type OurSolutionView = EconomicsView & { basicEquipmentArea?: number };
 type WaveAssumptions = {
     defaultLifetime: 25 | 18 | 15 | 12;
     loss: "early" | "regular";
@@ -571,7 +571,7 @@ function methodSources(data: OurSolutionView) {
 function technologyRows(data: OurSolutionView): MethodRow[] {
     const n = (key: string) => webNum(data, key);
     const shredMin = n("methods.shredding.throughput_min_panels_per_hour"), shredMax = n("methods.shredding.throughput_max_panels_per_hour");
-    const pv = equipmentFootprint(defaultEquipmentConfigurations.basic)?.equipmentArea ?? 0;
+    const pv = data.basicEquipmentArea && data.basicEquipmentArea > 0 ? data.basicEquipmentArea : equipmentFootprint(defaultEquipmentConfigurations.basic)?.equipmentArea ?? 0;
     return [
         { label: "安裝面積", shredding: `${compactNumber(n("methods.shredding.footprint_m2"))} m²`, thermal: `${compactNumber(n("methods.thermal.footprint_m2"))} m²`, circulator: `${compactNumber(pv)} m²` },
         { label: "能源", shredding: `${compactNumber(n("methods.shredding.energy_kwh_per_panel"))} 千瓦時/個`, thermal: `${compactNumber(n("methods.thermal.energy_kwh_per_panel"))} 千瓦時/個`, circulator: `<${compactNumber(n("methods.circulator.energy_max_kwh_per_panel"))} 千瓦時/個` },
@@ -609,13 +609,14 @@ function materialRows(data: OurSolutionView): MethodRow[] {
         { label: "二次處理", shredding: `~${compactNumber(webNum(data, "methods.shredding.secondary_treatment_t_per_mw"))} t / MW`, thermal: `~${compactNumber(data.thermalSecondaryTreatmentTPerMw)} t / MW`, circulator: `~${compactNumber(webNum(data, "methods.circulator.secondary_treatment_t_per_mw"))} t / MW` },
     ];
 }
-function FootprintMethodVisual({data, basicOperatingFootprint = "—"}: {basicOperatingFootprint?: string;
+function FootprintMethodVisual({data, basicOperatingFootprint = "—", basicEquipmentArea}: {basicOperatingFootprint?: string; basicEquipmentArea?: number;
     data: OurSolutionView;
 }) {
-    const shredding = webNum(data, "methods.shredding.footprint_m2"), thermal = webNum(data, "methods.thermal.footprint_m2"), pv = equipmentFootprint(defaultEquipmentConfigurations.basic)?.equipmentArea ?? 0;
+    const comparison = { ...data, basicEquipmentArea };
+    const shredding = webNum(comparison, "methods.shredding.footprint_m2"), thermal = webNum(comparison, "methods.thermal.footprint_m2"), pv = comparison.basicEquipmentArea && comparison.basicEquipmentArea > 0 ? comparison.basicEquipmentArea : equipmentFootprint(defaultEquipmentConfigurations.basic)?.equipmentArea ?? 0;
     const reduction = (base: number, value: number) => Math.round((1 - value / base) * 100);
   const pvLabel = `${compactNumber(pv)} m²`;
-    return <div className="os-method-visual"><div className="os-method-top"><div className="os-method-chart-copy"><p>Basic 設備本體面積依規格的長×寬為 {pvLabel}。以此面積比較，約比破碎法少 {reduction(shredding,pv)}%、比熱處理少 {reduction(thermal,pv)}%。含四周各 1.5 m 操作空間的建議占地為 {basicOperatingFootprint}。其他配置請看規格。</p></div><div className="os-method-bars is-footprint" role="img" aria-label={`安裝面積比較：破碎方式${shredding} m²、熱處理方式${thermal} m²、PV Circulator${pv} m²`}><div><span>破碎法</span><i style={{ width: "100%" }}/><strong>{compactNumber(shredding)} m²</strong></div><div><span>熱處理法</span><i style={{ width: `${thermal / shredding * 100}%` }}/><strong>{compactNumber(thermal)} m²</strong></div><div className="is-circulator"><span>PV Circulator</span><i style={{ width: `${pv / shredding * 100}%` }}/><strong>{pvLabel}</strong></div></div></div><MethodTable caption="回收技術比較" rows={technologyRows(data)}/><p className="os-chart-source">{methodSources(data)}</p></div>;
+    return <div className="os-method-visual"><div className="os-method-top"><div className="os-method-chart-copy"><p>Basic 設備本體面積依規格的長×寬為 {pvLabel}。以此面積比較，約比破碎法少 {reduction(shredding,pv)}%、比熱處理少 {reduction(thermal,pv)}%。含四周各 1.5 m 操作空間的建議占地為 {basicOperatingFootprint}。其他配置請看規格。</p></div><div className="os-method-bars is-footprint" role="img" aria-label={`安裝面積比較：破碎方式${shredding} m²、熱處理方式${thermal} m²、PV Circulator${pv} m²`}><div><span>破碎法</span><i style={{ width: "100%" }}/><strong>{compactNumber(shredding)} m²</strong></div><div><span>熱處理法</span><i style={{ width: `${thermal / shredding * 100}%` }}/><strong>{compactNumber(thermal)} m²</strong></div><div className="is-circulator"><span>PV Circulator</span><i style={{ width: `${pv / shredding * 100}%` }}/><strong>{pvLabel}</strong></div></div></div><MethodTable caption="回收技術比較" rows={technologyRows(comparison)}/><p className="os-chart-source">{methodSources(data)}</p></div>;
 }
 function OperatingCostMethodVisual({ economicsData }: {
     economicsData: OurSolutionView;
@@ -959,9 +960,9 @@ function MaterialsSection({ data }: {
     </aside>
   </section>;
 }
-export function OurSolutionZh({ market, basicOperatingFootprint, equipmentClaims = defaultEquipmentQuantitative.claims, economicsData = economicsView(seededOurSolutionData), routeMetrics = [], breakeven = null, capacityTrend = defaultCapacityTrend, retirementWave = defaultRetirementWave, retirementMarketWaves = defaultRetirementMarketWaves, pressureData = defaultPressureData, waveAssumptions = defaultWaveAssumptions, priceSources = "作業本價格", pricingRules = initialJapanRules, showPublicPricingBenchmark = true }: {
+export function OurSolutionZh({ market, basicOperatingFootprint, basicEquipmentArea = equipmentFootprint(defaultEquipmentConfigurations.basic)?.equipmentArea ?? 0, equipmentClaims = defaultEquipmentQuantitative.claims, economicsData = economicsView(seededOurSolutionData), routeMetrics = [], breakeven = null, capacityTrend = defaultCapacityTrend, retirementWave = defaultRetirementWave, retirementMarketWaves = defaultRetirementMarketWaves, pressureData = defaultPressureData, waveAssumptions = defaultWaveAssumptions, priceSources = "作業本價格", pricingRules = initialJapanRules, showPublicPricingBenchmark = true }: {
     market?: PublicSolutionMarket;
-    basicOperatingFootprint?: string; equipmentClaims?: EquipmentClaims;
+    basicOperatingFootprint?: string; basicEquipmentArea?: number; equipmentClaims?: EquipmentClaims;
     economicsData?: OurSolutionView;
     routeMetrics?: ImpactRouteMetric[];
     breakeven?: BreakevenView;
@@ -1030,7 +1031,7 @@ export function OurSolutionZh({ market, basicOperatingFootprint, equipmentClaims
     ];
     const pvFacility = economicsSolutions(economicsData).circulator.facilityFootprint;
     const conventionalSlides: DeckSlide[] = [
-        { label: "空間與技術", navigationLabel: "安裝面積", visual: <FootprintMethodVisual basicOperatingFootprint={basicOperatingFootprint} data={economicsData}/>, noteTitle: "小的設備占地面積改變了回收地點的使用方式", note: <><p>PV Circulator是模組化且可部署的，允許在處理量變化時在現場或附近安裝處理能力。這個想法很簡單：移動機器，而不是面板。</p><div className="os-deployment-time"><p><strong>{compactNumber(equipmentClaims.relocationHours)}</strong><span>小時</span></p><small>模組化PV Circulator可以在{compactNumber(equipmentClaims.relocationHours)}小時內安裝或拆卸，並且可以重新安置。</small></div></> },
+        { label: "空間與技術", navigationLabel: "安裝面積", visual: <FootprintMethodVisual basicOperatingFootprint={basicOperatingFootprint} basicEquipmentArea={basicEquipmentArea} data={economicsData}/>, noteTitle: "小的設備占地面積改變了回收地點的使用方式", note: <><p>PV Circulator是模組化且可部署的，允許在處理量變化時在現場或附近安裝處理能力。這個想法很簡單：移動機器，而不是面板。</p><div className="os-deployment-time"><p><strong>{compactNumber(equipmentClaims.relocationHours)}</strong><span>小時</span></p><small>模組化PV Circulator可以在{compactNumber(equipmentClaims.relocationHours)}小時內安裝或拆卸，並且可以重新安置。</small></div></> },
         { label: "營運成本（OPEX）", navigationLabel: "營運成本", visual: <OperatingCostMethodVisual economicsData={economicsData}/>, noteTitle: "PV Circulator改變營運成本結構", note: <><p>以自動化為優先：整合輸送、量測與層間分離，減少重複作業，並維持穩定產出。由於所需人力、電力與占地面積都較少，在財務模型中每片面板的處理成本因此下降。設備折舊與異地運輸成本因基礎不同，不列入比較。</p><p className="os-operating-cost-note">主要營運成本為人事費與場地租金。PV Circulator 模型以每班共 {compactNumber(webNum(economicsData, "methods.circulator.total_staff_per_shift"))} 名操作與場內後勤人員估算。</p><FacilityRentArea footprint={pvFacility} locale="zh-TW" /></> },
         { label: "二次處理及材料", navigationLabel: "二次處理", visual: <MaterialMethodVisual data={economicsData}/>, noteTitle: "真正的區別在於仍然需要二次處理加工的材料。", note: <p>PV Circulator的技術很簡單，從第一原理開始，利用太陽能板的層狀結構，以製造相反的過程，在室溫下，逐層將材料分離。這樣可以將玻璃、矽（電池）粉末和聚合物分開回收，避免材料混雜的二次污染，從而減少需要二次處理加工的材料量。</p> },
     ];

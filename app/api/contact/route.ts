@@ -1,4 +1,4 @@
-import { database } from "@/server/db/client";
+import { ensureContactInquiries } from "@/server/contact/inquiries";
 import { limit } from "@/server/delivery/limits";
 import { jsonBody, reply, sameOrigin } from "@/server/delivery/http";
 
@@ -29,17 +29,7 @@ export async function POST(request: Request) {
   const id = crypto.randomUUID();
   const reference = `CI-${id.slice(-8).toUpperCase()}`;
   try {
-    const sql = database();
-    await sql`CREATE TABLE IF NOT EXISTS pv_contact_inquiries (
-      id uuid PRIMARY KEY,
-      reference text UNIQUE NOT NULL,
-      name text NOT NULL,
-      email text NOT NULL,
-      company text NOT NULL DEFAULT '',
-      topic text NOT NULL,
-      message text NOT NULL,
-      created_at timestamptz NOT NULL DEFAULT now()
-    )`;
+    const sql = await ensureContactInquiries();
     await sql`INSERT INTO pv_contact_inquiries (id, reference, name, email, company, topic, message)
       VALUES (${id}, ${reference}, ${name}, ${email}, ${company}, ${topic}, ${message})`;
     return reply({ ok: true, reference });
