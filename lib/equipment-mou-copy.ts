@@ -92,7 +92,7 @@ export function inquiryText(input: EquipmentMouInput, mou: EquipmentMou, contact
     ? t("{value} years").replace("{value}", number.format(mou.paybackYears))
     : mou.annualEbitda !== null && mou.annualEbitda <= 0 ? t("Not reached under these assumptions") : unavailable;
   if (!throughSalesAgent) rows.push([t("Estimated simple payback"), payback]);
-  const manufacturer = w("TSGC Technologies Inc.", "鴻躉股份有限公司", "鴻躉股份有限公司（TSGC Technologies Inc.）");
+  const manufacturer = w("PV Circonomy", "PV Circonomy", "PV Circonomy");
   const agentLabel = w("Sales agent", "銷售代理商", "販売代理店");
   const seller = [
     w("Party A · Seller", "甲方｜賣方", "甲｜売主側"),

@@ -42,14 +42,18 @@ export function useCapacityEstimate(rating: LineRating, defaults: CapacityDefaul
   const { dailyHours, scheduledHours, calendarMaintenanceHours, scheduledMaintenanceHours, valid: validSchedule } = equipmentSchedule(values);
   const valid = validSchedule && capacityDefaultFields.every(field => equipmentFieldValue(field, values[field[0]]));
   const panelsPerHour = rating.panelsPerMinute * 60;
-  const theoretical = calendarHours * panelsPerHour;
-  const afterMaintenance = (calendarHours - calendarMaintenanceHours) * panelsPerHour;
-  const availableCapacity = afterMaintenance * uptime / 100;
+  const theoreticalHours = calendarHours;
+  const afterMaintenanceHours = calendarHours - calendarMaintenanceHours;
+  const availableHours = afterMaintenanceHours * uptime / 100;
   const effectiveHours = scheduledHours * (uptime / 100) * (speed / 100);
+  const netOperatingHours = (scheduledHours - scheduledMaintenanceHours) * (uptime / 100) * (speed / 100);
+  const theoretical = theoreticalHours * panelsPerHour;
+  const afterMaintenance = afterMaintenanceHours * panelsPerHour;
+  const availableCapacity = availableHours * panelsPerHour;
   const standardAnnual = effectiveHours * panelsPerHour;
-  const netAnnual = (scheduledHours - scheduledMaintenanceHours) * (uptime / 100) * (speed / 100) * panelsPerHour;
+  const netAnnual = netOperatingHours * panelsPerHour;
   const monthlyAverage = Math.round(netAnnual / monthsPerYear);
-  return { current, setField: (key: Field, value: string) => setCurrent(current => ({ ...current, [key]: value })), valid, dailyHours, effectiveHours, standardAnnual, monthlyAverage, scheduledHours, theoretical, afterMaintenance, availableCapacity, netAnnual };
+  return { current, setField: (key: Field, value: string) => setCurrent(current => ({ ...current, [key]: value })), valid, dailyHours, effectiveHours, standardAnnual, monthlyAverage, scheduledHours, theoretical, afterMaintenance, availableCapacity, netAnnual, panelsPerHour, theoreticalHours, afterMaintenanceHours, availableHours, netOperatingHours };
 }
 
 export function CapacityEstimate({ estimate, rating, shareThroughput, plusThroughput, businessCaseHref, locale, t, reference, feeInput, setFeeInput, annualFeeRevenue }: {
@@ -74,16 +78,18 @@ export function CapacityEstimate({ estimate, rating, shareThroughput, plusThroug
     return () => window.removeEventListener("hashchange", scrollFromLink);
   }, []);
 
-  const { current, setField, valid, scheduledHours, theoretical, afterMaintenance, availableCapacity, netAnnual, monthlyAverage } = estimate;
+  const { current, setField, valid, scheduledHours, theoretical, afterMaintenance, availableCapacity, netAnnual, monthlyAverage, panelsPerHour, theoreticalHours, afterMaintenanceHours, availableHours, effectiveHours, netOperatingHours } = estimate;
   const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 });
+  const hours = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
   const annualCurrency = reference && new Intl.NumberFormat(locale, { style: "currency", currency: reference.currency, maximumFractionDigits: 0 });
+  const annual = (value: number, operatingHours: number) => `${number.format(value)} ${t("panels/year")} (${number.format(panelsPerHour)} ${t("panels/hour")} × ${hours.format(operatingHours)} ${t("operating hours")})`;
   const results = [
-    ["Calendar maximum", theoretical, "panels/year"],
-    ["Calendar capacity after maintenance", afterMaintenance, "panels/year"],
-    ["Calendar capacity after downtime", availableCapacity, "panels/year"],
-    ["Standard annual capacity before scheduled maintenance", estimate.standardAnnual, "panels/year"],
-    ["Estimated output on your schedule", netAnnual, "panels/year"],
-    ["Average output over 12 months", monthlyAverage, "panels/month"],
+    ["Calendar maximum", annual(theoretical, theoreticalHours)],
+    ["Calendar capacity after maintenance", annual(afterMaintenance, afterMaintenanceHours)],
+    ["Calendar capacity after downtime", annual(availableCapacity, availableHours)],
+    ["Standard annual capacity before scheduled maintenance", annual(estimate.standardAnnual, effectiveHours)],
+    ["Estimated output on your schedule", annual(netAnnual, netOperatingHours)],
+    ["Average output over 12 months", `${number.format(monthlyAverage)} ${t("panels/month")}`],
   ] as const;
 
   return <section id={capacityEstimateId} className="pvc2-capacity" aria-labelledby="capacity-estimate-title">
@@ -108,7 +114,7 @@ export function CapacityEstimate({ estimate, rating, shareThroughput, plusThroug
       <div aria-live="polite">
         {!valid ? <p>{t("Check the input ranges, the 24-hour daily limit, and that maintenance fits the available hours.")}</p> : <>
           <dl className="pvc2-capacity-results">
-            {results.map(([label, value, unit]) => <div key={label}><dt>{t(label)}</dt><dd>{number.format(value)} {t(unit)}</dd></div>)}
+            {results.map(([label, value]) => <div key={label}><dt>{t(label)}</dt><dd>{value}</dd></div>)}
             {annualFeeRevenue !== null && <div><dt>{t("Annual recycling fee revenue")}</dt><dd>{annualCurrency?.format(annualFeeRevenue)}</dd></div>}
             <div><dt>{t("Direct operation")}</dt><dd>{rating.direct} {t("person/shift")} · {number.format(scheduledHours * rating.direct)} {t("person-hours/year")}</dd></div>
             <div><dt>{t("Indirect support")}</dt><dd>{rating.support} {t("people/shift")} · {number.format(scheduledHours * rating.support)} {t("person-hours/year")}</dd></div>

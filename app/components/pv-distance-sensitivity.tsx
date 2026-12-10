@@ -6,8 +6,9 @@ import { estimateAnnualFreight, transportUnits } from "../../lib/our-solution/tr
 import type { PVCirculatorReference, PVCirculatorTransportPricing } from "./pv-circulator-route-data";
 import { EconomicLineChart } from "./economic-line-chart";
 
-export function DistanceSensitivity({ annualPanels, reference, pricing, market, locale, t }: {
+export function DistanceSensitivity({ annualPanels, operatingBasis, reference, pricing, market, locale, t }: {
   annualPanels: number | null;
+  operatingBasis?: string;
   reference?: PVCirculatorReference;
   pricing?: PVCirculatorTransportPricing;
   market: PublicSolutionMarket;
@@ -31,7 +32,7 @@ export function DistanceSensitivity({ annualPanels, reference, pricing, market, 
   return <section className="pvc2-distance-cost" aria-labelledby="pvc2-distance-title">
     <h3 id="pvc2-distance-title">{t("Owner cost = freight + recycling fee")}</h3>
     {annual && annualPanels !== null && reference && <p className="pv-note">
-      {whole.format(annualPanels)} {t("panels/year")} · {number.format(reference.panelWeightKg)} kg / {t("panel")}
+      {whole.format(annualPanels)} {t("panels/year")}{operatingBasis ? ` (${operatingBasis})` : ""} · {number.format(reference.panelWeightKg)} kg / {t("panel")}
     </p>}
     <EconomicLineChart
       title={t(annual ? "One-way distance avoided vs. annual freight savings" : "One-way distance vs. freight per trip")}

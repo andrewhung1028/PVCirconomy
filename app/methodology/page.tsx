@@ -67,7 +67,7 @@ export default function MethodologyPage() {
             <div className="methodologyFormula">Material revenue = Σ (Input material mass × Recovery rate × Benchmark price × Realization factor), adjusted for price units</div>
             <div className="methodologyFormula">Total revenue = Processing revenue + Material revenue</div>
             <p>Material revenue is estimated by material type using the assumed panel composition, solution-specific recovery performance, saleability, benchmark prices and realization factors. Unsaleable materials and materials without sufficient recovery assumptions do not contribute modeled sales revenue.</p>
-            <p>Where a benchmark is expressed per pound, recovered metric tonnes are converted to pounds before valuation. Currency conversion is applied where relevant.</p>
+            <p>Where a benchmark is expressed per pound, recovered metric tonnes are converted to pounds before applying the benchmark price. Currency conversion is applied where relevant.</p>
             <p className="methodologyNote">Material values are modeled realizations, not committed purchase prices or guaranteed sale proceeds.</p>
           </div>
         </section>

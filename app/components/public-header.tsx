@@ -16,14 +16,14 @@ const equipmentCopy = {
   "en-US": {
     solution: ["Our Solution", "See how owners pay less, recyclers earn more, and recovered materials stay in circulation.", "Follow the story from the coming decommissioning wave to PV Circulator, material upcycling and EasyCycle—and discover your role in the circular solar economy."],
     businesscase: ["Business Case", "Model the economics of a PV recycling line for your region: processing fee, material revenue, operating cost and annual EBITDA for PV Circulator, shredding and thermal-processing routes.", "Results are estimates based on published operating assumptions; you can request a follow-up after running your case."],
-    circulator: ["PV Circulator", "Automated, layer-by-layer PV recycling for cleaner material streams, lower downstream processing and more value from each panel.", "Explore performance, output quality, feedstock, configurations and facility-planning specifications. Technology developed by TSGC."],
+    circulator: ["PV Circulator", "Automated, layer-by-layer PV recycling for cleaner material streams, lower downstream processing and more value from each panel.", "Explore performance, output quality, feedstock, configurations and facility-planning specifications."],
     upcycling: ["Upcycling", "Explore the next use of materials recovered from end-of-life solar panels.", "Material specifications, available applications and supporting evidence will be added after confirmation."],
     easycycle: ["EasyCycle", "EasyCycle brings your recycling records and environmental data together to support project closeout, reporting and sustainability communications."],
   },
   "ja-JP": {
     solution: ["ソリューション", "パネル所有者の負担を抑え、リサイクル事業者の収益を高めながら、回収材料を循環させる仕組みをご紹介します。", "今後増加する使用済みパネルへの対応から、PV Circulator、材料のアップサイクル、EasyCycle まで。太陽光パネルの資源循環にどう関われるかをご覧ください。"],
     businesscase: ["事業収支の試算", "地域の条件に合わせて太陽光パネルのリサイクル事業を試算できます。PV Circulator、破砕法、熱処理法の処理料金、材料売却収入、運営費、年間 EBITDA を比較できます。", "結果は公開されている運転条件に基づく試算です。試算後に個別相談をお申し込みいただけます。"],
-    circulator: ["PV Circulator", "太陽光パネルを層ごとに自動で分離します。回収材料への異物混入を抑え、後工程の負担を減らし、パネル1枚当たりの回収価値を高めます。", "処理性能、回収物の品質、処理対象、設備構成、設置計画に必要な仕様をご確認ください。本技術は TSGC が開発しました。"],
+    circulator: ["PV Circulator", "太陽光パネルを層ごとに自動で分離します。回収材料への異物混入を抑え、後工程の負担を減らし、パネル1枚当たりの回収価値を高めます。", "処理性能、回収物の品質、処理対象、設備構成、設置計画に必要な仕様をご確認ください。"],
     upcycling: ["アップサイクル", "使用済み太陽光パネルから回収した材料の新たな用途をご紹介します。", "材料の仕様、利用可能な用途、裏付け資料は確認後に掲載します。"],
     easycycle: ["EasyCycle", "EasyCycle は、リサイクル記録と環境データを一元管理し、プロジェクトの完了手続き、各種報告、サステナビリティに関する情報開示を支援します。"],
   },
@@ -336,6 +336,7 @@ export function PublicHeader({
           ) : (
             <nav className="pv-company-topics" aria-label={label("Company information", "会社情報", "公司資訊")}>
               <Link href="/about-us/" onClick={closeAll}>About us</Link>
+              <Link href="/contact/" onClick={closeAll}>{label("Contact", "お問い合わせ", "聯絡我們")}</Link>
             </nav>
           )}
         </div>

@@ -4,6 +4,41 @@ import {canAccess} from './server/auth/roles';
 import { localizedPublicPath, publicSolutionMarkets } from './lib/our-solution/market';
 import { parsePublicPreference, publicMarketFromCountry, publicPreferenceCookie } from './lib/our-solution/public-preference';
 
+function bare(pathname: string) {
+  return pathname.length > 1 && pathname.endsWith("/") ? pathname.slice(0, -1) : pathname;
+}
+
+function legacyDestination(pathname: string) {
+  const path = bare(pathname);
+  if (path === "/about" || path === "/team" || path === "/mission" || path === "/en/home/About") return "/about-us/";
+  if (path === "/impressum") return "/contact/";
+  if (path === "/Best" || path === "/best" || path === "/en/home" || path === "/en/home/News" || path.startsWith("/en/home/News/")) return "/";
+  if (path === "/en/home/Solutions") return "/solutions/";
+  if (path === "/services") return "/?market=US#pricing";
+  if (path === "/PVCirconomy") return "/";
+  if (path.startsWith("/PVCirconomy/")) {
+    const rest = path.slice("/PVCirconomy".length);
+    return rest.endsWith("/") ? rest : `${rest}/`;
+  }
+  if (path.startsWith("/en/home/")) return "/";
+  return null;
+}
+
+function legacyRedirect(request: NextRequest) {
+  const target = legacyDestination(request.nextUrl.pathname);
+  if (!target) return null;
+  const url = request.nextUrl.clone();
+  if (target.startsWith("/?")) {
+    const parsed = new URL(target, request.url);
+    url.pathname = parsed.pathname;
+    url.search = parsed.search;
+    url.hash = parsed.hash;
+  } else {
+    url.pathname = target;
+  }
+  return NextResponse.redirect(url, 308);
+}
+
 function publicDefaults(request: NextRequest) {
   if (request.method !== 'GET' && request.method !== 'HEAD') return NextResponse.next();
   const url = request.nextUrl.clone();
@@ -43,6 +78,8 @@ export async function proxy(request:NextRequest) {
       return new NextResponse('Not found', {status: 404});
     }
   }
+  const redirected = legacyRedirect(request);
+  if (redirected) return redirected;
   if (request.nextUrl.pathname !== '/admin' && !request.nextUrl.pathname.startsWith('/admin/')) return publicDefaults(request);
   if((process.env.AUTH_SECRET||'').length<32)return new NextResponse('Authentication unavailable',{status:503});
   const token=request.cookies.get('pv_staff_session')?.value;
@@ -60,4 +97,23 @@ export const config={matcher:[
   '/',
   '/:page(solutions|pv-circulator|business-case|support|easycycle|material-upcycling)',
   '/:locale(ja|zh)/:page(solutions|pv-circulator|business-case|support|easycycle|material-upcycling)',
+  '/about',
+  '/about/',
+  '/team',
+  '/team/',
+  '/impressum',
+  '/impressum/',
+  '/Best',
+  '/Best/',
+  '/best',
+  '/best/',
+  '/mission',
+  '/mission/',
+  '/services',
+  '/services/',
+  '/PVCirconomy',
+  '/PVCirconomy/:path*',
+  '/en/home',
+  '/en/home/',
+  '/en/home/:path*',
 ]};

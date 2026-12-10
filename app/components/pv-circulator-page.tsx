@@ -48,9 +48,9 @@ const sections = [
 ] as const;
 
 const performance = [
-  ["{throughput}\nPANEL/MIN", "Rated throughput", "{panelsPerYear} panels/year before scheduled maintenance: {shifts} shift(s)/day, {shiftHours} h/shift, {workDays} days/week × 52 weeks, {speed}% speed and {uptime}% uptime."],
+  ["{throughput}\nPANEL/MIN", "Rated throughput", "About {panelsPerYear} panels/year at 8 h/day, 240 days/year ({panelsPerHour} panels/hour × {operatingHours} operating hours)."],
   ["{operators}\nOPERATOR", "Automated operation", "AI-assisted automation and centralized controls keep manual work to a minimum."],
-  ["≥{recovery}% RECOVERY", "By weight", "Basic / Premium by input weight. Glass, aluminum frames and junction boxes are fully recovered; other streams have losses."],
+  ["{recovery}% RECOVERY", "By weight", "Basic / Premium by input weight. Glass, aluminum frames and junction boxes are fully recovered; other streams have losses."],
   ["DRY PROCESS", "No secondary treatment", "No chemicals, heat or process water means no wastewater treatment and fewer consumables."],
   ["MODULAR\nDESIGN", "Flexible deployment", "A compact line designed to install quickly and relocate as feedstock volumes shift."],
 ] as const;
@@ -275,7 +275,6 @@ function Specifications({ locale, market, economicRate, panelWeightKg, businessC
   }
   const configuration = equipmentConfigurations[variant];
   const footprint = equipmentFootprint(configuration);
-  const annual = estimate.effectiveHours * equipmentLineRating(equipmentConfigurations, variant).panelsPerMinute * 60;
   const unitNumber = (value: number, digits = 2) => value.toLocaleString(locale, { maximumFractionDigits: digits });
   const formatSpecification = (value: string) => {
     const usdPerPanel = value.match(/^(\d+(?:\.\d+)?) USD\/panel$/);
@@ -336,10 +335,8 @@ function Specifications({ locale, market, economicRate, panelWeightKg, businessC
             if (label === "Material recovery rate" && variant !== "plus") {
               value = variant === "economic"
                 ? economicRate == null ? "—" : unitNumber(economicRate * 100) + "% · " + t("Theoretical Economic recovery")
-                : "≥" + unitNumber(standardRecovery * 100) + " wt.%";
+                : unitNumber(standardRecovery * 100) + " wt.%";
             }
-            if (label === "Annual capacity") value = estimate.valid ? unitNumber(annual, 0) + " " + t("panels/year") : "—";
-            if (label === "Annual capacity (weight)") value = estimate.valid && panelWeightKg ? unitNumber(annual * panelWeightKg / 1000) + " t/yr" : "—";
             if (label === "Recommended footprint") value = operatingFootprintLabel(spec, locale);
             return [label, value] as const;
           });
@@ -348,7 +345,9 @@ function Specifications({ locale, market, economicRate, panelWeightKg, businessC
             <summary><span>{t(group.title)}</span><span aria-hidden="true">+</span></summary>
             <dl>{rows.map(([label, value]) => <div key={label}><dt>{t(label)}</dt><dd>{value}</dd></div>)}</dl>
             {group.title === "Performance" && <>
-              <p className="pv-note">{formatCopy(t("Standard annual capacity before scheduled maintenance: {shifts} shift(s)/day × {hours} h/shift × {days} days/year × {speed}% speed × {uptime}% uptime."), estimate.current)}</p>
+              <p className="pv-note">{t(variant === "plus"
+                ? "PLUS nameplate capacity is 5 panels/min × 8 h/day × 240 days/year. The capacity estimate uses a separate operating schedule."
+                : "Nameplate capacity for this line is 60 panels/hour × 8 h/day × 240 days/year. The capacity estimate uses a separate operating schedule.")}</p>
               {variant === "economic" && <p className="pv-note">{t("Economic theoretical recovery uses the shared panel composition: 0% of backsheet, 50% of EVA and 100% of all other materials.")}</p>}
             </>}
             {group.title === "Dimensions & Weight" && footprint && <p className="pv-note">{formatCopy(t("Equipment footprint: {area} m². Operating space includes 1.5 m on each side. Confirm the combined layout when adding PLUS."), { area: unitNumber(footprint.equipmentArea) })}</p>}
@@ -371,7 +370,7 @@ function Specifications({ locale, market, economicRate, panelWeightKg, businessC
       locale={locale} market={market} defaults={marketDefaults} sitePowerOptions={sitePowerOptions}
     />}
     </div>
-    <footer className="pv-footer"><span>© {new Date().getFullYear()} PV Circonomy</span><span>{t("PV Circulator technology · developed by TSGC")}</span><a className="pv-text-button" href="#pvcirculator">{t("Back to top")}</a></footer>
+    <footer className="pv-footer"><span>© {new Date().getFullYear()} PV Circonomy</span><span>{t("PV Circulator")}</span><a className="pv-text-button" href="#pvcirculator">{t("Back to top")}</a></footer>
   </section>;
 }
 
@@ -428,7 +427,9 @@ export function PVCirculatorPage({ routes = [], reference, recovery, silverGrade
   const claimValues = {
     throughput: number(rating.panelsPerMinute),
     operators: number(rating.direct),
-    panelsPerYear: estimate.valid ? number(Math.round(estimate.standardAnnual)) : "—",
+    panelsPerHour: number(rating.panelsPerMinute * 60),
+    operatingHours: number(8 * 240),
+    panelsPerYear: number(rating.panelsPerMinute * 60 * 8 * 240),
     ...estimate.current,
     shiftHours: estimate.current.hours,
     workDays: number(Number(estimate.current.days) / 52),
@@ -578,7 +579,7 @@ export function PVCirculatorPage({ routes = [], reference, recovery, silverGrade
           <div>
             <h2 id="deployability-title">{t("Shorter hauls.")}<br />{t("More competitive recycling.")}</h2>
             <p>{t("Fixed-site shredding and thermal processing require hauling panels to the plant. PV Circulator can process panels on-site or near the source. Shorter hauls lower what owners pay for freight and make recycling more competitive.")}</p>
-            <DistanceSensitivity annualPanels={estimate.valid ? estimate.netAnnual : null} reference={reference}
+            <DistanceSensitivity annualPanels={estimate.valid ? estimate.netAnnual : null} operatingBasis={estimate.valid ? `${number(estimate.panelsPerHour)} ${t("panels/hour")} × ${number(estimate.netOperatingHours)} ${t("operating hours")}` : undefined} reference={reference}
               pricing={transportPricing} market={market} locale={locale} t={t} />
           </div>
         </div>
@@ -630,7 +631,7 @@ export function PVCirculatorPage({ routes = [], reference, recovery, silverGrade
             {showRevenueComparison && feePerPanel === 0 && Boolean(materialRevenuePerPanel)
               && <p>{t("At a zero recycling fee, material sales are the only modeled revenue source.")}</p>}
           </header>
-          <RecoveryEstimate recovery={recovery} reference={reference} annualPanels={estimate.valid ? estimate.netAnnual : null} locale={locale} t={t} />
+          <RecoveryEstimate recovery={recovery} reference={reference} annualPanels={estimate.valid ? estimate.netAnnual : null} operatingBasis={estimate.valid ? `${number(estimate.panelsPerHour)} ${t("panels/hour")} × ${number(estimate.netOperatingHours)} ${t("operating hours")}` : undefined} locale={locale} t={t} />
         </div>
         <div className="pvc2-quality-materials">
           <h3>{t("Recovered material quality")}</h3>

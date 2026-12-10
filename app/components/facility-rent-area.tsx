@@ -9,20 +9,21 @@ export function FacilityRentArea({
 }) {
   const chinese = locale === "zh-TW";
   const japanese = locale === "ja-JP";
-  const { equipmentM2, storageM2 } = footprint;
+  const { storageM2 } = footprint;
   const format = new Intl.NumberFormat(locale, { maximumFractionDigits: japanese ? 0 : 1 });
+  const specification = locale === "ja-JP" ? "/ja/pv-circulator/#specification" : locale === "zh-TW" ? "/zh/pv-circulator/#specification" : "/pv-circulator/#specification";
   return (
     <div className="os-facility-rent-area">
       <p>
-        <strong>{format.format(equipmentM2 + storageM2)}</strong>
-        <span>m² · {chinese ? "計租面積" : japanese ? "賃料算定面積" : "Area included in rent"}</span>
+        <strong>{format.format(storageM2)}</strong>
+        <span>m² · {chinese ? "模型中的面板存放區" : japanese ? "モデル上のパネル保管面積" : "Panel storage in the rent model"}</span>
       </p>
       <small>
         {chinese
-          ? `設備區 ${format.format(equipmentM2)} m² ＋ 面板存放區 ${format.format(storageM2)} m²`
+          ? <>設備尺寸見 <a href={specification}>PV Circulator 規格</a>。此模型的面板存放區為 {format.format(storageM2)} m²。</>
           : japanese
-          ? `設備の設置面積 ${format.format(equipmentM2)} m² ＋ 太陽光パネルの保管面積 ${format.format(storageM2)} m²`
-          : `Equipment space ${format.format(equipmentM2)} m² + solar panel storage ${format.format(storageM2)} m²`}
+          ? <>設備寸法は <a href={specification}>PV Circulator の仕様</a> を参照してください。このモデルのパネル保管面積は {format.format(storageM2)} m² です。</>
+          : <>Equipment dimensions are on the <a href={specification}>PV Circulator specification</a>. Panel storage in this model is {format.format(storageM2)} m².</>}
       </small>
     </div>
   );
