@@ -45,13 +45,13 @@ export default function AboutUsPage() {
           <h2>Research</h2>
           <p>PV Circonomy's research collaboration is with National University of Tainan (國立臺南大學). PV Circulator takes crystalline-silicon panels apart layer by layer, without chemicals, heat or process water, and preserves the physical properties of each material as much as possible. Because solar panels last for decades, the materials inside them at retirement differ little from the day they were made.</p>
 
-          <footer>
-            <h2>Investment and partnership</h2>
+          <section className={styles.inquiry} aria-labelledby="investment-title">
+            <h2 id="investment-title">Investment and partnership</h2>
             <p>For an investment or partnership inquiry, contact PV Circonomy directly.</p>
             <Link className="pv-button" href="/contact/?topic=investment">Investment inquiry</Link>
             {" "}
             <Link className="pv-button" href="/contact/?topic=partnership">Partnership inquiry</Link>
-          </footer>
+          </section>
         </article>
       </main>
     </div>

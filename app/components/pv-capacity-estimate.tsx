@@ -96,8 +96,12 @@ export function CapacityEstimate({ estimate, rating, shareThroughput, plusThroug
     <div className="pvc2-capacity-content">
       <h3 id="capacity-estimate-title" tabIndex={-1}>{t("Capacity and staffing estimate")}</h3>
       <p>{t(shareThroughput
-        ? "Economic, Basic and Premium share the same rated throughput. With PLUS integrated, line throughput is {throughput} panels/min."
-        : "This estimate uses the Basic line’s rated throughput of {throughput} panels/min.").replace("{throughput}", (shareThroughput ? plusThroughput : rating.panelsPerMinute).toLocaleString(locale, { maximumFractionDigits: 2 }))}</p>
+        ? "Economic, Basic and Premium share the same rated throughput. PLUS is rated at {throughput}."
+        : "This estimate uses the Basic line’s rated throughput of {throughput}.").replace("{throughput}", (() => {
+          const rate = shareThroughput ? plusThroughput : rating.panelsPerMinute;
+          const count = rate.toLocaleString(locale, { maximumFractionDigits: 2 });
+          return `${count} ${t(rate === 1 ? "panel/min" : "panels/min")}`;
+        })())}</p>
       <div className="pvc2-capacity-fields">
         {fields.map(field => <label key={field.key}>{t(field.label)}
           <input type="number" min={field.min} max={field.max} step={field.step} value={current[field.key]}

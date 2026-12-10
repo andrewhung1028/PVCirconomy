@@ -9,7 +9,7 @@ import type { EquipmentBaseVariant, EquipmentMouReview, EquipmentPurchaseOption,
 import { standardRecovery } from "../../lib/circulator-recovery";
 import { useTransferredVolume } from "./use-transferred-volume";
 import { inquiryTranslate } from "./marketing";
-import { defaultEquipmentConfigurations, equipmentElectricalRows, equipmentFootprint, operatingFootprintLabel, equipmentLineRating, integratedEquipmentThroughput, equipmentSpecificationGroups, type EquipmentConfigurations } from "../../lib/equipment-configurations";
+import { defaultEquipmentConfigurations, equipmentElectricalRows, equipmentFootprint, operatingFootprintLabel, equipmentLineRating, equipmentSpecificationGroups, type EquipmentConfigurations } from "../../lib/equipment-configurations";
 import { defaultEquipmentQuantitative, type EquipmentClaims, type EquipmentMarketDefaults, type SitePowerOptions } from "../../lib/equipment-quantitative";
 import { PublicHeader } from "./public-header";
 import "./review-home.css";
@@ -330,7 +330,7 @@ function Specifications({ locale, market, economicRate, panelWeightKg, businessC
       <div className="pvc2-specs">
         {equipmentSpecificationGroups.map((group, index) => {
           const spec = equipmentConfigurations[variant];
-          const values = group.items.map(([label]) => {
+          const values = group.items.flatMap(([label]) => {
             let value = formatSpecification(spec.values[label]);
             if (label === "Material recovery rate" && variant !== "plus") {
               value = variant === "economic"
@@ -338,7 +338,15 @@ function Specifications({ locale, market, economicRate, panelWeightKg, businessC
                 : unitNumber(standardRecovery * 100) + " wt.%";
             }
             if (label === "Recommended footprint") value = operatingFootprintLabel(spec, locale);
-            return [label, value] as const;
+            if (label === "Annual capacity (weight)") {
+              if (!(panelWeightKg != null && panelWeightKg > 0)) return [];
+              const panels = equipmentLineRating(equipmentConfigurations, variant).panelsPerMinute * 60 * 16 * 5 * 52 * 0.85 * 0.85;
+              value = formatCopy(t("{tonnes} t/year at {weight} kg/panel"), {
+                tonnes: unitNumber(panels * panelWeightKg / 1000, 0),
+                weight: unitNumber(panelWeightKg, 2),
+              });
+            }
+            return [[label, value] as const];
           });
           const rows = group.title === "Utilities & Installation" ? [...equipmentElectricalRows(spec.electrical, locale), ...values] : values;
           return <details key={group.title} open={!inquiry && index < 2}>
@@ -549,7 +557,7 @@ export function PVCirculatorPage({ routes = [], reference, recovery, silverGrade
           <figure className="pvc2-machine"><img src="/images/pvc-machine.webp" alt={t("PV Circulator industrial solar panel recycling line")} /></figure>
           <div className="pvc2-card-row">{performance.map(([value, title, text]) => <article key={value}><strong>{formatCopy(t(value), claimValues)}</strong><h3>{t(title)}</h3><p>{formatCopy(t(text), claimValues)}</p></article>)}</div>
         </div>
-        <CapacityEstimate estimate={estimate} rating={rating} shareThroughput={shareThroughput} plusThroughput={integratedEquipmentThroughput(equipmentConfigurations)} businessCaseHref={marketCalculatorHref(locale, market)} locale={locale} t={t}
+        <CapacityEstimate estimate={estimate} rating={rating} shareThroughput={shareThroughput} plusThroughput={equipmentLineRating(equipmentConfigurations, "plus").panelsPerMinute} businessCaseHref={marketCalculatorHref(locale, market)} locale={locale} t={t}
           reference={reference} feeInput={feeInput} setFeeInput={value => setFeeOverride({ market, value })} annualFeeRevenue={annualFeeRevenue} />
       </section>
 

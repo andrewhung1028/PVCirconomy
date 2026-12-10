@@ -119,7 +119,7 @@ export function equipmentElectricalRows(electrical: EquipmentElectrical, locale:
     ["Reference line voltage (three-phase)", lineVoltage === null ? "—" : `${number.format(lineVoltage)} V AC`],
     ["Power factor", powerFactor === null ? "—" : number.format(powerFactor)],
     ["Operating power test throughput", operatingCadence === null ? "—"
-      : `${number.format(operatingCadence)} ${locale === "zh-TW" ? "片／分鐘" : locale === "ja-JP" ? "枚／分" : "panels/min"}`],
+      : `${number.format(operatingCadence)} ${locale === "zh-TW" ? "片／分鐘" : locale === "ja-JP" ? "枚／分" : operatingCadence === 1 ? "panel/min" : "panels/min"}`],
   ] as const;
 }
 

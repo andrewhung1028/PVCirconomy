@@ -76,6 +76,17 @@
   color: var(--pv-ink);
 }
 
+.inquiry {
+  margin-top: 2.2em;
+  background: transparent;
+  color: var(--pv-ink);
+}
+
+.inquiry h2,
+.inquiry p {
+  color: var(--pv-ink);
+}
+
 .article :global(.pv-button) {
   margin-top: 2.4em;
 }

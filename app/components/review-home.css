@@ -1631,15 +1631,20 @@ html.pv-section-scroll{scroll-snap-type:y mandatory;scroll-behavior:smooth}
   gap: 0 var(--pv-space-24, 24px);
 }
 
-.pv-hero:has(.pv-hero-entry) { height: auto; min-height: 100svh; }
-.pv-hero-copy.pv-hero-entry {
+.pv-review .pv-hero:has(.pv-hero-entry) {
+  height: auto;
+  min-height: 100svh;
+  padding-top: 132px;
+  box-sizing: border-box;
+}
+.pv-review .pv-hero-copy.pv-hero-entry {
   position: relative;
   left: auto;
   right: auto;
   top: auto;
   bottom: auto;
   max-width: min(920px, calc(100% - 10vw));
-  margin: clamp(120px, 22vh, 220px) 0 88px 7.5%;
+  margin: 0 0 88px 7.5%;
 }
 .pv-kicker {
   margin: 0 0 12px;
@@ -1678,6 +1683,7 @@ html.pv-section-scroll{scroll-snap-type:y mandatory;scroll-behavior:smooth}
   font-family: inherit;
 }
 @media (max-width: 760px) {
-  .pv-hero-copy.pv-hero-entry { margin: 120px 24px 96px 35px; max-width: none; }
+  .pv-review .pv-hero:has(.pv-hero-entry) { padding-top: 112px; }
+  .pv-review .pv-hero-copy.pv-hero-entry { margin: 0 24px 96px 35px; max-width: none; }
   .pv-audiences { grid-template-columns: 1fr; }
 }
