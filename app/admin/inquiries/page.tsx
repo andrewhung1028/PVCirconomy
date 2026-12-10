@@ -7,6 +7,7 @@ import { AdminNavigation } from "../../components/admin-navigation";
 import { equipmentInquiryTranslate, equipmentOfftakeLabel } from "../../../lib/equipment-mou-copy";
 import { marketNames, type PublicSolutionMarket } from "../../../lib/our-solution/market";
 import { staffSession } from "../../../server/auth/microsoft";
+import { listContactInquiries, type ContactInquiry } from "../../../server/contact/inquiries";
 import { listInquirySubmissions, type InquirySubmission } from "../../../server/equipment-mou/submissions";
 import "../../components/pricing-admin.css";
 import "./inquiries.css";
@@ -48,6 +49,35 @@ function fieldValue(key: string, value: string) {
   return translatedFields.has(key) ? t(value) : value;
 }
 
+const contactTopics: Record<string, string> = {
+  general: "一般 General",
+  investment: "投資 Investment",
+  partnership: "合作 Partnership",
+  equipment: "設備 Equipment",
+  recycling: "回收 Recycling",
+};
+
+function inboxHref(values: { before?: string; contactBefore?: string; caseQuery?: string }) {
+  const params = new URLSearchParams();
+  if (values.caseQuery) params.set("case", values.caseQuery);
+  if (values.before) params.set("before", values.before);
+  if (values.contactBefore) params.set("contactBefore", values.contactBefore);
+  const query = params.toString();
+  return query ? `${path}?${query}` : path;
+}
+
+function ContactRecord({ record }: { record: ContactInquiry }) {
+  const date = new Date(record.created_at);
+  return <article id={`contact-${record.id}`} className="pa-order pa-inquiry">
+    <div className="pa-order-heading">
+      <h2>Contact message　{record.company || record.name}</h2>
+      <span>{record.reference} · <time dateTime={date.toISOString()}>{submittedTime.format(date)}</time></span>
+    </div>
+    <p>聯絡訊息 · {contactTopics[record.topic] ?? record.topic} · {record.name} · {record.email}</p>
+    <p>{record.message}</p>
+  </article>;
+}
+
 function InquiryRecord({ record }: { record: InquirySubmission }) {
   const verified = record.verified_contact;
   const entries = record.fields.filter(([key, value]) => value && !(verified && Object.hasOwn(verified, key)));
@@ -73,21 +103,26 @@ function InquiryRecord({ record }: { record: InquirySubmission }) {
   </article>;
 }
 
-export default async function Page({ searchParams }: { searchParams: Promise<{ before?: string | string[]; case?: string; conflict?: string }> }) {
+export default async function Page({ searchParams }: { searchParams: Promise<{ before?: string | string[]; contactBefore?: string | string[]; case?: string; conflict?: string }> }) {
   const staff = await staffSession();
   if (staff?.adminRole !== "admin") notFound();
-  const { before, case: query, conflict } = await searchParams;
+  const { before, contactBefore, case: query, conflict } = await searchParams;
   const search = typeof query === "string" ? query.trim() : "";
+  const equipmentCursor = typeof before === "string" ? before : undefined;
+  const contactCursor = typeof contactBefore === "string" ? contactBefore : undefined;
   const mouId = salesCaseId(search);
-  const page = search && !mouId ? { records: [], showLatest: false, older: undefined }
-    : await listInquirySubmissions(search ? undefined : before, mouId).catch(() => null);
+  const [page, contactPage] = await Promise.all([
+    search && !mouId ? { records: [], showLatest: false, older: undefined }
+      : listInquirySubmissions(search ? undefined : before, mouId).catch(() => null),
+    listContactInquiries(contactBefore).catch(() => null),
+  ]);
 
   return <div className={font.className}>
     <main className="pa">
       <AdminNavigation active="inquiries" />
       <div className="pa-heading">
         <h1>詢價管理</h1>
-        <p>查看客戶從設備詢價表單提交的資料。時間以台北時間顯示。</p>
+        <p>查看客戶從設備詢價表單提交的資料，以及網站聯絡表單的 Contact messages。時間以台北時間顯示。</p>
       </div>
       <SalesCases query={search} conflict={conflict === "1"} />
       {page === null ? <p role="alert">無法載入詢價紀錄，請重新整理。</p> : <>
@@ -96,10 +131,24 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ b
             {page.records.map(record => <InquiryRecord key={record.id} record={record} />)}
           </section>}
         {(page.showLatest || page.older) && <nav className="pa-actions" aria-label="詢價分頁">
-          {page.showLatest && <a className="pa-primary" href={path}>回到最新紀錄</a>}
-          {page.older && <a className="pa-primary" href={`${path}?before=${page.older}`}>查看較早的紀錄</a>}
+          {page.showLatest && <a className="pa-primary" href={inboxHref({ contactBefore: contactCursor, caseQuery: search })}>回到最新紀錄</a>}
+          {page.older && <a className="pa-primary" href={inboxHref({ before: page.older, contactBefore: contactCursor, caseQuery: search })}>查看較早的紀錄</a>}
         </nav>}
       </>}
+      <section aria-label="Contact messages">
+        <div className="pa-heading">
+          <h2>Contact messages　聯絡訊息</h2>
+          <p>來自 /contact/ 的聯絡訊息，與上方設備詢價分開列出。</p>
+        </div>
+        {contactPage === null ? <p role="alert">無法載入聯絡訊息，請重新整理。</p> : <>
+          {contactPage.records.length === 0 ? <p>{contactPage.showLatest ? "沒有更早的聯絡訊息。" : "目前沒有聯絡訊息。"}</p> :
+            contactPage.records.map(record => <ContactRecord key={record.id} record={record} />)}
+          {(contactPage.showLatest || contactPage.older) && <nav className="pa-actions" aria-label="聯絡訊息分頁">
+            {contactPage.showLatest && <a className="pa-primary" href={inboxHref({ before: equipmentCursor, caseQuery: search })}>回到最新聯絡訊息</a>}
+            {contactPage.older && <a className="pa-primary" href={inboxHref({ before: equipmentCursor, contactBefore: contactPage.older, caseQuery: search })}>查看較早的聯絡訊息</a>}
+          </nav>}
+        </>}
+      </section>
     </main>
   </div>;
 }

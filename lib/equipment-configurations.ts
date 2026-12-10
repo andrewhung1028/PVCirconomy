@@ -11,9 +11,9 @@ export const equipmentConfigurationLabels = { economic: "Economic", basic: "Basi
 export const equipmentSpecificationGroups = [
   { title: "Performance", items: [
     ["Rated throughput", { economic: "1 panel/min", basic: "1 panel/min", premium: "1 panel/min", plus: "5 panel/min" }],
-    ["Annual capacity", { economic: "115,200 panels/yr", basic: "115,200 panels/yr", premium: "115,200 panels/yr", plus: "576,000 panels/yr" }],
-    ["Annual capacity (weight)", { economic: "2,304 t/yr", basic: "2,304 t/yr", premium: "2,304 t/yr", plus: "11,520 t/yr" }],
-    ["Material recovery rate", { economic: ">90 wt.%", basic: "≥99.3 wt.%", premium: "≥99.3 wt.%", plus: ">90 wt.%" }],
+    ["Annual capacity", { economic: "about 180,000 panels/year, estimated at 16 h/day, 5 days/week, 52 weeks, 85% speed and 85% uptime", basic: "about 180,000 panels/year, estimated at 16 h/day, 5 days/week, 52 weeks, 85% speed and 85% uptime", premium: "about 180,000 panels/year, estimated at 16 h/day, 5 days/week, 52 weeks, 85% speed and 85% uptime", plus: "about 900,000 panels/year, estimated at 5 panels/min, 16 h/day, 5 days/week, 52 weeks, 85% speed and 85% uptime" }],
+    ["Annual capacity (weight)", { economic: "Not restated for this schedule", basic: "Not restated for this schedule", premium: "Not restated for this schedule", plus: "Not restated for this schedule" }],
+    ["Material recovery rate", { economic: ">90 wt.%", basic: "99.3 wt.%", premium: "99.3 wt.%", plus: ">90 wt.%" }],
     ["Equipment availability", { economic: ">90%", basic: ">90%", premium: ">90%", plus: ">90%" }],
     ["Energy consumption", { economic: "<1 kWh/panel", basic: "<1 kWh/panel", premium: "<1 kWh/panel", plus: "<1 kWh/panel" }],
     ["Direct operating personnel", { economic: "1 person/shift", basic: "1 person/shift", premium: "1 person/shift", plus: "1 person/shift" }],
@@ -119,7 +119,7 @@ export function equipmentElectricalRows(electrical: EquipmentElectrical, locale:
     ["Reference line voltage (three-phase)", lineVoltage === null ? "—" : `${number.format(lineVoltage)} V AC`],
     ["Power factor", powerFactor === null ? "—" : number.format(powerFactor)],
     ["Operating power test throughput", operatingCadence === null ? "—"
-      : `${number.format(operatingCadence)} ${locale === "zh-TW" ? "片／分鐘" : locale === "ja-JP" ? "枚／分" : "panels/min"}`],
+      : `${number.format(operatingCadence)} ${locale === "zh-TW" ? "片／分鐘" : locale === "ja-JP" ? "枚／分" : operatingCadence === 1 ? "panel/min" : "panels/min"}`],
   ] as const;
 }
 

@@ -109,10 +109,9 @@ const base = process.env.PV_TEST_BASE_URL || "http://localhost:3118";
       );
       assert.equal(await page.locator(".pv-hero-copy .pv-button").count(), 0);
       assert.equal(await page.locator(".pv-hero-copy .pv-caption").count(), 0);
-      assert.match(await page.locator("#pv-hero-title").innerText(), /Solar panel recycling.*Stay compliant.*Keep circular/s);
-      assert.match(await page.locator(".pv-hero-copy>p").innerText(), /California DTSC-permitted recycling.*online quotes.*verified recycling records/s);
-      const heroAxis=await page.locator('.pv-hero-copy').evaluate(e=>({top:e.offsetTop,height:e.offsetParent.clientHeight}));
-      assert.ok(Math.abs(heroAxis.top-heroAxis.height/2)<1,'hero copy top edge should align to the horizontal center axis');
+      assert.match(await page.locator("#pv-hero-title").innerText(), /Turn end-of-life solar panels into the resources for the next generation of renewable energy/);
+      assert.match(await page.locator(".pv-hero-copy>p").nth(1).innerText(), /Without environmental impact, and with a real economic incentive/);
+      assert.equal(await page.locator(".pv-audiences a").count(), 3);
       await page.screenshot({
         path: "/tmp/pv-trace-benefits-" + width + ".png",
         timeout: 10000,

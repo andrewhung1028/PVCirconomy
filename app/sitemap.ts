@@ -5,7 +5,7 @@ const localized = ["solutions", "pv-circulator", "business-case", "business-case
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
-    ...["/", "/about-us/", "/mission/", "/shop/", "/recycling-estimate/"].map(path => ({ url: origin + path })),
+    ...["/", "/about-us/", "/contact/", "/shop/", "/recycling-estimate/"].map(path => ({ url: origin + path })),
     ...localized.flatMap(path => {
       const languages = {
         "en-US": origin + "/" + path + "/",

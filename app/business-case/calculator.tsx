@@ -538,7 +538,7 @@ export default function Page({sourceLabel, locale = 'en-US', initialRegion, requ
 
     try {
       const r = await fetch(
-        '/api/follow-up',
+        '/api/follow-up/',
         {
           method: 'POST',
           headers: {

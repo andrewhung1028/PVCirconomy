@@ -46,7 +46,7 @@
   "Material revenue = Σ (Input material mass × Recovery rate × Benchmark price × Realization factor), adjusted for price units": "材料收入=Σ（投入材料質量×回收率×基準價格×實現係數），依價格單位進行調整",
   "Total revenue = Processing revenue + Material revenue": "總收入=加工收入+材料收入",
   "Material revenue is estimated by material type using the assumed panel composition, solution-specific recovery performance, saleability, benchmark prices and realization factors. Unsaleable materials and materials without sufficient recovery assumptions do not contribute modeled sales revenue.": "材料收入是根據材料類型使用假設的面板組成、特定解決方案的回收性能、可銷售性、基準價格和實現因素來估算的。滯銷材料和沒有充分回收假設的材料不貢獻​​建模銷售收入。",
-  "Where a benchmark is expressed per pound, recovered metric tonnes are converted to pounds before valuation. Currency conversion is applied where relevant.": "當基準以每磅表示時，回收的公噸在估價前轉換為磅。貨幣換算適用於相關情況。",
+  "Where a benchmark is expressed per pound, recovered metric tonnes are converted to pounds before applying the benchmark price. Currency conversion is applied where relevant.": "當基準以每磅表示時，先把回收的公噸換算成磅，再套用基準價格。相關時一併換算貨幣。",
   "Material values are modeled realizations, not committed purchase prices or guaranteed sale proceeds.": "材料價值是模型化的實現，而不是承諾的購買價格或保證的銷售收益。",
   "04 / Operating expenses": "04 / 營業費用",
   "Costs follow the way the operation scales.": "成本取決於營運規模。",

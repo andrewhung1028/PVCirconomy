@@ -17,10 +17,11 @@ function ValueCell({ value, format }: { value: number | null; format: Intl.Numbe
   </td>;
 }
 
-export function RecoveryEstimate({ recovery, reference, annualPanels, locale, t }: {
+export function RecoveryEstimate({ recovery, reference, annualPanels, operatingBasis, locale, t }: {
   recovery?: PVCirculatorRecovery;
   reference?: PVCirculatorReference;
   annualPanels: number | null;
+  operatingBasis?: string;
   locale: OurSolutionLocale;
   t: (english: string) => string;
 }) {
@@ -45,7 +46,7 @@ export function RecoveryEstimate({ recovery, reference, annualPanels, locale, t 
       ? <p>{t("Enter a valid operating schedule in Performance to see the material estimate.")}</p> : <>
         <p>{t("Basic / Premium model: material income assumes a glass buyer. Annual tonnage uses the operating schedule, shared panel composition and calibrated material losses.")}</p>
         <p>
-          <strong>{Math.round(annualPanels).toLocaleString(locale)} {t("panels/year")}</strong>
+          <strong>{Math.round(annualPanels).toLocaleString(locale)} {t("panels/year")}{operatingBasis ? ` (${operatingBasis})` : ""}</strong>
           {" · "}{reference.region}{" · "}{reference.currency}
         </p>
         <div className="pvc2-recovery-table" role="region" aria-labelledby="pvc2-recovery-title" tabIndex={0}>

@@ -39,9 +39,9 @@ export const circulatorPage: UnifiedPublicPageProps = {
   sections: [
     {
       id: "performance", label: "Performance", title: "Built for industrial PV recycling.",
-      body: ["A modular, dry physical-separation line developed by TSGC for crystalline-silicon solar panels. Final performance depends on configuration, feedstock, uptime and site conditions."],
+      body: ["A modular, dry physical-separation line for crystalline-silicon solar panels. Final performance depends on configuration, feedstock, uptime and site conditions."],
       image: "/images/pv-circulator-system.png", imageAlt: "PV Circulator industrial solar panel recycling line",
-      items: ["Rated throughput: one panel per minute", "Published material recovery: more than 99% by weight", "Published process energy: under 1 kWh per panel", "Direct operation: one operator"],
+      items: ["Rated throughput: one panel per minute", "Material recovery: 99.3% by weight", "Process energy: less than 1 kWh per panel", "Direct operation: one operator"],
       action: { label: "Model the business case", href: "/business-case/" },
     },
     {
@@ -52,7 +52,7 @@ export const circulatorPage: UnifiedPublicPageProps = {
       action: { label: "Discuss equipment", href: "/shop/?type=equipment" },
     },
   ],
-  footerNote: "PV Circulator technology · developed by TSGC",
+  footerNote: "PV Circulator",
 };
 
 export const upcyclingPage: UnifiedPublicPageProps = {
@@ -116,7 +116,7 @@ export const aboutPage: UnifiedPublicPageProps = {
   },
   sections: [{
     id: "company", label: "Company", title: "Recycling services and the technology behind them.",
-    body: ["PV Circonomy provides US solar panel recycling services using PV Circulator, developed by its parent company TSGC. PV Circonomy also serves as a sales channel for PV Circulator equipment."],
+    body: ["PV Circonomy provides US solar panel recycling services using PV Circulator and also serves as a sales channel for the equipment."],
     image: "/images/pv-circulator-system.png", imageAlt: "PV Circulator solar panel recycling equipment",
     action: { label: "Our mission", href: "/mission/" },
   }],

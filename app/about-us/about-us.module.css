@@ -21,6 +21,14 @@
   line-height: var(--pv-heading-leading);
 }
 
+.article h2 {
+  margin: 2.2em 0 0.6em;
+  font-size: var(--pv-type-subsection);
+  font-weight: var(--pv-weight-bold);
+  letter-spacing: var(--pv-heading-tracking);
+  line-height: var(--pv-heading-leading);
+}
+
 .article p {
   margin: 0 0 1.35em;
   color: var(--pv-ink);
@@ -65,6 +73,17 @@
 
 .slogan {
   background: var(--pv-yellow);
+  color: var(--pv-ink);
+}
+
+.inquiry {
+  margin-top: 2.2em;
+  background: transparent;
+  color: var(--pv-ink);
+}
+
+.inquiry h2,
+.inquiry p {
   color: var(--pv-ink);
 }
 

@@ -46,7 +46,7 @@
   "Material revenue = Σ (Input material mass × Recovery rate × Benchmark price × Realization factor), adjusted for price units": "材料売却収入 ＝ Σ（投入材料の重量 × 回収率 × 基準価格 × 実現率）。価格の計量単位に合わせて換算します。",
   "Total revenue = Processing revenue + Material revenue": "売上合計 ＝ 処理料金収入 ＋ 材料売却収入",
   "Material revenue is estimated by material type using the assumed panel composition, solution-specific recovery performance, saleability, benchmark prices and realization factors. Unsaleable materials and materials without sufficient recovery assumptions do not contribute modeled sales revenue.": "材料別に、パネルの構成比、処理方式ごとの回収率、販売可否、基準価格、実現率から売却収入を推計します。売却できない材料や、回収の設定値が不足している材料は売上に計上しません。",
-  "Where a benchmark is expressed per pound, recovered metric tonnes are converted to pounds before valuation. Currency conversion is applied where relevant.": "基準価格がポンド単位の場合は、回収重量をトンからポンドに換算して評価します。必要に応じて通貨も換算します。",
+  "Where a benchmark is expressed per pound, recovered metric tonnes are converted to pounds before applying the benchmark price. Currency conversion is applied where relevant.": "基準価格がポンド単位の場合は、回収重量をトンからポンドに換算してから基準価格を適用します。必要に応じて通貨も換算します。",
   "Material values are modeled realizations, not committed purchase prices or guaranteed sale proceeds.": "材料の評価額は試算値です。実際の買い取り価格や売却収入は取引条件によって変動します。",
   "04 / Operating expenses": "04 ／ 運営費",
   "Costs follow the way the operation scales.": "事業規模に応じた費用",

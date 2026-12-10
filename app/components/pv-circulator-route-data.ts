@@ -16,7 +16,9 @@ export async function loadPVCirculatorReference(requestedMarket: unknown, locale
     publicEquipmentData(),
   ]);
   const { configurations: equipmentConfigurations, quantitative } = equipment;
-  const equipmentProps = { equipmentConfigurations, equipmentClaims: quantitative.claims, marketDefaults: quantitative.markets[market], sitePowerOptions: quantitative.sitePower };
+  const storedSchedule = quantitative.markets[market];
+  const marketDefaults = { ...storedSchedule, days: 5 * 52, shifts: 1, hours: 16, uptime: 85, speed: 85 };
+  const equipmentProps = { equipmentConfigurations, equipmentClaims: quantitative.claims, marketDefaults, sitePowerOptions: quantitative.sitePower };
   if (!source) return { market, ...equipmentProps, reference: undefined, recovery: undefined, silverGrades: undefined, routes: undefined };
   const { data, prices } = source;
   const transportPricing = await resolveMarketTransport(market, data.transport, parameter(data, 7, "Pallet footprint"));

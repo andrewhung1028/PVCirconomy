@@ -201,18 +201,31 @@ export function ReviewHome() {
             </div>
           )}
           <div className="pv-hero-shade" />
-          <div className="pv-hero-copy">
+          <div className="pv-hero-copy pv-hero-entry">
+            <p className="pv-kicker">Our mission</p>
             <h1 id="pv-hero-title">
-              Solar panel recycling.
-              <br />
-              Stay compliant &amp;
-              <br />
-              Pay less.
+              Turn end-of-life solar panels into the resources for the next generation of renewable energy.
             </h1>
             <p>
-              California DTSC-permitted recycling, with online quotes, pickup
-              planning and traceable records that keep recovered materials circular.
+              Without environmental impact, and with a real economic incentive.
             </p>
+            <div className="pv-audiences">
+              <a href="/pv-circulator/">
+                <strong>Recyclers</strong>
+                <span>Evaluate equipment and a business case</span>
+              </a>
+              <a href="/contact/?topic=investment">
+                <strong>Investors</strong>
+                <span>Send an investment inquiry</span>
+              </a>
+              <a href="/contact/?topic=partnership">
+                <strong>Partners and government</strong>
+                <span>Discuss a partnership</span>
+              </a>
+            </div>
+            <a className="pv-text-button" href="#pricing" onClick={(e) => { e.preventDefault(); jump("pricing"); }}>
+              Have panels to recycle? Get an estimate
+            </a>
           </div>
           <a
             className="pv-down"
