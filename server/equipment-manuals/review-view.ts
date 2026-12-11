@@ -26,9 +26,26 @@ const readerLayout = `
 @media screen {
   .manual-sidebar { display: none }
   body > details > ul { max-height: 55vh; overflow-y: auto }
-  main { min-width: 0 }
+  main { min-width: 0; --chapter-gap: 192px; --divider-gap: 24px }
   main :is(h1, h2, h3)[id] { scroll-margin-top: 1rem }
-  main > h1:not(:first-child) { margin-block-start: 192px }
+  main > h1:not(:first-child) { margin-block-start: var(--chapter-gap); position: relative }
+  main > :not(hr) + h1::before,
+  main:not(:has(> hr:last-child))::after {
+    content: "";
+    display: block;
+    border-block-start: 1px solid #aeb3b0;
+  }
+  main > :not(hr) + h1::before {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-start: calc(var(--divider-gap) - var(--chapter-gap));
+  }
+  main::after { margin-block-start: var(--divider-gap) }
+  main > hr:is(:has(+ h1), :last-child) {
+    border: 0;
+    border-block-start: 1px solid #aeb3b0;
+    margin-block: var(--divider-gap) 0;
+  }
   main > h2 { margin-block-start: 54px }
   main table:has(+ p) { margin-block-end: 32px }
   main :is(p, table) + table { margin-block-start: 32px }
