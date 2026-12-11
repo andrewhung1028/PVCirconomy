@@ -22,11 +22,19 @@ function htmlResponse(html: string, status = 200, form = false) {
   return new Response(html, {status, headers});
 }
 
+const readerSpacing = `
+@media screen {
+  main > h1:not(:first-child) { margin-block-start: 64px }
+  main table:has(+ p), main p + table { margin-block: 32px }
+  main blockquote { margin-block: 32px }
+}
+`;
+
 export function readerPage(source: string, editMode: boolean, saved: boolean) {
   const html = editMode ? new ReviewDocument(source).markEditable() : source;
   const tools = editMode ? '<a href="?">結束編輯</a>' : '<a href="?edit=1">編輯審議稿</a>';
   const message = saved ? '<p class="review-tools notice" role="status">已儲存至內部審議稿。</p>' : "";
-  return htmlResponse(html.replace("</style>", editorCss + "</style>").replace("</nav>",
+  return htmlResponse(html.replace("</style>", editorCss + readerSpacing + "</style>").replace("</nav>",
     tools + ' <a href="?history=1">修訂紀錄</a></nav>' + message));
 }
 
