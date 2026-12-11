@@ -1,0 +1,65 @@
+import { internalBookPath, type InternalBook } from "../../lib/internal-manuals";
+import { privateHeaders } from "./internal";
+import { escapeText as esc, ReviewDocument } from "./review-document";
+import { recentEdits } from "./review-store";
+
+const editorCss = `
+body{font:16px/1.65 system-ui,sans-serif;margin:0 auto;padding:1.5rem;max-width:58rem;color:#202427}
+a{color:#174f71}nav{display:flex;flex-wrap:wrap;gap:.9rem}label,textarea{display:block}textarea{box-sizing:border-box;width:100%;padding:.65rem;font:inherit;margin:.3rem 0 1rem}
+button{font:inherit;padding:.45rem 1rem;cursor:pointer}button:focus-visible,a:focus-visible,textarea:focus-visible{outline:3px solid #246b9b;outline-offset:2px}
+.edit-link{font-size:.85rem;font-weight:500;white-space:nowrap} .notice{padding:.6rem 1rem;background:#e9f3f8}pre{font:inherit;white-space:pre-wrap;overflow-wrap:anywhere}
+@media print{.edit-link,.review-tools{display:none}}
+`;
+const titles = {site: "場地準備指南", installation: "安裝手冊", operation: "操作手冊"};
+
+function htmlResponse(html: string, status = 200, form = false) {
+  const headers = new Headers(privateHeaders);
+  headers.set("Content-Type", "text/html; charset=utf-8");
+  if (form) {
+    headers.set("Referrer-Policy", "same-origin");
+    headers.set("Content-Security-Policy", privateHeaders["Content-Security-Policy"].replace("form-action 'none'", "form-action 'self'"));
+  }
+  return new Response(html, {status, headers});
+}
+
+export function readerPage(source: string, editMode: boolean, saved: boolean) {
+  const html = editMode ? new ReviewDocument(source).markEditable() : source;
+  const tools = editMode ? '<a href="?">結束編輯</a>' : '<a href="?edit=1">編輯審議稿</a>';
+  const message = saved ? '<p class="review-tools notice" role="status">已儲存至內部審議稿。</p>' : "";
+  return htmlResponse(html.replace("</style>", editorCss + "</style>").replace("</nav>",
+    tools + ' <a href="?history=1">修訂紀錄</a></nav>' + message));
+}
+
+function page(book: InternalBook, heading: string, body: string, status = 200, form = false) {
+  const path = internalBookPath(book);
+  return htmlResponse(`<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${heading} · ${titles[book]}</title><style>${editorCss}</style></head><body>
+    <nav><a href="${path}">閱讀${titles[book]}</a><a href="?edit=1">選擇段落</a><a href="?history=1">修訂紀錄</a></nav>
+    <main><h1>${heading}</h1>${body}</main></body></html>`, status, form);
+}
+
+export function editPage(book: InternalBook, source: string, index: number, submitted?: string[]) {
+  const doc = new ReviewDocument(source);
+  const block = doc.blocks[index];
+  if (!block?.segments.length) return page(book, "找不到此段落", "<p>請返回手冊重新選擇。</p>", 404);
+  const conflict = submitted !== undefined;
+  const fields = block.segments.map((segment, i) => {
+    const label = block.segments.length === 1 ? "段落文字" : "文字 " + (i + 1);
+    return `<label>${label}<textarea name="text" rows="3" maxlength="12000" required>${esc(segment.value)}</textarea></label>`;
+  }).join("");
+  const pending = conflict ? `<p class="notice" role="alert">這段內容已更新，您的修改尚未儲存。請將要保留的文字合併到下方最新版，再儲存。</p>
+    <h2>您剛才的修改</h2><pre>${esc(submitted.join(""))}</pre><h2>目前版本</h2>` : "";
+  return page(book, "編輯審議稿", `<p>${esc(block.section || titles[book])}</p>${pending}
+    <form method="post" action="${internalBookPath(book)}"><input type="hidden" name="block" value="${index}">
+    <input type="hidden" name="base" value="${doc.fingerprint(index)}">${fields}
+    <button type="submit">儲存修改</button> <a href="?edit=1#edit-${index}">取消</a></form>`, conflict ? 409 : 200, true);
+}
+
+export async function historyPage(book: InternalBook) {
+  const edits = await recentEdits(book);
+  const entries = edits.map(row => {
+    const time = new Date(row.edited_at).toLocaleString("zh-TW", {timeZone: "Asia/Taipei", hour12: false});
+    return `<li><details><summary>${esc(row.section_title || titles[book])} · ${esc(row.staff_email)} · ${esc(time)}（台北）</summary>
+      <h3>修改前</h3><pre>${esc(row.previous_text)}</pre><h3>修改後</h3><pre>${esc(row.revised_text)}</pre></details></li>`;
+  }).join("");
+  return page(book, "修訂紀錄", entries ? "<p>最近 50 筆以內的修改</p><ol>" + entries + "</ol>" : "<p>目前尚無同仁修改本冊。</p>");
+}
