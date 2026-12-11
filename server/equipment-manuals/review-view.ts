@@ -29,9 +29,13 @@ const readerLayout = `
   main { min-width: 0 }
   main :is(h1, h2, h3)[id] { scroll-margin-top: 1rem }
   main > h1:not(:first-child) { margin-block-start: 192px }
-  main > h2 { margin-block-start: 72px }
+  main > h2 { margin-block-start: 54px }
   main table:has(+ p) { margin-block-end: 32px }
-  main p + table { margin-block-start: 32px }
+  main :is(p, table) + table { margin-block-start: 32px }
+  /* Some editions store the image and its caption in consecutive paragraphs. */
+  main :is(figure, p:has(> img)) + :is(figure, p:has(> img)),
+  main p:has(> img) + p:has(> em) + :is(figure, p:has(> img)),
+  main img + img { margin-block-start: 32px }
   main blockquote { margin-block: 32px }
 }
 @media screen and (min-width: 900px) {
