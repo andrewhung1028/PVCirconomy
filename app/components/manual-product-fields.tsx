@@ -39,7 +39,7 @@ export function ManualProductFields({locale, initialProduct, initialVersion, des
       </select>
     </label>
     {product?.id === "pv-circulator" && <>
-      <label>{t("Base model", "基礎機型", "基本機種")}
+      <label>{t("Model", "機型", "機種")}
         <select key={config?.model} name="model" defaultValue={config?.model?.toLowerCase()}>
           {manualModels.map(m => <option value={m.toLowerCase()} key={m} disabled={m !== config?.model}>{m}</option>)}
         </select>
