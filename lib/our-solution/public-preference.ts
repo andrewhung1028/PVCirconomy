@@ -2,7 +2,7 @@ import { ourSolutionLocales, publicSolutionMarkets, type OurSolutionLocale, type
 
 export const publicPreferenceCookie = "pv_public_preference";
 
-const euCountries = new Set([
+export const euCountries = new Set([
   "AT", "BE", "BG", "HR", "CY", "CZ", "DK", "EE", "FI", "FR", "DE", "GR", "HU", "IE",
   "IT", "LV", "LT", "LU", "MT", "NL", "PL", "PT", "RO", "SK", "SI", "ES", "SE",
 ]);

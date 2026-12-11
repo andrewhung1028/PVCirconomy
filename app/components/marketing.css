@@ -1033,3 +1033,16 @@ html.pv-public-section-scroll:has(.pv-support-page) { scroll-snap-type: none; }
 
 .pc-site.pv-support-page { font-family: inherit; font-weight: var(--pv-weight-light); }
 .pc-site.pv-support-page :is(h1, h2, h3) { font-weight: var(--pv-weight-bold); }
+
+.pv-manual-entry { padding-block: 24px 32px; border-bottom: 1px solid var(--pv-line); margin-bottom: 32px; }
+.pv-manual-entry p, .pv-manual-directory p { max-width: 70ch; margin: 0 0 16px; }
+.pv-manual-hit { display: flex; align-items: baseline; gap: 1rem; flex-wrap: wrap; padding-block: 14px; border-top: 1px solid var(--pv-line); }
+.pv-manual-directory { padding-block: clamp(110px, 12vw, 180px) 72px; }
+.pv-manual-directory h1 { font-size: var(--pv-type-panel); margin: 24px 0 16px; }
+.pv-manual-directory h2 { font-size: var(--pv-type-subsection); margin: 32px 0 16px; }
+.pv-manual-directory .pv-manual-filters { display: flex; flex-flow: row wrap; align-items: end; gap: 16px; padding-block: 20px; border-block: 1px solid var(--pv-line); }
+.pv-manual-filters label { display: grid; gap: 6px; }
+.pv-manual-filters .pv-manual-plus { display: flex; flex-direction: row; align-items: center; min-height: 44px; }
+.pv-manual-plus input[type="checkbox"] { width: 16px; height: 16px; }
+
+.pv-manual-actions { display: flex; flex-wrap: wrap; gap: 8px 20px; }

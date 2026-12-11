@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { businessCaseHref, localizedPublicPath, type OurSolutionLocale, type PublicSolutionMarket } from "../../lib/our-solution/market";
+import { manualModels, manualsHref, manualTypes } from "../../lib/equipment-manuals";
 import { PublicHeader } from "./public-header";
 import { Arrow } from "./marketing";
 
@@ -89,7 +90,13 @@ export function SupportPage({ locale, market }: { locale: OurSolutionLocale; mar
       return terms.every(term => text.includes(term));
     }),
   })).filter(topic => topic.articles.length);
-  const resultCount = matches.reduce((count, topic) => count + topic.articles.length, 0);
+  const model = manualModels.find(value => terms.includes(value.toLowerCase()));
+  const directory = manualsHref(locale, market, model, terms.includes("plus"));
+  const documents = manualTypes.filter(doc => {
+    const searchable = [doc.title.join(" "), doc.keywords, "PV Circulator equipment manuals 手冊 マニュアル Economic Basic Premium PLUS"].join(" ").toLocaleLowerCase(locale);
+    return terms.every(term => searchable.includes(term));
+  });
+  const resultCount = (terms.length ? documents.length : 0) + matches.reduce((count, topic) => count + topic.articles.length, 0);
 
   return <div className="pc-site pv-review pv-shell pv-support-page" lang={locale}>
     <a className="pv-skip" href="#support-content">{t(["Skip to support content", "跳至支援內容", "サポート内容へ移動"])}</a>
@@ -111,14 +118,24 @@ export function SupportPage({ locale, market }: { locale: OurSolutionLocale; mar
       <div className="pc-wrap pv-support-body">
         {!terms.length && <nav className="pv-support-shortcuts" aria-label={t(["Quick links", "常用入口", "クイックリンク"])}>
           <Link href={links.specs}>{t(["Compare specifications", "比較設備規格", "仕様を比較"])}<Arrow /></Link>
+          <Link href={directory}>{t(["Equipment manuals", "設備手冊", "設備マニュアル"])}<Arrow /></Link>
           <Link href={links.inquiry}>{t(["Online inquiry", "線上詢價", "オンライン見積もり"])}<Arrow /></Link>
           <a href="#installation">{t(["Installation and training", "安裝與培訓", "設置と研修"])}<Arrow /></a>
           <a href="#service">{t(["Maintenance and parts", "維護與零件", "保守と部品"])}<Arrow /></a>
           {market === "US" && <a href="#recycling">{t(["Recycling services", "回收服務", "リサイクルサービス"])}<Arrow /></a>}
         </nav>}
+        {!terms.length && <section className="pv-manual-entry">
+          <h2>{t(["PV Circulator manuals", "PV Circulator 設備手冊", "PV Circulator マニュアル"])}</h2>
+          <p>{t(["Find site preparation, installation and operation documents for your installation country and configuration.", "依安裝國家與設備配置，查找場地準備指南、安裝說明書與操作說明書。", "設置国と設備構成に合わせて、設置準備ガイド、設置・操作マニュアルを探せます。"])}</p>
+          <Link className="pc-text-link" href={directory}>{t(["Browse all manuals", "瀏覽全部手冊", "マニュアル一覧"])}<Arrow /></Link>
+        </section>}
         <section id="support-results" aria-labelledby="support-results-title">
           <h2 id="support-results-title">{terms.length ? t(["Search results", "搜尋結果", "検索結果"]) : t(["Browse by topic", "依主題瀏覽", "トピックから探す"])}</h2>
           {terms.length > 0 && <p role="status">{resultCount ? t([`${resultCount} results`, `找到 ${resultCount} 筆結果`, `${resultCount} 件`]) : t(["No results. Try a different search or contact us below.", "找不到符合的內容。請換個關鍵字，或使用下方的聯絡入口。", "該当する結果がありません。別のキーワードで検索するか、下記からお問い合わせください。"])}</p>}
+          {terms.length > 0 && documents.map(doc => <div className="pv-manual-hit" key={doc.id}>
+            <Link className="pc-text-link" href={directory + "#" + doc.id}>{doc.title[index]}<Arrow /></Link>
+            <span>{model ?? manualModels.join(" / ")} · PLUS</span>
+          </div>)}
           {matches.map(topic => <section className="pv-support-topic" key={topic.id} id={topic.id}>
             <h3>{t(topic.title)}</h3>
             <div>{topic.articles.map(article => <details className="pv-details" key={article.question[0]} open={terms.length ? true : undefined}>

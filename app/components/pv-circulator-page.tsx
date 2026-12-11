@@ -4,12 +4,13 @@ import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode, type WheelEvent as ReactWheelEvent } from "react";
 import { CapacityEstimate, useCapacityEstimate } from "./pv-capacity-estimate";
 import { PVCirculatorBusinessModel } from "./pv-business-model";
+import { manualsHref } from "../../lib/equipment-manuals";
 import { EquipmentMouPreview, SpecificationInquiry } from "./specification-inquiry";
 import type { EquipmentBaseVariant, EquipmentMouReview, EquipmentPurchaseOption, EquipmentVariant } from "../../lib/equipment-mou";
 import { standardRecovery } from "../../lib/circulator-recovery";
 import { useTransferredVolume } from "./use-transferred-volume";
 import { inquiryTranslate } from "./marketing";
-import { defaultEquipmentConfigurations, equipmentElectricalRows, equipmentFootprint, operatingFootprintLabel, equipmentLineRating, integratedEquipmentThroughput, equipmentSpecificationGroups, type EquipmentConfigurations } from "../../lib/equipment-configurations";
+import { equipmentVariants, defaultEquipmentConfigurations, equipmentElectricalRows, equipmentFootprint, operatingFootprintLabel, equipmentLineRating, integratedEquipmentThroughput, equipmentSpecificationGroups, type EquipmentConfigurations } from "../../lib/equipment-configurations";
 import { defaultEquipmentQuantitative, type EquipmentClaims, type EquipmentMarketDefaults, type SitePowerOptions } from "../../lib/equipment-quantitative";
 import { PublicHeader } from "./public-header";
 import "./review-home.css";
@@ -252,6 +253,16 @@ function Specifications({ locale, market, economicRate, panelWeightKg, businessC
   const [variant, setVariant] = useState<SpecVariant>("basic");
   const [baseVariant, setBaseVariant] = useState<EquipmentBaseVariant>("basic");
   const [includePlus, setIncludePlus] = useState(false);
+  useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    const base = equipmentVariants.find(value => value !== "plus" && value === params.get("model"));
+    const plus = params.get("plus") === "1";
+    if (base && base !== "plus") setBaseVariant(base);
+    if (plus || base) {
+      setVariant(plus ? "plus" : base ?? "basic");
+      setIncludePlus(plus);
+    }
+  }, [market]);
   const selected = specificationVariants[variant];
   const variants = Object.keys(specificationVariants) as SpecVariant[];
   const quote = inquiryTranslate(locale);
@@ -356,6 +367,9 @@ function Specifications({ locale, market, economicRate, panelWeightKg, businessC
         })}
       </div>
     </div>
+    {!inquiry && <Link className="pv-text-button" href={manualsHref(locale, market, baseVariant, includePlus)}>
+      {chinese ? "查看此配置的設備手冊" : japanese ? "この構成のマニュアルを見る" : "View manuals for this configuration"} <Arrow />
+    </Link>}
     <p className="pv-note">{t("Published specifications are configuration- and site-dependent. Confirm feedstock, operating assumptions, utilities, compliance scope and final specifications during commercial and engineering review.")}{specificationFx ? chinese ? " 消耗品成本依日本營運資料的匯率換算。" : " 消耗品費は日本向け事業収支データの為替レートで換算した概算です。" : null}</p>
     </>}
     </div>

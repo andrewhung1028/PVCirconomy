@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 
 const origin = "https://www.pvcirconomy.com";
-const localized = ["solutions", "pv-circulator", "business-case", "business-case/methodology", "easycycle", "material-upcycling", "support"];
+const localized = ["solutions", "pv-circulator", "business-case", "business-case/methodology", "easycycle", "material-upcycling", "support", "support/manuals"];
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
