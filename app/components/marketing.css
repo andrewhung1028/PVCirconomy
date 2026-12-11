@@ -1046,3 +1046,6 @@ html.pv-public-section-scroll:has(.pv-support-page) { scroll-snap-type: none; }
 .pv-manual-plus input[type="checkbox"] { width: 16px; height: 16px; }
 
 .pv-manual-actions { display: flex; flex-wrap: wrap; gap: 8px 20px; }
+.pv-manual-reader { max-width: 72ch; }
+.pv-manual-reader section { border-top: 1px solid var(--pv-line); margin-block-start: 24px; padding-block-start: 16px; }
+.pv-manual-reader section h2 { margin-block: 0 12px; }

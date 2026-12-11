@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { businessCaseHref, localizedPublicPath, type OurSolutionLocale, type PublicSolutionMarket } from "../../lib/our-solution/market";
-import { manualModels, manualsHref, manualTypes } from "../../lib/equipment-manuals";
+import { manualModels, manualsHref, manualProducts, documentsForProduct } from "../../lib/equipment-manuals";
 import { PublicHeader } from "./public-header";
 import { Arrow } from "./marketing";
 
@@ -92,9 +92,16 @@ export function SupportPage({ locale, market }: { locale: OurSolutionLocale; mar
   })).filter(topic => topic.articles.length);
   const model = manualModels.find(value => terms.includes(value.toLowerCase()));
   const directory = manualsHref(locale, market, model, terms.includes("plus"));
-  const documents = manualTypes.filter(doc => {
-    const searchable = [doc.title.join(" "), doc.keywords, "PV Circulator equipment manuals 手冊 マニュアル Economic Basic Premium PLUS"].join(" ").toLocaleLowerCase(locale);
-    return terms.every(term => searchable.includes(term));
+  const documents = manualProducts.flatMap(product => {
+    const isLine = product.id === "pv-circulator";
+    const version = product.versions.find(v => terms.includes(v));
+    return documentsForProduct(product).flatMap(doc => {
+      const text = [product.name, ...product.versions, ...doc.title, doc.keywords, "equipment manuals 手冊 マニュアル",
+        isLine ? "Economic Basic Premium PLUS" : "junction box removal tool"].join(" ").toLocaleLowerCase(locale);
+      if (!terms.every(term => text.includes(term))) return [];
+      const href = manualsHref(locale, market, isLine ? model : undefined, isLine && terms.includes("plus"), product, version);
+      return [{ doc, href: href + "#" + doc.id, label: [product.name, version, isLine ? (model ?? manualModels.join(" / ")) : ""].filter(Boolean).join(" · ") }];
+    });
   });
   const resultCount = (terms.length ? documents.length : 0) + matches.reduce((count, topic) => count + topic.articles.length, 0);
 
@@ -125,16 +132,16 @@ export function SupportPage({ locale, market }: { locale: OurSolutionLocale; mar
           {market === "US" && <a href="#recycling">{t(["Recycling services", "回收服務", "リサイクルサービス"])}<Arrow /></a>}
         </nav>}
         {!terms.length && <section className="pv-manual-entry">
-          <h2>{t(["PV Circulator manuals", "PV Circulator 設備手冊", "PV Circulator マニュアル"])}</h2>
+          <h2>{t(["Equipment manuals", "設備手冊", "設備マニュアル"])}</h2>
           <p>{t(["Find site preparation, installation and operation documents for your installation country and configuration.", "依安裝國家與設備配置，查找場地準備指南、安裝說明書與操作說明書。", "設置国と設備構成に合わせて、設置準備ガイド、設置・操作マニュアルを探せます。"])}</p>
           <Link className="pc-text-link" href={directory}>{t(["Browse all manuals", "瀏覽全部手冊", "マニュアル一覧"])}<Arrow /></Link>
         </section>}
         <section id="support-results" aria-labelledby="support-results-title">
           <h2 id="support-results-title">{terms.length ? t(["Search results", "搜尋結果", "検索結果"]) : t(["Browse by topic", "依主題瀏覽", "トピックから探す"])}</h2>
           {terms.length > 0 && <p role="status">{resultCount ? t([`${resultCount} results`, `找到 ${resultCount} 筆結果`, `${resultCount} 件`]) : t(["No results. Try a different search or contact us below.", "找不到符合的內容。請換個關鍵字，或使用下方的聯絡入口。", "該当する結果がありません。別のキーワードで検索するか、下記からお問い合わせください。"])}</p>}
-          {terms.length > 0 && documents.map(doc => <div className="pv-manual-hit" key={doc.id}>
-            <Link className="pc-text-link" href={directory + "#" + doc.id}>{doc.title[index]}<Arrow /></Link>
-            <span>{model ?? manualModels.join(" / ")} · PLUS</span>
+          {terms.length > 0 && documents.map(({doc, href, label}) => <div className="pv-manual-hit" key={href}>
+            <Link className="pc-text-link" href={href}>{doc.title[index]}<Arrow /></Link>
+            <span>{label}</span>
           </div>)}
           {matches.map(topic => <section className="pv-support-topic" key={topic.id} id={topic.id}>
             <h3>{t(topic.title)}</h3>
