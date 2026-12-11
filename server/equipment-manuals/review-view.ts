@@ -28,7 +28,8 @@ const readerLayout = `
   body > details > ul { max-height: 55vh; overflow-y: auto }
   main { min-width: 0 }
   main :is(h1, h2, h3)[id] { scroll-margin-top: 1rem }
-  main > h1:not(:first-child) { margin-block-start: 96px }
+  main > h1:not(:first-child) { margin-block-start: 192px }
+  main > h2 { margin-block-start: 72px }
   main table:has(+ p) { margin-block-end: 32px }
   main p + table { margin-block-start: 32px }
   main blockquote { margin-block: 32px }
@@ -67,6 +68,7 @@ const readerLayout = `
 }
 @media print {
   .manual-sidebar { display: none }
+  main > h1:not(:first-child) { break-before: page; margin-block-start: 0 }
 }
 `;
 
