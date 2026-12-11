@@ -22,12 +22,51 @@ function htmlResponse(html: string, status = 200, form = false) {
   return new Response(html, {status, headers});
 }
 
-const readerSpacing = `
+const readerLayout = `
 @media screen {
+  .manual-sidebar { display: none }
+  body > details > ul { max-height: 55vh; overflow-y: auto }
+  main { min-width: 0 }
+  main :is(h1, h2, h3)[id] { scroll-margin-top: 1rem }
   main > h1:not(:first-child) { margin-block-start: 96px }
   main table:has(+ p) { margin-block-end: 32px }
   main p + table { margin-block-start: 32px }
   main blockquote { margin-block: 32px }
+}
+@media screen and (min-width: 900px) {
+  body:has(.manual-sidebar) {
+    display: grid;
+    grid-template-columns: clamp(14rem, 25%, 20rem) minmax(0, 1fr);
+    column-gap: clamp(1.5rem, 3vw, 3rem);
+    max-width: 83rem;
+  }
+  body > :is(nav, aside, .notice) { grid-column: 1 / -1 }
+  body > details { display: none }
+  body > .manual-sidebar {
+    display: block;
+    grid-column: 1;
+    position: sticky;
+    top: 1rem;
+    align-self: start;
+    max-height: calc(100dvh - 2rem);
+    overflow-y: auto;
+    padding: 1rem 1.25rem;
+    background: #f5f5f3;
+    border-inline-end: 1px solid #d4d7d5;
+    scrollbar-width: thin;
+  }
+  .manual-sidebar ul { list-style: none; margin: .75rem 0 0; padding: 0 }
+  .manual-sidebar li { margin: 0; border-top: 1px solid #d4d7d5 }
+  .manual-sidebar a { display: block; margin: 0; padding: .5rem .125rem; color: inherit; text-decoration: none }
+  .manual-sidebar a:hover, .manual-sidebar a:focus-visible { text-decoration: underline }
+  main { grid-column: 2 }
+  main > h1:first-child { margin-top: 0 }
+}
+@media screen and (max-width: 899px) {
+  main table { display: block; overflow-x: auto }
+}
+@media print {
+  .manual-sidebar { display: none }
 }
 `;
 
@@ -35,8 +74,11 @@ export function readerPage(source: string, editMode: boolean, saved: boolean) {
   const html = editMode ? new ReviewDocument(source).markEditable() : source;
   const tools = editMode ? '<a href="?">結束編輯</a>' : '<a href="?edit=1">編輯審議稿</a>';
   const message = saved ? '<p class="review-tools notice" role="status">已儲存至內部審議稿。</p>' : "";
-  return htmlResponse(html.replace("</style>", editorCss + readerSpacing + "</style>").replace("</nav>",
-    tools + ' <a href="?history=1">修訂紀錄</a></nav>' + message));
+  const reader = html.replace("</style>", editorCss + readerLayout + "</style>").replace("</nav>",
+    tools + ' <a href="?history=1">修訂紀錄</a></nav>' + message);
+  // Both navigation modes use the links stored with this edition, including edited titles.
+  return htmlResponse(reader.replace(/<details><summary>([^<]+)<\/summary>(<ul>[\s\S]*?<\/ul>)<\/details>/,
+    (mobile, title, links) => `<nav class="manual-sidebar" aria-label="手冊目錄"><strong>${title}</strong>${links}</nav>${mobile}`));
 }
 
 function page(book: InternalBook, heading: string, body: string, status = 200, form = false) {
