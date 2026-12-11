@@ -18,7 +18,7 @@ export function ManualProductFields({locale, initialProduct, initialVersion, des
   const names = new Intl.DisplayNames([locale], { type: "region" });
   const t = (en: string, zh: string, ja: string) => locale === "zh-TW" ? zh : locale === "ja-JP" ? ja : en;
   return <>
-    <label>{t("Installation country / market", "安裝國家／市場", "設置国・市場")}
+    <label>{t("Country / Market", "安裝國家／市場", "設置国・市場")}
       <select name="region" value={region} onChange={event => setRegion(event.target.value)}>
         {publicSolutionMarkets.map(m => <option key={m} value={m} disabled={!manualProducts.some(item => item.markets.includes(m))}>{marketNames[locale][m]}</option>)}
         <optgroup label={t("EU member states", "歐盟成員國", "EU 加盟国")}>
