@@ -23,6 +23,15 @@ function htmlResponse(html: string, status = 200, form = false) {
 }
 
 const readerLayout = `
+.manual-warning {
+  color: #713300;
+  background: #fff3df;
+  border-inline-start: 4px solid #b85900;
+  padding: .75rem 1rem;
+  margin-inline: 0;
+}
+.manual-warning > :first-child { margin-block-start: 0 }
+.manual-warning > :last-child { margin-block-end: 0 }
 @media screen {
   .manual-sidebar { display: none }
   body > details > ul { max-height: 55vh; overflow-y: auto }
@@ -88,13 +97,15 @@ const readerLayout = `
   main table { display: block; overflow-x: auto }
 }
 @media print {
+  .manual-warning { color: black; background: transparent; border-color: black }
   .manual-sidebar { display: none }
   main > h1:not(:first-child) { break-before: page; margin-block-start: 0 }
 }
 `;
 
 export function readerPage(source: string, editMode: boolean, saved: boolean) {
-  const html = editMode ? new ReviewDocument(source).markEditable() : source;
+  const tagged = source.replace(/<blockquote>(?=\s*<p>\s*<strong>\s*(?:⚠️?\s*)?【警告\s*[／/]\s*WARNING】)/gi, '<blockquote class="manual-warning">');
+  const html = editMode ? new ReviewDocument(tagged).markEditable() : tagged;
   const tools = editMode ? '<a href="?">結束編輯</a>' : '<a href="?edit=1">編輯審議稿</a>';
   const message = saved ? '<p class="review-tools notice" role="status">已儲存至內部審議稿。</p>' : "";
   const reader = html.replace("</style>", editorCss + readerLayout + "</style>").replace("</nav>",
