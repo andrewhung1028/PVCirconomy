@@ -7,6 +7,6 @@ export async function GET(_: Request, {params}: {params: Promise<{book: string; 
   if (!await staffSession()) return new Response(null, {status: 401, headers: privateHeaders});
   const {book: id, asset} = await params;
   const book = internalBook(id);
-  if (!book || !/^[a-f0-9]{64}\.(png|jpg)$/.test(asset)) return new Response(null, {status: 404, headers: privateHeaders});
+  if (!book || !/^[a-f0-9]{64}\.(png|jpg|pdf)$/.test(asset)) return new Response(null, {status: 404, headers: privateHeaders});
   return readBookFile(book, asset);
 }
