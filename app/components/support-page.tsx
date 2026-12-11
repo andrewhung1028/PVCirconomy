@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { businessCaseHref, localizedPublicPath, type OurSolutionLocale, type PublicSolutionMarket } from "../../lib/our-solution/market";
-import { manualModels, manualsHref, manualProducts, documentsForProduct } from "../../lib/equipment-manuals";
+import { manualsHref, manualProducts, documentsForProduct } from "../../lib/equipment-manuals";
 import { PublicHeader } from "./public-header";
 import { Arrow } from "./marketing";
 
@@ -90,19 +90,16 @@ export function SupportPage({ locale, market }: { locale: OurSolutionLocale; mar
       return terms.every(term => text.includes(term));
     }),
   })).filter(topic => topic.articles.length);
-  const model = manualModels.find(value => terms.includes(value.toLowerCase()));
-  const directory = manualsHref(locale, market, model, terms.includes("plus"));
-  const documents = manualProducts.flatMap(product => {
-    const isLine = product.id === "pv-circulator";
-    const version = product.versions.find(v => terms.includes(v));
-    return documentsForProduct(product).flatMap(doc => {
-      const text = [product.name, ...product.versions, ...doc.title, doc.keywords, "equipment manuals 手冊 マニュアル",
-        isLine ? "Economic Basic Premium PLUS" : "junction box removal tool"].join(" ").toLocaleLowerCase(locale);
+  const directory = manualsHref(locale, market);
+  const documents = manualProducts.filter(product => product.markets.includes(market)).flatMap(product =>
+    product.configurations.flatMap(({version, model}) => documentsForProduct(product).flatMap(doc => {
+      const text = [product.name, version, model, ...doc.title, doc.keywords, "equipment manuals 手冊 マニュアル",
+        product.id === "jb-removal-tool" ? "junction box removal tool" : ""].join(" ").toLocaleLowerCase(locale);
       if (!terms.every(term => text.includes(term))) return [];
-      const href = manualsHref(locale, market, isLine ? model : undefined, isLine && terms.includes("plus"), product, version);
-      return [{ doc, href: href + "#" + doc.id, label: [product.name, version, isLine ? (model ?? manualModels.join(" / ")) : ""].filter(Boolean).join(" · ") }];
-    });
-  });
+      const href = manualsHref(locale, market, model, product, version);
+      return [{ doc, href: href + "#" + doc.id, label: [product.name, version, model].filter(Boolean).join(" · ") }];
+    }))
+  );
   const resultCount = (terms.length ? documents.length : 0) + matches.reduce((count, topic) => count + topic.articles.length, 0);
 
   return <div className="pc-site pv-review pv-shell pv-support-page" lang={locale}>

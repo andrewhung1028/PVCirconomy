@@ -1,16 +1,27 @@
 import { localizedPublicPath, type OurSolutionLocale, type PublicSolutionMarket } from "./our-solution/market";
 
-export const manualProducts = [
-  { id: "pv-circulator", name: "PV Circulator", versions: ["2.3", "2.0"] },
-  { id: "jb-removal-tool", name: "JB Removal Tool", versions: ["1.0"] },
-] as const;
-export type ManualProduct = (typeof manualProducts)[number];
+export const manualModels = ["Economic", "Basic", "Premium"] as const;
+type Model = (typeof manualModels)[number];
+export type ManualProduct = {
+  id: "pv-circulator" | "jb-removal-tool"; name: string;
+  markets: readonly PublicSolutionMarket[];
+  configurations: readonly { version: string; model?: Model }[];
+  disabledVersions: readonly string[];
+};
 
-export function manualVersion(product: ManualProduct, value?: string) {
-  return product.versions.find(version => version === value) ?? product.versions[0];
+export const manualProducts: readonly ManualProduct[] = [
+  { id: "pv-circulator", name: "PV Circulator", markets: ["US"],
+    configurations: [{ version: "2.3", model: "Basic" }, { version: "2.2", model: "Premium" }, { version: "3.0", model: "Basic" }],
+    disabledVersions: ["2.0"] },
+  { id: "jb-removal-tool", name: "JB Removal Tool", markets: ["US", "EU"],
+    configurations: [{ version: "1.0" }], disabledVersions: [] },
+];
+
+export function findManualConfiguration(product: ManualProduct, version?: string, model?: string) {
+  return product.configurations.find(entry =>
+    (!version || entry.version === version) && (!model || entry.model?.toLowerCase() === model));
 }
 
-export const manualModels = ["Economic", "Basic", "Premium"] as const;
 export const manualsPath = "/support/manuals/";
 export const manualTypes = [
   { id: "site", title: ["Site preparation guide", "場地準備指南", "設置準備ガイド"], keywords: "installation planning facilities utilities drawings 場址 供電 設置準備" },
@@ -22,12 +33,11 @@ export function documentsForProduct(product: ManualProduct) {
   return manualTypes.filter(doc => doc.id !== "site" || product.id === "pv-circulator");
 }
 
-export function manualsHref(locale: OurSolutionLocale, market: PublicSolutionMarket, model?: string, plus = false, product?: ManualProduct, version?: string) {
+export function manualsHref(locale: OurSolutionLocale, market: PublicSolutionMarket, model?: string, product?: ManualProduct, version?: string) {
   const query = new URLSearchParams({ market });
   if (product) query.set("product", product.id);
-  if (version && product) query.set("version", manualVersion(product, version));
+  if (version && product) query.set("version", version);
   if (model) query.set("model", model.toLowerCase());
-  if (plus) query.set("plus", "1");
   return localizedPublicPath(locale, manualsPath) + "?" + query;
 }
 
