@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { businessCaseHref, localizedPublicPath, type OurSolutionLocale, type PublicSolutionMarket } from "../../lib/our-solution/market";
-import { manualsHref, manualProducts, documentsForProduct } from "../../lib/equipment-manuals";
+import { publicManualsEnabled, manualsHref, manualProducts, documentsForProduct } from "../../lib/equipment-manuals";
 import { PublicHeader } from "./public-header";
 import { Arrow } from "./marketing";
 
@@ -91,7 +91,7 @@ export function SupportPage({ locale, market }: { locale: OurSolutionLocale; mar
     }),
   })).filter(topic => topic.articles.length);
   const directory = manualsHref(locale, market);
-  const documents = manualProducts.filter(product => product.markets.includes(market)).flatMap(product =>
+  const documents = !publicManualsEnabled ? [] : manualProducts.filter(product => product.markets.includes(market)).flatMap(product =>
     product.configurations.flatMap(({version, model}) => documentsForProduct(product).flatMap(doc => {
       const text = [product.name, version, model, ...doc.title, doc.keywords, "equipment manuals 手冊 マニュアル",
         product.id === "jb-removal-tool" ? "junction box removal tool" : ""].join(" ").toLocaleLowerCase(locale);
@@ -122,17 +122,14 @@ export function SupportPage({ locale, market }: { locale: OurSolutionLocale; mar
       <div className="pc-wrap pv-support-body">
         {!terms.length && <nav className="pv-support-shortcuts" aria-label={t(["Quick links", "常用入口", "クイックリンク"])}>
           <Link href={links.specs}>{t(["Compare specifications", "比較設備規格", "仕様を比較"])}<Arrow /></Link>
-          <Link href={directory}>{t(["Equipment manuals", "設備手冊", "設備マニュアル"])}<Arrow /></Link>
+          {publicManualsEnabled
+            ? <Link href={directory}>{t(["Equipment manuals", "設備手冊", "設備マニュアル"])}<Arrow /></Link>
+            : <span role="link" aria-disabled="true">{t(["Equipment manuals", "設備手冊", "設備マニュアル"])}</span>}
           <Link href={links.inquiry}>{t(["Online inquiry", "線上詢價", "オンライン見積もり"])}<Arrow /></Link>
           <a href="#installation">{t(["Installation and training", "安裝與培訓", "設置と研修"])}<Arrow /></a>
           <a href="#service">{t(["Maintenance and parts", "維護與零件", "保守と部品"])}<Arrow /></a>
           {market === "US" && <a href="#recycling">{t(["Recycling services", "回收服務", "リサイクルサービス"])}<Arrow /></a>}
         </nav>}
-        {!terms.length && <section className="pv-manual-entry">
-          <h2>{t(["Equipment manuals", "設備手冊", "設備マニュアル"])}</h2>
-          <p>{t(["Find site preparation, installation and operation documents for your installation country and configuration.", "依安裝國家與設備配置，查找場地準備指南、安裝說明書與操作說明書。", "設置国と設備構成に合わせて、設置準備ガイド、設置・操作マニュアルを探せます。"])}</p>
-          <Link className="pc-text-link" href={directory}>{t(["Browse all manuals", "瀏覽全部手冊", "マニュアル一覧"])}<Arrow /></Link>
-        </section>}
         <section id="support-results" aria-labelledby="support-results-title">
           <h2 id="support-results-title">{terms.length ? t(["Search results", "搜尋結果", "検索結果"]) : t(["Browse by topic", "依主題瀏覽", "トピックから探す"])}</h2>
           {terms.length > 0 && <p role="status">{resultCount ? t([`${resultCount} results`, `找到 ${resultCount} 筆結果`, `${resultCount} 件`]) : t(["No results. Try a different search or contact us below.", "找不到符合的內容。請換個關鍵字，或使用下方的聯絡入口。", "該当する結果がありません。別のキーワードで検索するか、下記からお問い合わせください。"])}</p>}

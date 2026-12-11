@@ -1,6 +1,8 @@
 import { internalBookPath } from "../../lib/internal-manuals";
 import Link from "next/link";
-import { approvedManual, findManualConfiguration, manualsPath, documentsForProduct, manualProducts } from "../../lib/equipment-manuals";
+import { redirect } from "next/navigation";
+import { staffSession } from "../../server/auth/microsoft";
+import { publicManualsEnabled, approvedManual, findManualConfiguration, manualsPath, documentsForProduct, manualProducts } from "../../lib/equipment-manuals";
 import { localizedPublicPath, marketNames, publicSolutionMarketForPage, publicSolutionMarkets, type OurSolutionLocale } from "../../lib/our-solution/market";
 import { euCountries, publicMarketFromCountry } from "../../lib/our-solution/public-preference";
 import { ManualProductFields } from "./manual-product-fields";
@@ -11,10 +13,13 @@ import "./marketing.css";
 type Query = { read?: string; product?: string; version?: string; market?: string; region?: string; model?: string; plus?: string };
 export type ManualPageProps = { searchParams: Promise<Query> };
 
-export function ManualsDirectory({ locale, query }: { locale: OurSolutionLocale; query: Query }) {
+export async function ManualsDirectory({ locale, query }: { locale: OurSolutionLocale; query: Query }) {
   const index = locale === "zh-TW" ? 1 : locale === "ja-JP" ? 2 : 0;
   const t = (en: string, zh: string, ja: string) => [en, zh, ja][index];
   const market = publicSolutionMarketForPage(query.market, locale);
+  if (!publicManualsEnabled && !(await staffSession())) {
+    redirect(localizedPublicPath(locale, "/support/") + "?market=" + market);
+  }
   const destination = query.region && (euCountries.has(query.region) || publicSolutionMarkets.some(m => m === query.region)) ? query.region : market;
   const selectedMarket = publicSolutionMarkets.find(m => m === destination) ?? publicMarketFromCountry(destination);
   const names = new Intl.DisplayNames([locale], {type: "region"});

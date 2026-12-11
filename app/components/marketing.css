@@ -989,7 +989,8 @@ html:has(.pc-paged-solutions), html:has(.pc-has-announcement .pc-paged-solutions
 .pv-support-hero .pv-support-search input { background: white; border: 1px solid #737775; border-radius: var(--pv-control-radius); }
 .pv-support-body { padding-block: 30px 72px; }
 .pv-support-shortcuts { display: flex; flex-wrap: wrap; gap: 6px 28px; padding-bottom: 24px; margin-bottom: 46px; border-bottom: 1px solid var(--pv-line); }
-.pv-support-shortcuts a { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; text-decoration: none; font-size: var(--pv-type-interface); }
+.pv-support-shortcuts [aria-disabled="true"] { color: #707070; cursor: not-allowed; }
+.pv-support-shortcuts :is(a, [aria-disabled="true"]) { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; text-decoration: none; font-size: var(--pv-type-interface); }
 .pv-support-shortcuts a:hover { text-decoration: underline; text-underline-offset: 4px; }
 .pv-support-shortcuts svg, .pv-support-topic .pc-arrow { color: var(--pv-yellow); }
 .pv-support-body h2 { font-size: var(--pv-type-panel); margin: 0 0 22px; letter-spacing: var(--pv-heading-tracking); }
