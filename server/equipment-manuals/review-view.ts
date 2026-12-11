@@ -25,7 +25,8 @@ function htmlResponse(html: string, status = 200, form = false) {
 const readerSpacing = `
 @media screen {
   main > h1:not(:first-child) { margin-block-start: 64px }
-  main table:has(+ p), main p + table { margin-block: 32px }
+  main table:has(+ p) { margin-block-end: 32px }
+  main p + table { margin-block-start: 32px }
   main blockquote { margin-block: 32px }
 }
 `;
