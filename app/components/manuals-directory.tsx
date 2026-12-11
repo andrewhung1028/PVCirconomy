@@ -1,3 +1,4 @@
+import { internalBookPath } from "../../lib/internal-manuals";
 import Link from "next/link";
 import { approvedManual, findManualConfiguration, manualsPath, documentsForProduct, manualProducts } from "../../lib/equipment-manuals";
 import { localizedPublicPath, marketNames, publicSolutionMarketForPage, publicSolutionMarkets, type OurSolutionLocale } from "../../lib/our-solution/market";
@@ -65,6 +66,10 @@ export function ManualsDirectory({ locale, query }: { locale: OurSolutionLocale;
         ].join("\n");
         return <section className="pv-support-topic" id={doc.id} key={doc.id}>
           <h3>{title}</h3>
+          <div>
+          {isLine && selectedMarket === "US" && version === "2.2" && model === "Premium" && <p>
+            <a className="pc-text-link" href={internalBookPath(doc.id)}>{t("Staff: read the Traditional Chinese draft", "公司同仁：閱讀繁中草稿", "社員用：繁体字中国語の草稿を読む")} · v1.1 →</a>
+          </p>}
           {doc.id === "site" ? <div>
             <p>{t("Prepare the facility layout, available floor area, site power supply and representative panel specifications or samples. Check the equipment drawings and utility requirements before planning installation.", "請備妥廠房平面圖、可用面積、現場供電資料與代表性模組規格或樣品。規劃安裝前，請查閱設備圖面及公用設施需求。", "施設のレイアウト、設置可能面積、電源情報、代表的なモジュールの仕様書またはサンプルをご用意ください。設置計画の前に、設備図面とユーティリティ要件をご確認ください。")}</p>
             <div className="pv-manual-actions"><Link className="pc-text-link" href={directoryUrl + "&read=site"}>{t("Read online", "線上閱讀", "オンラインで読む")} →</Link>
@@ -75,6 +80,7 @@ export function ManualsDirectory({ locale, query }: { locale: OurSolutionLocale;
             {edition && <p><a className="pc-text-link" href={edition.viewUrl}>{t("Read online", "線上閱讀", "オンラインで読む")} · {edition.revision} →</a></p>}
             <a className="pc-text-link" href={`mailto:sales@pvcirconomy.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(mailBody)}`}>{t("Request reading access by email", "以電子郵件申請閱讀權限", "メールで閲覧を申請")} →</a>
           </div>}
+          </div>
         </section>;
       })}
       </>}
