@@ -6,7 +6,7 @@ const config: NextConfig = {
   redirects() {
     return [
       { source: '/en/home/Solutions/', destination: '/solutions/', permanent: true },
-      { source: '/services/', destination: '/?market=US#pricing', permanent: true },
+      { source: '/services/', destination: '/recycling-estimate/', permanent: true },
       { source: '/contact/', destination: '/support/', permanent: true },
       { source: '/mission/', destination: '/about-us/', permanent: true },
       {
