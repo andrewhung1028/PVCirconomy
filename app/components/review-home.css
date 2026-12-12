@@ -29,9 +29,10 @@ background:#fff;color:var(--pv-ink);font-family:inherit;font-weight:var(--pv-wei
 /* Page-level snapping preserves native wheel, touch and keyboard scrolling. */
 html.pv-section-scroll{scroll-snap-type:y mandatory;scroll-behavior:smooth}
 .pv-review main>.pv-screen{scroll-snap-align:start;scroll-snap-stop:always}
-.pv-review .pv-faq{grid-template-rows:1fr auto;padding-bottom:0;row-gap:48px}
-.pv-faq>.pv-footer{background:var(--pv-paper);color:var(--pv-ink);grid-column:1/-1;padding:24px 0 76px;align-self:end}
-@media(max-width:760px){.pv-review .pv-faq{grid-template-rows:auto auto auto;row-gap:32px}.pv-faq>.pv-footer{padding:24px 0 84px}}
+/* Let the final snap area extend through the site footer for small wheel steps. */
+.pv-review .pv-faq{min-height:calc(100svh - 420px);scroll-margin-block-end:100svh;grid-template-rows:auto auto;padding-bottom:0;row-gap:32px}
+.pv-faq>.pv-footer{background:var(--pv-paper);color:var(--pv-ink);grid-column:1/-1;padding:20px 0;align-self:end}
+@media(max-width:760px){.pv-review .pv-faq{grid-template-rows:auto auto auto;row-gap:32px}.pv-faq>.pv-footer{padding:20px 0}}
 @media(prefers-reduced-motion:reduce){html.pv-section-scroll{scroll-behavior:auto;scroll-snap-type:y proximity}}
 
 /* Homepage footage supplied by PV Circonomy. Image remains underneath during loading. */
@@ -1218,7 +1219,7 @@ html.pv-section-scroll{scroll-snap-type:y mandatory;scroll-behavior:smooth}
   .pv-review #layer-by-layer .pvc2-media-copy h2{font-size:var(--pv-type-display)}
 }
 @media(min-width:761px){
-  .pv-review .pv-faq{padding-block:120px}
+  .pv-review .pv-faq{padding-top:120px}
   .pv-review .pv-faq-heading{align-self:center}
   .pvc2-page .pvc2-split-copy{align-items:safe center;padding-block:84px}
   .pvc2-page .pvc2-config-copy{display:block;padding-block-start:var(--pv-right-heading-top)}
@@ -1629,3 +1630,4 @@ html.pv-section-scroll{scroll-snap-type:y mandatory;scroll-behavior:smooth}
   flex-wrap: wrap;
   gap: 0 var(--pv-space-24, 24px);
 }
+html:has(#faq.pv-faq) #site-footer { scroll-snap-align: none; }
