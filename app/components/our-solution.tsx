@@ -284,7 +284,7 @@ function systemCardContent(data:OurSolutionView):Record<SystemTopic,{tagline:str
 }
 
 const audienceTopics = {
-  owner: ["Owner / EPC / Contractor", "Retire panels at lower cost, with records you can prove.", "Prepare a project estimate", "/#pricing", "Plan quantity, condition, logistics and reporting requirements."],
+  owner: ["Owner / EPC / Contractor", "Retire panels at lower cost, with records you can prove.", "Prepare a project estimate", "/recycling-estimate/", "Plan quantity, condition, logistics and reporting requirements."],
   recycler: ["Recycler", "Add capacity. Preserve material value.", "Evaluate PV Circulator", "/pv-circulator/", "Review feedstock, configuration, output quality, deployment and partnership options."],
   investor: ["Investor / Strategic partner", "Help build the infrastructure behind circular solar.", "Discuss market expansion", "/support/", "Review market timing, technology evidence, commercial milestones and the potential revenue model."],
 } as const;
@@ -892,7 +892,7 @@ export function OurSolution({ market, basicOperatingFootprint, equipmentClaims =
       </section>
       <section id="system" className="pv-screen os-system" aria-labelledby="system-title"><div className="os-system-stage"><div className="os-system-heading"><h2 id="system-title">Our solution</h2><p>One circular system answers the four shared needs: lower cost, provable compliance, material circularity and defensible reputation.</p>
         <div className="os-system-actions">
-          {activeMarket === "US" && <Link className="pv-text-button" href="/#pricing">Get a panel recycling quote <Arrow /></Link>}
+          {activeMarket === "US" && <Link className="pv-text-button" href="/recycling-estimate/">Get a panel recycling quote <Arrow /></Link>}
           <Link className="pv-text-button" href={productHref + "#capability"}>Evaluate PV Circulator <Arrow /></Link>
         </div>
       </div><div className="os-system-flow" role="list" aria-label="The PV Circonomy circular value system">{(Object.keys(systemTopics) as SystemTopic[]).map((topic) => <article key={topic} role="listitem"><figure><img src={systemVisuals[topic].src} alt={systemVisuals[topic].alt} /></figure><div className="os-system-card-copy"><div><strong>{systemTopics[topic][0]}</strong><span> | {cards[topic].tagline}</span></div><ul>{cards[topic].bullets.map((bullet) => <li key={bullet}>{bullet}</li>)}</ul></div></article>)}</div></div></section>
