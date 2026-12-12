@@ -92,8 +92,15 @@ function Arrow() {
   );
 }
 
+const legacyServiceAnchors = new Set(["pricing", "delivery", "recycling", "faq", "traceability"]);
+
 export function HomeNarrative() {
   const [active, setActive] = useState<(typeof chapters)[number][0]>("mission");
+
+  useEffect(() => {
+    const anchor = location.hash.replace(/^#/, "");
+    if (legacyServiceAnchors.has(anchor)) location.replace("/recycling-estimate/");
+  }, []);
 
   useEffect(() => {
     const nodes = chapters
