@@ -43,7 +43,7 @@ export function SiteFooter() {
   const linkedin = "https://www.linkedin.com/company/99040528/";
 
   return (
-    <footer ref={footer} className={styles.footer} lang={prefix === "/zh" ? "zh-TW" : prefix === "/ja" ? "ja" : "en"}>
+    <footer id="site-footer" ref={footer} className={styles.footer} lang={prefix === "/zh" ? "zh-TW" : prefix === "/ja" ? "ja" : "en"}>
       <div className={styles.columns}>
         <a className={styles.brand} href="/"><img src="/images/pv-infinity.svg" alt="" />PV Circonomy</a>
         {groups.map(([heading, links]) => (

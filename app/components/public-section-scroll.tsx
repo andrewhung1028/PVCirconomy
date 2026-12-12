@@ -24,6 +24,7 @@ export function PublicSectionScroll() {
         document.querySelectorAll<HTMLElement>("main section, .site > section"),
       ).filter((section) => !section.parentElement?.closest("section"));
 
+      root.classList.toggle("pv-public-section-scroll", sections.length > 0);
       sections.forEach((section) => {
         section.dataset.pvSnapSection = "";
         marked.add(section);
@@ -35,7 +36,6 @@ export function PublicSectionScroll() {
       frame = requestAnimationFrame(markSections);
     };
 
-    root.classList.add("pv-public-section-scroll");
     markSections();
 
     const observer = new MutationObserver(scheduleMark);
