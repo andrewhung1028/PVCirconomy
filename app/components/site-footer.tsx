@@ -27,7 +27,6 @@ export function SiteFooter() {
     [t("Business", "業務服務", "事業内容"), [
       [t("Recycling", "回收服務", "リサイクル"), "/"],
       ["PV Circulator", prefix + "/pv-circulator/"],
-      ["EasyCycle", prefix + "/easycycle/"],
     ]],
     [t("Learn more", "深入瞭解", "詳しく見る"), [
       [t("About us", "關於我們", "会社概要"), "/about-us/"],
