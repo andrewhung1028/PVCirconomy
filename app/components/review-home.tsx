@@ -507,16 +507,6 @@ export function ReviewHome() {
               </p>
             </details>
           </div>
-          <div className="pv-footer">
-            <span>USD processing quotations · valid for {defaults.quotationValidityDays} days</span>
-            <a className="pv-text-button" href="#site-footer">Site links &amp; policies ↓</a>
-            <button
-              className="pv-text-button"
-              onClick={() => jump("recycling")}
-            >
-              Back to top
-            </button>
-          </div>
         </section>
       </main>
     </div>
