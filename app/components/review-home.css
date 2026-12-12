@@ -30,7 +30,7 @@ background:#fff;color:var(--pv-ink);font-family:inherit;font-weight:var(--pv-wei
 html.pv-section-scroll{scroll-snap-type:y mandatory;scroll-behavior:smooth}
 .pv-review main>.pv-screen{scroll-snap-align:start;scroll-snap-stop:always}
 /* Let the final snap area extend through the site footer for small wheel steps. */
-.pv-review .pv-faq{min-height:calc(100svh - 420px);scroll-margin-block-end:100svh;grid-template-rows:auto auto;padding-bottom:0;row-gap:32px}
+.pv-review .pv-faq{min-height:calc(100svh - 320px);scroll-margin-block-end:200svh;grid-template-rows:auto auto;padding-bottom:0;row-gap:32px}
 .pv-faq>.pv-footer{background:var(--pv-paper);color:var(--pv-ink);grid-column:1/-1;padding:20px 0;align-self:end}
 @media(max-width:760px){.pv-review .pv-faq{grid-template-rows:auto auto auto;row-gap:32px}.pv-faq>.pv-footer{padding:20px 0}}
 @media(prefers-reduced-motion:reduce){html.pv-section-scroll{scroll-behavior:auto;scroll-snap-type:y proximity}}
