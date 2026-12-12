@@ -1997,23 +1997,6 @@ export default function Page({sourceLabel, locale = 'en-US', initialRegion, requ
 
       {/* FOOTER */}
 
-      <footer>
-        <div className="pageShell footerInner">
-
-          <div>
-            <span>PV Circonomy</span>
-            <span>PV Circulator®</span>
-            <span>
-              {t("Business Case Calculator")}
-            </span>
-          </div>
-
-          <span>
-            © 2026 PV Circonomy
-          </span>
-
-        </div>
-      </footer>
 
       </main>
     </div>

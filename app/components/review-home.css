@@ -1,5 +1,4 @@
 .pv-review{/* Approved homepage design tokens. */
---pv-yellow:#f4c526;--pv-ink:#151719;--pv-line:#d8d9d7;--pv-paper:#fff;
 --pv-weight-light:400;--pv-weight-bold:800;
 --pv-display-size:var(--pv-type-section);--pv-heading-size:var(--pv-type-section);
 --pv-display-leading:1.08;--pv-heading-leading:1.06;--pv-body-leading:1.6;--pv-heading-tracking:-.035em;

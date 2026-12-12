@@ -134,11 +134,10 @@ export function UnifiedPublicPage({ pageLabel, hero, sections, footerNote, local
                 {section.action && <Link className="pv-button" href={section.action.href}>{section.action.label}<Arrow /></Link>}
               </div>
               {sectionIndex === sections.length - 1 && (
-                <footer className="pv-footer pv-unified-footer">
-                  <span>© {new Date().getFullYear()} PV Circonomy</span>
+                <div className="pv-footer pv-unified-footer">
                   <span>{footerNote}</span>
                   <a className="pv-text-button" href={`#${heroId}`}>{chinese ? "回到頁首" : japanese ? "ページの先頭へ" : "Back to top"}</a>
-                </footer>
+                </div>
               )}
             </div>
           </section>
