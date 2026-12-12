@@ -8,6 +8,7 @@
 /* Shared design tokens. See docs/css-standards.md. */
 
 :root {
+  --pv-yellow:#f4c526;--pv-ink:#151719;--pv-line:#d8d9d7;--pv-paper:#fff;
   --pv-gray: #f5f5f2;
   /* Typeface */
   --font-sans: Manrope, sans-serif;
@@ -1706,3 +1707,6 @@ footer {
 }
 body { font-weight: 400; }
 :where(.pv-review, .bc-calculator) :where(b, strong, th, h1, h2, h3, h4, h5, h6) { font-weight: 800; }
+
+/* Fixed section markers can otherwise cover links at the end of the page. */
+html.pv-footer-visible .pv-review .pv-dots { display: none; }

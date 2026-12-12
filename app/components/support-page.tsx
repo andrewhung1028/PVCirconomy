@@ -152,6 +152,5 @@ export function SupportPage({ locale, market }: { locale: OurSolutionLocale; mar
         </section>
       </div>
     </main>
-    <footer className="pv-footer"><span>© {new Date().getFullYear()} PV Circonomy</span></footer>
   </div>;
 }

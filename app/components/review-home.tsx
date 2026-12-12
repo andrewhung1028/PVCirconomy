@@ -507,8 +507,7 @@ export function ReviewHome() {
               </p>
             </details>
           </div>
-          <footer className="pv-footer">
-            <span>© {new Date().getFullYear()} PV Circonomy</span>
+          <div className="pv-footer">
             <span>USD processing quotations · valid for {defaults.quotationValidityDays} days</span>
             <button
               className="pv-text-button"
@@ -516,7 +515,7 @@ export function ReviewHome() {
             >
               Back to top
             </button>
-          </footer>
+          </div>
         </section>
       </main>
     </div>

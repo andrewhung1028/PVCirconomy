@@ -385,7 +385,7 @@ function Specifications({ locale, market, economicRate, panelWeightKg, businessC
       locale={locale} market={market} defaults={marketDefaults} sitePowerOptions={sitePowerOptions}
     />}
     </div>
-    <footer className="pv-footer"><span>© {new Date().getFullYear()} PV Circonomy</span><span>{t("PV Circulator technology · developed by TSGC")}</span><a className="pv-text-button" href="#pvcirculator">{t("Back to top")}</a></footer>
+    <div className="pv-footer"><span>{t("PV Circulator technology · developed by TSGC")}</span><a className="pv-text-button" href="#pvcirculator">{t("Back to top")}</a></div>
   </section>;
 }
 

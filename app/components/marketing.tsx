@@ -30,7 +30,6 @@ export function Shell({ children, overlayHeader = false, showMarketPicker = fals
     <a className="pc-skip" href="#pc-content">Skip to content</a>
     <PublicHeader showMarketPicker={showMarketPicker} solid={!overlayHeader || !heroInView} assistant={settings.assistantEnabled} />
     <main id="pc-content" ref={content}>{children}</main>
-    <footer className="pc-footer"><div className="pc-footer-top"><Link href="/" className="pc-logo"><img src="/images/pv-circonomy-logo.svg" alt="PV Circonomy" /></Link><p>A new life for solar.<br />A better use of resources.</p><Link href="/discover#company">About PV Circonomy <Arrow /></Link></div><div className="pc-footer-bottom"><span>© {new Date().getFullYear()} PV Circonomy</span><span>English</span><Link href="/discover">About this preview</Link><Link href="/settings">System settings</Link></div></footer>
   </div>;
 }
 export function Arrow() { return <svg className="pc-arrow" width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 16 16 4M4 4h12v12" stroke="currentColor" strokeWidth="1.4" /></svg>; }

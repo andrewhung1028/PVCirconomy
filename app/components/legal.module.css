@@ -1,0 +1,45 @@
+nav.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+  align-items: center;
+  font: inherit;
+}
+nav.links a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+  padding-block: .45em;
+  white-space: nowrap;
+}
+nav.links a:hover { text-decoration-thickness: 2px; }
+.page {
+  color: var(--pv-ink);
+  background: var(--pv-gray);
+  font-family: var(--font-sans);
+}
+.page header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .75rem 2rem;
+  padding: 1.5rem 6vw;
+  font-size: .95rem;
+}
+.page header { border-bottom: 1px solid var(--pv-line); }
+.page header a { display: inline-flex; align-items: center; gap: .45rem; font-size: 1.4rem; color: inherit; text-decoration: none; }
+.page header img { width: 2em; }
+.page main {
+  width: min(88%, 48rem);
+  margin: auto;
+  padding: clamp(3rem, 7vw, 6rem) 0;
+  font-size: 1.0625rem;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+.page h1 { font-size: clamp(2.5rem, 6vw, 4rem); line-height: 1.1; letter-spacing: -.045em; margin: 0; }
+.page h2 { font-size: 1.5rem; line-height: 1.3; margin: 2.4rem 0 .75rem; }
+.page p { margin: .85rem 0; }
+.page main a { color: inherit; text-decoration: underline; text-underline-offset: .15em; }
+.page time { display: block; color: var(--color-gray-650); font-size: .92rem; margin: 1rem 0 2.5rem; }

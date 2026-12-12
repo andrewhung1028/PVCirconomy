@@ -126,7 +126,7 @@ export function BusinessCaseMethodology({ locale = 'en-US', region, market, pane
           </div>
         </section>
       </div>
-      <footer className="methodologyFooter"><div className="methodologyShell methodologyFooterInner"><span>{t("© PV Circonomy · Business Case Calculator")}</span><a className="methodologyBack" href={path + selector + '#operation'}>{t("RETURN TO CALCULATOR ↗")}</a></div></footer>
+      <div className="methodologyFooter"><div className="methodologyShell methodologyFooterInner"><span>{t("PV Circonomy · Business Case Calculator")}</span><a className="methodologyBack" href={path + selector + '#operation'}>{t("RETURN TO CALCULATOR ↗")}</a></div></div>
     </main></div></div>
   );
 }
