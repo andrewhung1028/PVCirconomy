@@ -30,9 +30,7 @@ background:#fff;color:var(--pv-ink);font-family:inherit;font-weight:var(--pv-wei
 html.pv-section-scroll{scroll-snap-type:y mandatory;scroll-behavior:smooth}
 .pv-review main>.pv-screen{scroll-snap-align:start;scroll-snap-stop:always}
 /* Let the final snap area extend through the site footer for small wheel steps. */
-.pv-review .pv-faq{min-height:calc(100svh - 216px);scroll-margin-block-end:max(100svh, 60rem);grid-template-rows:auto auto;padding-bottom:0;row-gap:32px}
-.pv-faq>.pv-footer{background:var(--pv-paper);color:var(--pv-ink);grid-column:1/-1;padding:20px 0;align-self:end}
-@media(max-width:760px){.pv-review .pv-faq{grid-template-rows:auto auto auto;row-gap:32px}.pv-faq>.pv-footer{padding:20px 0}}
+.pv-review .pv-faq{min-height:calc(100svh - 216px);scroll-margin-block-end:max(100svh, 60rem);padding-bottom:40px;row-gap:32px}
 @media(prefers-reduced-motion:reduce){html.pv-section-scroll{scroll-behavior:auto;scroll-snap-type:y proximity}}
 
 /* Homepage footage supplied by PV Circonomy. Image remains underneath during loading. */
@@ -1628,4 +1626,5 @@ html.pv-section-scroll{scroll-snap-type:y mandatory;scroll-behavior:smooth}
   flex-wrap: wrap;
   gap: 0 var(--pv-space-24, 24px);
 }
-html:has(#faq.pv-faq) #site-footer { scroll-snap-align: none; }
+@media (min-width: 761px) { html:has(#faq.pv-faq) #site-footer { scroll-snap-align: none; } }
+@media (max-width: 760px) { html.pv-section-scroll:has(#faq.pv-faq) { scroll-snap-type: y proximity; } }
