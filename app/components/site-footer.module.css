@@ -34,3 +34,4 @@
   .bottom { margin-top: 2.5rem; }
 }
 @media print { .footer { display: none; } }
+.linkedin { margin-left: auto; padding: .5rem; display: inline-flex; }

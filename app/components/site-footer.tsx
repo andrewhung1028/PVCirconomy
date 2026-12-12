@@ -41,8 +41,7 @@ export function SiteFooter() {
     ]],
   ] as const;
 
-  const profile = process.env.NEXT_PUBLIC_LINKEDIN_URL;
-  const linkedin = profile || "https://www.linkedin.com/search/results/content/?keywords=PV%20Circonomy";
+  const linkedin = "https://www.linkedin.com/company/99040528/";
 
   return (
     <footer ref={footer} className={styles.footer} lang={prefix === "/zh" ? "zh-TW" : prefix === "/ja" ? "ja" : "en"}>
@@ -57,8 +56,8 @@ export function SiteFooter() {
         <div className={styles.social}>
           <strong>{t("Weekly updates on LinkedIn", "LinkedIn 每週動態", "LinkedIn 週間ニュース")}</strong>
           <p>{t("Read our weekly posts on solar panel recycling and PV Circulator.", "每週分享太陽能板回收與 PV Circulator 的最新消息。", "太陽光パネルのリサイクルと PV Circulator の最新情報を毎週お届けします。")}</p>
-          <a href={linkedin} target="_blank" rel="noopener noreferrer">
-            {profile ? t("Follow us on LinkedIn", "在 LinkedIn 追蹤我們", "LinkedIn でフォロー") : t("Search LinkedIn posts", "搜尋 LinkedIn 貼文", "LinkedIn の投稿を検索")}
+          <a href={linkedin + "posts/"} target="_blank" rel="noopener noreferrer">
+            {t("View LinkedIn posts", "查看 LinkedIn 貼文", "LinkedIn の投稿を見る")}
             <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 14 14 2M3 2h11v11" stroke="currentColor" strokeWidth="1.5"/></svg>
           </a>
         </div>
@@ -66,6 +65,11 @@ export function SiteFooter() {
       <div className={styles.bottom}>
         <span lang="en">© {new Date().getFullYear()} PV Circonomy. All rights reserved.</span>
         <LegalLinks />
+        <a className={styles.linkedin} href={linkedin} target="_blank" rel="noopener noreferrer" aria-label="PV Circonomy on LinkedIn">
+          <svg viewBox="0 0 24 24" width="23" height="23" fill="currentColor" aria-hidden="true">
+            <path d="M20.45 20.45H16.9v-5.57c0-1.33-.03-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.42v1.56h.05c.47-.9 1.64-1.85 3.37-1.85 3.6 0 4.26 2.37 4.26 5.46zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.12 20.45H3.56V9h3.56zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0Z"/>
+          </svg>
+        </a>
       </div>
     </footer>
   );
