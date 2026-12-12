@@ -42,4 +42,17 @@ nav.links a:hover { text-decoration-thickness: 2px; }
 .page h2 { font-size: 1.5rem; line-height: 1.3; margin: 2.4rem 0 .75rem; }
 .page p { margin: .85rem 0; }
 .page main a { color: inherit; text-decoration: underline; text-underline-offset: .15em; }
-.page time { display: block; color: var(--color-gray-650); font-size: .92rem; margin: 1rem 0 2.5rem; }
+.page article > h1 + p { color: var(--color-gray-650); font-size: .92rem; margin: 1rem 0 2rem; }
+.page article :is(h2, h3) { scroll-margin-top: 1.5rem; }
+.page article :is(h2, h3):target { border-inline-start: 4px solid var(--pv-yellow); padding-inline-start: .6rem; }
+.page article li + li { margin-top: .4rem; }
+.page article :is(ol, ul) { padding-inline-start: 1.7rem; }
+.page article [role="region"] { overflow-x: auto; margin: 1.25rem 0; }
+.page table { width: 100%; border-collapse: collapse; background: var(--pv-paper); font-size: .94rem; line-height: 1.5; }
+.page :is(th, td) { border: 1px solid var(--pv-line); padding: .65rem; text-align: left; vertical-align: top; min-width: 7rem; }
+.page th { background: var(--color-gray-100); }
+.page code { font-size: .93em; }
+@media (max-width: 620px) {
+  .page main { font-size: 1rem; }
+  .page table:has(th:nth-child(3)) { min-width: 39rem; }
+}
