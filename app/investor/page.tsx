@@ -110,28 +110,35 @@ export default function InvestorPage() {
                 <img loading="lazy" src="/images/system-pv-circulator-hd.png" alt="PV Circulator modular panel recycling line" />
                 <h3>PV Circulator</h3>
                 <p>Modular recycling infrastructure</p>
+                <p>Separates panels layer by layer, close to where they retire.</p>
                 <ul>
-                  <li>On-site or nearby processing shortens transport routes.</li>
-                  <li>Mechanical separation recovers 99.3% of panel weight without chemicals, heat or process water.</li>
+                  <li>No chemicals, heat or process water</li>
+                  <li>99.3% recovery by weight, tested by SGS, with under 1 kWh per panel</li>
+                  <li>Rated throughput of one panel per minute</li>
+                  <li>Modular lines for facility, on-site or near-site deployment</li>
                 </ul>
                 <a href="/recycling/">Explore recycling services →</a>
               </section>
               <section>
                 <img loading="lazy" src="/images/system-upcycling-hd.png" alt="Recovered silicon can produce hydrogen for fuel cells that supply electricity to buildings." />
-                <h3>Upcycling</h3>
-                <p>New uses for recovered materials</p>
+                <h3>Material Upcycling</h3>
+                <p>From liability to asset</p>
+                <p>Turns clean recovered streams into higher-value products. In development.</p>
                 <ul>
-                  <li>We’re developing glass pozzolan to replace part of the cement in concrete.</li>
-                  <li>Other applications in development include silver and hydrogen from cell powder and EVA foam for footwear.</li>
+                  <li>Glass → pozzolan, replacing part of the cement in concrete</li>
+                  <li>EVA → recycled polymers for footwear and consumer products</li>
+                  <li>Silicon → hydrogen and sodium silicate</li>
                 </ul>
               </section>
               <section>
                 <img loading="lazy" src="/images/system-easycycle-hd.png" alt="EasyCycle recycling passport showing recovery, energy use and emissions records" />
                 <h3>EasyCycle</h3>
-                <p>Digital traceability and ESG reporting</p>
+                <p>Digital traceability</p>
+                <p>Records origin, process and destination at the machine, so verified materials reach more buyers.</p>
                 <ul>
-                  <li>Each machine records where materials came from, how they were processed and where they went.</li>
-                  <li>Buyers can verify origin, and producers can use the records for ESG reports and digital product passports.</li>
+                  <li>Connects origin, recycling process and downstream use</li>
+                  <li>Supports ESG reporting, EPR compliance and digital product passports</li>
+                  <li>Builds the record base for material trading, certification and financing</li>
                 </ul>
               </section>
             </div>

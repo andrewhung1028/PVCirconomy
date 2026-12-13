@@ -97,7 +97,8 @@ html:has(.brief) { scroll-behavior:auto; scroll-snap-type:y proximity; }
 }
 .solutions img { display:block; width:100%; aspect-ratio:1; max-height:40svh; object-fit:contain; background:white; }
 .solutions h3 { margin:20px 0 4px; font-size:var(--solution-type-group); line-height:1.25; }
-.solutions p { font-weight:600; }
+.solutions h3+p { font-weight:600; }
+.solutions p+p { margin-top:10px; font-size:var(--solution-type-interface); line-height:1.5; }
 .solutions ul,.solutions a { font-size:var(--solution-type-interface); line-height:1.5; margin-top:12px; }
 .solutions li+li { margin-top:6px; }
 @media(max-width:760px) {
