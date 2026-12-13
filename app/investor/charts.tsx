@@ -1,3 +1,4 @@
+import { MaterialVolumes } from "./material-volumes";
 import { PolicyTable, RecyclingCosts, RetirementPressure } from "./opportunity";
 import { SolarCycle } from "./cycle";
 import { globalMarket, regionalMarkets } from "./market-data";
@@ -17,20 +18,9 @@ function Matrix({rows}: {rows:string[][]}) {
   const [head,...body] = rows;
   return <table className={s.matrix}>
     <thead><tr>{head.map(label=><th key={label} scope="col">{label}</th>)}</tr></thead>
-    <tbody>{body.map(([key,...values])=><tr key={key}><th scope="row">{key}</th>
+    <tbody>{body.map(([key,...values])=><tr key={key + values[0]}><th scope="row">{key}</th>
       {values.map((value,i)=><td key={i}>{value}</td>)}</tr>)}</tbody>
   </table>;
-}
-
-function Merge({inputs,output}: {inputs:string[];output:string}) {
-  return <div className={s.merge}>
-    <div>{inputs.map(item=><strong key={item}>{item}</strong>)}</div>
-    <svg viewBox="0 0 600 140" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2">
-      <path d="M100 0V18Q100 60 142 60H458Q500 60 500 18V0M300 0V130" />
-      <path d="M288 117L300 131L312 117" strokeWidth="4"/>
-    </svg>
-    <b>{output}</b>
-  </div>;
 }
 
 // June 2026 base case, USD per MW of retired modules processed.
@@ -87,37 +77,60 @@ const charts = {
     ["Market","Qualifying materials","Glass"],
     ["United States","Supported","Supported"],["Australia","Supported","—"],["European Union","Supported","—"],["United Kingdom","Supported","—"],["Canada","Supported","—"],["Japan","Supported","—"],
   ]}/>],
-  materials: ["Development pipeline", <Matrix rows={[
-    ["Input","Application","Status"],["Glass","Pozzolan","In development"],["Cell powder","Silver and hydrogen","In development"],["EVA","Foam","In development"],["Silicon or glass","Silicates for carbon capture","Planning"],
+  aggregation: ["Annual material content by line count", <MaterialVolumes />],
+  materials: ["Potential industrial uses under development", <Matrix rows={[
+    ["Recovered input","Product in development","Potential use"],
+    ["Glass","Glass pozzolan","Partial cement replacement in concrete"],
+    ["Cell powder","Refined silver","Electronics and solar cells"],
+    ["Silicon in cell powder","Hydrogen","On-site fuel cells"],
+    ["Silicon in cell powder","Sodium silicate","Industrial chemicals"],
+    ["EVA","Recycled foam","Footwear and consumer goods"],
   ]}/>],
-  reef: ["Research concept · no active trial", <>
-    <img loading="lazy" src="/images/materials/09_silicates_carbon_sequestration.png" alt="Aerial view of a rocky coastline" />
-    <div className={s.flow}><b>Silicon or glass</b> → <b>Sodium silicate</b> → <b>Potential water treatment</b></div>
+  traceability: ["Illustrative recycling record for 1 MW", <>
+    <Matrix rows={[
+      ["Example batch","1 MW of retired panels"],
+      ["Panels received","≈3,333 at 300 W each"],
+      ["Incoming weight","≈66.7 metric tons at 20 kg per panel"],
+      ["Recovery by weight","99.3% assumed"],
+      ["Recovered material","≈66.2 metric tons"],
+      ["Separation energy","Under 1 kWh per panel"],
+      ["Destination record","Recipient and next use for each material"],
+    ]}/>
+    <div className={s.example}>Illustrative figures. An actual record uses the facility’s measurements and shipment details.</div>
   </>],
-  equipment: ["Panel compatibility", <>
-    <img loading="lazy" src="/images/pvc-machine.webp" alt="PV Circulator recycling line" />
-    <Matrix rows={[["Configuration","Panel type"],["PV Circulator","Intact modules"],["With PLUS","Broken or glass-glass modules"]]}/>
-  </>],
-  scale: ["Pooling supply across sites", <Merge inputs={["Recycler A","Recycler B","Recycler C"]} output="Combined shipments to industrial buyers"/>],
+  scale: ["Responsibilities by operating model", <Matrix rows={[
+    ["Responsibility","California facility","Local equipment buyer"],
+    ["Site and permits","PV Circonomy","Local operator"],
+    ["Equipment owner","PV Circonomy","Local operator"],
+    ["Panel supply","Local customers","Local collection partners"],
+    ["Separation","PV Circulator","PV Circulator"],
+    ["Material sales","PV Circonomy","Local buyers or agreed offtake"],
+    ["Batch records","EasyCycle","EasyCycle"],
+  ]}/>],
+  advantage: ["Performance measures and their relevance to buyers", <Matrix rows={[
+    ["Measure","PV Circulator","Why it matters"],
+    ["Recovery by weight","99.3% (SGS test)","Material available for reuse or further processing"],
+    ["Glass purity",">99%","Ability to meet buyer specifications"],
+    ["Silver in cell powder","≈1.4% by weight","Less material to ship per kg of contained silver"],
+    ["Separation energy","<1 kWh per panel","Electricity cost per batch"],
+    ["Rated throughput","1 panel per minute","Production scheduling"],
+  ]}/>],
   roadmap: ["Operating and planned markets", <div className={s.map}>
     <img loading="lazy" src="/images/home-footprint.svg" alt="World map" />
     <span>California<br/>Operating</span><span>Australia<br/>Planned 2027</span>
   </div>],
-  people: ["From research to deployment", <Steps rows={[
-    ["Research","National University of Tainan"],["2022","Research team founds TSGC"],["Industrial equipment","PV Circulator"],["Commercial recycling","California operations"],
+  people: ["Team milestones", <Steps rows={[
+    ["Research","The team studies panel separation at National University of Tainan."],
+    ["Company formation","The researchers found TSGC in 2022."],
+    ["Equipment design","PV Circulator earns recognition at the 2024 CES Innovation Awards."],
+    ["Commercial operations","The Menifee team processes retired panels in California."],
   ]}/>],
-  principles: ["Operating priorities", <Matrix rows={[
-    ["Principle","Measure"],["Economics","Cost and value per panel"],["Quality","Material purity"],["Traceability","Origin and destination"],["Transparency","Commercial or research status"],
-  ]}/>],
-  uncertainty: ["Indicators for due diligence", <Matrix rows={[
-    ["Question","Evidence to review"],["Utilization","Monthly receipts and production logs"],["Equipment adoption","Orders and commissioning records"],["Material sales","Accepted volumes and net proceeds"],["Market risk","Supply contracts and resale prices"],
-  ]}/>],
-  definitions: ["Measurement basis", <Matrix rows={[
-    ["Metric","Numerator","Denominator"],["Recovery rate","Recovered mass","Input panel mass"],["Throughput","Panels processed","Minutes of operation"],["Energy per panel","Process electricity","Panels processed"],
-  ]}/>],
-  inquiry: ["Request and review process", <Steps rows={[
-    ["Send a request","Organization, target market and investment questions"],["Personal review","Scope and relevant information"],["Confidentiality","Agreement where required"],["Follow-up","Discuss panel supply, processing costs and buyer demand"],
-  ]}/>],
+  inquiry: ["Project and partnership inquiries", <div className={s.contact}>
+    <a href="/recycling/">Request recycling service →</a>
+    <a href="/pv-circulator/">Explore PV Circulator →</a>
+    <a href="/support/">Discuss material offtake →</a>
+    <a href="/easycycle/">Explore EasyCycle →</a>
+  </div>],
 } satisfies Record<string,[string | null,ReactNode]>;
 
 export type ChartId = keyof typeof charts;

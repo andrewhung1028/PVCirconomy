@@ -168,59 +168,75 @@ export default function InvestorPage() {
             <p>Guaranteed offtake is available with a PV Circulator purchase or a trial-based purchase order. During project review, we confirm site availability and agree on specifications, minimum quantities and pricing. Materials must meet those specifications without secondary treatment. Glass offtake is available only in the United States.</p>
           </details>
         </Chapter>
-        <Chapter id="materials" label="Material Upcycling" heading="New uses for recovered materials">
-          <p>Three applications are in development. A fourth is in planning.</p>
-          <ul>
-            <li><b>Glass pozzolan.</b> Recovered glass can replace part of the cement in concrete.</li>
-            <li><b>Cell powder.</b> We’re developing acid and alkaline processes to recover silver and produce hydrogen from silicon for on-site fuel cells. The alkaline process also produces sodium silicate.</li>
-            <li><b>EVA.</b> We’re developing a way to reverse cross-linking in panel encapsulants and make foam.</li>
-            <li><b>Silicates.</b> We plan to explore water treatment and carbon capture using silicates made from recovered glass or silicon.</li>
-          </ul>
+        <Chapter id="aggregation" label="Material aggregation" heading="Small batches add up to industrial volumes.">
+          <p>At 100 MW a year, one recycling line handles panels containing about 333 metric tons of EVA. Across ten lines, that rises to about 3,333 metric tons. A manufacturer can plan larger production runs if those sites supply a consistent grade on schedule.</p>
+          <p><strong>What can we pool?</strong> We group batches by material and buyer specification. For cell powder, the silver content matters. For EVA and backsheets, processors need to know which polymers they are receiving.</p>
+          <p>Explore how much material enters the network at different scales. Actual deliveries depend on panel supply, recovery losses, buyer acceptance and offtake agreements.</p>
+        </Chapter>
+        <Chapter id="materials" label="Material value" heading="What makes a recovered material worth more?">
+          <p>For a concrete producer, the value of recovered glass depends on how much cement it can replace and how the concrete performs. For a refiner, the silver content of cell powder determines how much material must pass through the refinery.</p>
+          <p><strong>Less material to refine.</strong> At 1.4% silver, a metric ton of cell powder contains about 14 kg of silver. At 0.06%, the same weight of shredded fragments contains about 0.6 kg. The amount a refiner can extract depends on the process.</p>
+          <p>We evaluate each new use against the cost of processing, testing and shipping the material. The revenue model above excludes any additional premium from these applications.</p>
           <a href="/material-upcycling/">Explore Material Upcycling →</a>
         </Chapter>
-        <Chapter id="reef" label="Research outlook" heading="A long-term vision for the Great Barrier Reef">
-          <p>Producing hydrogen from silicon powder can yield sodium silicate. Recovered glass can also react with waste sodium hydroxide to produce it. Silicate can buffer pH, supply nutrients for diatoms and react with carbon dioxide to form carbonates.</p>
-          <p>We want to explore these effects in contained aquaculture ponds before considering coastal waters. Applying this approach to Australia’s Great Barrier Reef is a long-term idea only. No project, partnership, trial or approval exists today.</p>
+        <Chapter id="traceability" label="Traceability" heading="Where did each batch go?">
+          <p><strong>For panel owners.</strong> A pickup receipt shows that panels left a site. EasyCycle links that shipment to the recycling facility, processing records and the destination of each recovered material. Owners can use those records for audits and environmental reporting.</p>
+          <p><strong>For material buyers.</strong> When a delivery combines output from several recyclers, buyers can trace each batch back to its source and review how it was processed alongside the quality test results.</p>
+          <p>Sharing retirement schedules also helps owners and recyclers plan pickups and reserve processing capacity before panels leave the site.</p>
+          <a href="/easycycle/">Explore EasyCycle →</a>
         </Chapter>
-        <Chapter id="equipment" label="The equipment" heading="PV Circulator">
-          <p>PV Circulator separates intact modules layer by layer. The PLUS module handles broken and glass-glass panels.</p>
-          <a href="/pv-circulator/">Explore PV Circulator →</a>
+        <article id="network" className={s.platform}>
+          <div>
+            <small>The network</small>
+            <h2>From a retired panel to a buyer’s next order.</h2>
+            <p>EasyCycle records where panels come from. PV Circulator lets local recyclers process them nearby. Through offtake, we bring qualifying materials together in volumes that industrial buyers can use.</p>
+            <div className={s.network}>
+              {[
+                ["Panel owners", "EasyCycle", "Retired panels", "Schedule collection", "Site, panel count and pickup date"],
+                ["Local recyclers", "PV Circulator", "Separated cell powder", "Process panels close to the site", "Batch weight and processing history"],
+                ["PV Circonomy", "Offtake", "Combined batches of cell powder", "Pool batches that meet the same specification", "Source batches and quality results"],
+                ["Industrial buyers", "Material upcycling", "Silver for manufacturing", "Refine the powder for reuse", "Recipient and downstream use"],
+              ].map(([who,stage,material,service,record]) =>
+                <section key={stage}>
+                  <span>{who}</span><h3>{stage}</h3>
+                  <div>Material<strong>{material}</strong></div>
+                  <div>Activity<strong>{service}</strong></div>
+                  <div>Record<strong>{record}</strong></div>
+                </section>
+              )}
+            </div>
+            <p>This example illustrates a potential silver supply chain. We are developing the silver recovery process. EasyCycle links the records across all four stages.</p>
+          </div>
+        </article>
+        <Chapter id="scale" label="Scalability" heading="Local operators can expand the network.">
+          <p>In Menifee, California, we operate a recycling facility ourselves. In other markets, a local recycler can purchase a PV Circulator, secure permits and serve nearby panel owners. That lets us expand without financing every new facility.</p>
+          <p><strong>One line at 100 MW a year.</strong> A local operator would need about 333,333 retired 300 W panels a year, or 6,410 a week. A regional supply plan starts with identifying which sites can deliver those volumes and when.</p>
+          <p>Each additional line can supply our offtake network once the operator agrees to terms and produces material that meets buyer specifications.</p>
+          <a href="/business-case/">Model a local recycling project →</a>
         </Chapter>
-        <Chapter id="scale" label="Shared economics" heading="Why pooling materials matters">
-          <p>A single facility may recover too little EVA, backsheet material or cell powder to supply an industrial buyer. By pooling output from multiple recyclers, we can meet larger orders and spread costs across more panels.</p>
-          <p>The key question is whether combining shipments improves the price recyclers receive after freight, sorting and handling. A better net price can support lower fees for panel owners while preserving recycler margins.</p>
+        <Chapter id="advantage" label="Competitive advantage" heading="What makes a second order possible?">
+          <p>A buyer who approves one shipment needs to know the next one will meet the same specification. That takes consistent separation, enough qualifying material and records that follow each batch.</p>
+          <p><strong>Quality across sites.</strong> PV Circulator separates materials layer by layer. Offtake agreements define what a buyer will accept. EasyCycle lets operators trace a quality issue back to the batch that produced it.</p>
+          <p>We judge the strength of this network by how much material buyers accept, how often they reorder and what recyclers retain after freight and handling.</p>
+          <details><summary>How to read the equipment figures</summary>
+            <p>Recovery measures the share of incoming panel weight recovered. Purity measures the glass content of the separated glass. Electricity use covers separation and excludes transport and downstream refining.</p>
+            <p>{capacity} is a modeled capacity. {basis}</p>
+          </details>
         </Chapter>
-        <Chapter id="roadmap" label="Operating markets" heading="Where we are going">
-          <p><strong>Today.</strong> Our California facility provides DTSC-permitted recycling with online quotes. We accept equipment inquiries and offer a trial-based purchase route in eligible markets.</p>
-          <p><strong>2027 · Australia.</strong> We plan to launch recycling and material upcycling services, subject to permits, local partnerships and market conditions.</p>
+        <Chapter id="roadmap" label="Operations and expansion" heading="Operating in California. Planning for Australia.">
+          <p><strong>Menifee, California.</strong> Our commercial facility operates under a California Department of Toxic Substances Control permit. Panel owners can request a quote and plan delivery. We use the facility to evaluate separation quality and buyer requirements.</p>
+          <p><strong>Australia in 2027.</strong> We plan to introduce recycling and material upcycling services, subject to permits, local partnerships and market conditions.</p>
+          <p>Equipment inquiries and trial purchases are available in eligible markets. The <a href="#offtake">offtake coverage table</a> shows where we can arrange material purchases. The map shows our own operating and planned sites.</p>
           <a href="/#operating">View projects by location →</a>
         </Chapter>
-        <Chapter id="people" label="Our people" heading="From university research to industrial equipment">
-          <p>PV Circonomy grew out of a research team at National University of Tainan. In 2022 the team founded TSGC to turn years of research into PV Circulator.</p>
-          <a href="/about-us/">About us →</a>
+        <Chapter id="people" label="Team" heading="From university research to the recycling floor.">
+          <p>Our team began at National University of Tainan in Taiwan. In 2022, the researchers founded TSGC to turn their work on separating solar panel layers into industrial equipment.</p>
+          <p><strong>Engineering and operations.</strong> The work now spans equipment design, commercial recycling in California and the development of new uses for recovered materials. Running a facility gives engineers a way to test how changes in panel design affect separation and material quality.</p>
+          <a href="/about-us/">Meet PV Circonomy →</a>
         </Chapter>
-        <Chapter id="principles" label="How we work" heading="What guides our decisions">
-          <p>We measure the cost and value of each recovered material, preserve its quality and trace where it goes. We distinguish commercial operations from research still in development.</p>
-        </Chapter>
-        <Chapter id="uncertainty" label="Investor due diligence" heading="What would demonstrate progress?">
-          <ul>
-            <li><b>Facility utilization.</b> How many panels actually arrive and run through the line each month?</li>
-            <li><b>Equipment adoption.</b> How many inquiries progress to orders and commissioned lines?</li>
-            <li><b>Material sales.</b> How much recovered output meets buyer specifications, and what does it earn after logistics?</li>
-          </ul>
-          <p>Panel supply varies by region and year. Changes in regulation and material prices can affect recycling costs and revenue.</p>
-          <p>We will share upcycling results once verified. The reef concept depends on scientific evidence and regulatory approvals we do not yet have.</p>
-        </Chapter>
-        <Chapter id="definitions" label="Measurement" heading="How we define our numbers">
-          <details><summary>Recovery and purity</summary><p>Recovery is the mass recovered divided by the mass of incoming panels. Glass purity describes the recovered glass fraction. The two percentages measure different outcomes.</p></details>
-          <details><summary>Throughput and annual capacity</summary><p>{capacity} is a modeled figure. {basis}</p></details>
-          <details><summary>Energy use</summary><p>Electricity per panel covers the separation process. It excludes transportation and downstream refining.</p></details>
-        </Chapter>
-        <Chapter id="inquiry" label="Investor inquiries" heading="Request investor materials">
-          <p><strong>What would it take to bring this model to your market?</strong> Tell us about your organization and the region, panel volumes or industrial demand you’re evaluating. We can discuss how local processing and shared material sales could work together.</p>
-          <p>We review each request before sharing investor materials. Some documents require a confidentiality agreement.</p>
+        <Chapter id="inquiry" label="Investor relations" heading="Request investor materials">
+          <p><strong>What would you like to evaluate?</strong> Tell us about your organization and the markets, equipment performance or material supply questions you’re exploring. We review requests individually and may require a confidentiality agreement before sharing additional information.</p>
           <Inquiry />
-          <a href="/support/">Prefer to talk first? Contact us →</a>
         </Chapter>
       </main>
     </div>
