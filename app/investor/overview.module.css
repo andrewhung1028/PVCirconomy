@@ -55,3 +55,5 @@ html:has(.brief) { scroll-behavior:auto; scroll-snap-type:y proximity; }
 @media(max-width:760px){
   .brief .hero>div+div { flex:1 0 auto; min-height:56.25vw; }
 }
+.brief article[id="mission"]>div+div {background:white;align-self:stretch;display:grid;align-items:center;padding:4vw 2vw}
+@media(min-width:761px){.brief article[id="mission"] {background:linear-gradient(to right,var(--pv-ink) 43%,white 43%)}}

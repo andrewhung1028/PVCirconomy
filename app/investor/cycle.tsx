@@ -1,31 +1,29 @@
 import s from "./cycle.module.css";
 
 const stages = [
-  "Renewable energy",
-  "Recycling & recovery",
-  "High-value reuse",
-  "Carbon reduction",
+  ["Renewable energy", "Solar panels generate clean power.", "#216bb2", "M290 162Q400 86 510 162"],
+  ["Recycling & recovery", "PV Circulator separates retired panels.", "#cb3658", "M645 266Q680 340 645 414"],
+  ["High-value reuse", "Buyers turn recovered materials into new products.", "#087653", "M510 520Q400 596 290 520"],
+  ["Carbon reduction", "Reusing materials can lower a product’s carbon footprint.", "#b7570c", "M155 414Q120 340 155 266"],
 ];
 
 export function SolarCycle() {
   return <div className={s.cycle}>
-    <div className={s.center}>Solar circular<br/>economy</div>
-    <svg viewBox="0 0 800 680" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-      <defs>
-        <marker id="cycle-tip" markerWidth="9" markerHeight="12" refX="8" refY="6" orient="auto">
-          <path d="M2 1L8 6 2 11" strokeWidth="1.2"/>
-        </marker>
-      </defs>
-      <g markerEnd="url(#cycle-tip)">
-        <path d="M302 116Q400 71 498 116"/>
-        <path d="M638 278Q662 337 638 396"/>
-        <path d="M498 531Q400 576 302 531"/>
-        <path d="M162 396Q138 337 162 278"/>
-      </g>
+    <div className={s.center}>Solar Circular<br/>Economy<span>Enabling a Sustainable Future</span></div>
+    <svg viewBox="0 0 800 680" fill="none" aria-hidden="true">
+      {stages.map(([name,,color,path],i)=><g key={name}>
+        <defs>
+          <marker id={`cycle-tip-${i}`} markerWidth="4" markerHeight="4" refX="3" refY="2" orient="auto">
+            <path d="M0 0L4 2 0 4Z" fill={color}/>
+          </marker>
+        </defs>
+        <path d={path} strokeWidth="6" stroke={color} markerEnd={`url(#cycle-tip-${i})`}/>
+      </g>)}
     </svg>
-    {stages.map((stage,index)=><div className={s.stage} key={stage}>
+    {stages.map(([title,description,color])=><div className={s.stage} key={title}>
+      <strong style={{backgroundColor:color}}>{title}</strong>
+      <span>{description}</span>
       <div className={s.art} />
-      <span>0{index+1}</span> {stage}
     </div>)}
   </div>;
 }
