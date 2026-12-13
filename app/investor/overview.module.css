@@ -70,9 +70,11 @@ html:has(.brief) { scroll-behavior:auto; scroll-snap-type:y proximity; }
 }
 .policyShift :is(th,td) {padding:10px 0;border-bottom:1px solid var(--chart-line)}
 .policyShift tr>:first-child {width:44%;padding-right:10px}
-.policyShift tr>:last-child {position:relative;padding-left:32px;color:var(--pv-yellow)}
+.policyShift tr>:last-child {position:relative;padding-left:32px}
+.policyShift td:last-child {color:var(--pv-yellow)}
 .policyShift tr>:last-child::before {
   content:"→";
+  color:var(--chart-muted);
   position:absolute;
   left:0;
   top:50%;
