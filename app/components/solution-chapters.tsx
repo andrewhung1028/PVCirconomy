@@ -53,6 +53,11 @@ export function Upcycling({ investor }: ChapterProps) {
         <Label className="hn-eyebrow">MATERIAL UPCYCLING</Label>
         <h2 id="economics-title">Where recycling turns from a cost center into a materials business.</h2>
         <p className="hn-body">Conventional recyclers stop at dismantling and sell contaminated scrap at a discount, leaving recycling dependent on disposal fees. PV Circonomy captures the highest economic value in the chain: because our separation preserves virgin-like purity, we upgrade every fraction into industrial-grade feedstocks, from low-carbon cement pozzolans and high-purity silver to hydrogen byproducts, PCR polymers, EVA foam, and carbon-sequestration silicates. That downstream value is what makes circular solar economically self-sustaining.</p>
+        {investor && (
+          <div className="hn-links">
+            <Link href="/material-upcycling/">Explore Material Upcycling <Arrow /></Link>
+          </div>
+        )}
       </div>
       <div className={investor ? undefined : "hn-visual"}>
         <div className="hn-tiles">
@@ -77,7 +82,7 @@ export function EasyCycle({ investor }: ChapterProps) {
         <h2 id="easycycle-title">Connecting upstream accountability with downstream material value.</h2>
         <p className="hn-body">For upstream solar asset owners, recycling is a reputation issue: they need verifiable proof of where end-of-life panels actually go. For downstream industrial buyers, recycled feedstocks only work when origin, purity, and carbon data can be trusted. EasyCycle bridges both sides directly from the machine, turning every processed batch into an auditable digital passport that protects upstream brand credibility while qualifying downstream materials for premium offtake, Scope 3, and EU DPP compliance.</p>
         <div className="hn-links">
-          <Link href="/recycling/">Request Recycling Service <Arrow /></Link>
+          {!investor && <Link href="/recycling/">Request Recycling Service <Arrow /></Link>}
           <Link href="/easycycle/">Explore EasyCycle <Arrow /></Link>
         </div>
       </div>
