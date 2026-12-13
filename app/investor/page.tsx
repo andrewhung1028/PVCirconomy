@@ -159,14 +159,14 @@ export default function InvestorPage() {
           <p><strong>More room to compete on price.</strong> At a fee of ¥100/kg, modeled profit per MW rises to ¥17.66 million for PV Circulator, compared with ¥11.67 million for thermal processing and ¥5.78 million for shredding.</p>
           <p>The gap stays nearly constant because each method processes the same weight per MW. A recycler with higher material sales and lower handling costs can quote a lower fee while maintaining a profit.</p>
         </Chapter>
-        <Chapter id="offtake" label="Offtake" heading="We help recyclers sell what they recover.">
-          <p>Guaranteed offtake is available to customers who purchase a PV Circulator or enter a trial-based purchase order. The agreement covers materials that meet the agreed specifications.</p>
-          <ol>
-            <li>Agree on material specifications, minimum quantities and pricing.</li>
-            <li>Produce qualifying materials without secondary treatment.</li>
-            <li>PV Circonomy arranges offtake partners and confirms site availability during project review.</li>
-          </ol>
-          <p>We support the United States, Australia, the European Union, the United Kingdom, Canada and Japan. Glass offtake is available only in the United States.</p>
+        <Chapter id="offtake" label="Offtake" heading="We take the materials recyclers struggle to sell.">
+          <p>Recyclers usually have local buyers for junction boxes, cables and aluminum frames. Finding buyers for EVA, backsheets and cell powder is harder.</p>
+          <p>Some countries lack facilities that can process these materials. Even where those facilities exist, a single recycler often produces too little of each material to meet a processor’s minimum order.</p>
+          <p><strong>One buyer for all three.</strong> PV Circonomy collects qualifying EVA, backsheets and cell powder from every PV Circulator customer in supported markets. We pool each material across sites so processors get the volumes they need and recyclers don’t have to find buyers on their own.</p>
+          <details>
+            <summary>Offtake terms and eligibility</summary>
+            <p>Guaranteed offtake is available with a PV Circulator purchase or a trial-based purchase order. During project review, we confirm site availability and agree on specifications, minimum quantities and pricing. Materials must meet those specifications without secondary treatment. Glass offtake is available only in the United States.</p>
+          </details>
         </Chapter>
         <Chapter id="materials" label="Material Upcycling" heading="New uses for recovered materials">
           <p>Three applications are in development. A fourth is in planning.</p>
