@@ -8,8 +8,8 @@
 .stack>div {display:grid;grid-template-columns:32% 1fr;gap:14px}
 .stack b,.rates b {font-size:clamp(18px,3cqw,26px);letter-spacing:-.03em}
 .stack b {display:grid;place-items:center;background:#dedede}
-.stack>div:nth-child(2) b {background:#737373;color:white}
-.stack>div:last-child b {background:#323232;color:white}
+.stack>div:nth-child(2) b {background:#d32f2f;color:white}
+.stack>div:last-child b {background:#8b151b;color:white}
 .stack span {align-self:center;font-weight:700}
 .stack em {display:block;font-style:normal;font-weight:400;color:#555;margin-top:3px}
 .rates {grid-template-rows:repeat(3,1fr);align-items:center}
