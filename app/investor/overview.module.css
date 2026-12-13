@@ -8,7 +8,7 @@ html:has(.brief) { scroll-behavior:auto; scroll-snap-type:y proximity; }
 .brief article>div:first-child>h2+details { margin-top:24px; }
 .brief article:nth-of-type(3n+1) { background:white; }
 .brief article:nth-of-type(3n+2) { background:var(--pv-gray); }
-.brief article:nth-of-type(3n) { --chart-muted:#ced2d4; --chart-line:#53585b; background:var(--pv-ink); color:white; }
+.brief article:nth-of-type(3n) { --chart-muted:#ced2d4; --chart-line:#53585b; background:#262a33; color:white; }
 .brief small { display:block; text-transform:uppercase; font-size:var(--solution-type-caption); font-weight:var(--solution-weight-regular); letter-spacing:.06em; line-height:1.4; margin-bottom:16px; color:#555d60; }
 .brief small[id="closing"] { scroll-margin-top:112px; }
 .brief small::before { content:counter(chapter, decimal-leading-zero) " / 20"; border-right:2px solid var(--pv-yellow); padding-right:12px; margin-right:12px; font-variant-numeric:tabular-nums; }
