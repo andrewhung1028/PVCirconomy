@@ -85,3 +85,6 @@ html:has(.brief) { scroll-behavior:auto; scroll-snap-type:y proximity; }
 @media(max-width:420px) {
   .policyShift tr>:last-child {padding-left:22px}
 }
+
+.brief article[id="platform"]>div:first-child { container-type:inline-size; }
+.brief article[id="platform"] h2 { font-size:clamp(30px,8cqw,var(--solution-type-section)); }

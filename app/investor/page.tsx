@@ -99,14 +99,16 @@ export default function InvestorPage() {
           </ul>
           <p>Recycling will stay a cost center until it is local, clean and traceable. That is what PV Circonomy is built to deliver.</p>
         </Chapter>
-        <Chapter id="platform" label="The platform" heading="From retired panel to renewable resource">
+        <Chapter id="platform" label="The platform" heading={<>Local, clean and traceable.<br />One platform, end&nbsp;to&nbsp;end.</>}>
+          <p>PV Circonomy brings collection, separation, sale and traceability into one system, so the value created at each step stays in it.</p>
           <ol>
-            <li><b>Collect.</b> Panel owners can get a quote, plan pickup and track their panels through our California recycling service.</li>
-            <li><b>Separate.</b> PV Circulator separates glass, solar cell powder, aluminum, copper, EVA and backsheets layer by layer.</li>
-            <li><b>Sell.</b> Offtake agreements give recyclers a buyer for qualifying materials.</li>
-            <li><b>Transform.</b> We’re developing ways to turn recovered materials into new products and energy.</li>
-            <li><b>Trace.</b> Records follow each material from its source to its destination.</li>
+            <li><strong>Collect, close to the panels.</strong> Panel owners get a quote, plan pickup and track their panels through our California service. PV Circulator lines can be installed on-site or near-site, so panels travel less.</li>
+            <li><strong>Separate, clean at the source.</strong> PV Circulator separates glass, cell powder, aluminum, copper, EVA and backsheets layer by layer, with no chemicals, heat or process water.</li>
+            <li><strong>Sell, with buyers in place.</strong> Our offtake network pools qualifying materials across recyclers, so each stream reaches a buyer at scale.</li>
+            <li><strong>Transform, for more value.</strong> We are developing new uses for recovered materials: glass pozzolan, silver and hydrogen from cell powder, and EVA foam.</li>
+            <li><strong>Trace, from source to destination.</strong> EasyCycle records origin, process and destination at the machine. Verified records qualify materials for more buyers and support ESG and digital product passport reporting.</li>
           </ol>
+          <p>Each step makes the next one more valuable. Cleaner separation earns better prices. Traceable records open more markets. More buyers make every line in the field worth more.</p>
           <a href="/recycling/">Explore recycling services →</a>
         </Chapter>
         <Chapter id="performance" label="Equipment performance" heading="What the equipment delivers">
