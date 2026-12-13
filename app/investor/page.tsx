@@ -147,7 +147,7 @@ export default function InvestorPage() {
         <article id="performance" aria-labelledby="technology-title"><Circulator investor /></article>
         <article id="process" aria-labelledby="economics-title"><Upcycling investor /></article>
         <article id="easycycle" aria-labelledby="easycycle-title"><EasyCycle investor /></article>
-        <Chapter id="economics" label="01 · Economics" heading="How much revenue can a recycler generate per MW?">
+        <Chapter id="economics" label="Economics" heading="How much revenue can a recycler generate per MW?">
           <p>One megawatt of retired solar capacity represents about 3,333 panels weighing 66.7 metric tons, assuming 300 W and 20 kg per panel.</p>
           <p><strong>Two sources of revenue.</strong> At $10 per panel, recycling fees bring in about $33,333 per MW. Sales of recovered materials add an estimated $88,373. Silver alone accounts for about 44% of total revenue.</p>
           <p>These estimates are before operating costs. Local fees, recovery rates and the prices buyers pay for each material determine how much a recycler earns.</p>
