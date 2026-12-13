@@ -25,7 +25,7 @@ export function SiteFooter() {
   const t = (en: string, zh: string, ja: string) => prefix === "/zh" ? zh : prefix === "/ja" ? ja : en;
   const groups = [
     [t("Business", "業務服務", "事業内容"), [
-      [t("Recycling", "回收服務", "リサイクル"), "/"],
+      [t("Recycling", "回收服務", "リサイクル"), "/recycling/"],
       ["PV Circulator", prefix + "/pv-circulator/"],
     ]],
     [t("Learn more", "深入瞭解", "詳しく見る"), [

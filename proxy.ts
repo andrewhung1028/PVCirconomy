@@ -15,9 +15,8 @@ function publicDefaults(request: NextRequest) {
   const market = explicit ?? preference?.market ?? (country ? publicMarketFromCountry(country) : japanesePath ? 'JP' : 'US');
   const locale = preference?.locale ?? (country?.toUpperCase() === 'JP' ? 'ja-JP' : 'en-US');
   const page = url.pathname.replace(/\/$/, '');
-  if (page === '' || /^(?:\/(?:ja|zh))?\/(?:solutions|pv-circulator)$/.test(page)) {
-    if (!page && market === 'US' && (explicit || locale === 'en-US')) return NextResponse.next();
-    let path = page || '/solutions';
+  if (/^(?:\/(?:ja|zh))?\/(?:solutions|pv-circulator)$/.test(page)) {
+    let path = page;
     if (!localizedPath && !explicit && locale !== 'en-US') path = localizedPublicPath(locale, path as `/${string}`);
     url.pathname = `${path}/${market}/`;
     return NextResponse.rewrite(url);
@@ -57,7 +56,6 @@ export async function proxy(request:NextRequest) {
 export const config={matcher:[
   '/(.*%.*)',
   '/admin/:path*',
-  '/',
   '/:page(solutions|pv-circulator|business-case|support|easycycle|material-upcycling)',
   '/:locale(ja|zh)/:page(solutions|pv-circulator|business-case|support|easycycle|material-upcycling)',
 ]};

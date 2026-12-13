@@ -153,7 +153,7 @@ export const approachPage: UnifiedPublicPageProps = {
     body: ["The service begins with the panel model, quantity, condition and location. Processing and transportation are planned separately before receiving terms are confirmed."],
     image: "/images/PVCirconomy_recycling_hero_poster.jpg", imageAlt: "Solar panels moving through a recycling facility",
     items: ["Identify the panel and condition", "Estimate processing and transportation", "Confirm receiving and delivery terms", "Process and document the batch"],
-    action: { label: "Start with an estimate", href: "/#pricing" },
+    action: { label: "Start with an estimate", href: "/recycling/#pricing" },
   }],
   footerNote: "Our approach · clear terms and documented outcomes",
 };

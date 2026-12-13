@@ -80,7 +80,7 @@ export function SupportPage({ locale, market }: { locale: OurSolutionLocale; mar
   const index = locale === "zh-TW" ? 1 : locale === "ja-JP" ? 2 : 0;
   const t = (copy: Copy) => copy[index];
   const product = `${localizedPublicPath(locale, "/pv-circulator/")}?market=${market}`;
-  const links = { specs: `${product}#specification`, inquiry: `${product}&inquiry=1#specification`, case: businessCaseHref(locale, market), contact: `${product}&inquiry=1#specification`, recycling: "/?market=US#pricing" };
+  const links = { specs: `${product}#specification`, inquiry: `${product}&inquiry=1#specification`, case: businessCaseHref(locale, market), contact: `${product}&inquiry=1#specification`, recycling: "/recycling/?market=US#pricing" };
   const available = topics.filter(topic => market === "US" || topic.id !== "recycling");
   const terms = search.trim().toLocaleLowerCase(locale).split(/\s+/).filter(Boolean);
   const matches = available.map(topic => ({

@@ -326,7 +326,7 @@ function systemCardContent(data: OurSolutionView): Record<SystemTopic, {
             ] } };
 }
 const audienceTopics = {
-    owner: ["案場業主／EPC／施工單位", "以更低成本處理退役面板，並保留可查證的處理紀錄。", "建立專案估算", "/#pricing", "協助規劃數量、面板狀況、物流與報告需求。"],
+    owner: ["案場業主／EPC／施工單位", "以更低成本處理退役面板，並保留可查證的處理紀錄。", "建立專案估算", "/recycling/#pricing", "協助規劃數量、面板狀況、物流與報告需求。"],
     recycler: ["回收業者", "提升處理量，同時保住材料價值。", "評估PV Circulator", "/zh/pv-circulator/", "協助評估進料、材料組成、產出品質、設備安裝與合作方案。"],
     investor: ["投資人／策略夥伴", "參與建設支撐太陽光電循環經濟的基礎設施。", "討論市場拓展", "/support/", "協助評估市場時機、技術原理、營運里程碑與預期營收模式。"],
 } as const;
@@ -1058,7 +1058,7 @@ export function OurSolutionZh({ market, basicOperatingFootprint, equipmentClaims
       </section>
       <section id="system" className="pv-screen os-system" aria-labelledby="system-title"><div className="os-system-stage"><div className="os-system-heading"><h2 id="system-title">解決方案</h2><p>一個循環系統可以滿足四種常見需求：降低成本、明顯的法律合規性、材料流通和良好的聲譽。</p>
         <div className="os-system-actions">
-          {activeMarket === "US" && <Link className="pv-text-button" href="/#pricing">取得面板回收報價 <Arrow /></Link>}
+          {activeMarket === "US" && <Link className="pv-text-button" href="/recycling/#pricing">取得面板回收報價 <Arrow /></Link>}
           <Link className="pv-text-button" href={productHref + "#capability"}>評估 PV Circulator 設備 <Arrow /></Link>
         </div>
       </div><div className="os-system-flow" role="list" aria-label="PV Circonomy的循環價值體系">{(Object.keys(systemTopics) as SystemTopic[]).map((topic) => <article key={topic} role="listitem"><figure><img src={systemVisuals[topic].src} alt={systemVisuals[topic].alt}/></figure><div className="os-system-card-copy"><div><strong>{systemTopics[topic][0]}</strong><span> | {cards[topic].tagline}</span></div><ul>{cards[topic].bullets.map((bullet) => <li key={bullet}>{bullet}</li>)}</ul></div></article>)}</div></div></section>

@@ -326,7 +326,7 @@ function systemCardContent(data: OurSolutionView): Record<SystemTopic, {
             ] } };
 }
 const audienceTopics = {
-    owner: ["\u6240\u6709\u8005\uFF0FEPC\uFF0F\u65BD\u5DE5\u696D\u8005", "\u4F7F\u7528\u6E08\u307F\u30D1\u30CD\u30EB\u3092\u3088\u308A\u4F4E\u30B3\u30B9\u30C8\u3067\u51E6\u7406\u3057\u3001\u8A3C\u660E\u3067\u304D\u308B\u8A18\u9332\u3092\u6B8B\u3057\u307E\u3059\u3002", "\u30D7\u30ED\u30B8\u30A7\u30AF\u30C8\u306E\u6982\u7B97\u3092\u4F5C\u6210", "/#pricing", "\u6570\u91CF\u3001\u72B6\u614B\u3001\u7269\u6D41\u3001\u5831\u544A\u8981\u4EF6\u3092\u8A08\u753B\u3057\u307E\u3059\u3002"],
+    owner: ["\u6240\u6709\u8005\uFF0FEPC\uFF0F\u65BD\u5DE5\u696D\u8005", "\u4F7F\u7528\u6E08\u307F\u30D1\u30CD\u30EB\u3092\u3088\u308A\u4F4E\u30B3\u30B9\u30C8\u3067\u51E6\u7406\u3057\u3001\u8A3C\u660E\u3067\u304D\u308B\u8A18\u9332\u3092\u6B8B\u3057\u307E\u3059\u3002", "\u30D7\u30ED\u30B8\u30A7\u30AF\u30C8\u306E\u6982\u7B97\u3092\u4F5C\u6210", "/recycling/#pricing", "\u6570\u91CF\u3001\u72B6\u614B\u3001\u7269\u6D41\u3001\u5831\u544A\u8981\u4EF6\u3092\u8A08\u753B\u3057\u307E\u3059\u3002"],
     recycler: ["\u30EA\u30B5\u30A4\u30AF\u30EB\u4E8B\u696D\u8005", "\u51E6\u7406\u80FD\u529B\u3092\u5897\u3084\u3057\u3001\u6750\u6599\u4FA1\u5024\u3092\u7DAD\u6301\u3057\u307E\u3059\u3002", "PV Circulator \u3092\u8A55\u4FA1", "/ja/pv-circulator/", "\u6295\u5165\u539F\u6599\u3001\u69CB\u6210\u3001\u7523\u51FA\u7269\u306E\u54C1\u8CEA\u3001\u8A2D\u7F6E\u3001\u63D0\u643A\u306E\u9078\u629E\u80A2\u3092\u691C\u8A0E\u3057\u307E\u3059\u3002"],
     investor: ["\u6295\u8CC7\u5BB6\uFF0F\u6226\u7565\u7684\u30D1\u30FC\u30C8\u30CA\u30FC", "\u592A\u967D\u5149\u306E\u5FAA\u74B0\u5229\u7528\u3092\u652F\u3048\u308B\u30A4\u30F3\u30D5\u30E9\u3065\u304F\u308A\u306B\u53C2\u753B\u3057\u307E\u3059\u3002", "\u5E02\u5834\u62E1\u5927\u3092\u5354\u8B70", "/support/", "\u5E02\u5834\u306E\u30BF\u30A4\u30DF\u30F3\u30B0\u3001\u6280\u8853\u306E\u88CF\u4ED8\u3051\u3001\u4E8B\u696D\u4E0A\u306E\u30DE\u30A4\u30EB\u30B9\u30C8\u30FC\u30F3\u3001\u60F3\u5B9A\u3055\u308C\u308B\u53CE\u76CA\u30E2\u30C7\u30EB\u3092\u691C\u8A0E\u3057\u307E\u3059\u3002"],
 } as const;
@@ -1058,7 +1058,7 @@ export function OurSolutionJa({ market, basicOperatingFootprint, equipmentClaims
       </section>
       <section id="system" className="pv-screen os-system" aria-labelledby="system-title"><div className="os-system-stage"><div className="os-system-heading"><h2 id="system-title">ソリューション</h2><p>一つの循環システムで、コスト削減、証明可能な法令遵守、材料循環、根拠のある評判という四つの共通ニーズに応えます。</p>
         <div className="os-system-actions">
-          {activeMarket === "US" && <Link className="pv-text-button" href="/#pricing">パネルのリサイクル見積もり <Arrow /></Link>}
+          {activeMarket === "US" && <Link className="pv-text-button" href="/recycling/#pricing">パネルのリサイクル見積もり <Arrow /></Link>}
           <Link className="pv-text-button" href={productHref + "#capability"}>PV Circulator の導入を検討する <Arrow /></Link>
         </div>
       </div><div className="os-system-flow" role="list" aria-label="PV Circonomy の循環価値システム">{(Object.keys(systemTopics) as SystemTopic[]).map((topic) => <article key={topic} role="listitem"><figure><img src={systemVisuals[topic].src} alt={systemVisuals[topic].alt}/></figure><div className="os-system-card-copy"><div><strong>{systemTopics[topic][0]}</strong><span> | {cards[topic].tagline}</span></div><ul>{cards[topic].bullets.map((bullet) => <li key={bullet}>{bullet}</li>)}</ul></div></article>)}</div></div></section>
