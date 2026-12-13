@@ -18,23 +18,25 @@ const silverConcentrations = [
 
 export function RecyclingCosts() {
   return <div className={s.chart}>
+    <div className={s.targets}>PV Circulator targets</div>
     <div className={s.comparison}>
-      <div role="group" aria-label="Cost reduction scenario">
+      <div role="group" aria-label="Recycling cost target">
         <div className={s.headline}>
           <strong>&gt;50%</strong>
-          <span>Cost reduction per panel · illustrative scenario</span>
+          <span>Lower recycling costs per panel</span>
         </div>
+        <div className={s.note}>Conventional recycling cost breakdown</div>
         <div className={s.stack}>
           <div><b>50%</b><span>Recycling process</span></div>
           <div><b>25%</b><span>Transportation</span></div>
           <div><b>25%</b><span>Residual disposal</span></div>
         </div>
-        <div className={s.note}>Transport and disposal account for half of conventional costs in this example. To cut total costs by more than half, savings on processing must exceed the remaining transport and disposal costs.</div>
+        <div className={s.note}>PV Circulator aims to cut costs by processing panels closer to where they retire, automating separation and sending less material to disposal.</div>
       </div>
-      <div role="group" aria-label="Potential silver revenue per metric ton of output">
+      <div role="group" aria-label="Silver concentration target">
         <div className={s.headline}>
           <strong>&gt;20×</strong>
-          <span>Potential silver revenue per metric ton of output</span>
+          <span>The silver concentration of shredded fragments</span>
         </div>
         <div className={s.rates}>
           <span className={s.note}>Silver concentration · 0–{silverScaleMax}%</span>
@@ -46,7 +48,7 @@ export function RecyclingCosts() {
             </div>
           )}
         </div>
-        <div className={s.note}>At equal silver prices and recovery rates, a metric ton of cell powder could generate about 23.3 times the silver revenue of a metric ton of shredded fragments. Revenue per panel depends on how much material each process produces.</div>
+        <div className={s.note}>PV Circulator concentrates silver in cell powder by separating the cells from glass and other panel materials.</div>
       </div>
     </div>
   </div>;
