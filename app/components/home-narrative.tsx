@@ -22,11 +22,61 @@ const metrics = [
   ["100+ MW/yr", "Annual capacity*"],
 ];
 
-const businesses = [
-  ["01 · Recycling in California", "At our Menifee facility, we recycle retired solar panels and recover materials for manufacturers to use in new products."],
-  ["02 · PV Circulator equipment", "Our modular systems let recyclers process panels near the solar sites they serve. Our focus is the US and Europe. We plan to launch in Australia in 2027."],
-  ["03 · Global offtake network", "By pooling supply, we can meet the volume needs of industrial buyers and help keep every material in circulation."]
+const projects = [
+  {
+    place: "California", x: 161, y: 147, label: "below",
+    title: "Commercial solar panel recycling",
+    description: "Our California facility processes retired solar panels and recovers materials for manufacturers to use in new products."
+  },
+  {
+    place: "Europe", x: 440, y: 105, label: "above",
+    title: "Integrating PV Circulator into existing facilities",
+    description: "We’re working with European partners to fit PV Circulator into their existing recycling processes."
+  },
+  {
+    place: "Japan", x: 700, y: 141, label: "above",
+    title: "Introducing PV Circulator to Japanese recyclers",
+    description: "We’re working with a Japanese trading company to introduce PV Circulator to local recycling operators."
+  },
+  {
+    place: "Taiwan", x: 675, y: 173, label: "below",
+    title: "Hydrogen from recovered silicon",
+    description: "In Miaoli’s hydrogen zone, we plan to convert silicon recovered from solar cells into hydrogen for fuel cells. The project is scheduled to launch in late 2027."
+  },
+  {
+    place: "Australia", x: 703, y: 300, label: "below",
+    title: "Recycling and material upcycling",
+    description: "Our planned 2027 launch combines PV Circulator with material upcycling to connect local recyclers with industrial users of recovered materials."
+  }
 ];
+
+function ProjectMap() {
+  const [selected, select] = useState(projects[0]);
+  return (
+    <div className="hn-visual">
+      <div className="hn-map" role="group" aria-label="Select a location to explore our projects">
+        {projects.map(project => (
+          <button
+            key={project.place}
+            type="button"
+            className="hn-pin"
+            data-label={project.label}
+            style={{ left: (project.x / 820) * 100 + "%", top: (project.y / 410) * 100 + "%" }}
+            aria-pressed={selected === project}
+            aria-controls="location-project"
+            onClick={() => select(project)}
+          >
+            <span>{project.place}</span>
+          </button>
+        ))}
+      </div>
+      <article className="hn-project" id="location-project" aria-live="polite" aria-atomic="true">
+        <h3>{selected.place} · {selected.title}</h3>
+        <p>{selected.description}</p>
+      </article>
+    </div>
+  );
+}
 
 function Arrow() {
   return (
@@ -199,17 +249,7 @@ export function HomeNarrative() {
               <Link href="/investors/">For Investors <Arrow /></Link>
             </div>
           </div>
-          <div className="hn-visual">
-            <img className="hn-map" src="/images/home-footprint.svg" alt="Commercial recycling in Menifee, target markets in the US and Europe, and a planned launch in Australia in 2027" />
-            <div className="hn-businesses">
-              {businesses.map(([name, description]) => (
-                <article key={name}>
-                  <h3>{name}</h3>
-                  <p>{description}</p>
-                </article>
-              ))}
-            </div>
-          </div>
+          <ProjectMap />
         </section>
 
       </main>

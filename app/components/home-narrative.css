@@ -232,10 +232,59 @@ html:has(.hn-page #operating) #site-footer { scroll-snap-align: none; }
 .hn-page .hn-chapter.hn-operating { background:var(--pv-ink);color:white;scroll-margin-block-end:max(100svh,60rem); }
 .hn-operating .hn-visual { background:#202325; }
 .hn-page .hn-operating .hn-body { color:var(--pv-line); }
-.hn-map { width:100%; height:auto; max-height:38svh; object-fit:contain; margin-bottom:16px; }
-.hn-businesses article { border-top:1px solid #53575a; padding:clamp(10px,1.4vh,20px) 0; }
-.hn-businesses h3 { margin:0; color:var(--pv-yellow); font-size:clamp(18px,1.35vw,26px); letter-spacing:-.025em; }
-.hn-businesses p { margin:5px 0 0; font-size:clamp(15px,1.1vw,20px); line-height:1.45; }
+.hn-map {
+  position:relative;
+  width:min(100%, 90svh);
+  aspect-ratio:2;
+  align-self:center;
+  margin:0 0 22px;
+  background:url("/images/home-footprint.svg") center / contain no-repeat;
+}
+.hn-map .hn-pin {
+  position:absolute;
+  transform:translate(-50%, -6px);
+  width:44px;
+  height:44px;
+  padding:0;
+  border:0;
+  background:none;
+  color:white;
+  cursor:pointer;
+  font:inherit;
+}
+.hn-pin::before {
+  content:"";
+  position:absolute;
+  inset:0 16px auto;
+  height:12px;
+  box-sizing:border-box;
+  background:#202325;
+  border:2px solid var(--pv-yellow);
+  border-radius:50%;
+}
+.hn-pin[aria-pressed="true"]::before {
+  background:var(--pv-yellow);
+  box-shadow:0 0 0 4px #202325, 0 0 0 5px var(--pv-yellow);
+}
+.hn-pin span {
+  position:absolute;
+  left:50%;
+  transform:translateX(-50%);
+  background:#202325;
+  padding:2px 4px;
+  font-size:clamp(13px,1vw,18px);
+  line-height:1.25;
+}
+/* Extend the hit areas away from each other where Japan and Taiwan meet. */
+.hn-pin[data-label="above"] { transform:translate(-50%, calc(6px - 100%)); }
+.hn-pin[data-label="above"]::before { top:auto; bottom:0; }
+.hn-pin[data-label="above"] span { bottom:19px; }
+.hn-pin[data-label="below"] span { top:19px; }
+.hn-pin:is(:hover,:focus-visible,[aria-pressed="true"]) span { color:var(--pv-yellow); text-decoration:underline; text-underline-offset:3px; }
+.hn-pin:focus-visible { outline:2px solid white; outline-offset:2px; }
+.hn-project { border-top:1px solid #53575a; padding-top:22px; min-height:11rem; }
+.hn-project h3 { margin:0; color:var(--pv-yellow); font-size:clamp(18px,1.35vw,26px); letter-spacing:-.025em; }
+.hn-project p { margin:5px 0 0; font-size:clamp(15px,1.1vw,20px); line-height:1.45; }
 .hn-investors { display:grid; min-height:72svh; align-items:center; padding:125px 0 65px; }
 .hn-investors h1 { font-size:var(--pv-type-section); margin:0; line-height:1.1; }
 .hn-investors a { margin-top:26px; overflow-wrap:anywhere; max-width:100%; }
@@ -261,6 +310,7 @@ html:has(.hn-page #operating) #site-footer { scroll-snap-align: none; }
   .hn-tiles { gap:3px; }
   .hn-tiles a { aspect-ratio:.81; min-height:126px; }
   .hn-tiles span { font-size:clamp(11px,3vw,15px);padding:30px 6px 10px;overflow-wrap:anywhere; }
-  .hn-map { max-height:none; margin-bottom:10px; }
-  .hn-businesses p { font-size:14px; }
+  .hn-map { width:100%; }
+
+  .hn-project p { font-size:14px; }
 }
