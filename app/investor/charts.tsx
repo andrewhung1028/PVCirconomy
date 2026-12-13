@@ -46,7 +46,7 @@ const charts = {
   overview: [null, <img src="/images/les-mees-solar-panels.webp" alt="Rows of solar panels at Les Mées" />],
   profile: [null, <Markets world={globalMarket} markets={regionalMarkets} />],
   mission: [null, <SolarCycle />],
-  opportunity: ["Projected panel retirements per person", <RetirementPressure />],
+  opportunity: ["Projected panel retirements by market", <RetirementPressure />],
   "recycling-costs": ["Conventional recycling economics", <RecyclingCosts />],
   "regulatory-drivers": ["Market rules and policy goals", <PolicyTable />],
   platform: ["From collection to reuse", <Steps rows={[

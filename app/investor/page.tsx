@@ -6,6 +6,7 @@ import { Inquiry } from "./inquiry";
 import s from "./overview.module.css";
 
 const title = "Investors | PV Circonomy";
+export const revalidate = 300;
 export const metadata = {
   title,
   description: "Explore the investment case for PV Circonomy, from California recycling operations to equipment sales and markets for recovered materials.",
@@ -72,7 +73,7 @@ export default function InvestorPage() {
           <h3>Installation dates help forecast demand</h3>
           <p>Project size and age help recyclers estimate when panels will arrive. Every new installation adds to the volume they may handle over the next 30 years and beyond.</p>
           <h3>Local capacity matters</h3>
-          <p>Our projections show retirement volumes accelerating after 2030. By 2050, Nevada, Texas and California could each handle more retired solar panels per person, by weight, than Japan.</p>
+          <p>Our model projects that by 2050, Australia could generate about five times as much retired panel mass per person as the United States. Where that volume is concentrated will help determine where new recycling lines make sense.</p>
           <h3>Where the investment goes</h3>
           <p>Regional recycling lines can shorten truck routes and serve several nearby projects. Operators can earn processing fees, sell clean materials and offer tracking services to panel owners.</p>
           <a href="/solutions/">Explore panel retirement and material value →</a>

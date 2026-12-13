@@ -1,12 +1,6 @@
 .chart {container-type:inline-size;font-size:var(--solution-type-interface);line-height:1.5}
 .note {color:var(--chart-muted,#555d60);font-size:var(--solution-type-caption)}
 .note:last-child {margin-top:20px}
-.bar {display:grid;grid-template-columns:8em 1fr 3em;align-items:center;gap:12px;padding:16px 0;border-bottom:1px solid var(--rule)}
-.bar div {background:#e3e5e2}
-.bar span {display:block;height:14px;background:#2db400}
-.bar:nth-child(2) span {background:var(--pv-yellow)}
-.bar:nth-last-child(2) span,.bar:nth-child(6) span {background:#707780}
-.bar b {text-align:right}
 .materials {display:grid;grid-template-columns:32% 1fr;gap:6%;align-items:center}
 .materials strong,.costs strong {display:block;font-size:var(--solution-type-group);margin-bottom:8px}
 .ring {aspect-ratio:1;border-radius:50%;background:conic-gradient(var(--pv-yellow) 18%,#535862 18%);display:grid;place-items:center}
@@ -33,8 +27,23 @@
   .policy tr>:is(th,td) {border:0;width:auto;padding:0}
   .policy tr>td:nth-child(2) {font-weight:600;margin:4px 0}
   .policy tr>th {color:#486760}
-  .bar {gap:6px;grid-template-columns:7.5em 1fr 2.6em}
   .materials {grid-template-columns:1fr;gap:18px}
   .ring {width:150px;margin:auto}
   .ring strong {font-size:26px}
 }
+.plot {position:relative;display:flex;height:clamp(240px,48cqw,420px);margin:28px 0 38px 30px;border-bottom:1px solid currentColor}
+.gridline {position:absolute;width:100%;border-top:1px solid var(--rule)}
+.gridline span {white-space:nowrap;position:absolute;right:calc(100% + 7px);transform:translateY(-50%);font-size:12px}
+.group {position:relative;display:flex;justify-content:center;align-items:end;flex:1;gap:1px;padding-inline:1.2%}
+.group span {flex:1;max-width:30%;min-height:1px}
+.group b {position:absolute;top:calc(100% + 6px);font-size:clamp(11px,2.2cqw,14px);font-weight:500}
+.legend {display:flex;flex-wrap:wrap;gap:0 16px;margin-bottom:8px}
+.chart .legend button {display:flex;align-items:center;gap:6px;padding:8px 0;background:none;color:inherit;font:inherit}
+.legend button span {height:12px;width:12px}
+.legend button[aria-pressed=false] {text-decoration:line-through;color:#62696d}
+.legend button[aria-pressed=false] span {opacity:.25}
+.legend button:disabled {cursor:default}
+.scroll {overflow-x:auto}
+.scroll table {width:100%;border-collapse:collapse;text-align:right}
+.scroll :is(th,td) {border-bottom:1px solid var(--rule);padding:7px 5px}
+.scroll th:first-child {text-align:left;white-space:nowrap;position:sticky;left:0;background:var(--pv-gray)}

@@ -1,21 +1,12 @@
+import { model } from "../../lib/our-solution/model";
+import { activeOurSolutionDataOrSeed } from "../../server/our-solution/store";
+import { MarketBars } from "./market-bars";
 import s from "./opportunity.module.css";
 
-// Approximate 2050 bar heights from the market opportunity presentation, in kg per person.
-const pressure = [
-  ["Nevada", 23], ["Texas", 15], ["California", 15], ["Arizona", 12],
-  ["Japan", 10], ["Florida", 9], ["North Carolina", 8], ["World", 4],
-] as const;
-
-export function RetirementPressure() {
-  return <div className={s.chart}>
-    <div className={s.note}>2050 projection · kilograms of retired panels per person</div>
-    {pressure.map(([name, kg]) => <div key={name} className={s.bar}>
-      <strong>{name}</strong>
-      <div aria-hidden="true"><span style={{width: kg / 25 * 100 + "%"}} /></div>
-      <b>≈ {kg}</b>
-    </div>)}
-    <div className={s.note}>Source · PV Circonomy market projections, rounded from the chart. Per-person estimates compare local processing needs across markets of different sizes.</div>
-  </div>;
+export async function RetirementPressure() {
+  const { data } = await activeOurSolutionDataOrSeed("US");
+  const { perCapitaKg } = model(data);
+  return <MarketBars pressure={perCapitaKg} />;
 }
 
 export function RecyclingCosts() {
