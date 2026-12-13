@@ -41,7 +41,7 @@ function Bars({rows}: {rows:[string,number,string][]}) {
 
 const charts = {
   overview: [null, <img src="/images/les-mees-solar-panels.webp" alt="Rows of solar panels at Les Mées" />],
-  profile: ["Materials in installed solar panels", <Markets />],
+  profile: [null, <Markets />],
   mission: ["The material cycle", <Merge inputs={["Retired panels","Separation technology","Industrial demand"]} output="Recovered materials for new products"/>],
   opportunity: ["Global installed solar capacity", <Bars rows={[
     ["Reference capacity",2.2,"TW"],["2050 projection",20.1,"TW"],
