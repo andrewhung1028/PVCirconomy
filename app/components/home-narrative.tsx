@@ -154,7 +154,7 @@ export function HomeNarrative() {
               We turn that wave into the next supply chain.
             </h1>
             <p className="hn-lede">
-              Our mission is to turn end-of-life solar panels into the resources for the next generation of renewable energy, without environmental impact and with real economic incentive.
+              PV Circonomy turns end-of-life solar panels into resources for the next generation, without environmental impact and with real economic incentive. By solving end-of-life solar&apos;s environmental and economic challenges, we remove doubts about renewable sustainability and accelerate the energy transition.
             </p>
             <a className="hn-scroll" href="#technology">
               <span>Scroll</span>
