@@ -37,7 +37,7 @@
 .bars>div:last-child .track>div { background:var(--pv-yellow); }
 .metrics { display:grid; grid-template-columns:1fr 1fr; gap:32px; }
 .metrics>div { border-top:1px solid var(--rule); padding:20px 0; }
-.metrics strong { color:var(--pv-yellow); }
+.metrics strong { color:inherit; }
 .flow { display:flex; align-items:center; gap:12px; text-align:center; margin-top:24px; }
 .flow b { flex:1; }
 .map { position:relative; aspect-ratio:2; }

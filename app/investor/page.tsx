@@ -17,10 +17,10 @@ const capacity = "336,960 panels per year";
 const basis = "One panel per minute, 24 hours a day, five days a week, 52 weeks a year at 90% uptime. At 300 W per panel, that represents about 101 MW of retired capacity per year.";
 const request = <a className={s.action} href="#inquiry">Request investor materials ↓</a>;
 
-function Chapter({id, label, heading, children, dark = false}: {
-  id:ChartId; label:string; heading:string; children:ReactNode; dark?:boolean;
+function Chapter({id, label, heading, children}: {
+  id:ChartId; label:string; heading:string; children:ReactNode;
 }) {
-  return <article id={id} className={dark ? s.dark : undefined}>
+  return <article id={id}>
     <div><small id={id === "inquiry" ? "closing" : undefined}>{label}</small><h2>{heading}</h2>{children}</div>
     <div><Chart id={id} /></div>
   </article>;
@@ -62,7 +62,7 @@ export default function InvestorPage() {
           <h3>3. Pooled material offtake (Compounding supply)</h3>
           <p>Each installed line becomes a long-term feedstock node. Pooling qualifying output across sites turns one-time equipment sales into a continuing, institutional-scale supply of clean materials for industrial buyers.</p>
         </Chapter>
-        <Chapter id="mission" label="Our mission" heading="A clean beginning deserves a clean ending." dark>
+        <Chapter id="mission" label="Our mission" heading="A clean beginning deserves a clean ending.">
           <p>Solar photovoltaics is the most efficient and fastest-growing source of renewable energy we have, yet its story is only half written. Every panel generating clean power today will retire in 15 to 20 years. If end-of-life solar ends in landfill or low-grade scrap, clean energy remains a line, not a circle.</p>
           <p>Regulation can mandate recycling, but it cannot sustain it. Only real economic value creates the incentive to close the loop at global scale.</p>
         </Chapter>
@@ -85,7 +85,7 @@ export default function InvestorPage() {
           </ol>
           <a href="/recycling/">Explore recycling services →</a>
         </Chapter>
-        <Chapter id="performance" label="Equipment performance" heading="What the equipment delivers" dark>
+        <Chapter id="performance" label="Equipment performance" heading="What the equipment delivers">
           <p>Recovery measures how much of a panel we reclaim by weight. Glass purity measures the quality of one recovered material. Throughput and electricity use describe the operating requirements of the line.</p>
           <a href="/pv-circulator/#specification">Full specifications and footprint →</a>
         </Chapter>
@@ -108,7 +108,7 @@ export default function InvestorPage() {
           </ol>
           <p>We support the United States, Australia, the European Union, the United Kingdom, Canada and Japan. Glass offtake is available only in the United States.</p>
         </Chapter>
-        <Chapter id="materials" label="03 · Material Upcycling" heading="New uses for recovered materials" dark>
+        <Chapter id="materials" label="03 · Material Upcycling" heading="New uses for recovered materials">
           <p>Three applications are in development. A fourth is in planning.</p>
           <ul>
             <li><b>Glass pozzolan.</b> Recovered glass can replace part of the cement in concrete.</li>
@@ -130,7 +130,7 @@ export default function InvestorPage() {
           <p>A single facility may recover too little EVA, backsheet material or cell powder to supply an industrial buyer. By pooling output from multiple recyclers, we can meet larger orders and spread costs across more panels.</p>
           <p>The key question is whether combining shipments improves the price recyclers receive after freight, sorting and handling. A better net price can support lower fees for panel owners while preserving recycler margins.</p>
         </Chapter>
-        <Chapter id="roadmap" label="Operating markets" heading="Where we are going" dark>
+        <Chapter id="roadmap" label="Operating markets" heading="Where we are going">
           <h3>Today</h3><p>Our California facility provides DTSC-permitted recycling with online quotes. We accept equipment inquiries and offer a trial-based purchase route in eligible markets.</p>
           <h3>2027 · Australia</h3><p>We plan to launch recycling and material upcycling services, subject to permits, local partnerships and market conditions.</p>
           <a href="/#operating">View projects by location →</a>

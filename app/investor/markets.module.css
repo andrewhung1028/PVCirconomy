@@ -1,28 +1,28 @@
 .markets {container-type:inline-size;font-variant-numeric:tabular-nums}
 .controls,.summary {display:flex;align-items:center;justify-content:space-between;gap:8px}
-.controls,.caption,.note,.markets details {font-size:clamp(12px,2cqw,14px);color:#505557;line-height:1.5}
+.controls,.caption,.note,.markets details {font-size:clamp(12px,2cqw,14px);color:var(--chart-muted,#505557);line-height:1.5}
 .markets .world {position:relative;width:min(100%,62svh);margin:6px auto 14px}
-.world img {aspect-ratio:2;opacity:.7}
+.world img {aspect-ratio:2;opacity:1;filter:brightness(1.45)}
 .markets .controls button,.world button span {background:var(--pv-ink);color:white;padding:5px 9px;font-size:clamp(11px,2cqw,14px);white-space:nowrap;font-weight:600}
 .markets .controls button {padding:7px 16px}
 .markets .world button {position:absolute;transform:translate(-50%,-100%);padding:0 0 12px;background:transparent;min-height:44px;display:flex;align-items:flex-end}
 .world button::after {content:"";position:absolute;left:50%;bottom:0;transform:translate(-50%,50%);width:10px;height:10px;background:var(--pv-yellow);border:2px solid var(--pv-ink);border-radius:50%}
 .markets .controls button[aria-pressed=true],.world button:is(:hover,[aria-pressed=true]) span {background:var(--pv-yellow);color:var(--pv-ink)}
 .world button[aria-pressed=true]::after {outline:2px solid var(--pv-yellow);outline-offset:2px}
-.markets button:focus-visible {outline:2px solid #1269bd;outline-offset:3px}
+.markets button:focus-visible {outline:2px solid currentColor;outline-offset:3px}
 .summary {font-size:clamp(17px,3.6cqw,26px)}
 .caption {margin:4px 0 12px}
 .markets table {width:100%;border-collapse:collapse;font-size:clamp(12px,2.45cqw,17px)}
-.markets :is(th,td) {text-align:left;padding:8px 1cqw;border-bottom:1px solid #ddd}
+.markets :is(th,td) {text-align:left;padding:8px 1cqw;border-bottom:1px solid var(--chart-line,#ddd)}
 .markets :is(th,td):last-child {text-align:right;font-weight:650}
-.markets thead th {border-bottom:2px solid var(--pv-yellow);font-weight:500;color:#555;font-size:clamp(11px,2cqw,14px)}
+.markets thead th {border-bottom:2px solid var(--pv-yellow);font-weight:500;color:var(--chart-muted,#555);font-size:clamp(11px,2cqw,14px)}
 .markets td {white-space:nowrap}
 .markets i {display:inline-block;width:20cqw;background:#eee;margin-right:2cqw;vertical-align:middle}
 .markets i span {display:block;height:5px;background:#61877c}
-.markets tbody tr:last-child {background:#fff8dc}
+.markets tbody tr:last-child {background:#fff8dc;color:var(--pv-ink)}
 .markets tbody tr:last-child span {background:#d49b00}
 .note,.markets details>div {margin-top:10px}
-.markets summary {color:var(--pv-ink)}
+.markets summary {color:inherit}
 @container (max-width:435px) {
   .world button span {padding:4px;font-size:10px}
   .world button:first-of-type {transform:translate(-70%,-100%)}
@@ -32,7 +32,7 @@
   .markets i {width:12cqw}
 }
 .markets :is(th,td):nth-child(3) {text-align:right}
-.markets tfoot :is(th,td) {border-top:2px solid var(--pv-ink);font-weight:750;padding-block:12px}
+.markets tfoot :is(th,td) {border-top:2px solid currentColor;font-weight:750;padding-block:12px}
 .markets tfoot td {font-size:1.14em}
 @container (max-width:500px) {
   .markets i {display:none}
