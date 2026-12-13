@@ -4,7 +4,7 @@
 .materials {display:grid;grid-template-columns:32% 1fr;gap:6%;align-items:center}
 .materials strong,.costs strong {display:block;font-size:var(--solution-type-group);margin-bottom:8px}
 .ring {aspect-ratio:1;border-radius:50%;background:conic-gradient(var(--pv-yellow) 18%,#535862 18%);display:grid;place-items:center}
-.ring strong {margin:0;display:grid;place-items:center;width:78%;aspect-ratio:1;border-radius:50%;background:#262a33;font-size:5cqw}
+.ring strong {margin:0;display:grid;place-items:center;width:78%;aspect-ratio:1;border-radius:50%;background:white;font-size:5cqw}
 .costs {border-top:1px solid var(--rule);margin-top:40px;padding-top:28px}
 .stack {display:grid;grid-template-columns:2fr 1fr 1fr;gap:2px;margin:20px 0 12px;text-align:center;color:var(--pv-ink)}
 .stack b {padding:14px 0}
@@ -26,7 +26,7 @@
   .policy tr {border-top:1px solid var(--rule);padding:14px 0}
   .policy tr>:is(th,td) {border:0;width:auto;padding:0}
   .policy tr>td:nth-child(2) {font-weight:600;margin:4px 0}
-  .policy tr>th {color:#486760}
+  .policy tr>th {color:var(--pv-yellow)}
   .materials {grid-template-columns:1fr;gap:18px}
   .ring {width:150px;margin:auto}
   .ring strong {font-size:26px}

@@ -78,15 +78,6 @@ export default function InvestorPage() {
           </ul>
           <p>The question is not whether solar panels will retire. It is who will build the capacity to process them.</p>
         </Chapter>
-        <Chapter id="recycling-costs" label="The opportunity" heading="Why Existing Models Fail">
-          <p>A recycler can collect a fee for every panel and still lose money. In the example shown, transport and disposal together consume half the recycling budget.</p>
-          <h3>Distance and downtime</h3>
-          <p>Solar farms are spread across regions. Hauling panels to a central plant adds cost, and gaps between large deliveries can leave expensive equipment idle.</p>
-          <h3>Material quality determines who earns the margin</h3>
-          <p>When glass, metals and polymers mix, buyers may reject the batch or pay less. The recycler pays for further treatment or disposal while downstream processors capture much of the value.</p>
-          <h3>Buyers need a record of each batch</h3>
-          <p>Without records of origin, purity and destination, operators struggle to document compliance. Investors also have less evidence of what a plant recovers and sells.</p>
-        </Chapter>
         <Chapter id="regulatory-drivers" label="The opportunity" heading="Regulatory Drivers">
           <p>When producers must arrange collection and document recovery, they need local facilities that can process panels and show where the materials go.</p>
           <h3>What operators must document today</h3>
@@ -95,6 +86,15 @@ export default function InvestorPage() {
           <h3>What to watch over the next five years</h3>
           <p>Expanded producer responsibility, digital product passports and recycled content rules could make material records more valuable. Product-specific rules will determine which requirements apply to solar panels.</p>
           <p>For PV Circonomy, the opportunity is to connect regional processing with the records that producers and industrial buyers need.</p>
+        </Chapter>
+        <Chapter id="recycling-costs" label="The opportunity" heading="Why Existing Models Fail">
+          <p>A recycler can collect a fee for every panel and still lose money. In the example shown, transport and disposal together consume half the recycling budget.</p>
+          <h3>Distance and downtime</h3>
+          <p>Solar farms are spread across regions. Hauling panels to a central plant adds cost, and gaps between large deliveries can leave expensive equipment idle.</p>
+          <h3>Material quality determines who earns the margin</h3>
+          <p>When glass, metals and polymers mix, buyers may reject the batch or pay less. The recycler pays for further treatment or disposal while downstream processors capture much of the value.</p>
+          <h3>Buyers need a record of each batch</h3>
+          <p>Without records of origin, purity and destination, operators struggle to document compliance. Investors also have less evidence of what a plant recovers and sells.</p>
         </Chapter>
         <Chapter id="platform" label="The platform" heading="From retired panel to renewable resource">
           <ol>
