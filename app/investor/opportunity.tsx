@@ -23,7 +23,7 @@ export function RecyclingCosts() {
       <div role="group" aria-label="Recycling cost target">
         <div className={s.headline}>
           <strong>&gt;50%</strong>
-          <span>Lower recycling costs per panel</span>
+          <span>cost saving</span>
         </div>
         <div className={s.note}>Conventional recycling cost breakdown</div>
         <div className={s.stack}>
