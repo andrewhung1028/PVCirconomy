@@ -60,7 +60,6 @@ export default function InvestorPage() {
           <p>Local recyclers buy PV Circulator systems and earn fees from their own customers. Equipment sales let us reach new markets without having to own every facility.</p>
           <h3>Potential for repeat sales</h3>
           <p>Each installation can supply recovered materials over its operating life. Pooling qualifying output could turn individual equipment sales into a continuing supply of materials for industrial buyers.</p>
-          <a href="#economics">Examine the economics of one line ↓</a>
         </Chapter>
         <Chapter id="mission" label="Our mission" heading="A clean beginning deserves a clean ending." dark>
           <p>PV Circonomy's mission is to turn end-of-life solar panels into the resources for the next generation of renewable energy, without environmental impact and with real economic incentive.</p>
