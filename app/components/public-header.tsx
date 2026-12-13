@@ -12,6 +12,25 @@ import "./review-home.css";
 
 type HomeSection = "recycling" | "pricing" | "delivery" | "traceability";
 
+const companyTopics = [
+  {
+    href: "/about-us/",
+    title: "About us",
+    paragraphs: [
+      "PV Circonomy grew out of a research team at National University of Tainan.",
+      "Learn how our work in solar panel recycling began and why we believe recovering valuable materials can accelerate the transition to renewable energy.",
+    ],
+  },
+  {
+    href: "/overview/",
+    title: "Company Overview",
+    paragraphs: [
+      "Explore our recycling operations, PV Circulator equipment and material recovery partnerships.",
+      "See how we work with local recyclers and industrial buyers to give materials from retired solar panels a new use.",
+    ],
+  },
+];
+
 const equipmentCopy = {
   "en-US": {
     solution: ["Our Solution", "See how owners pay less, recyclers earn more, and recovered materials stay in circulation.", "Follow the story from the coming decommissioning wave to PV Circulator, material upcycling and EasyCycle—and discover your role in the circular solar economy."],
@@ -120,6 +139,7 @@ export function PublicHeader({
   const [accountStatus, setAccountStatus] = useState("");
   const [menu, setMenu] = useState(false);
   const [panel, setPanel] = useState<"equipment" | "company" | null>(null);
+  const [companyTopic, setCompanyTopic] = useState(companyTopics[0]);
   const [equipmentTopic, setEquipmentTopic] = useState<keyof typeof equipmentCopy["en-US"]>("circulator");
   const [equipmentTitle, ...equipmentParagraphs] = isChinese && languagePath === "/pv-circulator/" && equipmentTopic === "businesscase"
     ? ["營運試算", "依營運地區比較回收費、材料收入、營運成本及年度 EBITDA。"]
@@ -228,6 +248,7 @@ export function PublicHeader({
               panelOpener.current = event.currentTarget;
               setMenu(false);
               setRegion(false);
+              setCompanyTopic(companyTopics[0]);
               setPanel((value) => (value === "company" ? null : "company"));
             }}
           >
@@ -289,7 +310,7 @@ export function PublicHeader({
       </div>}
 
       {panel && (
-        <div id="pv-company-panel" className={`pv-header-panel${panel === "equipment" ? " is-equipment" : ""}`}>
+        <div id="pv-company-panel" className="pv-header-panel is-equipment">
           <button
             className="pv-panel-close"
             type="button"
@@ -329,9 +350,26 @@ export function PublicHeader({
               </div>
             </>
           ) : (
-            <nav className="pv-company-topics" aria-label={label("Company information", "会社情報", "公司資訊")}>
-              <Link href="/about-us/" onClick={closeAll}>About us</Link>
-            </nav>
+            <>
+              <nav className="pv-company-topics" aria-label={label("Company information", "会社情報", "公司資訊")}>
+                {companyTopics.map(topic => (
+                  <Link
+                    key={topic.href}
+                    href={topic.href}
+                    data-preview-active={companyTopic === topic}
+                    onMouseEnter={() => setCompanyTopic(topic)}
+                    onFocus={() => setCompanyTopic(topic)}
+                    onClick={closeAll}
+                  >
+                    {topic.title}
+                  </Link>
+                ))}
+              </nav>
+              <div className="pv-company-content" aria-live="polite">
+                <h2>{companyTopic.title}</h2>
+                {companyTopic.paragraphs.map(text => <p key={text}>{text}</p>)}
+              </div>
+            </>
           )}
         </div>
       )}

@@ -15,7 +15,7 @@ const base = process.env.PV_TEST_ORIGIN || "http://localhost:3000";
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
       assert.ok(await page.locator('header a[href="/recycling/"]').count());
       assert.deepEqual(await page.locator(".hn-links a").evaluateAll(nodes => nodes.map(n => n.pathname)),
-        ["/pv-circulator/", "/recycling/", "/easycycle/", "/investors/"]);
+        ["/pv-circulator/", "/recycling/", "/easycycle/", "/overview/"]);
       for (const id of ["technology", "economics", "easycycle", "operating"]) {
         const copy = await page.locator("#" + id + " .hn-copy").boundingBox();
         const visual = await page.locator("#" + id + " .hn-visual").boundingBox();
@@ -29,7 +29,7 @@ const base = process.env.PV_TEST_ORIGIN || "http://localhost:3000";
       assert.doesNotMatch(text, /TSGC|鴻躉|東建安|道易|valuation|\bIRR\b|Haris|Inox|SDG&E/i);
       assert.ok(text.includes("336,960"));
       assert.equal(await page.locator("#mission .hn-lede").innerText(),
-        "Our mission is to turn end-of-life solar panels into the resources for the next generation of renewable energy, without environmental impact and with real economic incentive.");
+        "Our mission is to turn end-of-life solar panels into the resources for next generation, without environmental impact and with real economic incentive.");
       assert.equal(await page.locator("#technology .hn-metrics dt").count(), 4);
       assert.equal(await page.locator("#easycycle a:last-child").getAttribute("href"), "/easycycle/");
       assert.equal(await page.locator("#operating .hn-links a").count(), 1);
@@ -59,8 +59,8 @@ const base = process.env.PV_TEST_ORIGIN || "http://localhost:3000";
       await detail.close();
       for(const path of paths) assert.ok((await page.request.get(base+path)).ok(),path);
       console.log(width, "verified nine pages and internal targets", Array.from(paths));
-      await page.getByRole("link", { name: "For Investors" }).click();
-      await page.locator('a[href^="mailto:investor@pvcirconomy.com"]').waitFor({timeout:5000});
+      await page.getByRole("link", { name: "Company Overview" }).click();
+      await page.locator("#inquiry form").waitFor({state:"attached"});
       await page.close();
     }
     const page = await browser.newPage();
@@ -79,7 +79,7 @@ const base = process.env.PV_TEST_ORIGIN || "http://localhost:3000";
       assert.equal(response.status(), 200);
       if (path === "/services/") assert.equal(page.url(), base + "/recycling/?market=US#pricing");
     }
-    console.log("Homepage layout, public copy, investor email and service routes passed.");
+    console.log("Homepage layout, public copy, company inquiry and service routes passed.");
   } finally {
     await browser.close();
   }

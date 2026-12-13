@@ -285,9 +285,6 @@ html:has(.hn-page #operating) #site-footer { scroll-snap-align: none; }
 .hn-project { border-top:1px solid #53575a; padding-top:22px; min-height:11rem; }
 .hn-project h3 { margin:0; color:var(--pv-yellow); font-size:clamp(18px,1.35vw,26px); letter-spacing:-.025em; }
 .hn-project p { margin:5px 0 0; font-size:clamp(15px,1.1vw,20px); line-height:1.45; }
-.hn-investors { display:grid; min-height:72svh; align-items:center; padding:125px 0 65px; }
-.hn-investors h1 { font-size:var(--pv-type-section); margin:0; line-height:1.1; }
-.hn-investors a { margin-top:26px; overflow-wrap:anywhere; max-width:100%; }
 @media (max-width:1000px) {
   .hn-visual { padding-inline:3vw; }
   .hn-page .hn-chapter .hn-copy { padding-inline:46px 24px; }

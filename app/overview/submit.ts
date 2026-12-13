@@ -1,0 +1,24 @@
+"use server";
+
+import { sendBusinessCaseMessage } from "@/server/delivery/communications";
+
+export async function sendInquiry(data: FormData) {
+  const fields = ["name","email","organization","type","role","region","message"];
+  const values = fields.map(key => String(data.get(key) ?? "").trim());
+  const [name,email,organization,type] = values;
+  if (!name || !organization || data.get("consent") !== "on" ||
+      !["Strategic partner","Venture capital","Family office","Infrastructure","Other"].includes(type) ||
+      !/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(email) ||
+      values.some((v,i) => v.length > [120,254,160,60,120,120,2000][i] || (i < 6 && /[\r\n]/.test(v)))) return "error";
+  try {
+    await sendBusinessCaseMessage({
+      subject: "Company Overview — materials request",
+      body: { contentType: "Text", content: fields.map((key,i) => key + ": " + values[i]).join("\n") },
+      toRecipients: [{ emailAddress: { address: "investor@pvcirconomy.com" } }],
+      replyTo: [{ emailAddress: { address: email } }],
+    }, []);
+    return "sent";
+  } catch {
+    return "error";
+  }
+}
