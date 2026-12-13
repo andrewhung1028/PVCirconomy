@@ -2,7 +2,6 @@
 .note {color:var(--chart-muted,#555d60);font-size:var(--solution-type-caption)}
 .note:last-child {margin-top:20px}
 .comparison {display:grid;grid-template-columns:1fr 1fr;gap:6cqw;--height:clamp(300px,46cqw,390px)}
-.comparison strong {display:block;font-size:var(--solution-type-group);margin-bottom:24px}
 .stack,.rates {height:var(--height);display:grid}
 .stack {grid-template-rows:2fr 1fr 1fr}
 .stack>div {display:grid;grid-template-columns:32% 1fr;gap:14px}
@@ -20,7 +19,6 @@
 .rates>div:last-child .track span {background:var(--pv-yellow)}
 @container (max-width:580px) {
   .comparison {grid-template-columns:1fr;gap:32px;--height:268px}
-  .comparison strong {margin-bottom:16px}
   .rates {height:auto;gap:22px}
 }
 .policy {width:100%;border-collapse:collapse;text-align:left;line-height:1.35}

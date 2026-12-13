@@ -7,13 +7,6 @@
   font-variant-numeric:tabular-nums;
   --rule:color-mix(in srgb,currentColor 22%,transparent);
 }
-.figure figcaption {
-  border-top:1px solid var(--rule);
-  padding:18px 0 32px;
-  font-size:var(--solution-type-group);
-  font-weight:800;
-}
-.figure figcaption::before { content:""; display:inline-block; width:30px; height:4px; vertical-align:middle; margin-right:12px; background:var(--pv-yellow); }
 .figure img { width:100%; display:block; max-height:45svh; object-fit:cover; }
 .figure .steps { list-style:none; margin:0; padding:0; }
 .figure .steps li { display:flex; gap:24px; margin:0; position:relative; align-items:start; }
@@ -52,7 +45,6 @@
   .metrics,.flow {gap:10px;}
   .map span {font-size:12px; white-space:nowrap;}
   .map {margin-bottom:32px;}
-  .figure figcaption {padding-bottom:22px;}
 }
 @media(max-width:420px) {
   .flow {flex-direction:column;font-size:0; gap:6px;}

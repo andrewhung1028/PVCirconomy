@@ -18,16 +18,14 @@ const recoveryRates = [
 export function RecyclingCosts() {
   return <div className={s.chart}>
     <div className={s.comparison}>
-      <div>
-        <strong>Cost structure</strong>
+      <div role="group" aria-label="Cost structure">
         <div className={s.stack}>
           <div><b>50%</b><span>Recycling process</span></div>
           <div><b>25%</b><span>Transportation<em>Too far</em></span></div>
           <div><b>25%</b><span>Residual disposal<em>Too little clean output</em></span></div>
         </div>
       </div>
-      <div>
-        <strong>Product recovery rate</strong>
+      <div role="group" aria-label="Product recovery rate">
         <div className={s.rates}>
           {recoveryRates.map(([method, sign, rate]) =>
             <div key={method}>

@@ -102,9 +102,5 @@ const charts = {
 export type ChartId = keyof typeof charts;
 export function Chart({id}: {id:ChartId}) {
   const [heading,graphic] = charts[id];
-  const showCaption = id === "opportunity";
-  return <figure className={s.figure} aria-label={showCaption ? undefined : heading ?? undefined}>
-    {showCaption && <figcaption>{heading}</figcaption>}
-    {graphic}
-  </figure>;
+  return <figure className={s.figure} aria-label={heading ?? undefined}>{graphic}</figure>;
 }
