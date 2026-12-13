@@ -9,10 +9,11 @@ export async function RetirementPressure() {
   return <MarketBars pressure={perCapitaKg} />;
 }
 
-const recoveryRates = [
-  ["Shredding", "<", 80],
-  ["Thermal processing", "~", 88],
-  ["PV Circulator", "≥", 99.3],
+const silverScaleMax = 1.5;
+const silverConcentrations = [
+  ["Shredding", "mixed fragments", 0.06],
+  ["Thermal processing", "cell laminate", 0.4],
+  ["PV Circulator", "cell powder", 1.4],
 ] as const;
 
 export function RecyclingCosts() {
@@ -25,12 +26,14 @@ export function RecyclingCosts() {
           <div><b>25%</b><span>Residual disposal<em>Too little clean output</em></span></div>
         </div>
       </div>
-      <div role="group" aria-label="Product recovery rate">
+      <div role="group" aria-label="Silver concentration">
         <div className={s.rates}>
-          {recoveryRates.map(([method, sign, rate]) =>
+          <span className={s.note}>Silver concentration · 0–{silverScaleMax}%</span>
+          {silverConcentrations.map(([method, material, percent]) =>
             <div key={method}>
-              <div><span>{method}</span><b>{sign}{rate}%</b></div>
-              <div className={s.track} aria-hidden="true"><span style={{width: rate + "%"}} /></div>
+              <div><span>{method}</span><b>≈{percent}%</b></div>
+              <div className={s.track} aria-hidden="true"><span style={{width: (percent / silverScaleMax * 100) + "%"}} /></div>
+              <span className={s.note}>in {material}</span>
             </div>
           )}
         </div>

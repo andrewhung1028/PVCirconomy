@@ -47,15 +47,8 @@ const charts = {
   profile: [null, <Markets world={globalMarket} markets={regionalMarkets} />],
   mission: [null, <SolarCycle />],
   opportunity: ["Projected panel retirements by market", <RetirementPressure />],
-  "recycling-costs": ["Recycling cost structure and product recovery rates", <RecyclingCosts />],
+  "recycling-costs": ["Recycling cost structure and silver concentrations", <RecyclingCosts />],
   "regulatory-drivers": [null, <PolicyTable />],
-  performance: ["PV Circulator specifications", <div className={s.metrics}>
-    {Object.entries({"99.3%":"Material recovery by weight",">99%":"Glass purity","1 panel/min":"Rated throughput","<1 kWh":"Electricity per panel"}).map(([v,k])=><div key={v}><strong>{v}</strong>{k}</div>)}
-  </div>],
-  process: ["Mechanical separation", <>
-    <img loading="lazy" src="/images/home-circulator.webp" alt="PV Circulator separation equipment" />
-    <div className={s.flow}><b>Intact panel</b> → <b>Layer separation</b> → <b>Clean fractions</b></div>
-  </>],
   economics: ["Annual capacity per line · modeled", <Bars rows={[
     ["Scheduled capacity at rated speed",374400,"panels"],["At 90% uptime",336960,"panels"],
   ]}/>],

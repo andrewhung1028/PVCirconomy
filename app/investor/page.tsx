@@ -3,6 +3,7 @@ import { PublicHeader } from "../components/public-header";
 import "../components/review-home.css";
 import { Chart, type ChartId } from "./charts";
 import { Inquiry } from "./inquiry";
+import { Circulator, Upcycling, EasyCycle } from "../components/solution-chapters";
 import s from "./overview.module.css";
 
 const title = "Investors | PV Circonomy";
@@ -136,14 +137,9 @@ export default function InvestorPage() {
             </div>
           </div>
         </article>
-        <Chapter id="performance" label="Equipment performance" heading="What the equipment delivers">
-          <p>Recovery measures how much of a panel we reclaim by weight. Glass purity measures the quality of one recovered material. Throughput and electricity use describe the operating requirements of the line.</p>
-          <a href="/pv-circulator/#specification">Full specifications and footprint →</a>
-        </Chapter>
-        <Chapter id="process" label="Why it works" heading="Preserving material quality">
-          <p>The dry process uses no chemicals, heat or process water. Separating layers keeps glass out of the concentrated cell powder, making it easier to recover silicon and silver.</p>
-          <p>Modular equipment can move as panel volumes shift. Traceable records and agreed specifications help buyers assess each batch.</p>
-        </Chapter>
+        <article id="performance" aria-labelledby="technology-title"><Circulator investor /></article>
+        <article id="process" aria-labelledby="economics-title"><Upcycling investor /></article>
+        <article id="easycycle" aria-labelledby="easycycle-title"><EasyCycle investor /></article>
         <Chapter id="economics" label="01 · Recycling economics" heading="What can a recycler earn per panel?">
           <p>Recyclers earn fees for processing panels and revenue from selling recovered materials. Cleaner materials can command higher prices and reduce disposal costs.</p>
           <p><strong>{capacity}.</strong> Modeled capacity per line, not actual production. {basis}</p>

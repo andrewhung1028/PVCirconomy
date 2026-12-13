@@ -24,13 +24,10 @@
 .merge svg { width:100%; display:block; }
 .merge>b { display:inline-block; background:var(--pv-yellow); color:var(--pv-ink); padding:18px 24px; margin-top:10px; font-size:var(--solution-type-group); }
 .bars { display:grid; gap:48px; }
-.bars strong,.metrics strong { display:block; font-size:var(--solution-type-panel); line-height:1.2; letter-spacing:var(--pv-heading-tracking); margin:8px 0 14px; }
+.bars strong { display:block; font-size:var(--solution-type-panel); line-height:1.2; letter-spacing:var(--pv-heading-tracking); margin:8px 0 14px; }
 .track { background:var(--rule); }
 .track>div { background:currentColor; height:26px; }
 .bars>div:last-child .track>div { background:var(--pv-yellow); }
-.metrics { display:grid; grid-template-columns:1fr 1fr; gap:32px; }
-.metrics>div { border-top:1px solid var(--rule); padding:20px 0; }
-.metrics strong { color:inherit; }
 .flow { display:flex; align-items:center; gap:12px; text-align:center; margin-top:24px; }
 .flow b { flex:1; }
 .map { position:relative; aspect-ratio:2; }
@@ -42,7 +39,7 @@
 @media(max-width:1000px) {
   .figure {font-size:14px;}
   .matrix :is(th,td) {padding:12px 6px 12px 0; hyphens:auto;}
-  .metrics,.flow {gap:10px;}
+  .flow {gap:10px;}
   .map span {font-size:12px; white-space:nowrap;}
   .map {margin-bottom:32px;}
 }

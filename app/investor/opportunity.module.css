@@ -11,9 +11,10 @@
 .stack>div:last-child b {background:#8b151b;color:white}
 .stack span {align-self:center;font-weight:700}
 .stack em {display:block;font-style:normal;font-weight:400;color:#555;margin-top:3px}
-.rates {grid-template-rows:repeat(3,1fr);align-items:center}
+.rates {grid-template-rows:auto repeat(3,1fr);align-items:center}
 .rates>div>div:first-child {display:flex;align-items:baseline;justify-content:space-between;gap:6px}
-.rates>div:last-child {font-weight:800}
+.rates>div:last-child>div {font-weight:800}
+.rates .note {display:block;margin-top:4px}
 .track {height:20px;background:#eee;margin-top:9px}
 .track span {display:block;height:100%;background:#737373}
 .rates>div:last-child .track span {background:var(--pv-yellow)}
