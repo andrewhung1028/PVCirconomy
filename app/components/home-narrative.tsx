@@ -244,7 +244,7 @@ export function HomeNarrative() {
           <div className="hn-copy">
             <p className="hn-eyebrow">GLOBAL FOOTPRINT & BUSINESS MODEL</p>
             <h2 id="operating-title">Three connected businesses. One scalable circular loop.</h2>
-            <p className="hn-body">Local recyclers earn fees for processing solar panels. We supply PV Circulator equipment. Through our offtake network, we pool EVA, backsheets and solar cell powder from our recycling partners. Together, we can reach the volumes needed to recycle these materials profitably. That helps lower fees for panel owners and gives recyclers a steadier income.</p>
+            <p className="hn-body">Local recyclers process solar panels and earn both recycling fees and income from the materials they recover. PV Circonomy supplies PV Circulator equipment and, through our offtake network, pools the EVA, backsheets and solar cell powder that no single recycler produces in large enough volumes to recycle profitably. Pooling brings these materials to scale, which lowers costs and raises efficiency, and panel owners in turn pay lower recycling fees. The result is an economic system in which all three parties win: lower fees and steady recycling economics keep every material in circulation.</p>
             <div className="hn-links">
               <Link href="/investors/">For Investors <Arrow /></Link>
             </div>
