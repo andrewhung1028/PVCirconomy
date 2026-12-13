@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { PublicHeader } from "../components/public-header";
 import "../components/review-home.css";
+import { Chart, type ChartId } from "./charts";
 import { Inquiry } from "./inquiry";
 import s from "./overview.module.css";
 
@@ -17,11 +18,11 @@ const basis = "One panel per minute, 24 hours a day, five days a week, 52 weeks 
 const request = <a className={s.action} href="#inquiry">Request investor materials ↓</a>;
 
 function Chapter({id, label, heading, children, dark = false}: {
-  id:string; label:string; heading:string; children:ReactNode; dark?:boolean;
+  id:ChartId; label:string; heading:string; children:ReactNode; dark?:boolean;
 }) {
   return <article id={id} className={dark ? s.dark : undefined}>
-    <div><small>{label}</small><h2>{heading}</h2></div>
-    <div>{children}</div>
+    <div><small>{label}</small><h2>{heading}</h2>{children}</div>
+    <div><Chart id={id} /></div>
   </article>;
 }
 
@@ -37,7 +38,7 @@ export default function InvestorPage() {
             <p>PV Circonomy turns end-of-life solar panels into resources for the next generation, without environmental impact and with real economic incentive. By solving end-of-life solar's environmental and economic challenges, we remove doubts about renewable sustainability and accelerate the energy transition.</p>
             <div className={s.actions}><a className={s.action} href="#profile">Explore the investment case ↓</a>{request}</div>
           </div>
-          <img src="/images/les-mees-solar-panels.webp" alt="Rows of solar panels across the landscape at Les Mées" />
+          <div><Chart id="overview" /></div>
         </article>
 
         <Chapter id="notice" label="Scope and limitations" heading="Important information">
@@ -79,16 +80,10 @@ export default function InvestorPage() {
           <a href="/recycling/">Explore recycling services →</a>
         </Chapter>
         <Chapter id="performance" label="Equipment performance" heading="What the equipment delivers" dark>
-          <dl className={s.stats}>
-            <div><dt>99.3%</dt><dd>Material recovery by weight</dd></div>
-            <div><dt>&gt;99%</dt><dd>Glass purity</dd></div>
-            <div><dt>1 panel/min</dt><dd>Rated throughput</dd></div>
-            <div><dt>&lt;1 kWh</dt><dd>Electricity per panel</dd></div>
-          </dl>
+          <p>Recovery measures how much of a panel we reclaim by weight. Glass purity measures the quality of one recovered material. Throughput and electricity use describe the operating requirements of the line.</p>
           <a href="/pv-circulator/#specification">Full specifications and footprint →</a>
         </Chapter>
         <Chapter id="process" label="Why it works" heading="Preserving material quality">
-          <img loading="lazy" src="/images/home-circulator.webp" alt="PV Circulator separation equipment" />
           <p>The dry process uses no chemicals, heat or process water. Separating layers keeps glass out of the concentrated cell powder, making it easier to recover silicon and silver.</p>
           <p>Modular equipment can move as panel volumes shift. Traceable records and agreed specifications help buyers assess each batch.</p>
         </Chapter>
@@ -118,12 +113,10 @@ export default function InvestorPage() {
           <a href="/material-upcycling/">Explore Material Upcycling →</a>
         </Chapter>
         <Chapter id="reef" label="Research outlook" heading="A long-term vision for the Great Barrier Reef">
-          <img loading="lazy" src="/images/materials/09_silicates_carbon_sequestration.png" alt="Aerial view of a rocky coastline" />
           <p>Producing hydrogen from silicon powder can yield sodium silicate. Recovered glass can also react with waste sodium hydroxide to produce it. Silicate can buffer pH, supply nutrients for diatoms and react with carbon dioxide to form carbonates.</p>
           <p>We want to explore these effects in contained aquaculture ponds before considering coastal waters. Applying this approach to Australia’s Great Barrier Reef is a long-term idea only. No project, partnership, trial or approval exists today.</p>
         </Chapter>
         <Chapter id="equipment" label="The equipment" heading="PV Circulator">
-          <img loading="lazy" src="/images/pvc-machine.webp" alt="PV Circulator recycling line" />
           <p>PV Circulator separates intact modules layer by layer. The PLUS module handles broken and glass-glass panels.</p>
           <a href="/pv-circulator/">Explore PV Circulator →</a>
         </Chapter>
