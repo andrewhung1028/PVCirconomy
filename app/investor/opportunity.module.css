@@ -62,3 +62,5 @@
 
 .axisBreak {position:absolute;bottom:65%;width:100%;height:4%;background:var(--pv-gray);border-block:1px dashed #868b90;z-index:1;pointer-events:none}
 .axisBreak::before {content:"";position:absolute;left:2px;top:50%;width:5px;height:10px;border-inline:2px solid currentColor;transform:translateY(-50%) skew(-30deg);background:var(--pv-gray)}
+.stack em { display:block; color:#555d60; font-size:var(--solution-type-caption); font-weight:500; font-style:normal; }
+@container(max-width:580px) { .stack em { display:inline; margin-left:5px; } }

@@ -1,3 +1,7 @@
+import { Impact } from "./impact";
+import { Offtake, SilverLoad, Expansion, Footprints, Milestones } from "./supply";
+import { labels as methodNames } from "../../lib/our-solution/parameters";
+import us from "./us-fees.module.css";
 import { MaterialVolumes } from "./material-volumes";
 import { PolicyTable, RecyclingCosts, RetirementPressure } from "./opportunity";
 import { SolarCycle } from "./cycle";
@@ -5,14 +9,6 @@ import { globalMarket, regionalMarkets } from "./market-data";
 import { Markets } from "./markets";
 import type { ReactNode } from "react";
 import s from "./charts.module.css";
-
-function Steps({rows}: {rows: [string,string][]}) {
-  return <ol className={s.steps}>{rows.map(([label, value], i) =>
-    <li key={label}><span aria-hidden="true">{String(i+1).padStart(2,"0")}</span>
-      <div><strong>{label}</strong><div>{value}</div></div>
-    </li>
-  )}</ol>;
-}
 
 function Matrix({rows}: {rows:string[][]}) {
   const [head,...body] = rows;
@@ -60,7 +56,7 @@ function RevenuePerMW() {
         </tr>;
       })}</tbody>
     </table>
-    <div>Quantities are approximate metric tons (t) per MW, calculated from revenue and June 2026 unit prices. The model values recovered silver at 85% of the spot price and excludes additional revenue from upcycling, traceability and ESG reporting.</div>
+    <div>Quantities are approximate metric tons (t) per MW, calculated from revenue and June 2026 unit prices. The model values recovered silver at 85% of the spot price. Product prices assume further processing. Gross revenue excludes processing costs and any additional premiums for upcycling or traceability.</div>
   </div>;
 }
 
@@ -72,33 +68,30 @@ const charts = {
   "recycling-costs": ["PV Circulator recycling cost and silver concentration targets", <RecyclingCosts />],
   "regulatory-drivers": [null, <PolicyTable />],
   economics: ["Estimated recycling revenue per MW processed", <RevenuePerMW />],
-  "economic-advantage": ["Operating profit by processing fee in Japan", <FeeComparison />],
-  offtake: ["Offtake coverage", <Matrix rows={[
+  "economic-advantage": ["California recycler EBITDA per MW by processing fee", <FeeComparison />],
+  offtake: ["Offtake coverage", <>
+    <Offtake />
+    <details><summary>View coverage by market</summary><Matrix rows={[
     ["Market","Qualifying materials","Glass"],
     ["United States","Supported","Supported"],["Australia","Supported","—"],["European Union","Supported","—"],["United Kingdom","Supported","—"],["Canada","Supported","—"],["Japan","Supported","—"],
-  ]}/>],
+  ]}/></details>
+  </>],
   aggregation: ["Annual material content by line count", <MaterialVolumes />],
-  materials: ["Potential industrial uses under development", <Matrix rows={[
+  materials: ["Potential industrial uses under development", <>
+    <SilverLoad />
+    <details><summary>Explore applications in development</summary><Matrix rows={[
     ["Recovered input","Product in development","Potential use"],
     ["Glass","Glass pozzolan","Partial cement replacement in concrete"],
     ["Cell powder","Refined silver","Electronics and solar cells"],
     ["Silicon in cell powder","Hydrogen","On-site fuel cells"],
     ["Silicon in cell powder","Sodium silicate","Industrial chemicals"],
     ["EVA","Recycled foam","Footwear and consumer goods"],
-  ]}/>],
-  traceability: ["Illustrative recycling record for 1 MW", <>
-    <Matrix rows={[
-      ["Example batch","1 MW of retired panels"],
-      ["Panels received","≈3,333 at 300 W each"],
-      ["Incoming weight","≈66.7 metric tons at 20 kg per panel"],
-      ["Recovery by weight","99.3% assumed"],
-      ["Recovered material","≈66.2 metric tons"],
-      ["Separation energy","Under 1 kWh per panel"],
-      ["Destination record","Recipient and next use for each material"],
-    ]}/>
-    <div className={s.example}>Illustrative figures. An actual record uses the facility’s measurements and shipment details.</div>
+  ]}/></details>
   </>],
-  scale: ["Responsibilities by operating model", <Matrix rows={[
+  traceability: ["Potential uses and sample recycling record for one megawatt", <Impact />],
+  scale: ["Responsibilities by operating model", <>
+    <Expansion />
+    <details><summary>Compare responsibilities</summary><Matrix rows={[
     ["Responsibility","California facility","Local equipment buyer"],
     ["Site and permits","PV Circonomy","Local operator"],
     ["Equipment owner","PV Circonomy","Local operator"],
@@ -106,30 +99,38 @@ const charts = {
     ["Separation","PV Circulator","PV Circulator"],
     ["Material sales","PV Circonomy","Local buyers or agreed offtake"],
     ["Batch records","EasyCycle","EasyCycle"],
-  ]}/>],
-  advantage: ["Performance measures and their relevance to buyers", <Matrix rows={[
+  ]}/></details>
+  </>],
+  advantage: ["Performance measures and their relevance to buyers", <>
+    <Footprints />
+    <details><summary>View performance measures</summary><Matrix rows={[
     ["Measure","PV Circulator","Why it matters"],
     ["Recovery by weight","99.3% (SGS test)","Material available for reuse or further processing"],
     ["Glass purity",">99%","Ability to meet buyer specifications"],
     ["Silver in cell powder","≈1.4% by weight","Less material to ship per kg of contained silver"],
     ["Separation energy","<1 kWh per panel","Electricity cost per batch"],
     ["Rated throughput","1 panel per minute","Production scheduling"],
-  ]}/>],
-  roadmap: ["Operating and planned markets", <div className={s.map}>
-    <img loading="lazy" src="/images/home-footprint.svg" alt="World map" />
-    <span>California<br/>Operating</span><span>Australia<br/>Planned 2027</span>
-  </div>],
-  people: ["Team milestones", <Steps rows={[
-    ["Research","The team studies panel separation at National University of Tainan."],
-    ["Company formation","The researchers found TSGC in 2022."],
-    ["Equipment design","PV Circulator earns recognition at the 2024 CES Innovation Awards."],
-    ["Commercial operations","The Menifee team processes retired panels in California."],
-  ]}/>],
+  ]}/></details>
+  </>],
+  roadmap: ["Operating and planned markets", <>
+    <div className={s.map}>
+      <img loading="lazy" src="/images/home-footprint.svg" alt="World map" />
+      <span>California<br/>Operating</span><span>Australia<br/>Planned 2027</span>
+    </div>
+    <div className={s.status}>
+      <div><b>Japan</b>Market development</div>
+      <div><b>Europe</b>Partnerships in progress</div>
+      <div><b>Taiwan</b>Hydrogen project planned for late 2027</div>
+    </div>
+    <div className={s.fine}>The three markets above represent development work and plans. <a href="/solutions/">See deployment status →</a></div>
+  </>],
+  people: ["From university research to commercial recycling", <Milestones />],
   inquiry: ["Project and partnership inquiries", <div className={s.contact}>
-    <a href="/recycling/">Request recycling service →</a>
-    <a href="/pv-circulator/">Explore PV Circulator →</a>
-    <a href="/support/">Discuss material offtake →</a>
-    <a href="/easycycle/">Explore EasyCycle →</a>
+    <div className={s.recap}><b>1 MW</b>About 3,333 retired panels at 300 W each. Where would you start?</div>
+    <a href="/recycling/">Recycle panels in California ↗</a>
+    <a href="/business-case/">Model a recycling business ↗</a>
+    <a href="/support/">Discuss material offtake ↗</a>
+    <a href="/easycycle/">Explore EasyCycle ↗</a>
   </div>],
 } satisfies Record<string,[string | null,ReactNode]>;
 
@@ -139,52 +140,71 @@ export function Chart({id}: {id:ChartId}) {
   return <figure className={s.figure} aria-label={heading ?? undefined}>{graphic}</figure>;
 }
 
-// Japanese operator scenario. Profit is in units of ¥10,000 per MW.
-const fees = [0, 25, 50, 75, 100, 125, 150];
-const routes = [
-  { name: "Shredding", color: "#62686d", profit: [-89, 78, 245, 411, 578, 745, 911] },
-  { name: "Thermal processing", color: "#b65308", profit: [501, 667, 834, 1001, 1167, 1334, 1501] },
-  { name: "PV Circulator", color: "#006bbd", profit: [1100, 1266, 1433, 1600, 1766, 1933, 2100] },
+// December 2026 snapshot from /pv-circulator/?market=US#routes. Keep the
+// prices and operating assumptions fixed with the scenario in the adjacent copy.
+// Per MW, in the order of solutionCodes. OPEX includes residual disposal.
+const california = [
+  { materialSales: 21159.051489, opex: 42760.696797 },
+  { materialSales: 27943.576726, opex: 35049.818629 },
+  { materialSales: 39148.504657, opex: 19380.826148 },
 ];
+const lbPerMW = (1_000_000 / 300) * (20 / 0.45359237);
+const feeCases = [0, 5, 10, 15, 20, 25, 30].map(cents => ({
+  cents,
+  fee: "$" + (cents / 100).toFixed(2),
+  earnings: california.map(({ materialSales, opex }) =>
+    Math.round(materialSales + lbPerMW * cents / 100 - opex)
+  ),
+}));
+const dollars = (value: number) => (value < 0 ? "−$" : "$") + Math.abs(value).toLocaleString("en-US");
 
 function FeeComparison() {
-  const x = (fee: number) => fee / 150 * 100;
-  const y = (profit: number) => (2500 - profit) / 3000 * 100;
-  return <div className={s.fees}>
-    <strong>Operating profit per MW (¥10,000)</strong>
-    <div>Japan · Before equipment depreciation</div>
-    <div className={s.key}>{routes.map(route =>
-      <span key={route.name}><i style={{background:route.color}} />{route.name}</span>
-    )}</div>
-    <div className={s.plot} aria-hidden="true">
-      {[-500,0,500,1000,1500,2000,2500].map(tick =>
-        <div key={tick} className={s.tick} style={{top:y(tick)+"%",borderColor:tick===0?"#757b80":undefined}}>
-          <span>{tick.toLocaleString("en-US")}</span>
-        </div>
-      )}
-      {[26,100,150].map(fee => <i key={fee} style={{left:x(fee)+"%"}} />)}
-      {fees.map(fee => <span key={fee} style={{left:x(fee)+"%"}}>{fee}</span>)}
-      <svg viewBox="0 0 100 100" preserveAspectRatio="none">
-        {routes.map(route => <polyline key={route.name} fill="none" stroke={route.color}
-          strokeWidth={route.name==="PV Circulator"?4:2.5} vectorEffect="non-scaling-stroke"
-          points={route.profit.map((value,i)=>[x(fees[i]),y(value)].join(",")).join(" ")} />)}
-      </svg>
-      {routes.map(route => route.profit.map((profit,i) =>
-        <b key={route.name+i} style={{left:x(fees[i])+"%",top:y(profit)+"%",color:route.color}}>
-          {profit.toLocaleString("en-US")}
-        </b>
-      ))}
-    </div>
-    <div className={s.feeAxis}>Processing fee (¥/kg)</div>
-    <div>Japan scenario benchmarks: landfill at ¥26/kg and a Ministry of the Environment reference range of ¥100–150/kg.</div>
+  return <div className={us.comparison}>
+    <fieldset>
+      <legend>Processing fee per pound</legend>
+      <div className={us.choices}>
+        {feeCases.filter(({cents}) => cents % 10 === 0).map(({ cents, fee, earnings }) => {
+          const minimum = Math.min(0, ...earnings);
+          const range = Math.max(...earnings) - minimum;
+          return <div key={cents} className={us.choice}>
+            <label>
+              <input type="radio" name="ca-fee" value={fee} defaultChecked={cents === 0} />
+              <span>{fee}</span>
+            </label>
+            <div className={us.result} aria-live="polite">
+              <strong>{dollars(earnings[2])}</strong>
+              <div>Modeled recycler EBITDA per MW with PV Circulator</div>
+              {earnings.map((value, i) =>
+                <div key={methodNames[i]} className={us.route}>
+                  <div><span>{methodNames[i]}</span><b>{dollars(value)}</b></div>
+                  <div className={us.track} aria-hidden="true">
+                    <span style={{
+                      left: (Math.min(0, value) - minimum) * 100 / range + "%",
+                      width: Math.abs(value) * 100 / range + "%",
+                    }} />
+                    <i style={{ left: -minimum * 100 / range + "%" }} />
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>;
+        })}
+      </div>
+    </fieldset>
+    <div className={us.note}>California · 50 MW/year · 300 W and 44.1 lb per panel.
+      Figures exclude freight, capital spending, interest, taxes, depreciation and amortization.</div>
     <details>
-      <summary>View profit figures by fee</summary>
+      <summary>Compare all seven fees and view assumptions</summary>
       <table>
-        <thead><tr><th>¥/kg</th>{routes.map(r=><th key={r.name}>{r.name}</th>)}</tr></thead>
-        <tbody>{fees.map((fee,i)=><tr key={fee}><th scope="row">{fee}</th>
-          {routes.map(r=><td key={r.name}>{r.profit[i].toLocaleString("en-US")}</td>)}
-        </tr>)}</tbody>
+        <caption>Modeled recycler EBITDA per MW (USD)</caption>
+        <thead><tr><th scope="col">Fee/lb</th>{methodNames.map(name => <th key={name} scope="col">{name}</th>)}</tr></thead>
+        <tbody>{feeCases.map(({fee, earnings}) =>
+          <tr key={fee}><th scope="row">{fee}</th>{earnings.map((value,i) =>
+            <td key={methodNames[i]}>{dollars(value)}</td>)}</tr>
+        )}</tbody>
       </table>
+      <div className={us.note}>December 2026 model. Each MW represents about 146,975 lb of panels. We add processing fees to material sales and subtract operating costs, including residue disposal. PV Circulator operators sell the cell powder directly in this scenario.</div>
+      <a href="/pv-circulator/?market=US#routes">Explore the current California model →</a>
     </details>
   </div>;
 }

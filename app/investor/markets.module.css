@@ -47,3 +47,6 @@
   .markets i {display:none}
   .markets :is(th,td) {padding-inline:0.65cqw}
 }
+.markets .controls {display:flex;align-items:center;justify-content:space-between}
+.markets .controls button {border:1px solid var(--chart-line);padding:7px 16px;background:transparent;color:white;font-size:inherit}
+.markets .controls button[aria-pressed="true"] {background:var(--pv-yellow);color:var(--pv-ink)}

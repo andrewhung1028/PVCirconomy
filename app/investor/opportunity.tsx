@@ -28,8 +28,8 @@ export function RecyclingCosts() {
         <div className={s.note}>Conventional recycling cost breakdown</div>
         <div className={s.stack}>
           <div><b>50%</b><span>Recycling process</span></div>
-          <div><b>25%</b><span>Transportation</span></div>
-          <div><b>25%</b><span>Residual disposal</span></div>
+          <div><b>25%</b><span>Transportation <em>Too far</em></span></div>
+          <div><b>25%</b><span>Residual disposal <em>Too little clean output</em></span></div>
         </div>
         <div className={s.note}>PV Circulator aims to cut costs by processing panels closer to where they retire, automating separation and sending less material to disposal.</div>
       </div>
@@ -48,13 +48,14 @@ export function RecyclingCosts() {
             </div>
           )}
         </div>
-        <div className={s.note}>PV Circulator concentrates silver in cell powder by separating the cells from glass and other panel materials.</div>
+        <div className={s.note}>The comparison is by weight. A pound of cell powder contains about 23 times as much silver as a pound of shredded fragments.</div>
       </div>
     </div>
   </div>;
 }
 
 const policies = [
+  ["California", "Universal waste regulations", "Handlers must follow applicable notification, storage and reporting rules."],
   ["European Union", "WEEE Directive", "Producers finance collection and treatment of covered equipment."],
   ["European Union", "Ecodesign for Sustainable Products Regulation (ESPR)", "Product rules can set recycled content and design requirements."],
   ["European Union", "Digital Product Passport", "Applicable product rules specify which records must travel with a product."],
@@ -63,9 +64,8 @@ const policies = [
   ["Italy", "National Circular Economy Strategy", "Policy supports markets for secondary raw materials."],
   ["Spain", "España Circular 2030", "Resource efficiency goals encourage material recovery."],
   ["Poland", "Producer responsibility for electrical equipment", "Producers organize collection and treatment of covered waste."],
-  ["Netherlands", "National Circular Economy Programme", "The 2050 goal encourages substitution of primary materials."],
+  ["Netherlands", "Dutch circular economy policy", "The 2050 goal encourages substitution of primary materials."],
   ["Switzerland", "Circular economy provisions", "Resource conservation measures encourage reuse and recovery."],
-  ["California", "Universal waste regulations", "Handlers must follow applicable notification, storage and reporting rules."],
   ["Japan", "Basic Act for Establishing a Sound Material-Cycle Society", "National policy promotes reuse and recycling of resources."],
   ["Victoria, Australia", "E-waste landfill ban", "Retired panels need a route outside landfill."],
 ];

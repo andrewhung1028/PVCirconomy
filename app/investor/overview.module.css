@@ -119,11 +119,13 @@ html:has(.brief) { scroll-behavior:auto; scroll-snap-type:y proximity; }
 .network section:not(:last-child)::after { content:"→"; position:absolute; right:-2.3vw; top:1em; font-size:2vw; color:var(--pv-yellow); }
 .network span,.network div { font-size:var(--solution-type-interface); color:#ced2d4; }
 .network h3 { margin:4px 0 28px; font-size:var(--solution-type-group); line-height:1.2; }
-.network div { padding:12px 0 22px; border-top:2px solid currentColor; }
-.network div:nth-of-type(2) { color:var(--pv-yellow); }
+.network img { display:block; width:100%; aspect-ratio:2; object-fit:cover; background:white; }
+.network div { padding:14px 0 20px; color:white; font-size:var(--solution-type-body); font-weight:700; }
+.network div:last-child { border-top:2px solid currentColor; font-size:var(--solution-type-interface); }
 .network div:last-child { color:#2db400; }
 .network strong { display:block; margin-top:4px; color:white; font-size:var(--solution-type-body); line-height:1.4; }
 .brief .network+p { color:#ced2d4; font-size:var(--solution-type-interface); }
+.network+p strong { color:var(--pv-yellow); }
 .brief article[id="roadmap"] p a { display:inline; }
 @media(max-width:950px) {
   .network { grid-template-columns:1fr 1fr; gap:28px; }
@@ -131,7 +133,7 @@ html:has(.brief) { scroll-behavior:auto; scroll-snap-type:y proximity; }
 }
 @media(max-width:620px) {
   .network { grid-template-columns:1fr; }
-  .network div { display:grid; grid-template-columns:28% 1fr; gap:10px; padding:10px 0; }
+  .network div:last-child { display:grid; grid-template-columns:28% 1fr; gap:10px; padding:10px 0; }
   .network strong { margin:0; }
   .network h3 { margin-bottom:12px; }
 }
