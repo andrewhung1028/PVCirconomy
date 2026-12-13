@@ -2,7 +2,7 @@
 .controls {text-align:right}
 .summary {display:flex;align-items:center;justify-content:space-between;gap:8px}
 .controls,.caption,.note,.markets details {font-size:clamp(12px,2cqw,14px);color:var(--chart-muted,#505557);line-height:1.5}
-.markets .world {position:relative;width:min(100%,62svh);margin:6px auto 14px}
+.markets .world {position:relative;container-type:inline-size;width:min(100%,max(360px,62svh));margin:6px auto 14px}
 .world img {aspect-ratio:2;opacity:1;filter:brightness(1.45)}
 .world button span {background:var(--pv-ink);color:white;padding:5px 9px;font-size:clamp(11px,2cqw,14px);white-space:nowrap;font-weight:600}
 .markets .world button {position:absolute;transform:translate(-50%,-100%);padding:0 0 12px;background:transparent;min-height:44px;display:flex;align-items:flex-end}
@@ -21,13 +21,25 @@
 .markets i span {display:block;height:5px;background:#2db400}
 .note,.markets details>div {margin-top:10px}
 .markets summary {color:inherit}
-@container (max-width:435px) {
-  .world button span {padding:4px;font-size:10px}
-  .world button:first-of-type {transform:translate(-70%,-100%)}
-  .world button:first-of-type::after {left:70%}
-  .world button:nth-of-type(2) {transform:translate(-30%,-100%)}
-  .world button:nth-of-type(2)::after {left:30%}
-  .markets i {width:12cqw}
+.world button[data-market="CN"] {transform:translate(-70%,-100%)}
+.world button[data-market="CN"]::after {left:70%}
+.world button[data-market="JP"] {transform:translate(-25%,-100%)}
+.world button[data-market="JP"]::after {left:25%}
+.world button:is([data-market="TR"],[data-market="IN"]) {
+  transform:translate(-50%,0);padding:12px 0 0;align-items:flex-start
+}
+.world button:is([data-market="TR"],[data-market="IN"])::after {bottom:100%}
+.world button[data-market="TR"] {transform:translate(-80%,0)}
+.world button[data-market="TR"]::after {left:80%}
+@container (max-width:550px) {
+  .world button span {padding:4px;font-size:11px}
+  .markets .world button {min-height:32px}
+  .world button[data-market="EU"] {transform:translate(-60%,-100%)}
+  .world button[data-market="EU"]::after {left:60%}
+  .world button[data-market="US"] {transform:translate(-88%,-100%)}
+  .world button[data-market="US"]::after {left:88%}
+  .world button[data-market="AU"] {transform:translate(-38%,-100%)}
+  .world button[data-market="AU"]::after {left:38%}
 }
 .markets :is(th,td):nth-child(3) {text-align:right}
 .markets tfoot :is(th,td) {border-top:2px solid currentColor;font-weight:750;padding-block:12px}

@@ -35,7 +35,7 @@ export function Markets({world, markets}: {world:Market; markets:(Market & {x:nu
         if (event.key === "Escape") select(world);
       }}>
         <img src="/images/home-footprint.svg" alt="" />
-        {markets.map(m=><button key={m.code} type="button" aria-pressed={market.code === m.code}
+        {markets.map(m=><button key={m.code} data-market={m.code} aria-label={m.name} type="button" aria-pressed={market.code === m.code}
           style={{left:m.x+"%",top:m.y+"%"}} onClick={()=>select(m)}><span>{m.name}</span></button>)}
       </div>
     </div>
@@ -58,9 +58,14 @@ export function Markets({world, markets}: {world:Market; markets:(Market & {x:nu
     </div>
     <div className={s.note}><b>300 W = 20 kg</b> per reference panel. We value the full estimated mass of each material in installed panels at its benchmark price, before recovery losses and costs. This estimate does not forecast revenue.</div>
     <details><summary>Sources and assumptions</summary>
-      <div>World and EU figures are PV Circonomy estimates for September 30, 2026. We added nine months of installations at the 2025 monthly average to each year-end total. The <a href="https://iea-pvps.org/snapshot-reports/snapshot-2026/">IEA PVPS Snapshot 2026</a> gives the 2025 totals and additions.</div>
+      <div>PV Circonomy estimates capacity as of September 30, 2026 for all markets except the United States and Australia. We added nine months of installations at the 2025 monthly average to each year-end total. The <a href="https://iea-pvps.org/snapshot-reports/snapshot-2026/">IEA PVPS Snapshot 2026</a> gives the 2025 totals and additions.</div>
       <div>World · 2,973 GW + 75% of 698 GW</div>
       <div>European Union · 406 GW + 75% of 65.7 GW</div>
+      <div>China · 1,463.5 GW + 75% of 415 GW (IEA PVPS upper estimate)</div>
+      <div>India · 180.5 GW + 75% of 55.9 GW</div>
+      <div>Japan · 102.7 GW + 75% of 5.7 GW</div>
+      <div>Turkey · 26 GW + 75% of 4.7 GW</div>
+      <div>Brazil · 66 GW + 75% of 13.8 GW</div>
       <div>United States · Q3 2026 · SEIA / Wood Mackenzie</div>
       <div>Australia · September 2026 · <a href="https://pv-map.apvi.org.au/analyses">APVI / Clean Energy Regulator</a></div>
       <div>Gross values use PV Circonomy’s November 2026 USD benchmarks. Glass uses a cement price proxy. EVA has no assigned resale value. Totals use unrounded amounts. B = billion · M = million.</div>
