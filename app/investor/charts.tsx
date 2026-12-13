@@ -33,13 +33,34 @@ function Merge({inputs,output}: {inputs:string[];output:string}) {
   </div>;
 }
 
-function Bars({rows}: {rows:[string,number,string][]}) {
-  const max = Math.max(...rows.map(row=>row[1]));
-  return <div className={s.bars}>{rows.map(([label,value,unit])=>
-    <div key={label}>
-      <div>{label}</div><strong>{value.toLocaleString("en-US")} {unit}</strong>
-      <div className={s.track}><div style={{width:(100*value/max)+"%"}}/></div>
-    </div>)}</div>;
+// June 2026 base case, USD per MW of retired modules processed.
+const revenuePerMW = [
+  ["Recycling fees", 33333],
+  ["Silver", 53378],
+  ["Aluminum", 20594],
+  ["Copper", 7019],
+  ["Glass", 4389],
+  ["Silicon", 2993],
+] as const;
+
+function RevenuePerMW() {
+  const total = revenuePerMW.reduce((sum, [, amount]) => sum + amount, 0);
+  return <div className={s.revenue}>
+    <strong>${total.toLocaleString("en-US")}</strong>
+    <span>Estimated gross revenue per MW processed</span>
+    <table>
+      <thead><tr><th scope="col">Source</th><th scope="col">Share</th><th scope="col">Revenue (USD)</th></tr></thead>
+      <tbody>{revenuePerMW.map(([source, amount]) => {
+        const share = amount / total * 100;
+        return <tr key={source}>
+          <th scope="row">{source}</th>
+          <td><i aria-hidden="true"><span style={{width: share + "%"}} /></i>{share.toFixed(1)}%</td>
+          <td>${amount.toLocaleString("en-US")}</td>
+        </tr>;
+      })}</tbody>
+    </table>
+    <div>June 2026 price assumptions. The model values recovered silver at 85% of the spot price and excludes additional revenue from upcycling, traceability and ESG reporting.</div>
+  </div>;
 }
 
 const charts = {
@@ -49,9 +70,7 @@ const charts = {
   opportunity: ["Projected panel retirements by market", <RetirementPressure />],
   "recycling-costs": ["PV Circulator recycling cost and silver concentration targets", <RecyclingCosts />],
   "regulatory-drivers": [null, <PolicyTable />],
-  economics: ["Annual capacity per line · modeled", <Bars rows={[
-    ["Scheduled capacity at rated speed",374400,"panels"],["At 90% uptime",336960,"panels"],
-  ]}/>],
+  economics: ["Estimated recycling revenue per MW processed", <RevenuePerMW />],
   offtake: ["Offtake coverage", <Matrix rows={[
     ["Market","Qualifying materials","Glass"],
     ["United States","Supported","Supported"],["Australia","Supported","—"],["European Union","Supported","—"],["United Kingdom","Supported","—"],["Canada","Supported","—"],["Japan","Supported","—"],

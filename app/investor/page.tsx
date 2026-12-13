@@ -140,10 +140,10 @@ export default function InvestorPage() {
         <article id="performance" aria-labelledby="technology-title"><Circulator investor /></article>
         <article id="process" aria-labelledby="economics-title"><Upcycling investor /></article>
         <article id="easycycle" aria-labelledby="easycycle-title"><EasyCycle investor /></article>
-        <Chapter id="economics" label="01 · Recycling economics" heading="What can a recycler earn per panel?">
-          <p>Recyclers earn fees for processing panels and revenue from selling recovered materials. Cleaner materials can command higher prices and reduce disposal costs.</p>
-          <p><strong>{capacity}.</strong> Modeled capacity per line, not actual production. {basis}</p>
-          <p>To assess a site, compare processing fees and material sales with the cost of running the line. Then lower the expected panel volume and resale prices to see how much margin remains.</p>
+        <Chapter id="economics" label="01 · Recycling economics" heading="How much revenue can a recycler generate per MW?">
+          <p>One megawatt of retired solar capacity represents about 3,333 panels weighing 66.7 metric tons, assuming 300 W and 20 kg per panel.</p>
+          <p><strong>Two sources of revenue.</strong> At $10 per panel, recycling fees bring in about $33,333 per MW. Sales of recovered materials add an estimated $88,373. Silver alone accounts for about 44% of total revenue.</p>
+          <p>These estimates are before operating costs. Local fees, recovery rates and the prices buyers pay for each material determine how much a recycler earns.</p>
           <a href="/business-case/">Model a recycling project →</a>
         </Chapter>
         <Chapter id="offtake" label="02 · Offtake" heading="We help recyclers sell what they recover.">
