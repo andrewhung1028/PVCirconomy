@@ -66,7 +66,7 @@ export default function InvestorPage() {
           <p>Regulation can require recycling. Only economic value sustains it. That is why our mission and our business point the same way.</p>
         </Chapter>
         <Chapter id="opportunity" label="The opportunity" heading="The Inevitable Wave">
-          <p>Solar is installed in large cohorts, and those cohorts retire in similar windows. Every year of new installations adds a future year of retirements, so the wave keeps building for decades. Under our planning model, retired panels worldwide add up to <strong>442 million tonnes by 2050.</strong></p>
+          <p>Solar is installed in large cohorts, and those cohorts retire in similar windows. Every year of new installations adds a future year of retirements, so the wave keeps building for decades. Under our planning model, retired panels worldwide add up to <strong>442 million metric tons by 2050.</strong></p>
           <p>Across major solar markets in the United States, Europe, and Australia, high-adoption regions carry some of the heaviest end-of-life volumes per person. Key U.S. states, leading European markets, and Australia are all entering an acceleration phase after 2030, in several cases surpassing Japan in per-capita handling pressure.</p>
           <ul>
             <li><strong>Predictable.</strong> Retirement follows installation, so volumes can be planned years ahead.</li>
@@ -91,13 +91,13 @@ export default function InvestorPage() {
           </table>
         </Chapter>
         <Chapter id="recycling-costs" label="The opportunity" heading={<>Why existing models<br />fail to pay for themselves.</>}>
-          <p>Conventional recycling spends most of its cost before any material value is realised, then sells what it recovers at a discount. Three gaps keep it a cost centre.</p>
+          <p>Conventional recycling spends most of its cost before any material value is realized, then sells what it recovers at a discount. Three gaps keep it a cost center.</p>
           <ul>
             <li><strong>Too far from the panels.</strong> Panels retire everywhere, but recycling plants sit in a few places. Long hauls take a large share of the cost, and plants struggle to stay busy as retirements arrive unevenly by region and year.</li>
             <li><strong>Too little clean output.</strong> Shredding mixes materials together; thermal routes leave a cell laminate that still needs treatment. Much of what comes out goes to further processing or disposal instead of to buyers.</li>
             <li><strong>Too little value kept.</strong> Most recyclers earn only processing fees. Without clean streams or traceable records, the higher-value materials, and the premium that verified origin commands, are captured downstream or lost.</li>
           </ul>
-          <p>Recycling will stay a cost centre until it is local, clean and traceable. That is what PV Circonomy is built to deliver.</p>
+          <p>Recycling will stay a cost center until it is local, clean and traceable. That is what PV Circonomy is built to deliver.</p>
         </Chapter>
         <Chapter id="platform" label="The platform" heading="From retired panel to renewable resource">
           <ol>

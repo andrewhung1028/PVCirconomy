@@ -64,7 +64,7 @@ export function Markets({world, markets}: {world:Market; markets:(Market & {x:nu
       <div>United States · Q3 2026 · SEIA / Wood Mackenzie</div>
       <div>Australia · September 2026 · <a href="https://pv-map.apvi.org.au/analyses">APVI / Clean Energy Regulator</a></div>
       <div>Gross values use PV Circonomy’s November 2026 USD benchmarks, before recovery losses and costs. They are not projected revenue. Glass uses a cement price proxy. EVA has no assigned resale value. Totals use unrounded amounts. B = billion · M = million.</div>
-      <div>World includes all markets. Each GW represents about 66,667 tonnes of modules. Material mass equals module mass times the weight share shown above. Actual composition varies by technology and year. Mt = million tonnes · kt = thousand tonnes · t = tonnes.</div>
+      <div>World includes all markets. Each GW represents about 66,667 metric tons of modules. Material mass equals module mass times the weight share shown above. Actual composition varies by technology and year. Mt = million metric tons · kt = thousand metric tons · t = metric tons.</div>
     </details>
   </div>;
 }
