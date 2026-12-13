@@ -1,0 +1,33 @@
+import parameters from "../../data/our-solution-parameters.json";
+
+// Extend the 2025 average installation pace through September 2026.
+const estimateQ3 = (end2025:number, added2025:number) => end2025 + added2025 * 9 / 12;
+const world = {name:"World", code:"World", gw:estimateQ3(2973, 698), unit:"GW", estimated:true};
+const markets = [
+  {name:"United States", code:"US", gw:310, unit:"GWdc", estimated:false, x:29, y:31},
+  {name:"European Union", code:"EU", gw:estimateQ3(406, 65.7), unit:"GW", estimated:true, x:54, y:26},
+  {name:"Australia", code:"AU", gw:48_809_825 / 1e6, unit:"GW", estimated:false, x:86, y:73},
+];
+
+const materials = [
+  ["Glass", "Mt"], ["Aluminium", "Mt"], ["Silicon", "kt"],
+  ["Copper", "kt"], ["EVA", "kt"], ["Silver", "t"],
+] as const;
+
+function summarize<T extends typeof world>(market:T) {
+  const moduleTonnes = market.gw * 1e9 / 300 * 20 / 1000;
+  const rows = materials.map(([key, unit]) => {
+    const [share, price, currencyUnit] = parameters.assumptions[5][key];
+    const perTonne = currencyUnit === "USD/troy oz"
+      ? Number(price) * 1e6 / 31.1034768
+      : Number(price);
+    const tonnes = moduleTonnes * Number(share);
+    return {label:key === "Aluminium" ? "Aluminum" : key, unit, tonnes,
+      percent:Number((Number(share) * 100).toFixed(2)), value:tonnes * perTonne};
+  });
+  return {...market, rows, total:rows.reduce((sum, row)=>sum+row.value, 0)};
+}
+
+export const globalMarket = summarize(world);
+export const regionalMarkets = markets.map(summarize);
+export type Market = typeof globalMarket;

@@ -3,44 +3,28 @@
 import { useState } from "react";
 import s from "./markets.module.css";
 
-// Extend the 2025 average installation pace through September 2026.
-const estimateQ3 = (end2025:number, added2025:number) => end2025 + added2025 * 9 / 12;
-const world = {name:"World", code:"World", gw:estimateQ3(2973, 698), unit:"GW", estimated:true};
-const markets = [
-  {name:"United States", code:"US", gw:310, unit:"GWdc", estimated:false, x:29, y:31},
-  {name:"European Union", code:"EU", gw:estimateQ3(406, 65.7), unit:"GW", estimated:true, x:54, y:26},
-  {name:"Australia", code:"AU", gw:48_809_825 / 1e6, unit:"GW", estimated:false, x:86, y:73},
-];
+import type { Market } from "./market-data";
 
-// Reference module composition from data/our-solution-parameters.json, assumptions 5.
-const rows = [
-  ["Glass", 70, "Mt"],
-  ["Aluminum", 17, "Mt"],
-  ["Silicon", 3.5, "kt"],
-  ["Copper", 1.05, "kt"],
-  ["EVA", 5, "kt"],
-  ["Silver", 0.05, "t"],
-] as const;
-
-function mass(gw:number, percent:number, unit:"Mt"|"kt"|"t") {
-  const tonnes = gw * 1e9 / 300 * 20 / 1000 * percent / 100;
+function mass(tonnes:number, unit:"Mt"|"kt"|"t") {
   const amount = tonnes / ({Mt:1e6,kt:1e3,t:1}[unit]);
   return amount.toLocaleString("en-US", {maximumSignificantDigits:unit==="Mt" && amount<1 ? 2 : 3, minimumSignificantDigits:unit==="Mt" && amount>=1 && amount<10 ? 3 : 2});
 }
 
-type Market = typeof world;
+const usd = new Intl.NumberFormat("en-US", {
+  style:"currency", currency:"USD", notation:"compact", maximumSignificantDigits:3,
+});
 
-export function Markets() {
+export function Markets({world, markets}: {world:Market; markets:(Market & {x:number; y:number})[]}) {
   const [market, select] = useState<Market>(world);
   return <div className={s.markets}>
     <div role="group" aria-label="Select a solar market">
       <div className={s.controls}>
-        <button type="button" aria-pressed={market === world} onClick={()=>select(world)}>World</button>
+        <button type="button" aria-pressed={market.code === world.code} onClick={()=>select(world)}>World</button>
         <span>Select a market on the map</span>
       </div>
       <div className={s.world}>
         <img src="/images/home-footprint.svg" alt="" />
-        {markets.map(m=><button key={m.code} type="button" aria-pressed={market === m}
+        {markets.map(m=><button key={m.code} type="button" aria-pressed={market.code === m.code}
           style={{left:m.x+"%",top:m.y+"%"}} onClick={()=>select(m)}><span>{m.name}</span></button>)}
       </div>
     </div>
@@ -51,12 +35,14 @@ export function Markets() {
       </div>
       <div className={s.caption}>Q3 2026 · {market.estimated ? "Estimated cumulative PV capacity" : "Cumulative installed PV"}</div>
       <table aria-label={market.name+" estimated material content"}>
-        <thead><tr><th scope="col">Material</th><th scope="col">By weight</th><th scope="col">Estimated mass</th></tr></thead>
-        <tbody>{rows.map(([label,percent,unit])=>
+        <thead><tr><th scope="col">Material</th><th scope="col">By weight</th><th scope="col">Est. mass</th><th scope="col">Value (USD)</th></tr></thead>
+        <tbody>{market.rows.map(({label,percent,unit,value,tonnes})=>
           <tr key={label}><th scope="row">{label}</th>
             <td><i aria-hidden="true"><span style={{width:percent+"%"}}/></i>{percent}%</td>
-            <td>{mass(market.gw,percent,unit)} {unit}</td>
+            <td>{mass(tonnes,unit)} {unit}</td>
+            <td>{usd.format(value)}</td>
           </tr>)}</tbody>
+        <tfoot><tr><th scope="row" colSpan={3}>Estimated gross value</th><td>{usd.format(market.total)}</td></tr></tfoot>
       </table>
     </div>
     <div className={s.note}><b>300 W = 20 kg</b> per reference panel. Estimates cover installed modules, not current recycling volumes.</div>
@@ -66,6 +52,7 @@ export function Markets() {
       <div>European Union · 406 GW + 75% of 65.7 GW</div>
       <div>United States · Q3 2026 · SEIA / Wood Mackenzie</div>
       <div>Australia · September 2026 · <a href="https://pv-map.apvi.org.au/analyses">APVI / Clean Energy Regulator</a></div>
+      <div>Gross values use PV Circonomy’s November 2026 USD benchmarks, before recovery losses and costs. They are not projected revenue. Glass uses a cement price proxy. EVA has no assigned resale value. Totals use unrounded amounts. B = billion · M = million.</div>
       <div>World includes all markets. Each GW represents about 66,667 tonnes of modules. Material mass equals module mass times the weight share shown above. Actual composition varies by technology and year. Mt = million tonnes · kt = thousand tonnes · t = tonnes.</div>
     </details>
   </div>;

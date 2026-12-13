@@ -31,3 +31,11 @@
   .world button:nth-of-type(2)::after {left:30%}
   .markets i {width:12cqw}
 }
+.markets :is(th,td):nth-child(3) {text-align:right}
+.markets tfoot :is(th,td) {border-top:2px solid var(--pv-ink);font-weight:750;padding-block:12px}
+.markets tfoot td {font-size:1.14em}
+@container (max-width:500px) {
+  .markets i {display:none}
+  .markets :is(th,td) {padding-inline:0.65cqw}
+  .markets table {font-size:clamp(11px,3.7cqw,14px)}
+}
