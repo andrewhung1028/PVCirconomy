@@ -48,3 +48,10 @@ html:has(.brief) { scroll-behavior:auto; scroll-snap-type:y proximity; }
 }
 .brief .actions { display:flex; flex-wrap:wrap; align-items:center; gap:12px 20px; margin-top:clamp(20px,2.1svh,28px); }
 .brief .actions a { margin:0; font-size:var(--solution-type-interface); }
+
+.brief .hero>div+div { position:relative; align-self:stretch; padding:0; }
+.brief .hero figure { position:absolute; inset:0; max-width:none; }
+.brief .hero figure img { height:100%; max-height:none; object-fit:cover; }
+@media(max-width:760px){
+  .brief .hero>div+div { flex:1 0 auto; min-height:56.25vw; }
+}
