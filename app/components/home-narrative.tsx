@@ -23,9 +23,9 @@ const metrics = [
 ];
 
 const businesses = [
-  ["01 · Recycling in California", "Our commercial facility in Menifee measures processing costs, throughput and material quality under operating conditions."],
-  ["02 · PV Circulator sales", "We target recyclers and solar asset owners in the US and Europe with modular systems for local recycling. We plan to launch in Australia in 2027."],
-  ["03 · Global offtake network", "We connect local operators with verified industrial buyers for the materials they recover."]
+  ["01 · Recycling in California", "At our Menifee facility, we recycle retired solar panels and recover materials for manufacturers to use in new products."],
+  ["02 · PV Circulator equipment", "Our modular systems let recyclers process panels near the solar sites they serve. Our focus is the US and Europe. We plan to launch in Australia in 2027."],
+  ["03 · Global offtake network", "By pooling supply, we can meet the volume needs of industrial buyers and help keep every material in circulation."]
 ];
 
 function Arrow() {
@@ -194,7 +194,7 @@ export function HomeNarrative() {
           <div className="hn-copy">
             <p className="hn-eyebrow">GLOBAL FOOTPRINT & BUSINESS MODEL</p>
             <h2 id="operating-title">Three connected businesses. One scalable circular loop.</h2>
-            <p className="hn-body">We test the economics of panel recycling in California. By selling equipment to local operators and connecting them with buyers, we can expand without building a facility in every market.</p>
+            <p className="hn-body">Local recyclers earn fees for processing solar panels. We supply PV Circulator equipment. Through our offtake network, we pool EVA, backsheets and solar cell powder from our recycling partners. Together, we can reach the volumes needed to recycle these materials profitably. That helps lower fees for panel owners and gives recyclers a steadier income.</p>
             <div className="hn-links">
               <Link href="/investors/">For Investors <Arrow /></Link>
             </div>
