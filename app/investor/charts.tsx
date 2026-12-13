@@ -1,3 +1,4 @@
+import { PolicyTable, RecyclingCosts, RetirementPressure } from "./opportunity";
 import { SolarCycle } from "./cycle";
 import { globalMarket, regionalMarkets } from "./market-data";
 import { Markets } from "./markets";
@@ -45,9 +46,9 @@ const charts = {
   overview: [null, <img src="/images/les-mees-solar-panels.webp" alt="Rows of solar panels at Les Mées" />],
   profile: [null, <Markets world={globalMarket} markets={regionalMarkets} />],
   mission: [null, <SolarCycle />],
-  opportunity: ["Global installed solar capacity", <Bars rows={[
-    ["Reference capacity",2.2,"TW"],["2050 projection",20.1,"TW"],
-  ]}/>],
+  opportunity: ["Projected panel retirements per person", <RetirementPressure />],
+  "recycling-costs": ["Conventional recycling economics", <RecyclingCosts />],
+  "regulatory-drivers": ["Market rules and policy goals", <PolicyTable />],
   platform: ["From collection to reuse", <Steps rows={[
     ["Collect","Retired panels"],["Separate","Glass, cells, metals and polymers"],["Sell","Qualifying material batches"],["Transform","New materials and energy applications under development"],["Trace","Origin and destination records across all stages"],
   ]}/>],

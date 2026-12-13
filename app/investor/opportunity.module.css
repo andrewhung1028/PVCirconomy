@@ -1,0 +1,40 @@
+.chart {container-type:inline-size;font-size:var(--solution-type-interface);line-height:1.5}
+.note {color:var(--chart-muted,#555d60);font-size:var(--solution-type-caption)}
+.note:last-child {margin-top:20px}
+.bar {display:grid;grid-template-columns:8em 1fr 3em;align-items:center;gap:12px;padding:16px 0;border-bottom:1px solid var(--rule)}
+.bar div {background:#e3e5e2}
+.bar span {display:block;height:14px;background:#2db400}
+.bar:nth-child(2) span {background:var(--pv-yellow)}
+.bar:nth-last-child(2) span,.bar:nth-child(6) span {background:#707780}
+.bar b {text-align:right}
+.materials {display:grid;grid-template-columns:32% 1fr;gap:6%;align-items:center}
+.materials strong,.costs strong {display:block;font-size:var(--solution-type-group);margin-bottom:8px}
+.ring {aspect-ratio:1;border-radius:50%;background:conic-gradient(var(--pv-yellow) 18%,#535862 18%);display:grid;place-items:center}
+.ring strong {margin:0;display:grid;place-items:center;width:78%;aspect-ratio:1;border-radius:50%;background:#262a33;font-size:5cqw}
+.costs {border-top:1px solid var(--rule);margin-top:40px;padding-top:28px}
+.stack {display:grid;grid-template-columns:2fr 1fr 1fr;gap:2px;margin:20px 0 12px;text-align:center;color:var(--pv-ink)}
+.stack b {padding:14px 0}
+.key {display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--rule)}
+.key b {margin-left:auto}
+.key span {width:12px;height:12px}
+.stack b:first-child,.key:nth-child(3) span {background:#dfe4ea}
+.stack b:nth-child(2),.key:nth-child(4) span {background:var(--pv-yellow)}
+.stack b:last-child,.key:last-child span {background:#eba26d}
+.policy {width:100%;border-collapse:collapse;text-align:left;line-height:1.35}
+.policy :is(th,td) {padding:10px 12px 10px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+.policy thead th {border-color:var(--pv-yellow)}
+.policy tr>:first-child {width:21%}
+.policy tr>:nth-child(2) {width:33%}
+.policy tr>:last-child {padding-right:0}
+@container (max-width:530px) {
+  .policy,.policy tbody,.policy tr,.policy :is(th,td) {display:block}
+  .policy thead {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  .policy tr {border-top:1px solid var(--rule);padding:14px 0}
+  .policy tr>:is(th,td) {border:0;width:auto;padding:0}
+  .policy tr>td:nth-child(2) {font-weight:600;margin:4px 0}
+  .policy tr>th {color:#486760}
+  .bar {gap:6px;grid-template-columns:7.5em 1fr 2.6em}
+  .materials {grid-template-columns:1fr;gap:18px}
+  .ring {width:150px;margin:auto}
+  .ring strong {font-size:26px}
+}

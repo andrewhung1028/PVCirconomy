@@ -11,7 +11,7 @@ html:has(.brief) { scroll-behavior:auto; scroll-snap-type:y proximity; }
 .brief article:nth-of-type(3n) { --chart-muted:#ced2d4; --chart-line:#53585b; background:#262a33; color:white; }
 .brief small { display:block; text-transform:uppercase; font-size:var(--solution-type-caption); font-weight:var(--solution-weight-regular); letter-spacing:.06em; line-height:1.4; margin-bottom:16px; color:#555d60; }
 .brief small[id="closing"] { scroll-margin-top:112px; }
-.brief small::before { content:counter(chapter, decimal-leading-zero) " / 20"; border-right:2px solid var(--pv-yellow); padding-right:12px; margin-right:12px; font-variant-numeric:tabular-nums; }
+.brief small::before { content:counter(chapter, decimal-leading-zero) " / 22"; border-right:2px solid var(--pv-yellow); padding-right:12px; margin-right:12px; font-variant-numeric:tabular-nums; }
 .brief article:nth-of-type(3n) small { color:var(--pv-yellow); }
 .brief :is(h1,h2,h3,p,ul,ol,dl,dd) { margin:0; }
 .brief :is(h1,h2) { font-size:var(--solution-type-section); line-height:var(--pv-heading-leading); letter-spacing:var(--pv-heading-tracking); text-wrap:balance; }

@@ -67,14 +67,33 @@ export default function InvestorPage() {
           <p>A clean ending needs three things: retired panels that are collected, separation that keeps each material clean, and industrial buyers who put those materials back to work. That is the cycle we build.</p>
           <p>Regulation can require recycling. Only economic value sustains it. That is why our mission and our business point the same way.</p>
         </Chapter>
-        <Chapter id="opportunity" label="The opportunity" heading="The next solar industry challenge begins when generation ends.">
-          <p>Global installed solar capacity is projected to grow from 2.2 TW to 20.1 TW by 2050. Each year’s installations create a future wave of panels to collect and process.</p>
-          <ul>
-            <li><b>European Union</b> — The WEEE Directive sets targets of 85% recovery and 80% preparation for reuse and recycling for large equipment, including solar panels.</li>
-            <li><b>California</b> — Since January 2021, handlers may manage hazardous retired panels as universal waste, subject to notification and reporting requirements.</li>
-            <li><b>Victoria, Australia</b> — Solar panels are electronic waste and cannot go to landfill.</li>
-          </ul>
+        <Chapter id="opportunity" label="The opportunity" heading="The Inevitable Wave">
+          <p>Solar farms often install thousands of panels in the same year. When owners replace those panels, entire projects can reach recyclers at once.</p>
+          <h3>Installation dates help forecast demand</h3>
+          <p>Project size and age help recyclers estimate when panels will arrive. Every new installation adds to the volume they may handle over the next 30 years and beyond.</p>
+          <h3>Local capacity matters</h3>
+          <p>Our projections show retirement volumes accelerating after 2030. By 2050, Nevada, Texas and California could each handle more retired solar panels per person, by weight, than Japan.</p>
+          <h3>Where the investment goes</h3>
+          <p>Regional recycling lines can shorten truck routes and serve several nearby projects. Operators can earn processing fees, sell clean materials and offer tracking services to panel owners.</p>
           <a href="/solutions/">Explore panel retirement and material value →</a>
+        </Chapter>
+        <Chapter id="recycling-costs" label="The opportunity" heading="Why Existing Models Fail">
+          <p>A recycler can collect a fee for every panel and still lose money. In the example shown, transport and disposal together consume half the recycling budget.</p>
+          <h3>Distance and downtime</h3>
+          <p>Solar farms are spread across regions. Hauling panels to a central plant adds cost, and gaps between large deliveries can leave expensive equipment idle.</p>
+          <h3>Material quality determines who earns the margin</h3>
+          <p>When glass, metals and polymers mix, buyers may reject the batch or pay less. The recycler pays for further treatment or disposal while downstream processors capture much of the value.</p>
+          <h3>Buyers need a record of each batch</h3>
+          <p>Without records of origin, purity and destination, operators struggle to document compliance. Investors also have less evidence of what a plant recovers and sells.</p>
+        </Chapter>
+        <Chapter id="regulatory-drivers" label="The opportunity" heading="Regulatory Drivers">
+          <p>When producers must arrange collection and document recovery, they need local facilities that can process panels and show where the materials go.</p>
+          <h3>What operators must document today</h3>
+          <p>Under the EU WEEE Directive, the targets for large equipment, including solar panels, are 85% recovery and 80% preparation for reuse and recycling by weight.</p>
+          <p>California allows qualifying hazardous panels to be managed as universal waste. In Victoria, Australia, a landfill ban requires owners to find another route for retired panels.</p>
+          <h3>What to watch over the next five years</h3>
+          <p>Expanded producer responsibility, digital product passports and recycled content rules could make material records more valuable. Product-specific rules will determine which requirements apply to solar panels.</p>
+          <p>For PV Circonomy, the opportunity is to connect regional processing with the records that producers and industrial buyers need.</p>
         </Chapter>
         <Chapter id="platform" label="The platform" heading="From retired panel to renewable resource">
           <ol>
