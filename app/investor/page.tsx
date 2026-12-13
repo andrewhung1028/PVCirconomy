@@ -78,8 +78,8 @@ export default function InvestorPage() {
           </ul>
           <p>The question is not whether solar panels will retire. It is who will build the capacity to process them.</p>
         </Chapter>
-        <Chapter id="regulatory-drivers" label="The opportunity" heading="Regulatory Drivers">
-          <p>When producers must arrange collection and document recovery, they need local facilities that can process panels and show where the materials go.</p>
+        <Chapter id="regulatory-drivers" label="The opportunity" heading="Regulation is turning recycling into infrastructure.">
+          <p>Policy across Europe, the United States, Japan, and Australia is shifting solar end-of-life from voluntary waste handling to mandatory circular infrastructure. Over the next five years, compliance moves from basic collection targets to Digital Product Passports, mandatory material traceability, and recycled-content standards.</p>
           <h3>What operators must document today</h3>
           <p>Under the EU WEEE Directive, the targets for large equipment, including solar panels, are 85% recovery and 80% preparation for reuse and recycling by weight.</p>
           <p>California allows qualifying hazardous panels to be managed as universal waste. In Victoria, Australia, a landfill ban requires owners to find another route for retired panels.</p>
