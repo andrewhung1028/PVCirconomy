@@ -23,7 +23,7 @@ html:has(.brief) { scroll-behavior:auto; scroll-snap-type:y proximity; }
 .brief article[id="equipment"] img { object-fit:contain; }
 .brief .hero { position:relative; }
 .brief .hero>div:first-child { padding-block:4vw; }
-.brief .hero>div>p { font-size:var(--solution-type-subsection); margin-top:clamp(20px,2.1svh,28px); }
+.brief .hero>div>p { font-size:16px; margin-top:clamp(20px,2.1svh,28px); }
 .brief :is(p,li) { line-height:1.65; }
 .brief details p { margin-top:1em; max-width:90ch; }
 .brief details+details { border-top:1px solid var(--pv-line); }
@@ -43,7 +43,7 @@ html:has(.brief) { scroll-behavior:auto; scroll-snap-type:y proximity; }
   .brief article>div:first-child { padding:38px 22px 22px; }
   .brief article>div+div { padding:0 22px 38px; }
   .brief h1 { line-height:1.1; }
-  .brief .hero>div>p { font-size:var(--solution-type-body); margin-top:20px; }
+  .brief .hero>div>p { margin-top:20px; }
   .brief form { grid-template-columns:1fr; }
 }
 .brief .actions { display:flex; flex-wrap:wrap; align-items:center; gap:12px 20px; margin-top:clamp(20px,2.1svh,28px); }
