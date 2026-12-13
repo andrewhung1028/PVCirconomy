@@ -40,12 +40,6 @@ function Bars({rows}: {rows:[string,number,string][]}) {
 
 const charts = {
   overview: [null, <img src="/images/les-mees-solar-panels.webp" alt="Rows of solar panels at Les Mées" />],
-  notice: ["Access to company information", <Steps rows={[
-    ["Public information","Mission, technology and plans"],
-    ["Request for materials","Organization and area of interest"],
-    ["Review","Identity verification and confidentiality agreement if needed"],
-    ["Document access","Approved materials only"],
-  ]}/>],
   profile: ["How the business earns revenue", <Matrix rows={[
     ["Activity","Customer","Revenue source"],
     ["Recycling","Panel owners","Processing fees"],

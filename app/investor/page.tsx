@@ -41,11 +41,17 @@ export default function InvestorPage() {
           <div><Chart id="overview" /></div>
         </article>
 
-        <Chapter id="notice" label="Scope and limitations" heading="Important information">
-          <p>This page describes PV Circonomy’s mission, technology and plans. It is for general information only. It is not an offer to sell, or a solicitation of an offer to buy, any security, and it contains no financial information.</p>
-          <p>Statements about future plans, timing, markets, products and research directions are forward-looking and are subject to risks and uncertainty, including technical, regulatory and market factors. Actual results may differ materially.</p>
-          <p>Materials beyond this page are shared on request, after we confirm your organization and, where needed, a confidentiality agreement.</p>
-        </Chapter>
+        <article id="notice">
+          <div>
+            <small>Scope and limitations</small>
+            <h2>Important information</h2>
+          </div>
+          <div>
+            <p>This page describes PV Circonomy’s mission, technology and plans. It is for general information only. It is not an offer to sell, or a solicitation of an offer to buy, any security, and it contains no financial information.</p>
+            <p>Statements about future plans, timing, markets, products and research directions are forward-looking and are subject to risks and uncertainty, including technical, regulatory and market factors. Actual results may differ materially.</p>
+            <p>Materials beyond this page are shared on request, after we confirm your organization and, where needed, a confidentiality agreement.</p>
+          </div>
+        </article>
 
         <Chapter id="profile" label="The investment case" heading="Local recycling. A shared market for recovered materials.">
           <h3>Recycling services</h3>
