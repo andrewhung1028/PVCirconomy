@@ -53,17 +53,17 @@ export function Markets({world, markets}: {world:Market; markets:(Market & {x:nu
             <td>{mass(tonnes,unit)} {unit}</td>
             <td>{usd.format(value)}</td>
           </tr>)}</tbody>
-        <tfoot><tr><th scope="row" colSpan={3}>Estimated gross value</th><td>{usd.format(market.total)}</td></tr></tfoot>
+        <tfoot><tr><th scope="row" colSpan={3}>Estimated gross material value</th><td>{usd.format(market.total)}</td></tr></tfoot>
       </table>
     </div>
-    <div className={s.note}><b>300 W = 20 kg</b> per reference panel. Estimates cover installed modules, not current recycling volumes.</div>
+    <div className={s.note}><b>300 W = 20 kg</b> per reference panel. We value the full estimated mass of each material in installed panels at its benchmark price, before recovery losses and costs. This estimate does not forecast revenue.</div>
     <details><summary>Sources and assumptions</summary>
       <div>World and EU figures are PV Circonomy estimates for September 30, 2026. We added nine months of installations at the 2025 monthly average to each year-end total. The <a href="https://iea-pvps.org/snapshot-reports/snapshot-2026/">IEA PVPS Snapshot 2026</a> gives the 2025 totals and additions.</div>
       <div>World · 2,973 GW + 75% of 698 GW</div>
       <div>European Union · 406 GW + 75% of 65.7 GW</div>
       <div>United States · Q3 2026 · SEIA / Wood Mackenzie</div>
       <div>Australia · September 2026 · <a href="https://pv-map.apvi.org.au/analyses">APVI / Clean Energy Regulator</a></div>
-      <div>Gross values use PV Circonomy’s November 2026 USD benchmarks, before recovery losses and costs. They are not projected revenue. Glass uses a cement price proxy. EVA has no assigned resale value. Totals use unrounded amounts. B = billion · M = million.</div>
+      <div>Gross values use PV Circonomy’s November 2026 USD benchmarks. Glass uses a cement price proxy. EVA has no assigned resale value. Totals use unrounded amounts. B = billion · M = million.</div>
       <div>World includes all markets. Each GW represents about 66,667 metric tons of modules. Material mass equals module mass times the weight share shown above. Actual composition varies by technology and year. Mt = million metric tons · kt = thousand metric tons · t = metric tons.</div>
     </details>
   </div>;
