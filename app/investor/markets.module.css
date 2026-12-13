@@ -12,10 +12,10 @@
 .markets button:focus-visible {outline:2px solid currentColor;outline-offset:3px}
 .summary {font-size:clamp(17px,3.6cqw,26px)}
 .caption {margin:4px 0 12px}
-.markets table {width:100%;border-collapse:collapse;font-size:clamp(12px,2.45cqw,17px)}
+.markets table {width:100%;border-collapse:collapse;font-size:var(--solution-type-interface)}
 .markets :is(th,td) {text-align:left;padding:8px 1cqw;border-bottom:1px solid var(--chart-line,#ddd)}
 .markets :is(th,td):last-child {text-align:right;font-weight:650}
-.markets thead th {border-bottom:2px solid var(--pv-yellow);font-weight:500;color:var(--chart-muted,#555);font-size:clamp(11px,2cqw,14px)}
+.markets thead th {border-bottom:2px solid var(--pv-yellow);font-weight:500;color:var(--chart-muted,#555)}
 .markets td {white-space:nowrap}
 .markets i {display:inline-block;width:20cqw;background:#eee;margin-right:2cqw;vertical-align:middle}
 .markets i span {display:block;height:5px;background:#61877c}
@@ -33,9 +33,7 @@
 }
 .markets :is(th,td):nth-child(3) {text-align:right}
 .markets tfoot :is(th,td) {border-top:2px solid currentColor;font-weight:750;padding-block:12px}
-.markets tfoot td {font-size:1.14em}
 @container (max-width:500px) {
   .markets i {display:none}
   .markets :is(th,td) {padding-inline:0.65cqw}
-  .markets table {font-size:clamp(11px,3.7cqw,14px)}
 }
