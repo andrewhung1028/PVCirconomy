@@ -7,7 +7,7 @@ import s from "./overview.module.css";
 const title = "Investors | PV Circonomy";
 export const metadata = {
   title,
-  description: "Explore PV Circonomy’s solar panel recycling operations, equipment, material offtake and research partnerships.",
+  description: "Explore the investment case for PV Circonomy, from California recycling operations to equipment sales and markets for recovered materials.",
   alternates: { canonical: "/investor/" },
   openGraph: { title, description: "End-of-life solar panels, turned into resources for what comes next.", url: "/investor/" },
 };
@@ -35,7 +35,7 @@ export default function InvestorPage() {
             <small>Investors</small>
             <h1>Every solar panel will retire. We make that the start of what comes next.</h1>
             <p>PV Circonomy turns end-of-life solar panels into resources for the next generation, without environmental impact and with real economic incentive. By solving end-of-life solar's environmental and economic challenges, we remove doubts about renewable sustainability and accelerate the energy transition.</p>
-            {request}
+            <div className={s.actions}><a className={s.action} href="#profile">Explore the investment case ↓</a>{request}</div>
           </div>
           <img src="/images/les-mees-solar-panels.webp" alt="Rows of solar panels across the landscape at Les Mées" />
         </article>
@@ -46,10 +46,14 @@ export default function InvestorPage() {
           <p>Materials beyond this page are shared on request, after we confirm your organization and, where needed, a confidentiality agreement.</p>
         </Chapter>
 
-        <Chapter id="profile" label="Company profile" heading="PV Circonomy at a glance">
-          <p>We recycle retired solar panels in California, supply PV Circulator equipment to recyclers and connect recovered materials with industrial buyers.</p>
-          <p>Panel owners pay for recycling services. Local recyclers earn processing fees and sell recovered materials. Our next step is to expand sales of these materials through offtake agreements.</p>
-          <a href="#roadmap">See our operating markets and plans ↓</a>
+        <Chapter id="profile" label="The investment case" heading="Local recycling. A shared market for recovered materials.">
+          <h3>Recycling services</h3>
+          <p>Panel owners pay us to recycle retired panels in California. Our facility gives us direct experience with processing costs, material quality and buyer requirements.</p>
+          <h3>Equipment sales</h3>
+          <p>Local recyclers buy PV Circulator systems and earn fees from their own customers. Equipment sales let us reach new markets without having to own every facility.</p>
+          <h3>Potential for repeat sales</h3>
+          <p>Each installation can supply recovered materials over its operating life. Pooling qualifying output could turn individual equipment sales into a continuing supply of materials for industrial buyers.</p>
+          <a href="#economics">Examine the economics of one line ↓</a>
         </Chapter>
         <Chapter id="mission" label="Our mission" heading="A clean beginning deserves a clean ending." dark>
           <p>PV Circonomy's mission is to turn end-of-life solar panels into the resources for the next generation of renewable energy, without environmental impact and with real economic incentive.</p>
@@ -90,8 +94,9 @@ export default function InvestorPage() {
         </Chapter>
         <Chapter id="economics" label="01 · Recycling economics" heading="What can a recycler earn per panel?">
           <p>Recyclers earn fees for processing panels and revenue from selling recovered materials. Cleaner materials can command higher prices and reduce disposal costs.</p>
-          <h3>{capacity}</h3><p>Illustrative operating capacity. {basis}</p>
-          <a href="/business-case/">Model your own operating costs and revenue →</a>
+          <h3>{capacity}</h3><p>Modeled capacity per line, not actual production. {basis}</p>
+          <p>To assess a site, compare processing fees and material sales with the cost of running the line. Then lower the expected panel volume and resale prices to see how much margin remains.</p>
+          <a href="/business-case/">Model a recycling project →</a>
         </Chapter>
         <Chapter id="offtake" label="02 · Offtake" heading="We help recyclers sell what they recover.">
           <p>Guaranteed offtake is available to customers who purchase a PV Circulator or enter a trial-based purchase order. The agreement covers materials that meet the agreed specifications.</p>
@@ -124,7 +129,7 @@ export default function InvestorPage() {
         </Chapter>
         <Chapter id="scale" label="Shared economics" heading="Why pooling materials matters">
           <p>A single facility may recover too little EVA, backsheet material or cell powder to supply an industrial buyer. By pooling output from multiple recyclers, we can meet larger orders and spread costs across more panels.</p>
-          <p>More reliable sales can help recyclers expand processing capacity and offer panel owners lower fees.</p>
+          <p>The key question is whether combining shipments improves the price recyclers receive after freight, sorting and handling. A better net price can support lower fees for panel owners while preserving recycler margins.</p>
         </Chapter>
         <Chapter id="roadmap" label="Operating markets" heading="Where we are going" dark>
           <h3>Today</h3><p>Our California facility provides DTSC-permitted recycling with online quotes. We accept equipment inquiries and offer a trial-based purchase route in eligible markets.</p>
@@ -138,7 +143,12 @@ export default function InvestorPage() {
         <Chapter id="principles" label="How we work" heading="What guides our decisions">
           <p>We measure the cost and value of each recovered material, preserve its quality and trace where it goes. We distinguish commercial operations from research still in development.</p>
         </Chapter>
-        <Chapter id="uncertainty" label="Open questions" heading="What we are still proving">
+        <Chapter id="uncertainty" label="Investor due diligence" heading="What would demonstrate progress?">
+          <ul>
+            <li><b>Facility utilization.</b> How many panels actually arrive and run through the line each month?</li>
+            <li><b>Equipment adoption.</b> How many inquiries progress to orders and commissioned lines?</li>
+            <li><b>Material sales.</b> How much recovered output meets buyer specifications, and what does it earn after logistics?</li>
+          </ul>
           <p>Panel supply varies by region and year. Changes in regulation and material prices can affect recycling costs and revenue.</p>
           <p>We will share upcycling results once verified. The reef concept depends on scientific evidence and regulatory approvals we do not yet have.</p>
         </Chapter>
@@ -147,13 +157,14 @@ export default function InvestorPage() {
           <details><summary>Throughput and annual capacity</summary><p>{capacity} is a modeled figure. {basis}</p></details>
           <details><summary>Energy use</summary><p>Electricity per panel covers the separation process. It excludes transportation and downstream refining.</p></details>
         </Chapter>
-        <Chapter id="inquiry" label="Investor inquiries" heading="Let’s talk.">
-          <p>Tell us about your organization and what you would like to explore. We review each request before sharing investor materials. Some documents require a confidentiality agreement.</p>
+        <Chapter id="inquiry" label="Investor inquiries" heading="Request investor materials">
+          <p>Tell us about your organization and the questions behind your investment decision. You can ask about California operations, equipment deployment or material sales. We review each request before sharing investor materials. Some documents require a confidentiality agreement.</p>
           <Inquiry />
           <a href="/support/">Prefer to talk first? Contact us →</a>
         </Chapter>
-        <Chapter id="closing" label="PV Circonomy" heading="A retired panel becomes material, and energy, for the next generation of renewable power." dark>
-          {request}
+        <Chapter id="closing" label="PV Circonomy" heading="What would it take to bring this model to your market?" dark>
+          <p>Share the region, panel volumes or industrial demand you are evaluating. We can discuss how local processing and shared material sales could work together.</p>
+          <a className={s.action} href="#inquiry">Contact our team ↑</a>
         </Chapter>
       </main>
     </div>
