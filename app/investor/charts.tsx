@@ -49,9 +49,6 @@ const charts = {
   opportunity: ["Projected panel retirements by market", <RetirementPressure />],
   "recycling-costs": ["Recycling cost structure and product recovery rates", <RecyclingCosts />],
   "regulatory-drivers": [null, <PolicyTable />],
-  platform: ["From collection to reuse", <Steps rows={[
-    ["Collect","Retired panels"],["Separate","Glass, cells, metals and polymers"],["Sell","Qualifying material batches"],["Transform","New materials and energy applications under development"],["Trace","Origin and destination records across all stages"],
-  ]}/>],
   performance: ["PV Circulator specifications", <div className={s.metrics}>
     {Object.entries({"99.3%":"Material recovery by weight",">99%":"Glass purity","1 panel/min":"Rated throughput","<1 kWh":"Electricity per panel"}).map(([v,k])=><div key={v}><strong>{v}</strong>{k}</div>)}
   </div>],
