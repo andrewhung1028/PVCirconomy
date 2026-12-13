@@ -48,7 +48,7 @@ const charts = {
   mission: [null, <SolarCycle />],
   opportunity: ["Projected panel retirements by market", <RetirementPressure />],
   "recycling-costs": ["Conventional recycling economics", <RecyclingCosts />],
-  "regulatory-drivers": ["Market rules and policy goals", <PolicyTable />],
+  "regulatory-drivers": [null, <PolicyTable />],
   platform: ["From collection to reuse", <Steps rows={[
     ["Collect","Retired panels"],["Separate","Glass, cells, metals and polymers"],["Sell","Qualifying material batches"],["Transform","New materials and energy applications under development"],["Trace","Origin and destination records across all stages"],
   ]}/>],
