@@ -47,7 +47,7 @@ const charts = {
   profile: [null, <Markets world={globalMarket} markets={regionalMarkets} />],
   mission: [null, <SolarCycle />],
   opportunity: ["Projected panel retirements by market", <RetirementPressure />],
-  "recycling-costs": ["Recycling cost structure and silver concentrations", <RecyclingCosts />],
+  "recycling-costs": ["Recycling cost reduction scenario and potential silver revenue", <RecyclingCosts />],
   "regulatory-drivers": [null, <PolicyTable />],
   economics: ["Annual capacity per line · modeled", <Bars rows={[
     ["Scheduled capacity at rated speed",374400,"panels"],["At 90% uptime",336960,"panels"],

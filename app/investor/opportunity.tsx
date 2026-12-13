@@ -19,24 +19,34 @@ const silverConcentrations = [
 export function RecyclingCosts() {
   return <div className={s.chart}>
     <div className={s.comparison}>
-      <div role="group" aria-label="Cost structure">
+      <div role="group" aria-label="Cost reduction scenario">
+        <div className={s.headline}>
+          <strong>&gt;50%</strong>
+          <span>Cost reduction per panel · illustrative scenario</span>
+        </div>
         <div className={s.stack}>
           <div><b>50%</b><span>Recycling process</span></div>
-          <div><b>25%</b><span>Transportation<em>Too far</em></span></div>
-          <div><b>25%</b><span>Residual disposal<em>Too little clean output</em></span></div>
+          <div><b>25%</b><span>Transportation</span></div>
+          <div><b>25%</b><span>Residual disposal</span></div>
         </div>
+        <div className={s.note}>Transport and disposal account for half of conventional costs in this example. To cut total costs by more than half, savings on processing must exceed the remaining transport and disposal costs.</div>
       </div>
-      <div role="group" aria-label="Silver concentration">
+      <div role="group" aria-label="Potential silver revenue per metric ton of output">
+        <div className={s.headline}>
+          <strong>&gt;20×</strong>
+          <span>Potential silver revenue per metric ton of output</span>
+        </div>
         <div className={s.rates}>
           <span className={s.note}>Silver concentration · 0–{silverScaleMax}%</span>
           {silverConcentrations.map(([method, material, percent]) =>
             <div key={method}>
-              <div><span>{method}</span><b>≈{percent}%</b></div>
+              <span>{method} <span className={s.note}>({material})</span></span>
               <div className={s.track} aria-hidden="true"><span style={{width: (percent / silverScaleMax * 100) + "%"}} /></div>
-              <span className={s.note}>in {material}</span>
+              <b>≈{percent}%</b>
             </div>
           )}
         </div>
+        <div className={s.note}>At equal silver prices and recovery rates, a metric ton of cell powder could generate about 23.3 times the silver revenue of a metric ton of shredded fragments. Revenue per panel depends on how much material each process produces.</div>
       </div>
     </div>
   </div>;
