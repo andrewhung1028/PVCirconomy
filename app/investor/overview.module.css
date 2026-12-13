@@ -48,4 +48,3 @@ html:has(.brief) { scroll-behavior:auto; scroll-snap-type:y proximity; }
 }
 .brief .actions { display:flex; flex-wrap:wrap; align-items:center; gap:12px 20px; margin-top:clamp(20px,2.1svh,28px); }
 .brief .actions a { margin:0; font-size:var(--solution-type-interface); }
-.brief .actions a+a { padding:10px 0; background:transparent; font-weight:500; text-decoration:underline; }

@@ -36,7 +36,7 @@ export default function InvestorPage() {
             <small>Investors</small>
             <h1>Every solar panel will retire. We make that the start of what comes next.</h1>
             <p>PV Circonomy turns end-of-life solar panels into resources for the next generation, without environmental impact and with real economic incentive. By solving end-of-life solar's environmental and economic challenges, we remove doubts about renewable sustainability and accelerate the energy transition.</p>
-            <div className={s.actions}><a className={s.action} href="#profile">Explore the investment case ↓</a>{request}</div>
+            <div className={s.actions}>{request}</div>
           </div>
           <div><Chart id="overview" /></div>
         </article>
