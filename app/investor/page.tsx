@@ -56,12 +56,9 @@ export default function InvestorPage() {
 
         <Chapter id="profile" label="The investment case" heading="Tomorrow’s circular materials.">
           <p>Every solar panel installed today is a future source of glass, aluminum, copper, and silver. Over the next 20 years, retired solar farms will become an above-ground industrial reserve. PV Circonomy is building the asset-light gateway that turns those retirements into a recurring, clean material supply chain.</p>
-          <h3>1. California operations (Proof)</h3>
-          <p>Our Menifee facility operates commercially today, validating processing economics, separation purity, and industrial buyer specifications firsthand.</p>
-          <h3>2. Global equipment deployment (Scale)</h3>
-          <p>Instead of funding every recycling plant ourselves, we sell modular PV Circulator lines to local recyclers who own the site, permits, and regional panel collection.</p>
-          <h3>3. Pooled material offtake (Compounding supply)</h3>
-          <p>Each installed line becomes a long-term feedstock node. Pooling qualifying output across sites turns one-time equipment sales into a continuing, institutional-scale supply of clean materials for industrial buyers.</p>
+          <p><strong>1. California operations (Proof).</strong> Our Menifee facility operates commercially today, validating processing economics, separation purity, and industrial buyer specifications firsthand.</p>
+          <p><strong>2. Global equipment deployment (Scale).</strong> Instead of funding every recycling plant ourselves, we sell modular PV Circulator lines to local recyclers who own the site, permits, and regional panel collection.</p>
+          <p><strong>3. Pooled material offtake (Compounding supply).</strong> Each installed line becomes a long-term feedstock node. Pooling qualifying output across sites turns one-time equipment sales into a continuing, institutional-scale supply of clean materials for industrial buyers.</p>
         </Chapter>
         <Chapter id="mission" label="Our mission" heading="A clean beginning deserves a clean ending.">
           <p>Solar is the fastest-growing source of clean power we have. Yet every panel that harvests the sun will one day retire. If the industry cannot handle its own end of life, its promise of clean energy is incomplete.</p>
@@ -95,12 +92,9 @@ export default function InvestorPage() {
         </Chapter>
         <Chapter id="recycling-costs" label="The opportunity" heading="Why Existing Models Fail">
           <p>A recycler can collect a fee for every panel and still lose money. In the example shown, transport and disposal together consume half the recycling budget.</p>
-          <h3>Distance and downtime</h3>
-          <p>Solar farms are spread across regions. Hauling panels to a central plant adds cost, and gaps between large deliveries can leave expensive equipment idle.</p>
-          <h3>Material quality determines who earns the margin</h3>
-          <p>When glass, metals and polymers mix, buyers may reject the batch or pay less. The recycler pays for further treatment or disposal while downstream processors capture much of the value.</p>
-          <h3>Buyers need a record of each batch</h3>
-          <p>Without records of origin, purity and destination, operators struggle to document compliance. Investors also have less evidence of what a plant recovers and sells.</p>
+          <p><strong>Distance and downtime.</strong> Solar farms are spread across regions. Hauling panels to a central plant adds cost, and gaps between large deliveries can leave expensive equipment idle.</p>
+          <p><strong>Material quality determines who earns the margin.</strong> When glass, metals and polymers mix, buyers may reject the batch or pay less. The recycler pays for further treatment or disposal while downstream processors capture much of the value.</p>
+          <p><strong>Buyers need a record of each batch.</strong> Without records of origin, purity and destination, operators struggle to document compliance. Investors also have less evidence of what a plant recovers and sells.</p>
         </Chapter>
         <Chapter id="platform" label="The platform" heading="From retired panel to renewable resource">
           <ol>
@@ -122,7 +116,7 @@ export default function InvestorPage() {
         </Chapter>
         <Chapter id="economics" label="01 · Recycling economics" heading="What can a recycler earn per panel?">
           <p>Recyclers earn fees for processing panels and revenue from selling recovered materials. Cleaner materials can command higher prices and reduce disposal costs.</p>
-          <h3>{capacity}</h3><p>Modeled capacity per line, not actual production. {basis}</p>
+          <p><strong>{capacity}.</strong> Modeled capacity per line, not actual production. {basis}</p>
           <p>To assess a site, compare processing fees and material sales with the cost of running the line. Then lower the expected panel volume and resale prices to see how much margin remains.</p>
           <a href="/business-case/">Model a recycling project →</a>
         </Chapter>
@@ -158,8 +152,8 @@ export default function InvestorPage() {
           <p>The key question is whether combining shipments improves the price recyclers receive after freight, sorting and handling. A better net price can support lower fees for panel owners while preserving recycler margins.</p>
         </Chapter>
         <Chapter id="roadmap" label="Operating markets" heading="Where we are going">
-          <h3>Today</h3><p>Our California facility provides DTSC-permitted recycling with online quotes. We accept equipment inquiries and offer a trial-based purchase route in eligible markets.</p>
-          <h3>2027 · Australia</h3><p>We plan to launch recycling and material upcycling services, subject to permits, local partnerships and market conditions.</p>
+          <p><strong>Today.</strong> Our California facility provides DTSC-permitted recycling with online quotes. We accept equipment inquiries and offer a trial-based purchase route in eligible markets.</p>
+          <p><strong>2027 · Australia.</strong> We plan to launch recycling and material upcycling services, subject to permits, local partnerships and market conditions.</p>
           <a href="/#operating">View projects by location →</a>
         </Chapter>
         <Chapter id="people" label="Our people" heading="From university research to industrial equipment">
@@ -184,8 +178,7 @@ export default function InvestorPage() {
           <details><summary>Energy use</summary><p>Electricity per panel covers the separation process. It excludes transportation and downstream refining.</p></details>
         </Chapter>
         <Chapter id="inquiry" label="Investor inquiries" heading="Request investor materials">
-          <h3>What would it take to bring this model to your market?</h3>
-          <p>Tell us about your organization and the region, panel volumes or industrial demand you’re evaluating. We can discuss how local processing and shared material sales could work together.</p>
+          <p><strong>What would it take to bring this model to your market?</strong> Tell us about your organization and the region, panel volumes or industrial demand you’re evaluating. We can discuss how local processing and shared material sales could work together.</p>
           <p>We review each request before sharing investor materials. Some documents require a confidentiality agreement.</p>
           <Inquiry />
           <a href="/support/">Prefer to talk first? Contact us →</a>

@@ -13,13 +13,12 @@ html:has(.brief) { scroll-behavior:auto; scroll-snap-type:y proximity; }
 .brief small[id="closing"] { scroll-margin-top:112px; }
 .brief small::before { content:counter(chapter, decimal-leading-zero) " / 22"; border-right:2px solid var(--pv-yellow); padding-right:12px; margin-right:12px; font-variant-numeric:tabular-nums; }
 .brief article:nth-of-type(3n) small { color:var(--pv-yellow); }
-.brief :is(h1,h2,h3,p,ul,ol,dl,dd) { margin:0; }
+.brief :is(h1,h2,p,ul,ol,dl,dd) { margin:0; }
 .brief :is(h1,h2) { font-size:var(--solution-type-section); line-height:var(--pv-heading-leading); letter-spacing:var(--pv-heading-tracking); text-wrap:balance; }
 .brief h1 { font-size:var(--solution-type-display); line-height:var(--pv-display-leading); }
-.brief h3 { font-size:var(--solution-type-group); line-height:1.2; }
 .brief :is(ul,ol) { padding-left:1.2em; }
 .brief li+li { margin-top:.8em; }
-.brief div>:is(p,ul,ol,h3,a,form):not(:first-child) { margin-top:24px; }
+.brief div>:is(p,ul,ol,a,form):not(:first-child) { margin-top:24px; }
 .brief a { display:inline-block; color:inherit; text-underline-offset:5px; }
 .brief article[id="equipment"] img { object-fit:contain; }
 .brief .hero { position:relative; }
