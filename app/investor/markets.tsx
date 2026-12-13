@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import s from "./markets.module.css";
 
 import type { Market } from "./market-data";
@@ -16,13 +16,24 @@ const usd = new Intl.NumberFormat("en-US", {
 
 export function Markets({world, markets}: {world:Market; markets:(Market & {x:number; y:number})[]}) {
   const [market, select] = useState<Market>(world);
+  const map = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (market.code === world.code) return;
+    function resetOutsideMarker(event: MouseEvent) {
+      const marker = event.target instanceof Element && event.target.closest("button");
+      if (!marker || !map.current?.contains(marker)) select(world);
+    }
+    document.addEventListener("click", resetOutsideMarker, true);
+    return () => document.removeEventListener("click", resetOutsideMarker, true);
+  }, [market.code, world]);
+
   return <div className={s.markets}>
     <div role="group" aria-label="Select a solar market">
-      <div className={s.controls}>
-        <button type="button" aria-pressed={market.code === world.code} onClick={()=>select(world)}>World</button>
-        <span>Select a market on the map</span>
-      </div>
-      <div className={s.world}>
+      <div className={s.controls}>Select a market on the map</div>
+      <div ref={map} className={s.world} onKeyDown={event => {
+        if (event.key === "Escape") select(world);
+      }}>
         <img src="/images/home-footprint.svg" alt="" />
         {markets.map(m=><button key={m.code} type="button" aria-pressed={market.code === m.code}
           style={{left:m.x+"%",top:m.y+"%"}} onClick={()=>select(m)}><span>{m.name}</span></button>)}

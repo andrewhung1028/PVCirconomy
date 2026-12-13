@@ -1,13 +1,13 @@
 .markets {container-type:inline-size;font-variant-numeric:tabular-nums}
-.controls,.summary {display:flex;align-items:center;justify-content:space-between;gap:8px}
+.controls {text-align:right}
+.summary {display:flex;align-items:center;justify-content:space-between;gap:8px}
 .controls,.caption,.note,.markets details {font-size:clamp(12px,2cqw,14px);color:var(--chart-muted,#505557);line-height:1.5}
 .markets .world {position:relative;width:min(100%,62svh);margin:6px auto 14px}
 .world img {aspect-ratio:2;opacity:1;filter:brightness(1.45)}
-.markets .controls button,.world button span {background:var(--pv-ink);color:white;padding:5px 9px;font-size:clamp(11px,2cqw,14px);white-space:nowrap;font-weight:600}
-.markets .controls button {padding:7px 16px}
+.world button span {background:var(--pv-ink);color:white;padding:5px 9px;font-size:clamp(11px,2cqw,14px);white-space:nowrap;font-weight:600}
 .markets .world button {position:absolute;transform:translate(-50%,-100%);padding:0 0 12px;background:transparent;min-height:44px;display:flex;align-items:flex-end}
 .world button::after {content:"";position:absolute;left:50%;bottom:0;transform:translate(-50%,50%);width:10px;height:10px;background:var(--pv-yellow);border:2px solid var(--pv-ink);border-radius:50%}
-.markets .controls button[aria-pressed=true],.world button:is(:hover,[aria-pressed=true]) span {background:var(--pv-yellow);color:var(--pv-ink)}
+.world button:is(:hover,[aria-pressed=true]) span {background:var(--pv-yellow);color:var(--pv-ink)}
 .world button[aria-pressed=true]::after {outline:2px solid var(--pv-yellow);outline-offset:2px}
 .markets button:focus-visible {outline:2px solid currentColor;outline-offset:3px}
 .summary {font-size:clamp(17px,3.6cqw,26px)}
