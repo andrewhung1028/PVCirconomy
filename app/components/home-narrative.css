@@ -16,7 +16,8 @@
   line-height: 1.4;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--pv-ink);
+  color: var(--pv-yellow);
+  font-weight: 700;
 }
 
 .hn-page .hn-chapter {
@@ -98,10 +99,6 @@
   z-index: 1;
   padding-top: clamp(120px, 18vh, 180px);
   padding-bottom: clamp(40px, 7vh, 72px);
-}
-
-.hn-hero .hn-eyebrow {
-  color: var(--pv-yellow);
 }
 
 .hn-hero h1 {
@@ -234,12 +231,11 @@ html:has(.hn-page #operating) #site-footer { scroll-snap-align: none; }
 .hn-phones { display:block; width:100%; max-height:76svh; object-fit:contain; }
 .hn-page .hn-chapter.hn-operating { background:var(--pv-ink);color:white;scroll-margin-block-end:max(100svh,60rem); }
 .hn-operating .hn-visual { background:#202325; }
-.hn-operating .hn-eyebrow { color:var(--pv-yellow); }
 .hn-page .hn-operating .hn-body { color:var(--pv-line); }
-.hn-businesses { display:grid; gap:16px; }
-.hn-businesses article { border:1px solid #53575a; padding:clamp(20px,2.1vw,40px); }
-.hn-businesses h3 { margin:0; color:var(--pv-yellow); font-size:clamp(20px,1.65vw,34px); letter-spacing:-.025em; }
-.hn-businesses p { margin:10px 0 0; font-size:clamp(15px,1.15vw,20px); line-height:1.5; }
+.hn-map { width:100%; height:auto; max-height:38svh; object-fit:contain; margin-bottom:16px; }
+.hn-businesses article { border-top:1px solid #53575a; padding:clamp(10px,1.4vh,20px) 0; }
+.hn-businesses h3 { margin:0; color:var(--pv-yellow); font-size:clamp(18px,1.35vw,26px); letter-spacing:-.025em; }
+.hn-businesses p { margin:5px 0 0; font-size:clamp(15px,1.1vw,20px); line-height:1.45; }
 .hn-investors { display:grid; min-height:72svh; align-items:center; padding:125px 0 65px; }
 .hn-investors h1 { font-size:var(--pv-type-section); margin:0; line-height:1.1; }
 .hn-investors a { margin-top:26px; overflow-wrap:anywhere; max-width:100%; }
@@ -265,6 +261,6 @@ html:has(.hn-page #operating) #site-footer { scroll-snap-align: none; }
   .hn-tiles { gap:3px; }
   .hn-tiles a { aspect-ratio:.81; min-height:126px; }
   .hn-tiles span { font-size:clamp(11px,3vw,15px);padding:30px 6px 10px;overflow-wrap:anywhere; }
-  .hn-businesses article { padding:16px; }
+  .hn-map { max-height:none; margin-bottom:10px; }
   .hn-businesses p { font-size:14px; }
 }

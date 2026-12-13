@@ -23,18 +23,9 @@ const metrics = [
 ];
 
 const businesses = [
-  [
-    "01 · Recycling Service (California)",
-    "Operating commercially in Menifee, California today, proving unit economics, throughput, and material quality in real field operations."
-  ],
-  [
-    "02 · Global Equipment Sales (PV Circulator)",
-    "Scaling asset-light worldwide by selling modular PV Circulator systems to regional recyclers and asset owners across the United States, Europe, and Australia (planned 2027)."
-  ],
-  [
-    "03 · Global Offtake Network",
-    "Building direct commercial channels for recycled materials, activating downstream demand so every PV Circulator deployed globally plugs into verified industrial buyers."
-  ]
+  ["01 · Recycling in California", "Our commercial facility in Menifee measures processing costs, throughput and material quality under operating conditions."],
+  ["02 · PV Circulator sales", "We target recyclers and solar asset owners in the US and Europe with modular systems for local recycling. We plan to launch in Australia in 2027."],
+  ["03 · Global offtake network", "We connect local operators with verified industrial buyers for the materials they recover."]
 ];
 
 function Arrow() {
@@ -195,7 +186,7 @@ export function HomeNarrative() {
             </div>
           </div>
           <div className="hn-visual">
-            <img className="hn-phones" src="/images/easycycle_3phones_v3.png" alt="EasyCycle screens for requesting solar panel recycling, tracing a batch and reviewing its carbon footprint" />
+            <img className="hn-phones" src="/images/easycycle-phones-hd.webp" alt="EasyCycle screens for requesting solar panel recycling, tracing a batch and reviewing its carbon footprint" />
           </div>
         </section>
 
@@ -203,12 +194,13 @@ export function HomeNarrative() {
           <div className="hn-copy">
             <p className="hn-eyebrow">GLOBAL FOOTPRINT & BUSINESS MODEL</p>
             <h2 id="operating-title">Three connected businesses. One scalable circular loop.</h2>
-            <p className="hn-body">PV Circonomy operates an integrated model designed to scale globally without heavy local asset buildouts: we prove operations in California, deploy equipment worldwide, and connect recovered outputs directly into industrial demand.</p>
+            <p className="hn-body">We test the economics of panel recycling in California. By selling equipment to local operators and connecting them with buyers, we can expand without building a facility in every market.</p>
             <div className="hn-links">
               <Link href="/investors/">For Investors <Arrow /></Link>
             </div>
           </div>
           <div className="hn-visual">
+            <img className="hn-map" src="/images/home-footprint.svg" alt="Commercial recycling in Menifee, target markets in the US and Europe, and a planned launch in Australia in 2027" />
             <div className="hn-businesses">
               {businesses.map(([name, description]) => (
                 <article key={name}>
