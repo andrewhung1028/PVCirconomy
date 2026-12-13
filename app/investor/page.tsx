@@ -69,14 +69,14 @@ export default function InvestorPage() {
           <p>Regulation can require recycling. Only economic value sustains it. That is why our mission and our business point the same way.</p>
         </Chapter>
         <Chapter id="opportunity" label="The opportunity" heading="The Inevitable Wave">
-          <p>Solar farms often install thousands of panels in the same year. When owners replace those panels, entire projects can reach recyclers at once.</p>
-          <h3>Installation dates help forecast demand</h3>
-          <p>Project size and age help recyclers estimate when panels will arrive. Every new installation adds to the volume they may handle over the next 30 years and beyond.</p>
-          <h3>Local capacity matters</h3>
-          <p>Our model projects that by 2050, Australia could generate about five times as much retired panel mass per person as the United States. Where that volume is concentrated will help determine where new recycling lines make sense.</p>
-          <h3>Where the investment goes</h3>
-          <p>Regional recycling lines can shorten truck routes and serve several nearby projects. Operators can earn processing fees, sell clean materials and offer tracking services to panel owners.</p>
-          <a href="/solutions/">Explore panel retirement and material value →</a>
+          <p>Solar is installed in large cohorts, and those cohorts retire in similar windows. Every year of new installations adds a future year of retirements, so the wave keeps building for decades. Under our planning model, retired panels worldwide add up to <strong>442 million tonnes by 2050.</strong></p>
+          <p>Across major solar markets in the United States, Europe, and Australia, high-adoption regions carry some of the heaviest end-of-life volumes per person. Key U.S. states, leading European markets, and Australia are all entering an acceleration phase after 2030, in several cases surpassing Japan in per-capita handling pressure.</p>
+          <ul>
+            <li><strong>Predictable.</strong> Retirement follows installation, so volumes can be planned years ahead.</li>
+            <li><strong>Growing.</strong> Every new installation extends the wave for another generation of panels.</li>
+            <li><strong>Under-served.</strong> Today's recycling capacity was built for yesterday's volumes, not the wave ahead.</li>
+          </ul>
+          <p>The question is not whether solar panels will retire. It is who will build the capacity to process them.</p>
         </Chapter>
         <Chapter id="recycling-costs" label="The opportunity" heading="Why Existing Models Fail">
           <p>A recycler can collect a fee for every panel and still lose money. In the example shown, transport and disposal together consume half the recycling budget.</p>

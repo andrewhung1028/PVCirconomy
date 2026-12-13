@@ -14,17 +14,28 @@ export function MarketBars({pressure}: {pressure: Record<string, Record<string, 
   const visible = markets.filter(([name]) => !hidden.includes(name));
   const years = Object.keys(pressure.World);
   const peak = Math.max(...visible.flatMap(([name]) => Object.values(pressure[name])));
-  const step = [1, 2, 3, 4, 5, 10, 20].find(tick => tick * 5 >= peak) ?? Math.ceil(peak / 5);
+  const split = peak > 20;
+  const upperStep = Math.ceil((peak - 20) / 20) * 5;
+  const step = Math.max(1, Math.ceil(peak / 5));
+  const ticks = split
+    ? [0, 5, 10, 15, 20, ...[1, 2, 3, 4].map(i => 20 + i * upperStep)]
+    : [0, 1, 2, 3, 4, 5].map(i => i * step);
+  const ceiling = ticks[ticks.length - 1];
+  // Leave a visible gap between the two linear ranges.
+  const position = (value: number) => !split ? value / ceiling * 100
+    : value <= 20 ? value / 20 * 65 : 69 + (value - 20) / (ceiling - 20) * 31;
 
   return <div className={s.chart}>
     <div>Annual weight of retired panels · kg per person</div>
+    {split && <div className={s.note}>The scale changes at 20 kg. The upper range (20–{ceiling} kg) is compressed.</div>}
     <div className={s.plot} role="img" aria-label="Annual panel retirements per person, grouped by year. Values are listed in the data table below.">
-      {[0,1,2,3,4,5].map(i => <div key={i} className={s.gridline} style={{bottom:i*20+"%"}}><span>{i*step}</span></div>)}
+      {ticks.map(tick => <div key={tick} className={s.gridline} style={{bottom:position(tick)+"%"}}><span>{tick}</span></div>)}
+      {split && <div className={s.axisBreak} aria-hidden="true" />}
       {years.map(year => <div key={year} className={s.group}>
         {visible.map(([name,color]) => {
           const value = pressure[name][year];
           return <span key={name} title={name+", "+year+" · "+value.toFixed(2)+" kg per person"}
-            style={{background:color,height:value*100/(step*5)+"%"}} />;
+            style={{background:color,height:position(value)+"%"}} />;
         })}
         <b>{year}</b>
       </div>)}
