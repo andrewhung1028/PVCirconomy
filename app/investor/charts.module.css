@@ -73,3 +73,23 @@
   .merge strong,.matrix,.matrix thead th {font-size:13px;}
   .merge strong {padding-inline:2px;}
 }
+
+.fees { container-type:inline-size; font-size:var(--solution-type-interface); color:#51585e; }
+.fees strong { font-size:var(--solution-type-group); color:var(--pv-ink); }
+.key { display:flex; flex-wrap:wrap; gap:8px 1.5em; margin-block:24px 32px; color:var(--pv-ink); }
+.key i { display:inline-block; width:1.25em; height:3px; margin-right:.5em; vertical-align:middle; }
+.plot { position:relative; white-space:nowrap; height:clamp(270px,48cqw,410px); margin:0 1.7em 42px 5em; font-size:clamp(11px,2.1cqw,16px); }
+.plot svg { position:absolute; inset:0; width:100%; height:100%; }
+.plot>i { position:absolute; height:100%; border-left:1px dashed #a6aaad; }
+.tick { position:absolute; width:100%; border-top:1px solid #e3e5e6; }
+.tick span { position:absolute; right:calc(100% + 1.45em); transform:translateY(-50%); }
+.plot>span { position:absolute; top:calc(100% + 8px); transform:translateX(-50%); }
+.plot b { position:absolute; transform:translate(-50%,calc(-100% - 5px)); background:white; line-height:1.2; }
+.feeAxis { text-align:center; font-weight:700; color:var(--pv-ink); margin-bottom:20px; }
+.fees table { width:100%; border-collapse:collapse; text-align:right; font-size:clamp(12px,2.3cqw,16px); }
+.fees :is(td,th) { padding:6px 2px; border-bottom:1px solid var(--rule); }
+.fees tr>:first-child { text-align:left; }
+@container (max-width:340px) {
+  .plot b { font-size:10px; }
+  .plot { margin-left:4.9em; }
+}

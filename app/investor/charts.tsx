@@ -82,6 +82,7 @@ const charts = {
   "recycling-costs": ["PV Circulator recycling cost and silver concentration targets", <RecyclingCosts />],
   "regulatory-drivers": [null, <PolicyTable />],
   economics: ["Estimated recycling revenue per MW processed", <RevenuePerMW />],
+  "economic-advantage": ["Operating profit by processing fee in Japan", <FeeComparison />],
   offtake: ["Offtake coverage", <Matrix rows={[
     ["Market","Qualifying materials","Glass"],
     ["United States","Supported","Supported"],["Australia","Supported","—"],["European Union","Supported","—"],["United Kingdom","Supported","—"],["Canada","Supported","—"],["Japan","Supported","—"],
@@ -123,4 +124,54 @@ export type ChartId = keyof typeof charts;
 export function Chart({id}: {id:ChartId}) {
   const [heading,graphic] = charts[id];
   return <figure className={s.figure} aria-label={heading ?? undefined}>{graphic}</figure>;
+}
+
+// Japanese operator scenario. Profit is in units of ¥10,000 per MW.
+const fees = [0, 25, 50, 75, 100, 125, 150];
+const routes = [
+  { name: "Shredding", color: "#62686d", profit: [-89, 78, 245, 411, 578, 745, 911] },
+  { name: "Thermal processing", color: "#b65308", profit: [501, 667, 834, 1001, 1167, 1334, 1501] },
+  { name: "PV Circulator", color: "#006bbd", profit: [1100, 1266, 1433, 1600, 1766, 1933, 2100] },
+];
+
+function FeeComparison() {
+  const x = (fee: number) => fee / 150 * 100;
+  const y = (profit: number) => (2500 - profit) / 3000 * 100;
+  return <div className={s.fees}>
+    <strong>Operating profit per MW (¥10,000)</strong>
+    <div>Japan · Before equipment depreciation</div>
+    <div className={s.key}>{routes.map(route =>
+      <span key={route.name}><i style={{background:route.color}} />{route.name}</span>
+    )}</div>
+    <div className={s.plot} aria-hidden="true">
+      {[-500,0,500,1000,1500,2000,2500].map(tick =>
+        <div key={tick} className={s.tick} style={{top:y(tick)+"%",borderColor:tick===0?"#757b80":undefined}}>
+          <span>{tick.toLocaleString("en-US")}</span>
+        </div>
+      )}
+      {[26,100,150].map(fee => <i key={fee} style={{left:x(fee)+"%"}} />)}
+      {fees.map(fee => <span key={fee} style={{left:x(fee)+"%"}}>{fee}</span>)}
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+        {routes.map(route => <polyline key={route.name} fill="none" stroke={route.color}
+          strokeWidth={route.name==="PV Circulator"?4:2.5} vectorEffect="non-scaling-stroke"
+          points={route.profit.map((value,i)=>[x(fees[i]),y(value)].join(",")).join(" ")} />)}
+      </svg>
+      {routes.map(route => route.profit.map((profit,i) =>
+        <b key={route.name+i} style={{left:x(fees[i])+"%",top:y(profit)+"%",color:route.color}}>
+          {profit.toLocaleString("en-US")}
+        </b>
+      ))}
+    </div>
+    <div className={s.feeAxis}>Processing fee (¥/kg)</div>
+    <div>Japan scenario benchmarks: landfill at ¥26/kg and a Ministry of the Environment reference range of ¥100–150/kg.</div>
+    <details>
+      <summary>View profit figures by fee</summary>
+      <table>
+        <thead><tr><th>¥/kg</th>{routes.map(r=><th key={r.name}>{r.name}</th>)}</tr></thead>
+        <tbody>{fees.map((fee,i)=><tr key={fee}><th scope="row">{fee}</th>
+          {routes.map(r=><td key={r.name}>{r.profit[i].toLocaleString("en-US")}</td>)}
+        </tr>)}</tbody>
+      </table>
+    </details>
+  </div>;
 }

@@ -11,7 +11,7 @@ html:has(.brief) { scroll-behavior:auto; scroll-snap-type:y proximity; }
 .brief article:nth-of-type(3n) { --chart-muted:#ced2d4; --chart-line:#53585b; background:#262a33; color:white; }
 .brief small { display:block; text-transform:uppercase; font-size:var(--solution-type-caption); font-weight:var(--solution-weight-regular); letter-spacing:.06em; line-height:1.4; margin-bottom:16px; color:#555d60; }
 .brief small[id="closing"] { scroll-margin-top:112px; }
-.brief small::before { content:counter(chapter, decimal-leading-zero) " / 23"; border-right:2px solid var(--pv-yellow); padding-right:12px; margin-right:12px; font-variant-numeric:tabular-nums; }
+.brief small::before { content:counter(chapter, decimal-leading-zero) " / 24"; border-right:2px solid var(--pv-yellow); padding-right:12px; margin-right:12px; font-variant-numeric:tabular-nums; }
 .brief article:nth-of-type(3n) small { color:var(--pv-yellow); }
 .brief :is(h1,h2,p,ul,ol,dl,dd) { margin:0; }
 .brief :is(h1,h2) { font-size:var(--solution-type-section); line-height:var(--pv-heading-leading); letter-spacing:var(--pv-heading-tracking); text-wrap:balance; }
@@ -31,7 +31,7 @@ html:has(.brief) { scroll-behavior:auto; scroll-snap-type:y proximity; }
 .brief form { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1.4em; }
 .brief form { font-size:var(--solution-type-body); gap:16px; }
 .brief label:has(textarea),.brief label:has([type=checkbox]),.brief form p { grid-column:1/-1; }
-.brief :is(input:not([type=checkbox]),select,textarea) { display:block; width:100%; background:white; border:1px solid #767676; color:inherit; font:inherit; padding:9px; margin-top:5px; }
+.brief :is(input:not([type=checkbox]),select,textarea) { display:block; width:100%; background:white; border:1px solid #767676; color:var(--pv-ink); font:inherit; padding:9px; margin-top:5px; }
 .brief input[type=checkbox] { width:18px; height:18px; vertical-align:middle; }
 .brief .action,.brief button { background:var(--pv-yellow); color:var(--pv-ink); padding:14px 20px; border:0; text-decoration:none; font:inherit; font-size:var(--solution-type-interface); cursor:pointer; }
 .brief button { grid-column:1/-1; justify-self:start; }

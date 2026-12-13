@@ -49,7 +49,7 @@ export default function InvestorPage() {
             <h2>Important information</h2>
           </div>
           <div>
-            <p>This page describes PV Circonomy’s mission, technology and plans. It is for general information only. It is not an offer to sell, or a solicitation of an offer to buy, any security, and it contains no financial information.</p>
+            <p>This page describes PV Circonomy’s mission, technology and plans. It is for general information only. It is not an offer to sell, or a solicitation of an offer to buy, any security. Revenue, profit and payback examples illustrate potential outcomes for equipment buyers. They do not describe PV Circonomy’s financial results or forecasts.</p>
             <p>Statements about future plans, timing, markets, products and research directions are forward-looking and are subject to risks and uncertainty, including technical, regulatory and market factors. Actual results may differ materially.</p>
             <p>Materials beyond this page are shared on request, after we confirm your organization and, where needed, a confidentiality agreement.</p>
           </div>
@@ -150,10 +150,16 @@ export default function InvestorPage() {
         <Chapter id="economics" label="Economics" heading="How much revenue can a recycler generate per MW?">
           <p>One megawatt of retired solar capacity represents about 3,333 panels weighing 66.7 metric tons, assuming 300 W and 20 kg per panel.</p>
           <p><strong>Two sources of revenue.</strong> At $10 per panel, recycling fees bring in about $33,333 per MW. Sales of recovered materials add an estimated $88,373. Silver alone accounts for about 44% of total revenue.</p>
-          <p>These estimates are before operating costs. Local fees, recovery rates and the prices buyers pay for each material determine how much a recycler earns.</p>
-          <a href="/business-case/">Model a recycling project →</a>
+          <p>These estimates show gross revenue before operating costs.</p>
+          <p><strong>Estimated payback of less than 2 years.</strong> In our reference case, a recycler processes 94 MW a year by year five. The time to recover the initial investment depends on equipment and installation costs, how quickly volume grows, operating costs and material prices.</p>
+          <a className={s.action} href="/business-case/">Calculate your business case →</a>
         </Chapter>
-        <Chapter id="offtake" label="02 · Offtake" heading="We help recyclers sell what they recover.">
+        <Chapter id="economic-advantage" label="Economic advantage" heading="How much does the processing fee matter?">
+          <p>In this Japanese example, a recycler using PV Circulator earns an estimated ¥11 million per MW before equipment depreciation, even at a processing fee of ¥0/kg. At the same fee, thermal processing earns ¥5.01 million and shredding loses ¥890,000 per MW.</p>
+          <p><strong>More room to compete on price.</strong> At a fee of ¥100/kg, modeled profit per MW rises to ¥17.66 million for PV Circulator, compared with ¥11.67 million for thermal processing and ¥5.78 million for shredding.</p>
+          <p>The gap stays nearly constant because each method processes the same weight per MW. A recycler with higher material sales and lower handling costs can quote a lower fee while maintaining a profit.</p>
+        </Chapter>
+        <Chapter id="offtake" label="Offtake" heading="We help recyclers sell what they recover.">
           <p>Guaranteed offtake is available to customers who purchase a PV Circulator or enter a trial-based purchase order. The agreement covers materials that meet the agreed specifications.</p>
           <ol>
             <li>Agree on material specifications, minimum quantities and pricing.</li>
@@ -162,7 +168,7 @@ export default function InvestorPage() {
           </ol>
           <p>We support the United States, Australia, the European Union, the United Kingdom, Canada and Japan. Glass offtake is available only in the United States.</p>
         </Chapter>
-        <Chapter id="materials" label="03 · Material Upcycling" heading="New uses for recovered materials">
+        <Chapter id="materials" label="Material Upcycling" heading="New uses for recovered materials">
           <p>Three applications are in development. A fourth is in planning.</p>
           <ul>
             <li><b>Glass pozzolan.</b> Recovered glass can replace part of the cement in concrete.</li>
