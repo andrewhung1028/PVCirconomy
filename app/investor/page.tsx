@@ -27,7 +27,7 @@ function Chapter({id, label, heading, children, dark = false}: {
 
 export default function InvestorPage() {
   return (
-    <div className={`pv-review pv-light-nav ${s.page}`}>
+    <div className={`pv-review pv-light-nav os-typography ${s.page}`}>
       <PublicHeader solid />
       <main className={s.brief}>
         <article id="overview" className={s.hero}>

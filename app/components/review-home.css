@@ -1405,7 +1405,7 @@ html.pv-section-scroll{scroll-snap-type:y mandatory;scroll-behavior:smooth}
 .pv-review .pv-header .pv-nav-disabled:disabled { color: var(--pv-header-muted); }
 
 /* Our Solution typography. Change the scale here for all three languages. */
-.pv-review.os-page, .pv-review .os-method-comparison {
+.pv-review.os-page, .pv-review .os-method-comparison, .pv-review.os-typography {
   --solution-type-display: var(--pv-type-display);
   --solution-type-section: var(--pv-type-section);
   --solution-type-panel: var(--pv-type-panel);
