@@ -21,7 +21,7 @@ function Chapter({id, label, heading, children, dark = false}: {
   id:ChartId; label:string; heading:string; children:ReactNode; dark?:boolean;
 }) {
   return <article id={id} className={dark ? s.dark : undefined}>
-    <div><small>{label}</small><h2>{heading}</h2>{children}</div>
+    <div><small id={id === "inquiry" ? "closing" : undefined}>{label}</small><h2>{heading}</h2>{children}</div>
     <div><Chart id={id} /></div>
   </article>;
 }
@@ -151,13 +151,11 @@ export default function InvestorPage() {
           <details><summary>Energy use</summary><p>Electricity per panel covers the separation process. It excludes transportation and downstream refining.</p></details>
         </Chapter>
         <Chapter id="inquiry" label="Investor inquiries" heading="Request investor materials">
-          <p>Tell us about your organization and the questions behind your investment decision. You can ask about California operations, equipment deployment or material sales. We review each request before sharing investor materials. Some documents require a confidentiality agreement.</p>
+          <h3>What would it take to bring this model to your market?</h3>
+          <p>Tell us about your organization and the region, panel volumes or industrial demand you’re evaluating. We can discuss how local processing and shared material sales could work together.</p>
+          <p>We review each request before sharing investor materials. Some documents require a confidentiality agreement.</p>
           <Inquiry />
           <a href="/support/">Prefer to talk first? Contact us →</a>
-        </Chapter>
-        <Chapter id="closing" label="PV Circonomy" heading="What would it take to bring this model to your market?" dark>
-          <p>Share the region, panel volumes or industrial demand you are evaluating. We can discuss how local processing and shared material sales could work together.</p>
-          <a className={s.action} href="#inquiry">Contact our team ↑</a>
         </Chapter>
       </main>
     </div>

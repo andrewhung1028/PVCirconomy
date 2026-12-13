@@ -105,9 +105,8 @@ const charts = {
     ["Metric","Numerator","Denominator"],["Recovery rate","Recovered mass","Input panel mass"],["Throughput","Panels processed","Minutes of operation"],["Energy per panel","Process electricity","Panels processed"],
   ]}/>],
   inquiry: ["Request and review process", <Steps rows={[
-    ["Send a request","Organization and investment questions"],["Personal review","Scope and relevant information"],["Confidentiality","Agreement where required"],["Follow-up","Relevant materials and discussion"],
+    ["Send a request","Organization, target market and investment questions"],["Personal review","Scope and relevant information"],["Confidentiality","Agreement where required"],["Follow-up","Discuss panel supply, processing costs and buyer demand"],
   ]}/>],
-  closing: ["Regional project assessment", <Merge inputs={["Panel supply","Local processing costs","Buyer demand"]} output="Regional recycling business case"/>],
 } satisfies Record<string,[string,ReactNode]>;
 
 export type ChartId = keyof typeof charts;
