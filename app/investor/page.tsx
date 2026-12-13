@@ -80,12 +80,18 @@ export default function InvestorPage() {
         </Chapter>
         <Chapter id="regulatory-drivers" label="The opportunity" heading="Regulation is turning recycling into infrastructure.">
           <p>Policy across Europe, the United States, Japan, and Australia is shifting solar end-of-life from voluntary waste handling to mandatory circular infrastructure. Over the next five years, compliance moves from basic collection targets to Digital Product Passports, mandatory material traceability, and recycled-content standards.</p>
-          <h3>What operators must document today</h3>
-          <p>Under the EU WEEE Directive, the targets for large equipment, including solar panels, are 85% recovery and 80% preparation for reuse and recycling by weight.</p>
-          <p>California allows qualifying hazardous panels to be managed as universal waste. In Victoria, Australia, a landfill ban requires owners to find another route for retired panels.</p>
-          <h3>What to watch over the next five years</h3>
-          <p>Expanded producer responsibility, digital product passports and recycled content rules could make material records more valuable. Product-specific rules will determine which requirements apply to solar panels.</p>
-          <p>For PV Circonomy, the opportunity is to connect regional processing with the records that producers and industrial buyers need.</p>
+          <p><strong>Limits on disposal.</strong> Victoria, Australia, bans solar panels from landfill. Where environmental rules restrict treatments that release pollutants, operators need facilities that can safely separate and recover materials.</p>
+          <p><strong>Traceability and disclosure.</strong> Recyclers need to record where each batch came from, how they processed it and who received the recovered materials. Producers can use those records to disclose recovery rates and verify recycled content.</p>
+          <table className={s.policyShift} aria-label="Current practices and potential policy developments over the next five years">
+            <thead><tr><th scope="col">Today</th><th scope="col">Next 5 years</th></tr></thead>
+            <tbody>
+              <tr><td>WEEE compliance</td><td>Expanded producer responsibility</td></tr>
+              <tr><td>Waste treatment &amp; reporting</td><td>Digital product passport</td></tr>
+              <tr><td>ESG disclosure</td><td>Mandatory material traceability</td></tr>
+              <tr><td>Recycling targets</td><td>Recycled-content requirements</td></tr>
+              <tr><td>Carbon reporting</td><td>Circular procurement standards</td></tr>
+            </tbody>
+          </table>
         </Chapter>
         <Chapter id="recycling-costs" label="The opportunity" heading="Why Existing Models Fail">
           <p>A recycler can collect a fee for every panel and still lose money. In the example shown, transport and disposal together consume half the recycling budget.</p>

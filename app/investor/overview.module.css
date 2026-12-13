@@ -57,3 +57,29 @@ html:has(.brief) { scroll-behavior:auto; scroll-snap-type:y proximity; }
   .brief .hero>div+div { flex:1 0 auto; min-height:56.25vw; }
 }
 .brief article[id="mission"]>div+div {padding:0}
+
+.policyShift {
+  width:100%;
+  margin-top:24px;
+  table-layout:fixed;
+  border-collapse:collapse;
+  text-align:left;
+  font-size:var(--solution-type-interface);
+  line-height:1.4;
+  color:var(--chart-muted);
+}
+.policyShift :is(th,td) {padding:10px 0;border-bottom:1px solid var(--chart-line)}
+.policyShift tr>:first-child {width:44%;padding-right:10px}
+.policyShift tr>:last-child {position:relative;padding-left:32px;color:var(--pv-yellow)}
+.policyShift tr>:last-child::before {
+  content:"→";
+  position:absolute;
+  left:0;
+  top:50%;
+  transform:translateY(-50%);
+  font-size:18px;
+  font-weight:400;
+}
+@media(max-width:420px) {
+  .policyShift tr>:last-child {padding-left:22px}
+}
