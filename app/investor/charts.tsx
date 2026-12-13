@@ -39,10 +39,7 @@ function Bars({rows}: {rows:[string,number,string][]}) {
 }
 
 const charts = {
-  overview: ["The solar panel lifecycle", <>
-    <img src="/images/les-mees-solar-panels.webp" alt="Rows of solar panels at Les Mées" />
-    <div className={s.flow}><b>Solar power</b> → <b>Panel retirement</b> → <b>Material recovery</b></div>
-  </>],
+  overview: [null, <img src="/images/les-mees-solar-panels.webp" alt="Rows of solar panels at Les Mées" />],
   notice: ["Access to company information", <Steps rows={[
     ["Public information","Mission, technology and plans"],
     ["Request for materials","Organization and area of interest"],
@@ -107,10 +104,10 @@ const charts = {
   inquiry: ["Request and review process", <Steps rows={[
     ["Send a request","Organization, target market and investment questions"],["Personal review","Scope and relevant information"],["Confidentiality","Agreement where required"],["Follow-up","Discuss panel supply, processing costs and buyer demand"],
   ]}/>],
-} satisfies Record<string,[string,ReactNode]>;
+} satisfies Record<string,[string | null,ReactNode]>;
 
 export type ChartId = keyof typeof charts;
 export function Chart({id}: {id:ChartId}) {
   const [heading,graphic] = charts[id];
-  return <figure className={s.figure}><figcaption>{heading}</figcaption>{graphic}</figure>;
+  return <figure className={s.figure}>{heading && <figcaption>{heading}</figcaption>}{graphic}</figure>;
 }
