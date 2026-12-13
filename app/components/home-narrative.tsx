@@ -48,8 +48,8 @@ const actions = [
     href: "/pv-circulator/",
   },
   {
-    title: "Invest in PV Circonomy",
-    copy: "Contact our team about our operations and plans for expansion.",
+    title: "Investor inquiries",
+    copy: "Ask about our recycling services, equipment and expansion plans.",
     label: "For Investors",
     href: "/investors/",
   },
@@ -168,8 +168,7 @@ export function HomeNarrative() {
             <p className="hn-eyebrow">THE TECHNOLOGY</p>
             <h2 id="technology-title">Separate the layers. Preserve the glass.</h2>
             <p className="hn-body">
-              PV Circulator separates solar panels layer by layer in a dry mechanical process.
-              It keeps glass separate from other materials without crushing it into low-value cullet.
+              PV Circulator uses a dry mechanical process to separate each layer without crushing the glass into low-value cullet. Clean glass can replace virgin materials in new products.
             </p>
           </div>
           <div className="hn-visual">
@@ -191,7 +190,7 @@ export function HomeNarrative() {
             <p className="hn-eyebrow">Material Upcycling</p>
             <h2 id="economics-title">Recycling needs a market for every layer.</h2>
             <p className="hn-body">
-              Sales of recovered materials can help pay for recycling. Our Material Upcycling work connects each layer to a potential industrial use.
+              Selling recovered materials can help cover recycling costs. We’re developing new uses for them, from glass in cement to EVA in foam.
             </p>
           </div>
           <div className="hn-visual">
@@ -215,7 +214,7 @@ export function HomeNarrative() {
             <p className="hn-eyebrow">Operating today</p>
             <h2 id="operating-title">Commercial recycling in California.</h2>
             <p className="hn-body">
-              Our Menifee facility recycles retired panels today. We plan to bring this process closer to solar projects in other markets.
+              We recycle panels at our Menifee facility. We also offer PV Circulator to recyclers who want to process panels closer to local solar projects.
             </p>
           </div>
           <div className="hn-visual">
@@ -235,6 +234,7 @@ export function HomeNarrative() {
           <div className="hn-copy">
             <p className="hn-eyebrow">WORK WITH PV CIRCONOMY</p>
             <h2 id="work-title">How can we work together?</h2>
+            <p className="hn-purpose">Keeping panels out of landfills at a cost owners can afford helps communities choose solar with confidence.</p>
             <div className="hn-actions">
               {actions.map((action) => (
                 <article key={action.href}>

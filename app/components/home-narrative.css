@@ -147,6 +147,7 @@
 
 html:has(.hn-page #work) #site-footer { scroll-snap-align: none; }
 
+.hn-close .hn-purpose { max-width: 64ch; margin: 16px 0 0; font-size: clamp(15px, 1.3vw, 20px); line-height: 1.5; }
 .hn-actions {
   display: grid;
   grid-template-columns: 1fr;
