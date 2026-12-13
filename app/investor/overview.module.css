@@ -121,7 +121,7 @@ html:has(.brief) { scroll-behavior:auto; scroll-snap-type:y proximity; }
 .network h3 { margin:4px 0 28px; font-size:var(--solution-type-group); line-height:1.2; }
 .network div { padding:12px 0 22px; border-top:2px solid currentColor; }
 .network div:nth-of-type(2) { color:var(--pv-yellow); }
-.network div:last-child { color:#91d4af; }
+.network div:last-child { color:#2db400; }
 .network strong { display:block; margin-top:4px; color:white; font-size:var(--solution-type-body); line-height:1.4; }
 .brief .network+p { color:#ced2d4; font-size:var(--solution-type-interface); }
 .brief article[id="roadmap"] p a { display:inline; }
