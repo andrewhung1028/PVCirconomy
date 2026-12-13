@@ -1,0 +1,33 @@
+.markets {container-type:inline-size; font-variant-numeric:tabular-nums}
+.markets .world {position:relative;width:min(100%,64svh);margin:0 auto 18px}
+.world img {aspect-ratio:2;opacity:.58}
+.world span {position:absolute;transform:translate(-50%,calc(-100% - 9px));background:var(--pv-ink);color:white;font-size:clamp(11px,2cqw,14px);white-space:nowrap;padding:3px 7px;font-weight:600}
+.world span::after {content:"";position:absolute;left:50%;bottom:-9px;transform:translate(-50%,50%);width:10px;height:10px;background:var(--pv-yellow);border:2px solid var(--pv-ink);border-radius:50%}
+.markets table {table-layout:fixed;border-collapse:collapse;width:100%;font-size:clamp(12px,2.45cqw,17px)}
+.markets :is(th,td) {text-align:left;padding:10px 1.6cqw;border-bottom:1px solid #ddd}
+.markets th:first-child {padding-left:0;width:21%}
+.markets thead th {vertical-align:bottom;border-bottom:2px solid var(--pv-yellow);font-weight:400;color:#555;font-size:clamp(11px,2cqw,14px)}
+.markets thead span {font-weight:650;color:var(--pv-ink)}
+.markets strong {display:block;font-size:clamp(12px,3.1cqw,23px);letter-spacing:-.03em;color:var(--pv-ink);margin:3px 0}
+.markets td {white-space:nowrap}
+.markets i {display:block;height:4px;background:#61877c;margin-top:4px}
+.markets tr:first-child i {display:none}
+.markets tbody tr:last-child {background:#fff8dc;font-weight:700}
+.markets tbody tr:last-child th {padding-left:1cqw}
+.markets tbody tr:last-child i {background:#d49b00}
+.note,.markets details {font-size:clamp(12px,2cqw,14px);line-height:1.5;color:#505557}
+.note,.markets details>div {margin-top:12px}
+.markets summary {color:var(--pv-ink)}
+@container (max-width:410px) {
+  .markets :is(th,td) {padding-inline:0.6cqw}
+  .markets th:first-child {width:23%}
+  .markets strong {font-size:11px}
+  .markets table {font-size:clamp(10px,3.7cqw,13px)}
+  .world span {padding:2px 3px;font-size:10px}
+}
+@container (max-width:340px) {
+  .world span:first-of-type {transform:translate(-70%,calc(-100% - 9px))}
+  .world span:first-of-type::after {left:70%}
+  .world span:nth-of-type(2) {transform:translate(-30%,calc(-100% - 9px))}
+  .world span:nth-of-type(2)::after {left:30%}
+}

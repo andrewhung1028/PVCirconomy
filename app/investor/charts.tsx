@@ -1,3 +1,4 @@
+import { Markets } from "./markets";
 import type { ReactNode } from "react";
 import s from "./charts.module.css";
 
@@ -40,12 +41,7 @@ function Bars({rows}: {rows:[string,number,string][]}) {
 
 const charts = {
   overview: [null, <img src="/images/les-mees-solar-panels.webp" alt="Rows of solar panels at Les Mées" />],
-  profile: ["How the business earns revenue", <Matrix rows={[
-    ["Activity","Customer","Revenue source"],
-    ["Recycling","Panel owners","Processing fees"],
-    ["Equipment","Local recyclers","PV Circulator sales"],
-    ["Offtake","Industrial buyers","Potential repeat material sales"],
-  ]}/>],
+  profile: ["Materials in installed solar panels", <Markets />],
   mission: ["The material cycle", <Merge inputs={["Retired panels","Separation technology","Industrial demand"]} output="Recovered materials for new products"/>],
   opportunity: ["Global installed solar capacity", <Bars rows={[
     ["Reference capacity",2.2,"TW"],["2050 projection",20.1,"TW"],
