@@ -63,8 +63,8 @@ export default function InvestorPage() {
           <p>Each installed line becomes a long-term feedstock node. Pooling qualifying output across sites turns one-time equipment sales into a continuing, institutional-scale supply of clean materials for industrial buyers.</p>
         </Chapter>
         <Chapter id="mission" label="Our mission" heading="A clean beginning deserves a clean ending." dark>
-          <p>PV Circonomy's mission is to turn end-of-life solar panels into the resources for the next generation of renewable energy, without environmental impact and with real economic incentive.</p>
-          <p>Every panel that harvests the sun will one day retire. Regulation can require recycling. Only economic value creates the motivation to sustain it.</p>
+          <p>Solar photovoltaics is the most efficient and fastest-growing source of renewable energy we have, yet its story is only half written. Every panel generating clean power today will retire in 15 to 20 years. If end-of-life solar ends in landfill or low-grade scrap, clean energy remains a line, not a circle.</p>
+          <p>Regulation can mandate recycling, but it cannot sustain it. Only real economic value creates the incentive to close the loop at global scale.</p>
         </Chapter>
         <Chapter id="opportunity" label="The opportunity" heading="The next solar industry challenge begins when generation ends.">
           <p>Global installed solar capacity is projected to grow from 2.2 TW to 20.1 TW by 2050. Each year’s installations create a future wave of panels to collect and process.</p>
