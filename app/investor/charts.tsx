@@ -1,3 +1,4 @@
+import { SolarCycle } from "./cycle";
 import { globalMarket, regionalMarkets } from "./market-data";
 import { Markets } from "./markets";
 import type { ReactNode } from "react";
@@ -43,7 +44,7 @@ function Bars({rows}: {rows:[string,number,string][]}) {
 const charts = {
   overview: [null, <img src="/images/les-mees-solar-panels.webp" alt="Rows of solar panels at Les Mées" />],
   profile: [null, <Markets world={globalMarket} markets={regionalMarkets} />],
-  mission: ["The material cycle", <Merge inputs={["Retired panels","Separation technology","Industrial demand"]} output="Recovered materials for new products"/>],
+  mission: [null, <SolarCycle />],
   opportunity: ["Global installed solar capacity", <Bars rows={[
     ["Reference capacity",2.2,"TW"],["2050 projection",20.1,"TW"],
   ]}/>],
