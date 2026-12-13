@@ -10,13 +10,15 @@ const chapters = [
   ["mission", "Mission", "dark"],
   ["technology", "Technology", "light"],
   ["economics", "Economics", "light"],
-  ["operating", "Operating", "dark"],
-  ["work", "Work", "light"],
+  ["easycycle", "EasyCycle", "light"],
+  ["operating", "Global footprint", "dark"],
 ] as const;
 
 const metrics = [
   ["99.3%", "Recovery by weight"],
   [">99%", "Glass purity"],
+  ["1.5%", "Measured silver in cell powder"],
+  ["30–40 m²", "Equipment footprint"],
   ["1 panel / min", "Throughput"],
   ["<1 kWh / panel", "Energy consumption"],
 ];
@@ -35,24 +37,9 @@ const proofs = [
 ];
 
 const actions = [
-  {
-    title: "Recycle Your Panels",
-    copy: "Estimate recycling costs, plan delivery and track your retired panels.",
-    label: "Request Recycling Service",
-    href: "/recycling/",
-  },
-  {
-    title: "Buy PV Circulator",
-    copy: "Compare equipment configurations and explore the economics of your recycling line.",
-    label: "Explore PV Circulator",
-    href: "/pv-circulator/",
-  },
-  {
-    title: "Investor inquiries",
-    copy: "Ask about our recycling services, equipment and expansion plans.",
-    label: "For Investors",
-    href: "/investors/",
-  },
+  ["Request Recycling Service", "/recycling/"],
+  ["Explore PV Circulator", "/pv-circulator/"],
+  ["For Investors", "/investors/"],
 ] as const;
 
 function Arrow() {
@@ -154,7 +141,7 @@ export function HomeNarrative() {
               We turn that wave into the next supply chain.
             </h1>
             <p className="hn-lede">
-              PV Circonomy turns end-of-life solar panels into resources for the next generation, without environmental impact and with real economic incentive. By solving end-of-life solar&apos;s environmental and economic challenges, we remove doubts about renewable sustainability and accelerate the energy transition.
+              Our mission is to turn end-of-life solar panels into the resources for the next generation of renewable energy, without environmental impact and with real economic incentive.
             </p>
             <a className="hn-scroll" href="#technology">
               <span>Scroll</span>
@@ -166,13 +153,13 @@ export function HomeNarrative() {
         <section id="technology" className="pv-screen hn-chapter hn-technology" aria-labelledby="technology-title" data-tone="light">
           <div className="hn-copy">
             <p className="hn-eyebrow">THE TECHNOLOGY</p>
-            <h2 id="technology-title">Separate the layers. Preserve the glass.</h2>
+            <h2 id="technology-title">Recover more. Keep materials pure.</h2>
             <p className="hn-body">
-              PV Circulator uses a dry mechanical process to separate each layer without crushing the glass into low-value cullet. Clean glass can replace virgin materials in new products.
+              PV Circulator separates panels layer by layer. The dry process recovers glass, metals and cell powder in separate streams, preserving both yield and purity.
             </p>
           </div>
           <div className="hn-visual">
-            <img className="hn-process" src="/images/circulator-process.jpg" alt="A solar panel passing through the rollers of PV Circulator" />
+            <img className="hn-process" src="/images/home-circulator.webp" alt="Rollers and milling equipment inside PV Circulator" />
             <dl className="hn-metrics">
               {metrics.map(([value, label]) => (
                 <div key={label}><dt>{label}</dt><dd>{value}</dd></div>
@@ -209,12 +196,34 @@ export function HomeNarrative() {
           </div>
         </section>
 
+        <section id="easycycle" className="pv-screen hn-chapter hn-easy" aria-labelledby="easy-title" data-tone="light">
+          <div className="hn-copy">
+            <p className="hn-eyebrow">EasyCycle</p>
+            <h2 id="easy-title">Show where every batch went.</h2>
+            <p className="hn-body">
+              EasyCycle turns equipment data into a recycling passport. Use it to close out a project and document recovery for sustainability reports.
+            </p>
+            <Link className="pv-button" href="/easycycle/">Explore EasyCycle <Arrow /></Link>
+          </div>
+          <div className="hn-visual">
+            <div className="hn-passport">
+              <h3>Recycling passport</h3>
+              <dl>
+                <div><dt>Batch record</dt><dd>Which panels were processed and how</dd></div>
+                <div><dt>Material recovery</dt><dd>How much was recovered and where it went</dd></div>
+                <div><dt>Environmental data</dt><dd>Energy use and carbon emissions for the batch</dd></div>
+              </dl>
+              <p>EasyCycle</p>
+            </div>
+          </div>
+        </section>
+
         <section id="operating" className="pv-screen hn-chapter hn-operating" aria-labelledby="operating-title" data-tone="dark">
           <div className="hn-copy">
-            <p className="hn-eyebrow">Operating today</p>
+            <p className="hn-eyebrow">Global footprint</p>
             <h2 id="operating-title">Commercial recycling in California.</h2>
             <p className="hn-body">
-              We recycle panels at our Menifee facility. We also offer PV Circulator to recyclers who want to process panels closer to local solar projects.
+              We recycle panels in Menifee and offer PV Circulator to local operators so they can recycle closer to solar projects.
             </p>
           </div>
           <div className="hn-visual">
@@ -228,25 +237,11 @@ export function HomeNarrative() {
               ))}
             </div>
           </div>
-        </section>
-
-        <section id="work" className="pv-screen hn-chapter hn-close" aria-labelledby="work-title" data-tone="light">
-          <div className="hn-copy">
-            <p className="hn-eyebrow">WORK WITH PV CIRCONOMY</p>
-            <h2 id="work-title">How can we work together?</h2>
-            <p className="hn-purpose">Keeping panels out of landfills at a cost owners can afford helps communities choose solar with confidence.</p>
-            <div className="hn-actions">
-              {actions.map((action) => (
-                <article key={action.href}>
-                  <h3>{action.title}</h3>
-                  <p>{action.copy}</p>
-                  <Link className="pv-button" href={action.href}>
-                    {action.label} <Arrow />
-                  </Link>
-                </article>
-              ))}
-            </div>
-          </div>
+          <nav id="work" className="hn-actions" aria-label="Work with PV Circonomy">
+            {actions.map(([label, href]) => (
+              <Link key={href} href={href}>{label} <Arrow /></Link>
+            ))}
+          </nav>
         </section>
       </main>
     </div>
