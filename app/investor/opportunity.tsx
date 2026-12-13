@@ -36,7 +36,7 @@ export function RecyclingCosts() {
       <div role="group" aria-label="Silver concentration target">
         <div className={s.headline}>
           <strong>&gt;20×</strong>
-          <span>The silver concentration of shredded fragments</span>
+          <span>Silver concentration</span>
         </div>
         <div className={s.rates}>
           <span className={s.note}>Silver concentration · 0–{silverScaleMax}%</span>
