@@ -63,8 +63,9 @@ export default function InvestorPage() {
           <p>Each installed line becomes a long-term feedstock node. Pooling qualifying output across sites turns one-time equipment sales into a continuing, institutional-scale supply of clean materials for industrial buyers.</p>
         </Chapter>
         <Chapter id="mission" label="Our mission" heading="A clean beginning deserves a clean ending.">
-          <p>Solar photovoltaics is the most efficient and fastest-growing source of renewable energy we have, yet its story is only half written. Every panel generating clean power today will retire in 15 to 20 years. If end-of-life solar ends in landfill or low-grade scrap, clean energy remains a line, not a circle.</p>
-          <p>Regulation can mandate recycling, but it cannot sustain it. Only real economic value creates the incentive to close the loop at global scale.</p>
+          <p>Solar is the fastest-growing source of clean power we have. Yet every panel that harvests the sun will one day retire. If the industry cannot handle its own end of life, its promise of clean energy is incomplete.</p>
+          <p>A clean ending needs three things: retired panels that are collected, separation that keeps each material clean, and industrial buyers who put those materials back to work. That is the cycle we build.</p>
+          <p>Regulation can require recycling. Only economic value sustains it. That is why our mission and our business point the same way.</p>
         </Chapter>
         <Chapter id="opportunity" label="The opportunity" heading="The next solar industry challenge begins when generation ends.">
           <p>Global installed solar capacity is projected to grow from 2.2 TW to 20.1 TW by 2050. Each year’s installations create a future wave of panels to collect and process.</p>
