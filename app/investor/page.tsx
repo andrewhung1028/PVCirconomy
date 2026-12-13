@@ -53,13 +53,14 @@ export default function InvestorPage() {
           </div>
         </article>
 
-        <Chapter id="profile" label="The investment case" heading="Local recycling. A shared market for recovered materials.">
-          <h3>Recycling services</h3>
-          <p>Panel owners pay us to recycle retired panels in California. Our facility gives us direct experience with processing costs, material quality and buyer requirements.</p>
-          <h3>Equipment sales</h3>
-          <p>Local recyclers buy PV Circulator systems and earn fees from their own customers. Equipment sales let us reach new markets without having to own every facility.</p>
-          <h3>Potential for repeat sales</h3>
-          <p>Each installation can supply recovered materials over its operating life. Pooling qualifying output could turn individual equipment sales into a continuing supply of materials for industrial buyers.</p>
+        <Chapter id="profile" label="The investment case" heading="Tomorrow’s circular materials.">
+          <p>Every solar panel installed today is a future source of glass, aluminum, copper, and silver. Over the next 20 years, retired solar farms will become an above-ground industrial reserve. PV Circonomy is building the asset-light gateway that turns those retirements into a recurring, clean material supply chain.</p>
+          <h3>1. California operations (Proof)</h3>
+          <p>Our Menifee facility operates commercially today, validating processing economics, separation purity, and industrial buyer specifications firsthand.</p>
+          <h3>2. Global equipment deployment (Scale)</h3>
+          <p>Instead of funding every recycling plant ourselves, we sell modular PV Circulator lines to local recyclers who own the site, permits, and regional panel collection.</p>
+          <h3>3. Pooled material offtake (Compounding supply)</h3>
+          <p>Each installed line becomes a long-term feedstock node. Pooling qualifying output across sites turns one-time equipment sales into a continuing, institutional-scale supply of clean materials for industrial buyers.</p>
         </Chapter>
         <Chapter id="mission" label="Our mission" heading="A clean beginning deserves a clean ending." dark>
           <p>PV Circonomy's mission is to turn end-of-life solar panels into the resources for the next generation of renewable energy, without environmental impact and with real economic incentive.</p>
