@@ -1,0 +1,161 @@
+import type { ReactNode } from "react";
+import { PublicHeader } from "../components/public-header";
+import "../components/review-home.css";
+import { Inquiry } from "./inquiry";
+import s from "./overview.module.css";
+
+const title = "Investors | PV Circonomy";
+export const metadata = {
+  title,
+  description: "Explore PV Circonomy’s solar panel recycling operations, equipment, material offtake and research partnerships.",
+  alternates: { canonical: "/investor/" },
+  openGraph: { title, description: "End-of-life solar panels, turned into resources for what comes next.", url: "/investor/" },
+};
+
+const capacity = "336,960 panels per year";
+const basis = "One panel per minute, 24 hours a day, five days a week, 52 weeks a year at 90% uptime. At 300 W per panel, that represents about 101 MW of retired capacity per year.";
+const request = <a className={s.action} href="#inquiry">Request investor materials ↓</a>;
+
+function Chapter({id, label, heading, children, dark = false}: {
+  id:string; label:string; heading:string; children:ReactNode; dark?:boolean;
+}) {
+  return <article id={id} className={dark ? s.dark : undefined}>
+    <div><small>{label}</small><h2>{heading}</h2></div>
+    <div>{children}</div>
+  </article>;
+}
+
+export default function InvestorPage() {
+  return (
+    <div className={`pv-review pv-light-nav ${s.page}`}>
+      <PublicHeader solid />
+      <main className={s.brief}>
+        <article id="overview" className={s.hero}>
+          <div>
+            <small>Investors</small>
+            <h1>Every solar panel will retire. We make that the start of what comes next.</h1>
+            <p>PV Circonomy turns end-of-life solar panels into resources for the next generation, without environmental impact and with real economic incentive. By solving end-of-life solar's environmental and economic challenges, we remove doubts about renewable sustainability and accelerate the energy transition.</p>
+            {request}
+          </div>
+          <img src="/images/les-mees-solar-panels.webp" alt="Rows of solar panels across the landscape at Les Mées" />
+        </article>
+
+        <Chapter id="notice" label="Scope and limitations" heading="Important information">
+          <p>This page describes PV Circonomy’s mission, technology and plans. It is for general information only. It is not an offer to sell, or a solicitation of an offer to buy, any security, and it contains no financial information.</p>
+          <p>Statements about future plans, timing, markets, products and research directions are forward-looking and are subject to risks and uncertainty, including technical, regulatory and market factors. Actual results may differ materially.</p>
+          <p>Materials beyond this page are shared on request, after we confirm your organization and, where needed, a confidentiality agreement.</p>
+        </Chapter>
+
+        <Chapter id="profile" label="Company profile" heading="PV Circonomy at a glance">
+          <p>We recycle retired solar panels in California, supply PV Circulator equipment to recyclers and connect recovered materials with industrial buyers.</p>
+          <p>Panel owners pay for recycling services. Local recyclers earn processing fees and sell recovered materials. Our next step is to expand sales of these materials through offtake agreements.</p>
+          <a href="#roadmap">See our operating markets and plans ↓</a>
+        </Chapter>
+        <Chapter id="mission" label="Our mission" heading="A clean beginning deserves a clean ending." dark>
+          <p>PV Circonomy's mission is to turn end-of-life solar panels into the resources for the next generation of renewable energy, without environmental impact and with real economic incentive.</p>
+          <p>Every panel that harvests the sun will one day retire. Regulation can require recycling. Only economic value creates the motivation to sustain it.</p>
+        </Chapter>
+        <Chapter id="opportunity" label="The opportunity" heading="The next solar industry challenge begins when generation ends.">
+          <p>Global installed solar capacity is projected to grow from 2.2 TW to 20.1 TW by 2050. Each year’s installations create a future wave of panels to collect and process.</p>
+          <ul>
+            <li><b>European Union</b> — The WEEE Directive sets targets of 85% recovery and 80% preparation for reuse and recycling for large equipment, including solar panels.</li>
+            <li><b>California</b> — Since January 2021, handlers may manage hazardous retired panels as universal waste, subject to notification and reporting requirements.</li>
+            <li><b>Victoria, Australia</b> — Solar panels are electronic waste and cannot go to landfill.</li>
+          </ul>
+          <a href="/solutions/">Explore panel retirement and material value →</a>
+        </Chapter>
+        <Chapter id="platform" label="The platform" heading="From retired panel to renewable resource">
+          <ol>
+            <li><b>Collect.</b> Panel owners can get a quote, plan pickup and track their panels through our California recycling service.</li>
+            <li><b>Separate.</b> PV Circulator separates glass, solar cell powder, aluminum, copper, EVA and backsheets layer by layer.</li>
+            <li><b>Sell.</b> Offtake agreements give recyclers a buyer for qualifying materials.</li>
+            <li><b>Transform.</b> We’re developing ways to turn recovered materials into new products and energy.</li>
+            <li><b>Trace.</b> Records follow each material from its source to its destination.</li>
+          </ol>
+          <a href="/recycling/">Explore recycling services →</a>
+        </Chapter>
+        <Chapter id="performance" label="Equipment performance" heading="What the equipment delivers" dark>
+          <dl className={s.stats}>
+            <div><dt>99.3%</dt><dd>Material recovery by weight</dd></div>
+            <div><dt>&gt;99%</dt><dd>Glass purity</dd></div>
+            <div><dt>1 panel/min</dt><dd>Rated throughput</dd></div>
+            <div><dt>&lt;1 kWh</dt><dd>Electricity per panel</dd></div>
+          </dl>
+          <a href="/pv-circulator/#specification">Full specifications and footprint →</a>
+        </Chapter>
+        <Chapter id="process" label="Why it works" heading="Preserving material quality">
+          <img loading="lazy" src="/images/home-circulator.webp" alt="PV Circulator separation equipment" />
+          <p>The dry process uses no chemicals, heat or process water. Separating layers keeps glass out of the concentrated cell powder, making it easier to recover silicon and silver.</p>
+          <p>Modular equipment can move as panel volumes shift. Traceable records and agreed specifications help buyers assess each batch.</p>
+        </Chapter>
+        <Chapter id="economics" label="01 · Recycling economics" heading="What can a recycler earn per panel?">
+          <p>Recyclers earn fees for processing panels and revenue from selling recovered materials. Cleaner materials can command higher prices and reduce disposal costs.</p>
+          <h3>{capacity}</h3><p>Illustrative operating capacity. {basis}</p>
+          <a href="/business-case/">Model your own operating costs and revenue →</a>
+        </Chapter>
+        <Chapter id="offtake" label="02 · Offtake" heading="We help recyclers sell what they recover.">
+          <p>Guaranteed offtake is available to customers who purchase a PV Circulator or enter a trial-based purchase order. The agreement covers materials that meet the agreed specifications.</p>
+          <ol>
+            <li>Agree on material specifications, minimum quantities and pricing.</li>
+            <li>Produce qualifying materials without secondary treatment.</li>
+            <li>PV Circonomy arranges offtake partners and confirms site availability during project review.</li>
+          </ol>
+          <p>We support the United States, Australia, the European Union, the United Kingdom, Canada and Japan. Glass offtake is available only in the United States.</p>
+        </Chapter>
+        <Chapter id="materials" label="03 · Material Upcycling" heading="New uses for recovered materials" dark>
+          <p>Three applications are in development. A fourth is in planning.</p>
+          <ul>
+            <li><b>Glass pozzolan.</b> Recovered glass can replace part of the cement in concrete.</li>
+            <li><b>Cell powder.</b> We’re developing acid and alkaline processes to recover silver and produce hydrogen from silicon for on-site fuel cells. The alkaline process also produces sodium silicate.</li>
+            <li><b>EVA.</b> We’re developing a way to reverse cross-linking in panel encapsulants and make foam.</li>
+            <li><b>Silicates.</b> We plan to explore water treatment and carbon capture using silicates made from recovered glass or silicon.</li>
+          </ul>
+          <a href="/material-upcycling/">Explore Material Upcycling →</a>
+        </Chapter>
+        <Chapter id="reef" label="Research outlook" heading="A long-term vision for the Great Barrier Reef">
+          <img loading="lazy" src="/images/materials/09_silicates_carbon_sequestration.png" alt="Aerial view of a rocky coastline" />
+          <p>Producing hydrogen from silicon powder can yield sodium silicate. Recovered glass can also react with waste sodium hydroxide to produce it. Silicate can buffer pH, supply nutrients for diatoms and react with carbon dioxide to form carbonates.</p>
+          <p>We want to explore these effects in contained aquaculture ponds before considering coastal waters. Applying this approach to Australia’s Great Barrier Reef is a long-term idea only. No project, partnership, trial or approval exists today.</p>
+        </Chapter>
+        <Chapter id="equipment" label="The equipment" heading="PV Circulator">
+          <img loading="lazy" src="/images/pvc-machine.webp" alt="PV Circulator recycling line" />
+          <p>PV Circulator separates intact modules layer by layer. The PLUS module handles broken and glass-glass panels.</p>
+          <a href="/pv-circulator/">Explore PV Circulator →</a>
+        </Chapter>
+        <Chapter id="scale" label="Shared economics" heading="Why pooling materials matters">
+          <p>A single facility may recover too little EVA, backsheet material or cell powder to supply an industrial buyer. By pooling output from multiple recyclers, we can meet larger orders and spread costs across more panels.</p>
+          <p>More reliable sales can help recyclers expand processing capacity and offer panel owners lower fees.</p>
+        </Chapter>
+        <Chapter id="roadmap" label="Operating markets" heading="Where we are going" dark>
+          <h3>Today</h3><p>Our California facility provides DTSC-permitted recycling with online quotes. We accept equipment inquiries and offer a trial-based purchase route in eligible markets.</p>
+          <h3>2027 · Australia</h3><p>We plan to launch recycling and material upcycling services, subject to permits, local partnerships and market conditions.</p>
+          <a href="/#operating">View projects by location →</a>
+        </Chapter>
+        <Chapter id="people" label="Our people" heading="From university research to industrial equipment">
+          <p>PV Circonomy grew out of a research team at National University of Tainan. In 2022 the team founded TSGC to turn years of research into PV Circulator.</p>
+          <a href="/about-us/">About us →</a>
+        </Chapter>
+        <Chapter id="principles" label="How we work" heading="What guides our decisions">
+          <p>We measure the cost and value of each recovered material, preserve its quality and trace where it goes. We distinguish commercial operations from research still in development.</p>
+        </Chapter>
+        <Chapter id="uncertainty" label="Open questions" heading="What we are still proving">
+          <p>Panel supply varies by region and year. Changes in regulation and material prices can affect recycling costs and revenue.</p>
+          <p>We will share upcycling results once verified. The reef concept depends on scientific evidence and regulatory approvals we do not yet have.</p>
+        </Chapter>
+        <Chapter id="definitions" label="Measurement" heading="How we define our numbers">
+          <details><summary>Recovery and purity</summary><p>Recovery is the mass recovered divided by the mass of incoming panels. Glass purity describes the recovered glass fraction. The two percentages measure different outcomes.</p></details>
+          <details><summary>Throughput and annual capacity</summary><p>{capacity} is a modeled figure. {basis}</p></details>
+          <details><summary>Energy use</summary><p>Electricity per panel covers the separation process. It excludes transportation and downstream refining.</p></details>
+        </Chapter>
+        <Chapter id="inquiry" label="Investor inquiries" heading="Let’s talk.">
+          <p>Tell us about your organization and what you would like to explore. We review each request before sharing investor materials. Some documents require a confidentiality agreement.</p>
+          <Inquiry />
+          <a href="/support/">Prefer to talk first? Contact us →</a>
+        </Chapter>
+        <Chapter id="closing" label="PV Circonomy" heading="A retired panel becomes material, and energy, for the next generation of renewable power." dark>
+          {request}
+        </Chapter>
+      </main>
+    </div>
+  );
+}

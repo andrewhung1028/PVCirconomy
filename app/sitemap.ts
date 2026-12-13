@@ -7,7 +7,7 @@ const localized = ["solutions", "pv-circulator", "business-case", "business-case
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
     ...materials.map(({ slug }) => ({ url: `${origin}/material-upcycling/${slug}/` })),
-    ...["/", "/recycling/", "/overview/", "/privacy-policy/", "/cookie-policy/", "/terms-and-conditions/", "/about-us/", "/mission/", "/shop/", "/recycling-estimate/"].map(path => ({ url: origin + path })),
+    ...["/", "/recycling/", "/investor/", "/privacy-policy/", "/cookie-policy/", "/terms-and-conditions/", "/about-us/", "/mission/", "/shop/", "/recycling-estimate/"].map(path => ({ url: origin + path })),
     ...localized.flatMap(path => {
       const languages = {
         "en-US": origin + "/" + path + "/",

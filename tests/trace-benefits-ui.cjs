@@ -27,26 +27,24 @@ const base = process.env.PV_TEST_BASE_URL || "http://localhost:3118";
         waitUntil: "domcontentloaded",
       });
       if (width > 760) {
-        await page.locator(".pv-topnav").getByRole("button", { name: "PV Circulator" }).click();
+        await page.locator(".pv-topnav").getByRole("button", { name: "Company" }).click();
       } else {
         await page.getByRole("button", { name: "Open account menu" }).click();
-        await page.locator(".pv-mobile-company").getByRole("button", { name: "PV Circulator" }).click();
+        await page.locator(".pv-mobile-company").getByRole("button", { name: "Company" }).click();
       }
       const solutionTopics = page.locator("#pv-company-panel .pv-company-topics");
       await solutionTopics.waitFor();
       assert.deepEqual(await solutionTopics.getByRole("link").allTextContents(), [
+        "About us",
         "Our Solution",
-        "Business Case",
-        "PV Circulator",
-        "Upcycling",
-        "EasyCycle",
+        "Investors",
       ]);
       const topicBoxes = await solutionTopics.getByRole("link").evaluateAll((links) =>
         links.map((link) => ({ left: link.getBoundingClientRect().left, top: link.getBoundingClientRect().top })),
       );
       assert.ok(
         topicBoxes[0].top < topicBoxes[1].top || topicBoxes[0].left < topicBoxes[1].left,
-        "Our Solution should appear before PV Circulator",
+        "About us should appear before Our Solution",
       );
       assert.equal(await solutionTopics.evaluate((e) => e.scrollWidth > e.clientWidth), false);
       await solutionTopics.getByRole("link", { name: "Our Solution" }).hover();

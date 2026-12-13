@@ -12,7 +12,7 @@ export async function sendInquiry(data: FormData) {
       values.some((v,i) => v.length > [120,254,160,60,120,120,2000][i] || (i < 6 && /[\r\n]/.test(v)))) return "error";
   try {
     await sendBusinessCaseMessage({
-      subject: "Company Overview — materials request",
+      subject: "Investor materials request",
       body: { contentType: "Text", content: fields.map((key,i) => key + ": " + values[i]).join("\n") },
       toRecipients: [{ emailAddress: { address: "investor@pvcirconomy.com" } }],
       replyTo: [{ emailAddress: { address: email } }],

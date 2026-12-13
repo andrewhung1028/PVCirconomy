@@ -15,7 +15,7 @@ const base = process.env.PV_TEST_ORIGIN || "http://localhost:3000";
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
       assert.ok(await page.locator('header a[href="/recycling/"]').count());
       assert.deepEqual(await page.locator(".hn-links a").evaluateAll(nodes => nodes.map(n => n.pathname)),
-        ["/pv-circulator/", "/recycling/", "/easycycle/", "/overview/"]);
+        ["/pv-circulator/", "/recycling/", "/easycycle/", "/investor/"]);
       for (const id of ["technology", "economics", "easycycle", "operating"]) {
         const copy = await page.locator("#" + id + " .hn-copy").boundingBox();
         const visual = await page.locator("#" + id + " .hn-visual").boundingBox();
@@ -59,7 +59,7 @@ const base = process.env.PV_TEST_ORIGIN || "http://localhost:3000";
       await detail.close();
       for(const path of paths) assert.ok((await page.request.get(base+path)).ok(),path);
       console.log(width, "verified nine pages and internal targets", Array.from(paths));
-      await page.getByRole("link", { name: "Company Overview" }).click();
+      await page.getByRole("link", { name: "For Investors" }).click();
       await page.locator("#inquiry form").waitFor({state:"attached"});
       await page.close();
     }

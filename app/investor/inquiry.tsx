@@ -31,7 +31,7 @@ export function Inquiry() {
       <label>Region<input name="region" maxLength={120} /></label>
       <label>What would you like to discuss?<textarea name="message" rows={4} maxLength={2000} /></label>
       <label><input name="consent" type="checkbox" required /> I agree that PV Circonomy may use these details to respond to my request under its <a href="/privacy-policy/">Privacy Policy</a>. *</label>
-      <button disabled={status === "pending"} type="submit">{status === "pending" ? "Sending…" : "Request company materials"}</button>
+      <button disabled={status === "pending"} type="submit">{status === "pending" ? "Sending…" : "Request investor materials"}</button>
       {status === "error" && <p role="alert">We couldn’t send your request. Please try again or <a href="/support/">contact us</a>.</p>}
     </form>
   );

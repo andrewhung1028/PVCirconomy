@@ -12,24 +12,23 @@ import "./review-home.css";
 
 type HomeSection = "recycling" | "pricing" | "delivery" | "traceability";
 
-const companyTopics = [
-  {
-    href: "/about-us/",
-    title: "About us",
-    paragraphs: [
-      "PV Circonomy grew out of a research team at National University of Tainan.",
-      "Learn how our work in solar panel recycling began and why we believe recovering valuable materials can accelerate the transition to renewable energy.",
-    ],
-  },
-  {
-    href: "/overview/",
-    title: "Company Overview",
-    paragraphs: [
-      "Explore our recycling operations, PV Circulator equipment and material recovery partnerships.",
-      "See how we work with local recyclers and industrial buyers to give materials from retired solar panels a new use.",
-    ],
-  },
-];
+const aboutTopic = {
+  href: "/about-us/",
+  title: "About us",
+  paragraphs: [
+    "PV Circonomy grew out of a research team at National University of Tainan.",
+    "Learn how our work in solar panel recycling began and why we believe recovering valuable materials can accelerate the transition to renewable energy.",
+  ],
+};
+
+const investorTopic = {
+  href: "/investor/",
+  title: "Investors",
+  paragraphs: [
+    "See how PV Circonomy earns revenue from recycling services and equipment sales.",
+    "Explore our growth plans, review operating assumptions and request investor materials.",
+  ],
+};
 
 const equipmentCopy = {
   "en-US": {
@@ -139,7 +138,14 @@ export function PublicHeader({
   const [accountStatus, setAccountStatus] = useState("");
   const [menu, setMenu] = useState(false);
   const [panel, setPanel] = useState<"equipment" | "company" | null>(null);
-  const [companyTopic, setCompanyTopic] = useState(companyTopics[0]);
+  const [solutionTitle, ...solutionParagraphs] = equipmentCopy[locale].solution;
+  const companyTopics = [
+    aboutTopic,
+    { href: solutionLink, title: solutionTitle, paragraphs: solutionParagraphs },
+    investorTopic,
+  ];
+  const [companyIndex, setCompanyIndex] = useState(0);
+  const companyTopic = companyTopics[companyIndex];
   const [equipmentTopic, setEquipmentTopic] = useState<keyof typeof equipmentCopy["en-US"]>("circulator");
   const [equipmentTitle, ...equipmentParagraphs] = isChinese && languagePath === "/pv-circulator/" && equipmentTopic === "businesscase"
     ? ["營運試算", "依營運地區比較回收費、材料收入、營運成本及年度 EBITDA。"]
@@ -248,7 +254,7 @@ export function PublicHeader({
               panelOpener.current = event.currentTarget;
               setMenu(false);
               setRegion(false);
-              setCompanyTopic(companyTopics[0]);
+              setCompanyIndex(0);
               setPanel((value) => (value === "company" ? null : "company"));
             }}
           >
@@ -326,7 +332,6 @@ export function PublicHeader({
             <>
               <nav className="pv-company-topics" aria-label={label("PV Circulator information", "PV Circulator の関連情報", "PV Circulator 相關資訊")}>
                 {([
-                  ["solution", solutionLink],
                   ["businesscase", solutionMarket ? businessCaseHref(locale, solutionMarket) + volumeQuery : `${productPrefix}/business-case/`],
                   ["circulator", `${productPrefix}/pv-circulator/${solutionMarket ? `?market=${solutionMarket}${volumeQuery}` : ""}`],
                   ["upcycling", `${productPrefix}/material-upcycling/`],
@@ -352,16 +357,21 @@ export function PublicHeader({
           ) : (
             <>
               <nav className="pv-company-topics" aria-label={label("Company information", "会社情報", "公司資訊")}>
-                {companyTopics.map(topic => (
+                {companyTopics.map((topic, index) => (
                   <Link
                     key={topic.href}
                     href={topic.href}
                     data-preview-active={companyTopic === topic}
-                    onMouseEnter={() => setCompanyTopic(topic)}
-                    onFocus={() => setCompanyTopic(topic)}
+                    onMouseEnter={() => setCompanyIndex(index)}
+                    onFocus={() => setCompanyIndex(index)}
                     onClick={closeAll}
                   >
                     {topic.title}
+                    {topic === investorTopic && (
+                      <svg width="16" height="14" viewBox="0 0 16 14" aria-hidden="true">
+                        <path d="M4 12 14 2M5 2h9v9" fill="none" stroke="currentColor" strokeWidth="1.5" />
+                      </svg>
+                    )}
                   </Link>
                 ))}
               </nav>
@@ -392,6 +402,7 @@ export function PublicHeader({
             <button type="button" aria-expanded={panel === "company"} aria-controls="pv-company-panel" onClick={() => {
               panelOpener.current = accountButton.current;
               setMenu(false);
+              setCompanyIndex(0);
               setPanel("company");
               requestAnimationFrame(() => header.current?.querySelector<HTMLAnchorElement>("#pv-company-panel .pv-company-topics a")?.focus());
             }}>{label("Company", "会社情報", "公司資訊")}</button>
