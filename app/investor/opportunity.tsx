@@ -38,7 +38,6 @@ export function RecyclingCosts() {
         </div>
       </div>
     </div>
-    <div className={s.note}>Illustrative cost split for conventional recycling. Actual costs and recovery rates vary by facility and panel type.</div>
   </div>;
 }
 
