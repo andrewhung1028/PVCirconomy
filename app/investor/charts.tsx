@@ -35,31 +35,42 @@ function Merge({inputs,output}: {inputs:string[];output:string}) {
 
 // June 2026 base case, USD per MW of retired modules processed.
 const revenuePerMW = [
-  ["Recycling fees", 33333],
-  ["Silver", 53378],
-  ["Aluminum", 20594],
-  ["Copper", 7019],
-  ["Glass", 4389],
-  ["Silicon", 2993],
+  { source: "Recycling fees", product: "Panel processing ($10/panel)", unitPrice: 500, amount: 33333 },
+  { source: "Silver", product: "95% silver", unitPrice: 1872916, amount: 53378 },
+  { source: "Aluminum", product: "Recycled aluminum", unitPrice: 1796, amount: 20594 },
+  { source: "Copper", product: "99% copper", unitPrice: 11727, amount: 7019 },
+  { source: "Glass", product: "Glass pozzolan", unitPrice: 100, amount: 4389 },
+  { source: "Silicon", product: "Metallurgical silicon", unitPrice: 1500, amount: 2993 },
 ] as const;
 
 function RevenuePerMW() {
-  const total = revenuePerMW.reduce((sum, [, amount]) => sum + amount, 0);
+  const total = revenuePerMW.reduce((sum, { amount }) => sum + amount, 0);
   return <div className={s.revenue}>
     <strong>${total.toLocaleString("en-US")}</strong>
     <span>Estimated gross revenue per MW processed</span>
     <table>
-      <thead><tr><th scope="col">Source</th><th scope="col">Share</th><th scope="col">Revenue (USD)</th></tr></thead>
-      <tbody>{revenuePerMW.map(([source, amount]) => {
+      <thead><tr>
+        <th scope="col">Source</th>
+        <th scope="col">Qty (t)</th>
+        <th scope="col">Product</th>
+        <th scope="col">Unit Price (USD/t)</th>
+        <th scope="col">Share</th>
+        <th scope="col">Revenue (USD)</th>
+      </tr></thead>
+      <tbody>{revenuePerMW.map(({ source, product, unitPrice, amount }) => {
+        const tons = amount / unitPrice;
         const share = amount / total * 100;
         return <tr key={source}>
           <th scope="row">{source}</th>
-          <td><i aria-hidden="true"><span style={{width: share + "%"}} /></i>{share.toFixed(1)}%</td>
-          <td>${amount.toLocaleString("en-US")}</td>
+          <td data-label="Qty (t)">{tons.toLocaleString("en-US", { maximumSignificantDigits: 4 })}</td>
+          <td data-label="Product">{product}</td>
+          <td data-label="Unit Price (USD/t)">${unitPrice.toLocaleString("en-US")}</td>
+          <td data-label="Share"><i aria-hidden="true"><span style={{width: share + "%"}} /></i>{share.toFixed(1)}%</td>
+          <td data-label="Revenue (USD)">${amount.toLocaleString("en-US")}</td>
         </tr>;
       })}</tbody>
     </table>
-    <div>June 2026 price assumptions. The model values recovered silver at 85% of the spot price and excludes additional revenue from upcycling, traceability and ESG reporting.</div>
+    <div>Quantities are approximate metric tons (t) per MW, calculated from revenue and June 2026 unit prices. The model values recovered silver at 85% of the spot price and excludes additional revenue from upcycling, traceability and ESG reporting.</div>
   </div>;
 }
 

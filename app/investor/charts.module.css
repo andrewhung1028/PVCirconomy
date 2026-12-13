@@ -27,16 +27,29 @@
 .revenue strong { display:block; color:var(--pv-yellow); font-size:clamp(40px,9cqw,76px); line-height:1.15; letter-spacing:var(--pv-heading-tracking); }
 .revenue>span { font-size:var(--solution-type-group); font-weight:700; }
 .revenue table { width:100%; border-collapse:collapse; margin:26px 0 16px; text-align:left; }
-.revenue :is(th,td) { padding:12px 0; border-bottom:1px solid var(--rule); }
-.revenue thead th { border-color:var(--pv-yellow); }
-.revenue :is(th,td):last-child { text-align:right; }
+.revenue :is(th,td) { padding:12px 0.9cqw; border-bottom:1px solid var(--rule); text-align:right; }
+.revenue :is(th,td):is(:first-child,:nth-child(3)) { text-align:left; }
+.revenue :is(th,td):first-child { padding-left:0; }
+.revenue :is(th,td):last-child { padding-right:0; }
+.revenue thead th { border-color:var(--pv-yellow); vertical-align:bottom; }
+.revenue td:not(:nth-child(3)) { white-space:nowrap; }
 .revenue td:last-child { font-weight:700; }
-.revenue i { display:inline-block; width:26cqw; margin-right:2cqw; background:var(--rule); vertical-align:middle; }
+.revenue i { display:inline-block; width:9cqw; margin-right:1cqw; background:var(--rule); vertical-align:middle; }
 .revenue i span { display:block; height:7px; background:var(--pv-yellow); }
 .revenue>div { font-size:var(--solution-type-caption); color:var(--chart-muted); }
-@container (max-width:420px) {
+@container (max-width:660px) {
   .revenue i { display:none; }
   .revenue table { font-size:13px; }
+}
+@container (max-width:535px) {
+  .revenue thead { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+  .revenue tbody { display:block; border-top:1px solid var(--pv-yellow); }
+  .revenue tbody tr { display:grid; grid-template-columns:auto 1fr; gap:6px 10px; padding:14px 0; border-bottom:1px solid var(--rule); }
+  .revenue tbody tr :is(th,td) { padding:0; border:0; }
+  .revenue tbody th,.revenue td:last-child { font-size:16px; }
+  .revenue td:last-child { grid-area:1/2; color:var(--pv-yellow); }
+  .revenue tbody tr td:not(:last-child) { grid-column:1/-1; display:flex; justify-content:space-between; gap:8px; text-align:right; }
+  .revenue td:not(:last-child)::before { content:attr(data-label); color:var(--chart-muted); }
 }
 .flow { display:flex; align-items:center; gap:12px; text-align:center; margin-top:24px; }
 .flow b { flex:1; }
