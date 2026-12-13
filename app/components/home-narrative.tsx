@@ -29,6 +29,11 @@ const projects = [
     description: "Our California facility processes retired solar panels and recovers materials for manufacturers to use in new products."
   },
   {
+    place: "US", x: 238, y: 125, label: "above",
+    title: "PV Circulator and glass offtake",
+    description: "We supply PV Circulator equipment to US recyclers and offer to buy the glass they recover from retired solar panels."
+  },
+  {
     place: "Europe", x: 440, y: 105, label: "above",
     title: "Integrating PV Circulator into existing facilities",
     description: "We’re working with European partners to fit PV Circulator into their existing recycling processes."
@@ -177,7 +182,7 @@ export function HomeNarrative() {
               We turn that wave into the next supply chain.
             </h1>
             <p className="hn-lede">
-              Our mission is to turn end-of-life solar panels into the resources for the next generation of renewable energy, without environmental impact and with real economic incentive.
+              Our mission is to turn end-of-life solar panels into the resources for next generation, without environmental impact and with real economic incentive.
             </p>
             <a className="hn-scroll" href="#technology">
               <span>Scroll</span>
