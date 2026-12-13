@@ -19,7 +19,7 @@ const basis = "One panel per minute, 24 hours a day, five days a week, 52 weeks 
 const request = <a className={s.action} href="#inquiry">Request investor materials ↓</a>;
 
 function Chapter({id, label, heading, children}: {
-  id:ChartId; label:string; heading:string; children:ReactNode;
+  id:ChartId; label:string; heading:ReactNode; children:ReactNode;
 }) {
   return <article id={id}>
     <div><small id={id === "inquiry" ? "closing" : undefined}>{label}</small><h2>{heading}</h2>{children}</div>
@@ -90,11 +90,14 @@ export default function InvestorPage() {
             </tbody>
           </table>
         </Chapter>
-        <Chapter id="recycling-costs" label="The opportunity" heading="Why Existing Models Fail">
-          <p>A recycler can collect a fee for every panel and still lose money. In the example shown, transport and disposal together consume half the recycling budget.</p>
-          <p><strong>Distance and downtime.</strong> Solar farms are spread across regions. Hauling panels to a central plant adds cost, and gaps between large deliveries can leave expensive equipment idle.</p>
-          <p><strong>Material quality determines who earns the margin.</strong> When glass, metals and polymers mix, buyers may reject the batch or pay less. The recycler pays for further treatment or disposal while downstream processors capture much of the value.</p>
-          <p><strong>Buyers need a record of each batch.</strong> Without records of origin, purity and destination, operators struggle to document compliance. Investors also have less evidence of what a plant recovers and sells.</p>
+        <Chapter id="recycling-costs" label="The opportunity" heading={<>Why existing models<br />fail to pay for themselves.</>}>
+          <p>Conventional recycling spends most of its cost before any material value is realised, then sells what it recovers at a discount. Three gaps keep it a cost centre.</p>
+          <ul>
+            <li><strong>Too far from the panels.</strong> Panels retire everywhere, but recycling plants sit in a few places. Long hauls take a large share of the cost, and plants struggle to stay busy as retirements arrive unevenly by region and year.</li>
+            <li><strong>Too little clean output.</strong> Shredding mixes materials together; thermal routes leave a cell laminate that still needs treatment. Much of what comes out goes to further processing or disposal instead of to buyers.</li>
+            <li><strong>Too little value kept.</strong> Most recyclers earn only processing fees. Without clean streams or traceable records, the higher-value materials, and the premium that verified origin commands, are captured downstream or lost.</li>
+          </ul>
+          <p>Recycling will stay a cost centre until it is local, clean and traceable. That is what PV Circonomy is built to deliver.</p>
         </Chapter>
         <Chapter id="platform" label="The platform" heading="From retired panel to renewable resource">
           <ol>
