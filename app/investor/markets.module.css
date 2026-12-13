@@ -19,8 +19,6 @@
 .markets td {white-space:nowrap}
 .markets i {display:inline-block;width:20cqw;background:#eee;margin-right:2cqw;vertical-align:middle}
 .markets i span {display:block;height:5px;background:#2db400}
-.markets tbody tr:last-child {background:#fff8dc;color:var(--pv-ink)}
-.markets tbody tr:last-child span {background:#d49b00}
 .note,.markets details>div {margin-top:10px}
 .markets summary {color:inherit}
 @container (max-width:435px) {
