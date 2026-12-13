@@ -14,30 +14,65 @@ const base = process.env.PV_TEST_ORIGIN || "http://localhost:3000";
         ["mission", "technology", "economics", "easycycle", "operating"]);
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
       assert.ok(await page.locator('header a[href="/recycling/"]').count());
-      assert.deepEqual(await page.locator("#work a").evaluateAll(nodes => nodes.map(n => n.pathname)),
-        ["/recycling/", "/pv-circulator/", "/investors/"]);
+      assert.deepEqual(await page.locator(".hn-links a").evaluateAll(nodes => nodes.map(n => n.pathname)),
+        ["/pv-circulator/", "/recycling/", "/easycycle/", "/investors/"]);
       for (const id of ["technology", "economics", "easycycle", "operating"]) {
         const copy = await page.locator("#" + id + " .hn-copy").boundingBox();
         const visual = await page.locator("#" + id + " .hn-visual").boundingBox();
         if (width === 390) assert.ok(visual.y >= copy.y + copy.height - 1);
-        else assert.equal(visual.x, width * 0.4);
+        else {
+          assert.ok(Math.abs(visual.x - width * 0.43) < 1, id + " split position");
+          assert.ok(Math.abs(visual.width - width * 0.57) < 1, id + " visual width");
+        }
       }
       const text = await page.locator("body").innerText();
       assert.doesNotMatch(text, /TSGC|鴻躉|東建安|道易|valuation|\bIRR\b|Haris|Inox|SDG&E/i);
-      assert.ok(text.includes("180,336"));
+      assert.ok(text.includes("336,960"));
       assert.equal(await page.locator("#mission .hn-lede").innerText(),
         "Our mission is to turn end-of-life solar panels into the resources for the next generation of renewable energy, without environmental impact and with real economic incentive.");
-      assert.equal(await page.locator("#technology .hn-metrics dt").count(), 6);
-      assert.equal(await page.locator("#easycycle a").getAttribute("href"), "/easycycle/");
-      assert.equal(await page.locator("#operating #work a").count(), 3);
+      assert.equal(await page.locator("#technology .hn-metrics dt").count(), 4);
+      assert.equal(await page.locator("#easycycle a:last-child").getAttribute("href"), "/easycycle/");
+      assert.equal(await page.locator("#operating .hn-links a").count(), 1);
+      const tiles = page.locator("#economics .hn-tiles a");
+      assert.equal(await tiles.count(), 9);
+      const links = await tiles.evaluateAll(nodes => nodes.map(node => node.pathname));
+      assert.equal(new Set(links).size, 9);
+      const detail = await browser.newPage({viewport:{width,height:900}});
+      const sitemap = await (await page.request.get(base + "/sitemap.xml")).text();
+      const paths = new Set();
+      for (const path of links) {
+        assert.ok(sitemap.includes(path));
+        const result = await detail.goto(base + path);
+        assert.equal(result.status(),200,path);
+        assert.equal(await detail.locator("main h1").count(),1);
+        assert.ok((await detail.locator("main").innerText()).includes("Published specifications are configuration-"));
+        assert.equal(await detail.evaluate(() => document.documentElement.scrollWidth),width,path);
+        assert.ok(await detail.locator("main img").evaluate(img => img.naturalWidth>0));
+        for (const link of await detail.locator("main a").evaluateAll(nodes => nodes.map(a => a.getAttribute("href")))) {
+          if(link.startsWith("/")) paths.add(link);
+        }
+        if(process.env.PV_SCREEN_DIR && [0,4,8].includes(links.indexOf(path))) {
+          await detail.evaluate(() => document.fonts.ready);
+          await detail.screenshot({path:process.env.PV_SCREEN_DIR+"/"+path.split("/")[2]+"-"+width+".png",fullPage:true});
+        }
+      }
+      await detail.close();
+      for(const path of paths) assert.ok((await page.request.get(base+path)).ok(),path);
+      console.log(width, "verified nine pages and internal targets", Array.from(paths));
       await page.getByRole("link", { name: "For Investors" }).click();
       await page.locator('a[href^="mailto:investor@pvcirconomy.com"]').waitFor({timeout:5000});
       await page.close();
     }
     const page = await browser.newPage();
-    for (const suffix of ["?market=US#pricing", "#delivery", "#faq"]) {
+    for (const suffix of ["#pricing", "?market=US#pricing", "#delivery", "#faq", "#recycling", "#traceability"]) {
       await page.goto(base + "/" + suffix);
       await page.waitForURL(base + "/recycling/" + suffix, {timeout:5000});
+    }
+    for (const path of ["/#pricing", "/?market=US#pricing", "/services/"]) {
+      await page.goto(base + path);
+      await page.waitForURL(base + "/recycling/" + (path === "/#pricing" ? "" : "?market=US") + "#pricing");
+      await page.waitForFunction(() => Math.abs(document.getElementById("pricing").getBoundingClientRect().top)<2,null,{timeout:5000});
+      console.log(path, page.url(), "pricing visible");
     }
     for (const path of ["/services/", "/recycling-estimate/", "/pv-circulator/"]) {
       const response = await page.goto(base + path);

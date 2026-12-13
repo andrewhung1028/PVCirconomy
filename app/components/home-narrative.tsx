@@ -1,5 +1,6 @@
 "use client";
 
+import { materials } from "../material-upcycling/materials";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { PublicHeader } from "./public-header";
@@ -15,32 +16,26 @@ const chapters = [
 ] as const;
 
 const metrics = [
-  ["99.3%", "Recovery by weight"],
+  ["99.3%", "Recovery rate by weight"],
   [">99%", "Glass purity"],
-  ["1.5%", "Measured silver in cell powder"],
-  ["30–40 m²", "Equipment footprint"],
-  ["1 panel / min", "Throughput"],
-  ["<1 kWh / panel", "Energy consumption"],
+  ["32.65 m²", "Compact deployable footprint (Basic model body)"],
+  ["100+ MW/yr", "Annual capacity*"],
 ];
 
-const streams = [
-  ["Recycled glass", "Glass Pozzolan", "A cement replacement made from recovered glass."],
-  ["Cell powder", "Silver & hydrogen", "Exploring acid and alkaline recovery routes."],
-  ["EVA", "Foam", "De-crosslinked EVA for foam production."],
-  ["Silicon & glass", "Silicates for carbon sequestration", "A proposed way to bind carbon in minerals."],
+const businesses = [
+  [
+    "01 · Recycling Service (California)",
+    "Operating commercially in Menifee, California today, proving unit economics, throughput, and material quality in real field operations."
+  ],
+  [
+    "02 · Global Equipment Sales (PV Circulator)",
+    "Scaling asset-light worldwide by selling modular PV Circulator systems to regional recyclers and asset owners across the United States, Europe, and Australia (planned 2027)."
+  ],
+  [
+    "03 · Global Offtake Network",
+    "Building direct commercial channels for recycled materials, activating downstream demand so every PV Circulator deployed globally plugs into verified industrial buyers."
+  ]
 ];
-
-const proofs = [
-  ["Menifee, California", "Operating today"],
-  ["United States & Europe", "Current target markets"],
-  ["Australia", "Planned launch in 2027"],
-];
-
-const actions = [
-  ["Request Recycling Service", "/recycling/"],
-  ["Explore PV Circulator", "/pv-circulator/"],
-  ["For Investors", "/investors/"],
-] as const;
 
 function Arrow() {
   return (
@@ -103,8 +98,8 @@ export function HomeNarrative() {
 
   return (
     <div className={"pv-review hn-page" + (light ? " pv-light-nav" : "")}>
-      <a className="pv-skip" href="#work">
-        Skip to ways to work with PV Circonomy
+      <a className="pv-skip" href="#technology">
+        Skip to PV Circulator
       </a>
       <PublicHeader />
       <nav className="pv-dots" aria-label="Homepage chapters">
@@ -152,11 +147,12 @@ export function HomeNarrative() {
 
         <section id="technology" className="pv-screen hn-chapter hn-technology" aria-labelledby="technology-title" data-tone="light">
           <div className="hn-copy">
-            <p className="hn-eyebrow">THE TECHNOLOGY</p>
-            <h2 id="technology-title">Recover more. Keep materials pure.</h2>
-            <p className="hn-body">
-              PV Circulator separates panels layer by layer. The dry process recovers glass, metals and cell powder in separate streams, preserving both yield and purity.
-            </p>
+            <p className="hn-eyebrow">PV CIRCULATOR</p>
+            <h2 id="technology-title">Built for material quality, not just throughput.</h2>
+            <p className="hn-body">Most recyclers focus only on tipping fees and aluminum frames, shredding the rest of the panel into low-value mixed waste. Yet solar panels are engineered to last over 25 years, meaning their core materials remain virtually as intact at end-of-life as the day they were manufactured. PV Circulator uses automated, layer-by-layer mechanical separation inside a compact 32.65 m² footprint to preserve that value, recovering clean, market-ready fractions at 100+ MW per year right where retired panels accumulate.</p>
+            <div className="hn-links">
+              <Link href="/pv-circulator/">Explore PV Circulator <Arrow /></Link>
+            </div>
           </div>
           <div className="hn-visual">
             <img className="hn-process" src="/images/home-circulator.webp" alt="Rollers and milling equipment inside PV Circulator" />
@@ -165,84 +161,65 @@ export function HomeNarrative() {
                 <div key={label}><dt>{label}</dt><dd>{value}</dd></div>
               ))}
             </dl>
-            <p className="hn-assumptions">
-              <strong>180,336 panels/yr</strong> at 16 h/day, 5 days/week, 52 weeks,
-              1 panel/min, 85% speed and 85% uptime.
-            </p>
+            <p className="hn-assumptions"><strong>336,960 panels/yr</strong> at 1 panel/min, &lt;1 kWh/panel</p>
+            <p className="hn-assumptions">* Assumes 60 panels/hr, 24 hr/day, 5 days/week, 52 weeks/yr, 90% uptime, and 300 W/panel (336,960 panels/yr ≈ 101 MW/yr).</p>
           </div>
         </section>
 
         <section id="economics" className="pv-screen hn-chapter hn-economics" aria-labelledby="economics-title" data-tone="light">
           <div className="hn-copy">
-            <p className="hn-eyebrow">Material Upcycling</p>
-            <h2 id="economics-title">Recycling needs a market for every layer.</h2>
-            <p className="hn-body">
-              Selling recovered materials can help cover recycling costs. We’re developing new uses for them, from glass in cement to EVA in foam.
-            </p>
+            <p className="hn-eyebrow">MATERIAL UPCYCLING</p>
+            <h2 id="economics-title">Where recycling turns from a cost center into a materials business.</h2>
+            <p className="hn-body">Conventional recyclers stop at dismantling and sell contaminated scrap at a discount, leaving recycling dependent on disposal fees. PV Circonomy captures the highest economic value in the chain: because our separation preserves virgin-like purity, we upgrade every fraction into industrial-grade feedstocks, from low-carbon cement pozzolans and high-purity silver to hydrogen byproducts, PCR polymers, EVA foam, and carbon-sequestration silicates. That downstream value is what makes circular solar economically self-sustaining.</p>
           </div>
           <div className="hn-visual">
-            <div className="hn-streams">
-              {streams.map(([input, output, detail], index) => (
-                <article key={input}>
-                  <div className="hn-input">{input}<Arrow /></div>
-                  <div>
-                    <h3>{output}</h3>
-                    <p>{detail}</p>
-                    <span className="hn-stage">{index === 3 ? "Planning stage" : "In development"}</span>
-                  </div>
-                </article>
+            <div className="hn-tiles">
+              {materials.map(({ title, slug, image }) => (
+                <Link key={slug} href={`/material-upcycling/${slug}/`}>
+                  <img src={`/images/materials/${image}`} alt="" loading="lazy" />
+                  <span>{title}</span>
+                </Link>
               ))}
             </div>
           </div>
         </section>
 
-        <section id="easycycle" className="pv-screen hn-chapter hn-easy" aria-labelledby="easy-title" data-tone="light">
+        <section id="easycycle" className="pv-screen hn-chapter hn-easycycle" aria-labelledby="easycycle-title" data-tone="light">
           <div className="hn-copy">
-            <p className="hn-eyebrow">EasyCycle</p>
-            <h2 id="easy-title">Show where every batch went.</h2>
-            <p className="hn-body">
-              EasyCycle turns equipment data into a recycling passport. Use it to close out a project and document recovery for sustainability reports.
-            </p>
-            <Link className="pv-button" href="/easycycle/">Explore EasyCycle <Arrow /></Link>
+            <p className="hn-eyebrow">EASYCYCLE</p>
+            <h2 id="easycycle-title">Connecting upstream accountability with downstream material value.</h2>
+            <p className="hn-body">For upstream solar asset owners, recycling is a reputation issue: they need verifiable proof of where end-of-life panels actually go. For downstream industrial buyers, recycled feedstocks only work when origin, purity, and carbon data can be trusted. EasyCycle bridges both sides directly from the machine, turning every processed batch into an auditable digital passport that protects upstream brand credibility while qualifying downstream materials for premium offtake, Scope 3, and EU DPP compliance.</p>
+            <div className="hn-links">
+              <Link href="/recycling/">Request Recycling Service <Arrow /></Link>
+              <Link href="/easycycle/">Explore EasyCycle <Arrow /></Link>
+            </div>
           </div>
           <div className="hn-visual">
-            <div className="hn-passport">
-              <h3>Recycling passport</h3>
-              <dl>
-                <div><dt>Batch record</dt><dd>Which panels were processed and how</dd></div>
-                <div><dt>Material recovery</dt><dd>How much was recovered and where it went</dd></div>
-                <div><dt>Environmental data</dt><dd>Energy use and carbon emissions for the batch</dd></div>
-              </dl>
-              <p>EasyCycle</p>
-            </div>
+            <img className="hn-phones" src="/images/easycycle_3phones_v3.png" alt="EasyCycle screens for requesting solar panel recycling, tracing a batch and reviewing its carbon footprint" />
           </div>
         </section>
 
         <section id="operating" className="pv-screen hn-chapter hn-operating" aria-labelledby="operating-title" data-tone="dark">
           <div className="hn-copy">
-            <p className="hn-eyebrow">Global footprint</p>
-            <h2 id="operating-title">Commercial recycling in California.</h2>
-            <p className="hn-body">
-              We recycle panels in Menifee and offer PV Circulator to local operators so they can recycle closer to solar projects.
-            </p>
+            <p className="hn-eyebrow">GLOBAL FOOTPRINT & BUSINESS MODEL</p>
+            <h2 id="operating-title">Three connected businesses. One scalable circular loop.</h2>
+            <p className="hn-body">PV Circonomy operates an integrated model designed to scale globally without heavy local asset buildouts: we prove operations in California, deploy equipment worldwide, and connect recovered outputs directly into industrial demand.</p>
+            <div className="hn-links">
+              <Link href="/investors/">For Investors <Arrow /></Link>
+            </div>
           </div>
           <div className="hn-visual">
-            <img className="hn-map" src="/images/home-footprint.svg" alt="Menifee in Southern California, the United States, Europe and Australia" />
-            <div className="hn-proofs">
-              {proofs.map(([place, status]) => (
-                <article key={place}>
-                  <h3>{place}</h3>
-                  <p>{status}</p>
+            <div className="hn-businesses">
+              {businesses.map(([name, description]) => (
+                <article key={name}>
+                  <h3>{name}</h3>
+                  <p>{description}</p>
                 </article>
               ))}
             </div>
           </div>
-          <nav id="work" className="hn-actions" aria-label="Work with PV Circonomy">
-            {actions.map(([label, href]) => (
-              <Link key={href} href={href}>{label} <Arrow /></Link>
-            ))}
-          </nav>
         </section>
+
       </main>
     </div>
   );
