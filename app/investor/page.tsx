@@ -67,7 +67,7 @@ export default function InvestorPage() {
         </Chapter>
         <Chapter id="opportunity" label="The opportunity" heading="The Inevitable Wave">
           <p>Solar is installed in large cohorts, and those cohorts retire in similar windows. Every year of new installations adds a future year of retirements, so the wave keeps building for decades. Under our planning model, retired panels worldwide add up to <strong>442 million metric tons by 2050.</strong></p>
-          <p>Across major solar markets in the United States, Europe, and Australia, high-adoption regions carry some of the heaviest end-of-life volumes per person. Key U.S. states, leading European markets, and Australia are all entering an acceleration phase after 2030, in several cases surpassing Japan in per-capita handling pressure.</p>
+          <p>In 2050, we project that Australia will retire 84.42 kg of solar panels per person, about five times the U.S. figure of 16.93 kg. We project 12.60 kg per person in Japan, 10.22 kg in China, and 9.06 kg in Taiwan. For comparison, the projected average is 11.43 kg per person across Europe and 4.44 kg worldwide.</p>
           <ul>
             <li><strong>Predictable.</strong> Retirement follows installation, so volumes can be planned years ahead.</li>
             <li><strong>Growing.</strong> Every new installation extends the wave for another generation of panels.</li>
