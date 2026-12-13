@@ -9,21 +9,36 @@ export async function RetirementPressure() {
   return <MarketBars pressure={perCapitaKg} />;
 }
 
+const recoveryRates = [
+  ["Shredding", "<", 80],
+  ["Thermal processing", "~", 88],
+  ["PV Circulator", "≥", 99.3],
+] as const;
+
 export function RecyclingCosts() {
   return <div className={s.chart}>
-    <div className={s.materials}>
-      <div className={s.ring}><strong>&lt;20%</strong></div>
-      <div><strong>Material with resale value</strong>
-        <div>In this example, less than a fifth of panel mass earns a return directly, mainly from aluminum and copper. The rest needs further treatment or disposal.</div>
+    <div className={s.comparison}>
+      <div>
+        <strong>Cost structure</strong>
+        <div className={s.stack}>
+          <div><b>50%</b><span>Recycling process</span></div>
+          <div><b>25%</b><span>Transportation<em>Too far</em></span></div>
+          <div><b>25%</b><span>Residual disposal<em>Too little clean output</em></span></div>
+        </div>
+      </div>
+      <div>
+        <strong>Product recovery rate</strong>
+        <div className={s.rates}>
+          {recoveryRates.map(([method, sign, rate]) =>
+            <div key={method}>
+              <div><span>{method}</span><b>{sign}{rate}%</b></div>
+              <div className={s.track} aria-hidden="true"><span style={{width: rate + "%"}} /></div>
+            </div>
+          )}
+        </div>
       </div>
     </div>
-    <div className={s.costs}>
-      <strong>How a recycler spends each dollar</strong>
-      <div className={s.stack} aria-hidden="true"><b>50%</b><b>25%</b><b>25%</b></div>
-      {["Processing", "Transport", "Residual disposal"].map((name,i) =>
-        <div className={s.key} key={name}><span aria-hidden="true"/>{name}<b>{i === 0 ? "50¢" : "25¢"}</b></div>)}
-    </div>
-    <div className={s.note}>Illustrative conventional recycling scenario. Actual costs and saleable output vary with haul distance, separation quality and buyer specifications.</div>
+    <div className={s.note}>Illustrative cost split for conventional recycling. Actual costs and recovery rates vary by facility and panel type.</div>
   </div>;
 }
 
