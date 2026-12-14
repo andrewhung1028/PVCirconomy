@@ -1,0 +1,36 @@
+/* Shared by the Investor platform and Our Solution overview. */
+.platform > .content:first-child {
+  grid-column: 1 / -1;
+  width: 100%;
+  padding: clamp(32px, 4svh, 64px) clamp(22px, 4vw, 80px);
+}
+.content h2 {
+  margin: 0;
+  font-size: var(--solution-type-section);
+  line-height: var(--pv-heading-leading);
+  letter-spacing: var(--pv-heading-tracking);
+  text-wrap: balance;
+}
+.columns {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(24px, 5vw, 96px);
+  margin-top: clamp(28px, 4svh, 56px);
+}
+.columns img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  max-height: 40svh;
+  object-fit: contain;
+  background: white;
+}
+.columns h3 {
+  margin: 20px 0 4px;
+  font-size: var(--solution-type-group);
+  line-height: 1.25;
+}
+@media (max-width: 760px) {
+  .columns { grid-template-columns: 100%; gap: 36px; }
+  .columns img { max-height: 380px; }
+}

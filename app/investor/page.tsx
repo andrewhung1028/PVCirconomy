@@ -7,6 +7,7 @@ import { LineTour } from "./line-tour";
 import { FeederWaves } from "./supply";
 import { Inquiry } from "./inquiry";
 import { Circulator } from "../components/solution-chapters";
+import platform from "../components/platform.module.css";
 import s from "./overview.module.css";
 
 const title = "Investors | PV Circonomy";
@@ -102,12 +103,12 @@ export default function InvestorPage() {
           </ul>
           <p>Local processing can cut freight costs. Clean separation and a record of origin help recyclers reach buyers who pay for quality.</p>
         </Chapter>
-        <article id="platform" className={s.platform}>
-          <div>
+        <article id="platform" className={platform.platform}>
+          <div className={platform.content}>
             <small>The platform</small>
             <h2>Three solutions.<br />One circular system.</h2>
             <p>PV Circonomy closes all three gaps with one integrated platform. PV Circulator operates close to the panels, Material Upcycling develops higher-value uses for recovered materials, and EasyCycle records where each batch came from and where it went.</p>
-            <div className={s.solutions}>
+            <div className={`${platform.columns} ${s.solutions}`}>
               <section>
                 <img loading="lazy" src="/images/system-pv-circulator-hd.png" alt="PV Circulator modular panel recycling line" />
                 <h3>PV Circulator</h3>

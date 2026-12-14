@@ -30,6 +30,7 @@ import {
   Applications, Benefits, Chapter, LocalRecycling, Network, Offtake, Pathways,
   RecyclingRecord, Retirement, solutionActions, StoryLink, Supplement,
 } from "./solution-story";
+import platform from "./platform.module.css";
 import s from "./solution-story.module.css";
 
 const panelCount = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
@@ -156,11 +157,11 @@ function System({ data }: {data: OurSolutionView}) {
       detail: "See what the record can prove",
     },
   ];
-  return <section id="system" aria-labelledby="system-title" className={`pv-screen ${s.chapter}`}>
-    <div className={s.wrap}>
+  return <section id="system" aria-labelledby="system-title" className={`pv-screen ${platform.platform} ${s.systemSection}`}>
+    <div className={platform.content}>
       <div className={s.label}>Our solution</div>
-      <h2 id="system-title">One panel. Three connected solutions.</h2>
-      <div className={s.system}>
+      <h2 id="system-title">One panel.<br />Three connected solutions.</h2>
+      <div className={`${platform.columns} ${s.system}`}>
         {steps.map(step => <a key={step.title} href={step.target}>
           <img src={`/images/system-${step.image}-hd.png`} alt="" loading="lazy" />
           <h3>{step.title} <span aria-hidden="true">↓</span></h3>
