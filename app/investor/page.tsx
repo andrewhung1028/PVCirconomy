@@ -64,7 +64,7 @@ export default function InvestorPage() {
                 <div><dt>California</dt><dd>Operating<br />Permitted facility</dd></div>
                 <div><dt>Taiwan</dt><dd>Operating<br />PV Circulator line</dd></div>
                 <div><dt>Texas</dt><dd>Order received<br />Expected to ship Q2 2027</dd></div>
-                <div><dt>Australia</dt><dd><a href="#roadmap">QUAD CSCI participant</a><br />2027 rollout planned</dd></div>
+                <div><dt>Australia</dt><dd><a href="#roadmap">CRC-P Round 17</a><br />2027 rollout planned</dd></div>
               </dl>
             </figure>
           </div>
@@ -73,7 +73,7 @@ export default function InvestorPage() {
         <Chapter id="roadmap" label="Commercial traction" heading="From our own plant to a customer’s line.">
           <p><strong>California and Taiwan.</strong> PV Circulator operates in both markets. In Menifee, we process panels commercially under a California Department of Toxic Substances Control permit and test recovered materials against buyer specifications.</p>
           <p><strong>Texas.</strong> A customer has ordered a line for its own operation. We expect to ship it in Q2 2027. This lets us enter a new market without building another plant of our own.</p>
-          <p><strong>Australia.</strong> We participate in a QUAD CSCI project funded by the Australian Government through the <a href="https://business.gov.au/grants-and-programs/quad-clean-energy-supply-chain-diversification-program">Quad Clean Energy Supply Chain Diversification Program</a>.</p>
+          <p><strong>Australia.</strong> Second Life Solar leads <a href="https://business.gov.au/grants-and-programs/cooperative-research-centres-projects-crcp-grants/crc-projects-selection-round-outcomes#round-17">From Panels to Products: Aluminium-Silicon Alloys from PV Waste</a>. The team is using cell powder recovered by PV Circulator to develop a process for turning silicon from retired panels into these alloys.</p>
           <p>In 2027, we plan to build the capacity to recycle solar panels, reuse recovered materials and manufacture PV Circulator equipment in Australia. These plans depend on permits and local partnerships.</p>
           <a href="/#operating">View projects by location →</a>
         </Chapter>

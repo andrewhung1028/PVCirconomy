@@ -115,7 +115,7 @@ html:has(.brief) { scroll-behavior:auto; scroll-snap-type:y proximity; }
 .brief article div>p:global(.hn-assumptions) { margin-top:12px; font-size:var(--solution-type-interface); }
 .brief article div>p:global(.hn-assumptions)+p { margin-top:6px; }
 .brief article div:global(.hn-links)>a { display:inline-flex; margin:0; }
-.brief article[id="roadmap"] p a { display:inline; }
+.brief article[id="roadmap"] p a { display:inline; text-decoration:underline; text-underline-offset:3px; }
 .brief :is(figure,details) [id] { scroll-margin-top:112px; }
 .brief article[id="inquiry"] label a { display:inline; }
 

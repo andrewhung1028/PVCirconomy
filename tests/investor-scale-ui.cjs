@@ -7,7 +7,7 @@ async function checkInvestorPage() {
   try {
     const page = await browser.newPage({ reducedMotion: "reduce" });
     const url = new URL("/investor/#scale", process.argv[2] || "http://localhost:3000");
-    await page.goto(url.href, { waitUntil: "domcontentloaded" });
+    await page.goto(url.href, { waitUntil: "load", timeout: 60000 });
     const chapters = await page.locator("main > article").evaluateAll(sections => sections.map(section => section.id));
     assert.deepEqual(chapters, [
       "overview", "roadmap", "profile", "offtake", "opportunity", "regulatory-drivers",
@@ -15,10 +15,17 @@ async function checkInvestorPage() {
     ]);
     assert.deepEqual(await page.locator("#overview dt").allTextContents(), ["California", "Taiwan", "Texas", "Australia"]);
     assert.equal(await page.locator("#overview img").getAttribute("src"), "/images/easycycle-menifee.webp");
-    assert.match(await page.locator("#overview").innerText(), /QUAD CSCI participant/);
+    assert.equal(await page.locator('#overview a[href="#roadmap"]').innerText(), "CRC-P Round 17");
     assert.match(await page.locator("#overview").innerText(), /2027 rollout planned/);
     assert.match(await page.locator("#roadmap").innerText(), /2027.*recycle solar panels.*reuse recovered materials.*manufacture PV Circulator/);
-    assert.equal(await page.locator('#roadmap a[href*="business.gov.au"]').count(), 1);
+    const project = page.locator('#roadmap a[href^="https://business.gov.au/"][href$="#round-17"]');
+    assert.equal(await project.innerText(), "From Panels to Products: Aluminium-Silicon Alloys from PV Waste");
+    const roadmap = await page.locator("#roadmap").innerText();
+    assert.match(roadmap, /Second Life Solar leads .*cell powder recovered by PV Circulator/);
+    assert.match(roadmap, /RMIT University and Rio Tinto are among the eight partners/);
+    assert.ok(roadmap.includes("Australian Government awarded A$3 million to the A$7.6 million project"));
+    assert.match(roadmap, /July 2025–June 2028/);
+    assert.doesNotMatch(await page.locator("main").textContent(), /CSCI|Quad Clean Energy/i);
     assert.equal(await page.locator("#overview h1").innerText(), "One equipment sale can lead to years of material supply.");
     assert.match(await page.locator("#overview").innerText(), /raising US\$10 million/);
     assert.equal(await page.locator('#overview a[href="#inquiry"]').count(), 1);
@@ -57,6 +64,7 @@ async function checkInvestorPage() {
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
       const activities = page.locator("#profile [role=tab]");
       await activities.nth(1).click();
+      await page.locator("#activity-panel-1").waitFor({ state: "visible" });
       assert.match(await page.locator("#profile [role=tabpanel]:visible").innerText(), /buys a PV Circulator/);
       assert.equal(await page.locator('#profile [data-active="true"]').count(), 1);
       await page.keyboard.press("ArrowRight");

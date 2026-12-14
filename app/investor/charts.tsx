@@ -48,8 +48,8 @@ const expansionMarkets: { market: string; projects: ExpansionProject[] }[] = [
     market: "Australia",
     projects: [{
       x: 703, y: 300, above: false, deployed: false,
-      status: "QUAD CSCI participant",
-      detail: "Two federal programs have recognized our technology. We are working toward a joint venture with a university, a distributor and a manufacturer for the 2027 rollout.",
+      status: "CRC-P Round 17",
+      detail: "RMIT University and Rio Tinto are among the eight partners. The Australian Government awarded A$3 million to the A$7.6 million project. Its July 2025–June 2028 timeline reaches the halfway point at the end of 2026.",
     }],
   },
   {
