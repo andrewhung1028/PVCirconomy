@@ -12,7 +12,7 @@ export const revalidate = 300;
 export const metadata = {
   title,
   icons: { icon: "/images/pv-infinity.svg" },
-  description: "Explore the investment case for PV Circonomy, from California recycling operations to equipment sales and markets for recovered materials.",
+  description: "Explore how PV Circonomy is building a global supply chain for materials recovered from solar panels through local recycling, equipment sales, and material offtake.",
   alternates: { canonical: "/investor/" },
   openGraph: { title, description: "End-of-life solar panels, turned into resources for what comes next.", url: "/investor/" },
 };
@@ -36,8 +36,8 @@ export default function InvestorPage() {
         <article id="overview" className={s.hero}>
           <div>
             <small>Investors</small>
-            <h1>Retired solar panels can supply American industry.</h1>
-            <p>We recycle panels in California and sell equipment to local recyclers. By pooling materials from multiple sites, we can fill larger orders for manufacturers.</p>
+            <h1>Every solar panel will retire. We make that the start of what comes next.</h1>
+            <p>PV Circonomy is building a global supply chain for materials recovered from solar panels. We sell equipment to local recyclers and pool materials from multiple sites to fill larger orders for manufacturers.</p>
             <div className={s.actions}>{request}</div>
             <details id="notice">
               <summary>Important information</summary>
