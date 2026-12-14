@@ -37,7 +37,7 @@ export default function InvestorPage() {
           <div>
             <small>Investors</small>
             <h1>Every solar panel will retire. We make that the start of what comes next.</h1>
-            <p>PV Circonomy is building a global supply chain for materials recovered from solar panels. We sell equipment to local recyclers and pool materials from multiple sites to fill larger orders for manufacturers.</p>
+            <p>PV Circonomy turns retired solar panels into resources for industry. We recycle panels in California, sell PV Circulator lines to local recyclers, and pool their recovered materials to fill larger orders for manufacturers.</p>
             <div className={s.actions}>{request}</div>
             <details id="notice">
               <summary>Important information</summary>
@@ -51,7 +51,8 @@ export default function InvestorPage() {
         </article>
 
         <Chapter id="profile" label="The investment case" heading="One equipment sale can lead to years of material supply.">
-          <p>By the end of September 2026, cumulative U.S. solar capacity reached 310 GWdc. The map estimates the full value of the materials in those panels before recovery losses and costs. Only a fraction of the panels retire each year.</p>
+          <p><strong>The U.S. solar fleet already holds about $32B of materials.</strong> U.S. solar capacity reached 310 GWdc by September 2026. We valued the materials in those panels at November 2026 benchmark prices, before recovery losses and costs.</p>
+          <p>Silver and aluminum make up about 80% of that value. Glass accounts for 70% of the weight but about 7% of the value. Only a fraction of the fleet retires each year.</p>
           <p><strong>Operate in California.</strong> At our Menifee facility, we work with panel owners and test recovered materials against buyer requirements.</p>
           <p><strong>Sell equipment to local operators.</strong> They invest in PV Circulator lines, secure local permits, and arrange panel collection.</p>
           <p><strong>Pool qualifying materials.</strong> An offtake agreement lets us collect material from a line repeatedly. Combining batches across sites can fill orders that one recycler could not supply alone.</p>
@@ -140,10 +141,10 @@ export default function InvestorPage() {
           <p>These applications are in development. The examples show how far the recovered materials could go if they meet buyer specifications.</p>
           <a href="/material-upcycling/">Explore Material Upcycling →</a>
         </Chapter>
-        <Chapter id="easycycle" label="EasyCycle" heading="A record from the solar farm to the refiner.">
-          <p>A solar farm owner needs proof that a recycler received the panels. A refiner needs to know which batches went into a shipment. EasyCycle connects both ends of the transaction.</p>
-          <p><strong>What earns a repeat order?</strong> If a refiner finds less silver than expected, the recycler can trace the result to the original batches and check the next shipment before it leaves the site.</p>
-          <p>These records can support audits, environmental reporting, and digital product passports. A buyer’s receipt confirms delivery. Final use and carbon savings require separate evidence.</p>
+        <Chapter id="easycycle" label="EasyCycle" heading="What can a recycling record prove?">
+          <p>EasyCycle links each pickup to the materials a recycler ships. When PV Circonomy combines batches from several recyclers to fill a larger order, buyers can still trace each batch back to its source.</p>
+          <p><strong>Why order again?</strong> A buyer can compare quality across deliveries. If a shipment falls short, the recycler can use the batch history to investigate and show what changed before the next order.</p>
+          <p>A receipt confirms delivery. To substantiate a recycled content claim, a brand also needs production records showing how much material went into the product. Using solar panel EVA in footwear is still in development.</p>
           <a href="/easycycle/">Explore EasyCycle →</a>
         </Chapter>
         <Chapter id="economics" label="Economics" heading="What can a recycler earn per MW?">
@@ -164,7 +165,6 @@ export default function InvestorPage() {
             <p>Guaranteed offtake is available with a PV Circulator purchase or a trial-based purchase order. During project review, we confirm site availability and agree on specifications, minimum quantities, and pricing. Materials must meet those specifications without secondary treatment.</p>
             <p>We support qualifying projects in the United States, Australia, the European Union, the United Kingdom, Canada, and Japan. Glass offtake is available only in the United States.</p>
           </details>
-          <a href="/support/">Discuss material offtake →</a>
         </Chapter>
         <Chapter id="scale" label="Local deployment" heading="A local line needs a steady supply.">
           <p><strong>Where will the panels come from?</strong> Before investing, a recycler can compare retirement schedules at nearby solar farms with weekly processing needs. Seasonal deliveries may require storage or extra shifts.</p>

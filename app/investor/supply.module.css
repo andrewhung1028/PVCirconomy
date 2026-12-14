@@ -25,6 +25,7 @@
 @container(max-width:440px) {
   .visual .history li { align-items:start; }
   .history li img { aspect-ratio:1; }
+  .history li:nth-last-child(-n+2) img { object-fit:contain; background:white; }
   .branch { grid-template-columns:1fr; gap:0; }
   .squares { font-size:12px; }
   .timeline>div { grid-template-columns:30% 1fr; }

@@ -1,26 +1,26 @@
 import s from "./supply.module.css";
 
-const history = [
-  ["Solar farm", "easycycle-retired-panels.webp", "The owner schedules collection.", "Site, panel count, and pickup date"],
-  ["Local recycler", "easycycle-menifee.webp", "PV Circulator separates the cells from the glass.", "Batch weight and processing history"],
-  ["PV Circonomy", "pvc-material-cells.webp", "We combine cell powder of the same grade.", "Source batches and quality checks"],
-  ["Refiner", "materials/05_high_purity_silver_recovery.png", "The buyer checks the shipment against the order.", "Delivery receipt and silver assay"],
+const stakeholders = [
+  ["Solar farm owner", "easycycle-retired-panels.webp", "Owners can show auditors how many panels the recycler received from their site.", "Pickup date, panel count, and recycler’s receipt"],
+  ["Local recycler", "easycycle-menifee.webp", "Recyclers can trace a quality complaint to specific batches and check how each one was processed.", "Batch IDs, weights, and processing history"],
+  ["Refiner", "materials/05_high_purity_silver_recovery.png", "Refiners can match test results to a shipment and check whether the cell powder meets the agreed silver grade.", "Shipment ID, source batches, and silver assay"],
+  ["Footwear brand", "easycycle-footwear.webp", "A brand could trace the EVA in a running shoe’s midsole back to its source and check the recycled content.", "EVA lot ID, supplier receipt, and production records"],
 ];
 
 export function BatchHistory() {
   return <div className={s.visual}>
-    <ol className={s.history}>
-      {history.map(([who, image, action, record]) =>
+    <ul className={s.history}>
+      {stakeholders.map(([who, image, benefit, record]) =>
         <li key={who}>
           <img loading="lazy" src={"/images/" + image} alt="" />
-          <div><b>{who}</b>{action}<span>{record}</span></div>
+          <div><b>{who}</b>{benefit}<span>{record}</span></div>
         </li>
       )}
-    </ol>
+    </ul>
     <details>
       <summary>View a sample 1 MW batch record</summary>
       <p>At pickup, about 3,333 panels rated at 300 W and weighing 20 kg each total 66.7 metric tons. At 99.3% recovery by weight, the model yields about 66.2 metric tons across all recovered materials.</p>
-      <p>For each shipment, the recycler records its weight, batch IDs, and recipient. The refiner reports the measured silver content. This example illustrates the process. Actual records depend on measurements and delivery documents.</p>
+      <p>The recycler records the weight, batch IDs, and recipient of each shipment. For cell powder, the refiner links its silver assay to the shipment ID. For a potential footwear order, the sole manufacturer would record how much of each EVA lot it used in a production run.</p>
     </details>
   </div>;
 }

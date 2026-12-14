@@ -17,7 +17,7 @@ const charts = {
   "recycling-costs": ["PV Circulator recycling cost and silver concentration targets", <RecyclingCosts />],
   "regulatory-drivers": [null, <PolicyTable />],
   process: ["Potential uses for the materials in one MW of retired panels", <Impact />],
-  easycycle: ["Example of a shipment record from collection through refining", <BatchHistory />],
+  easycycle: ["How four stakeholders use EasyCycle recycling records", <BatchHistory />],
   economics: ["Equipment buyer economics per MW of retired panels", <Economics />],
   offtake: ["Lines needed to fill a monthly recycled EVA order", <OrderSize />],
   scale: ["Weekly panel supply for one line", <Expansion />],

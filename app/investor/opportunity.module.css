@@ -11,6 +11,9 @@
 .stack>div:nth-child(2) b {background:var(--chart-red);color:white}
 .stack>div:last-child b {background:#8b151b;color:white}
 .stack span {display:block;margin-top:7px;font-weight:700}
+.explanation {margin-top:18px}
+.explanation+details.note {margin-top:0}
+.explanation+details a {display:inline;text-decoration:underline}
 .rates {display:grid;gap:12px}
 .rates>div {display:grid;grid-template-columns:40% 1fr 12%;align-items:center;gap:2cqw}
 .rates b {text-align:right}
