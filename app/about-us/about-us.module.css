@@ -38,6 +38,7 @@
   font-size: var(--pv-type-subsection);
   font-weight: var(--pv-weight-light);
   line-height: 1.45;
+  text-wrap: pretty;
 }
 
 .rule {

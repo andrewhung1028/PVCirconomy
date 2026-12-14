@@ -24,7 +24,7 @@ export default function AboutUsPage() {
           <p>{description}{" "}We believe solar photovoltaics, which draws energy directly from the sun, is the most efficient renewable energy we have. But solar's story is only half written. By solving the problem of <strong>end-of-life (EoL) solar panels</strong>, we can take the transition further.</p>
           <p>Every panel that harvests the sun will one day retire. If the solar industry cannot handle its own end of life, its promise of clean energy is incomplete. A clean beginning with a wasteful ending is not a circle. It is a line.</p>
 
-          <blockquote className={styles.quote}>PV Circonomy's mission is to turn EoL solar panels into the resources for the next generation of renewable energy, without environmental impact and with real economic incentive.</blockquote>
+          <blockquote className={styles.quote}>PV Circonomy's mission is to turn EoL solar panels into the resources for the next generation, without environmental impact and with real economic incentive.</blockquote>
           <hr className={styles.rule} />
 
           <p>Regulation can require recycling, but only economic value creates the motivation to sustain it. Without economics, there is no circular economy.</p>
