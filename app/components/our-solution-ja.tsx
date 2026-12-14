@@ -90,11 +90,9 @@ function CostBenchmarkChart({ data, rules }: {
     const watts = webNum(data, "stakes.cost.reference_panel_watts"), panelsPerMw = 1e6 / watts, weightLb = data.scenario.panelWeightLb;
     const truckRate = tierRate(watts, "panel", {}, rules)?.rate ?? 0, utilityRate = tierRate(watts, "lb", {}, rules)?.rate ?? 0;
     const truckCost = truckRate * panelsPerMw, utility = utilityRate * weightLb * panelsPerMw;
-    const landfillLow = webNum(data, "stakes.cost.nrel_landfill_low_usd_per_panel") * panelsPerMw, landfillHigh = webNum(data, "stakes.cost.nrel_landfill_high_usd_per_panel") * panelsPerMw;
-    const { conventional, hotKnife } = economicsSolutions(data), pvCirconomy = (truckCost + utility) / 2, landfill = (landfillLow + landfillHigh) / 2;
+    const { conventional, hotKnife } = economicsSolutions(data), pvCirconomy = (truckCost + utility) / 2;
     const shredding = conventional.opexPerPanel.total * panelsPerMw, thermal = hotKnife.opexPerPanel.total * panelsPerMw;
     const bars = [
-        { label: "\u57CB\u7ACB", value: landfill, className: "is-landfill" },
         { label: "PV Circonomy", value: pvCirconomy, className: "is-pv-circonomy" },
         { label: THREE_METHODS[0], value: shredding, className: "is-shredding" },
         { label: THREE_METHODS[1], value: thermal, className: "is-thermal" },
@@ -102,10 +100,10 @@ function CostBenchmarkChart({ data, rules }: {
     const max = Math.max(...bars.map(bar => bar.value)) * 1.16, money = (value: number) => `$${Math.round(value).toLocaleString("ja-JP")}`, percentage = (value: number) => `${value / max * 100}%`;
     return <figure className="os-cost-benchmark">
     <figcaption><strong>1 MW 当たりのリサイクル費用</strong><span>{compactNumber(watts)} W モジュール・トラック／トレーラーの現行料金と試算運営費</span></figcaption>
-    <div className="os-cost-plot" role="img" aria-label={`1 MW 当たりの費用：埋立の中央値 ${money(landfill)}、PV Circonomy のトラック／トレーラーの現行料金の平均 ${money(pvCirconomy)}、${THREE_METHODS[0]} ${money(shredding)}、${THREE_METHODS[1]} ${money(thermal)}。`}>
+    <div className="os-cost-plot" role="img" aria-label={`1 MW 当たりの費用：PV Circonomy のトラック／トレーラーの現行料金の平均 ${money(pvCirconomy)}、${THREE_METHODS[0]} ${money(shredding)}、${THREE_METHODS[1]} ${money(thermal)}。`}>
       <div className="os-cost-columns">{bars.map(bar => <div className={`os-cost-column ${bar.className}`} style={{ "--bar": percentage(bar.value) } as CSSProperties} key={bar.label}><strong>{money(bar.value)}</strong><i aria-hidden="true"/><span>{bar.label}</span></div>)}</div>
     </div>
-    <small>PV Circonomy はトラックとトレーラーの現行処理料金の平均、埋立は NREL の推計範囲の中央値です。{THREE_METHODS[0]}と{THREE_METHODS[1]}はカリフォルニア州の試算運営費です。輸送費、税金、設備投資、減価償却費は含みません。NREL の推計にも輸送費は含まれません。</small>
+    <small>PV Circonomy はトラックとトレーラーの現行処理料金の平均です。{THREE_METHODS[0]}と{THREE_METHODS[1]}はカリフォルニア州の試算運営費です。輸送費、税金、設備投資、減価償却費は含みません。</small>
   </figure>;
 }
 function GlobalDeploymentMap() {

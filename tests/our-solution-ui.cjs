@@ -38,6 +38,10 @@ async function layout(page, width, height) {
     assert.deepEqual(await page.locator("#pathways nav a").evaluateAll(items => items.map(item => item.getAttribute("href"))), paths);
     assert.equal(await page.locator('#offtake a[href="/solutions/inquiry/?topic=offtake&market=US"]').count(), 1);
     assert.equal(await page.locator("#materials a[href^='/material-upcycling/']").count(), 3);
+    const costs = page.locator("#owners .os-cost-benchmark");
+    assert.deepEqual(await costs.locator(".os-cost-column span").allTextContents(), ["PV Circonomy", "Shredding", "Thermal processing"]);
+    assert.doesNotMatch(await costs.textContent(), /landfill|NREL/i);
+    assert.doesNotMatch(await costs.getByRole("img", { includeHidden: true }).getAttribute("aria-label"), /landfill/i);
     assert.match(await page.locator("#scale").innerText(), /government build-operate-transfer/);
     for (const [width, height] of [[1684,1345], [1280,720], [820,1024], [390,844], [320,568]]) {
       await layout(page, width, height);

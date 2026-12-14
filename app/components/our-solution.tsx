@@ -72,11 +72,9 @@ function CostBenchmarkChart({data,rules}:{data:OurSolutionView;rules:PricingRule
   const watts=webNum(data,"stakes.cost.reference_panel_watts"),panelsPerMw=1e6/watts,weightLb=data.scenario.panelWeightLb;
   const truckRate=tierRate(watts,"panel",{},rules)?.rate??0,utilityRate=tierRate(watts,"lb",{},rules)?.rate??0;
   const truckCost=truckRate*panelsPerMw,utility=utilityRate*weightLb*panelsPerMw;
-  const landfillLow=webNum(data,"stakes.cost.nrel_landfill_low_usd_per_panel")*panelsPerMw,landfillHigh=webNum(data,"stakes.cost.nrel_landfill_high_usd_per_panel")*panelsPerMw;
-  const {conventional,hotKnife}=economicsSolutions(data),pvCirconomy=(truckCost+utility)/2,landfill=(landfillLow+landfillHigh)/2;
+  const {conventional,hotKnife}=economicsSolutions(data),pvCirconomy=(truckCost+utility)/2;
   const shredding=conventional.opexPerPanel.total*panelsPerMw,thermal=hotKnife.opexPerPanel.total*panelsPerMw;
   const bars=[
-    {label:"Landfill",value:landfill,className:"is-landfill"},
     {label:"PV Circonomy",value:pvCirconomy,className:"is-pv-circonomy"},
     {label:"Shredding",value:shredding,className:"is-shredding"},
     {label:"Thermal processing",value:thermal,className:"is-thermal"},
@@ -84,10 +82,10 @@ function CostBenchmarkChart({data,rules}:{data:OurSolutionView;rules:PricingRule
   const max=Math.max(...bars.map(bar=>bar.value))*1.16,money=(value:number)=>`$${Math.round(value).toLocaleString("en-US")}`,percentage=(value:number)=>`${value/max*100}%`;
   return <figure className="os-cost-benchmark">
     <figcaption><strong>Recycling Cost per MW</strong><span>{compactNumber(watts)} W modules · current Truck / Trailer pricing and modeled OPEX</span></figcaption>
-    <div className="os-cost-plot" role="img" aria-label={`Cost per megawatt: Landfill midpoint ${money(landfill)}, PV Circonomy current Truck and Trailer average ${money(pvCirconomy)}, Shredding ${money(shredding)}, Thermal processing ${money(thermal)}.`}>
+    <div className="os-cost-plot" role="img" aria-label={`Cost per megawatt: PV Circonomy current Truck and Trailer average ${money(pvCirconomy)}, Shredding ${money(shredding)}, Thermal processing ${money(thermal)}.`}>
       <div className="os-cost-columns">{bars.map(bar=><div className={`os-cost-column ${bar.className}`} style={{"--bar":percentage(bar.value)} as CSSProperties} key={bar.label}><strong>{money(bar.value)}</strong><i aria-hidden="true"/><span>{bar.label}</span></div>)}</div>
     </div>
-    <small>PV Circonomy = mean of current Truck and Trailer processing prices. Landfill = midpoint of the NREL range. Shredding and Thermal processing = modeled California OPEX. Transport, taxes, CAPEX and depreciation are excluded; NREL estimates also exclude transport.</small>
+    <small>PV Circonomy = mean of current Truck and Trailer processing prices. Shredding and Thermal processing = modeled California OPEX. Transport, taxes, CAPEX and depreciation are excluded.</small>
   </figure>;
 }
 

@@ -90,11 +90,9 @@ function CostBenchmarkChart({ data, rules }: {
     const watts = webNum(data, "stakes.cost.reference_panel_watts"), panelsPerMw = 1e6 / watts, weightLb = data.scenario.panelWeightLb;
     const truckRate = tierRate(watts, "panel", {}, rules)?.rate ?? 0, utilityRate = tierRate(watts, "lb", {}, rules)?.rate ?? 0;
     const truckCost = truckRate * panelsPerMw, utility = utilityRate * weightLb * panelsPerMw;
-    const landfillLow = webNum(data, "stakes.cost.nrel_landfill_low_usd_per_panel") * panelsPerMw, landfillHigh = webNum(data, "stakes.cost.nrel_landfill_high_usd_per_panel") * panelsPerMw;
-    const { conventional, hotKnife } = economicsSolutions(data), pvCirconomy = (truckCost + utility) / 2, landfill = (landfillLow + landfillHigh) / 2;
+    const { conventional, hotKnife } = economicsSolutions(data), pvCirconomy = (truckCost + utility) / 2;
     const shredding = conventional.opexPerPanel.total * panelsPerMw, thermal = hotKnife.opexPerPanel.total * panelsPerMw;
     const bars = [
-        { label: "垃圾掩埋場", value: landfill, className: "is-landfill" },
         { label: "PV Circonomy", value: pvCirconomy, className: "is-pv-circonomy" },
         { label: THREE_METHODS[0], value: shredding, className: "is-shredding" },
         { label: THREE_METHODS[1], value: thermal, className: "is-thermal" },
@@ -102,10 +100,10 @@ function CostBenchmarkChart({ data, rules }: {
     const max = Math.max(...bars.map(bar => bar.value)) * 1.16, money = (value: number) => `$${Math.round(value).toLocaleString("zh-TW")}`, percentage = (value: number) => `${value / max * 100}%`;
     return <figure className="os-cost-benchmark">
     <figcaption><strong>每MW回收成本</strong><span>{compactNumber(watts)} W模組/卡車／拖車當前費用和預計營運成本</span></figcaption>
-    <div className="os-cost-plot" role="img" aria-label={`每MW成本：垃圾掩埋場價格中位數 ${money(landfill)}、PV Circonomy 目前卡車與拖車處理費的平均值 ${money(pvCirconomy)}、${THREE_METHODS[0]} ${money(shredding)}、${THREE_METHODS[1]} ${money(thermal)}。`}>
+    <div className="os-cost-plot" role="img" aria-label={`每MW成本：PV Circonomy 目前卡車與拖車處理費的平均值 ${money(pvCirconomy)}、${THREE_METHODS[0]} ${money(shredding)}、${THREE_METHODS[1]} ${money(thermal)}。`}>
       <div className="os-cost-columns">{bars.map(bar => <div className={`os-cost-column ${bar.className}`} style={{ "--bar": percentage(bar.value) } as CSSProperties} key={bar.label}><strong>{money(bar.value)}</strong><i aria-hidden="true"/><span>{bar.label}</span></div>)}</div>
     </div>
-    <small>PV Circonomy 是目前卡車與拖車處理費的平均值，垃圾掩埋場是 NREL 估計範圍的中位數。{THREE_METHODS[0]}和{THREE_METHODS[1]}是在加州的估計營運成本。不包括運輸成本、稅金、資本投資和折舊。 NREL 的估算也不包括運輸成本。</small>
+    <small>PV Circonomy 是目前卡車與拖車處理費的平均值。{THREE_METHODS[0]}和{THREE_METHODS[1]}是在加州的估計營運成本。不包括運輸成本、稅金、資本投資和折舊。</small>
   </figure>;
 }
 function GlobalDeploymentMap() {
