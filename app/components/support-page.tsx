@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useState, type MouseEvent } from "react";
 import { businessCaseHref, localizedPublicPath, type OurSolutionLocale, type PublicSolutionMarket } from "../../lib/our-solution/market";
 import { publicManualsEnabled, manualsHref, manualProducts, documentsForProduct } from "../../lib/equipment-manuals";
 import { PublicHeader } from "./public-header";
@@ -75,6 +75,11 @@ const topics: { id: string; title: Copy; articles: { question: Copy; answer: Cop
   },
 ];
 
+function openTopic(event: MouseEvent<HTMLAnchorElement>) {
+  const answer = document.getElementById(event.currentTarget.hash.slice(1));
+  if (answer instanceof HTMLDetailsElement) answer.open = true;
+}
+
 export function SupportPage({ locale, market }: { locale: OurSolutionLocale; market: PublicSolutionMarket }) {
   const [search, setSearch] = useState("");
   const index = locale === "zh-TW" ? 1 : locale === "ja-JP" ? 2 : 0;
@@ -108,49 +113,46 @@ export function SupportPage({ locale, market }: { locale: OurSolutionLocale; mar
     <main id="support-content">
       <section className="pv-support-hero" aria-labelledby="support-title">
         <div className="pc-wrap pv-support-hero-grid">
-          <div>
-            <h1 id="support-title">PV Circonomy Support</h1>
-            <label className="pc-form pv-support-search">
-              <span>{t(["Search support", "搜尋支援內容", "サポートを検索"])}</span>
-              <input type="search" value={search} onChange={event => setSearch(event.currentTarget.value)} aria-controls="support-results"
-                placeholder={t(["Try “PLUS”, “installation” or “quotes”", "例如：PLUS、安裝、詢價", "例：PLUS、設置、見積もり"])} />
-            </label>
-          </div>
+          <h1 id="support-title">{t(["Support", "支援中心", "サポート"])}</h1>
+          <label className="pc-form pv-support-search">
+            <span>{t(["Search support", "搜尋支援內容", "サポートを検索"])}</span>
+            <input type="search" value={search} onChange={event => setSearch(event.currentTarget.value)} aria-controls="support-results"
+              placeholder={t(["Try “PLUS” or “installation”", "例如：PLUS、安裝、詢價", "例：PLUS、設置、見積もり"])} />
+          </label>
           <img src="/images/pvc-machine.webp" alt="" width="1536" height="1014" />
         </div>
-      </section>
-      <div className="pc-wrap pv-support-body">
-        {!terms.length && <nav className="pv-support-shortcuts" aria-label={t(["Quick links", "常用入口", "クイックリンク"])}>
+        {!terms.length && <nav className="pc-wrap pv-support-shortcuts" aria-label={t(["Quick links", "常用入口", "クイックリンク"])}>
           <Link href={links.specs}>{t(["Compare specifications", "比較設備規格", "仕様を比較"])}<Arrow /></Link>
           {publicManualsEnabled
             ? <Link href={directory}>{t(["Equipment manuals", "設備手冊", "設備マニュアル"])}<Arrow /></Link>
             : <span role="link" aria-disabled="true">{t(["Equipment manuals", "設備手冊", "設備マニュアル"])}</span>}
           <Link href={links.inquiry}>{t(["Online inquiry", "線上詢價", "オンライン見積もり"])}<Arrow /></Link>
-          <a href="#installation">{t(["Installation and training", "安裝與培訓", "設置と研修"])}<Arrow /></a>
-          <a href="#service">{t(["Maintenance and parts", "維護與零件", "保守と部品"])}<Arrow /></a>
-          {market === "US" && <a href="#recycling">{t(["Recycling services", "回收服務", "リサイクルサービス"])}<Arrow /></a>}
+          <a href="#installation" onClick={openTopic}>{t(["Installation and training", "安裝與培訓", "設置と研修"])}<Arrow /></a>
+          <a href="#service" onClick={openTopic}>{t(["Maintenance and parts", "維護與零件", "保守と部品"])}<Arrow /></a>
+          {market === "US" && <a href="#recycling" onClick={openTopic}>{t(["Recycling services", "回收服務", "リサイクルサービス"])}<Arrow /></a>}
         </nav>}
-        <section id="support-results" aria-labelledby="support-results-title">
-          <h2 id="support-results-title">{terms.length ? t(["Search results", "搜尋結果", "検索結果"]) : t(["Browse by topic", "依主題瀏覽", "トピックから探す"])}</h2>
-          {terms.length > 0 && <p role="status">{resultCount ? t([`${resultCount} results`, `找到 ${resultCount} 筆結果`, `${resultCount} 件`]) : t(["No results. Try a different search or contact us below.", "找不到符合的內容。請換個關鍵字，或使用下方的聯絡入口。", "該当する結果がありません。別のキーワードで検索するか、下記からお問い合わせください。"])}</p>}
+      </section>
+      <section id="support-results" className="pc-wrap pv-faq pv-support-body" aria-labelledby="support-results-title">
+        <div className="pv-faq-heading">
+          <h2 id="support-results-title">{terms.length ? t(["Search results", "搜尋結果", "検索結果"]) : t(["Frequently asked questions", "常見問題", "よくある質問"])}</h2>
+          <p>{t(["Need help choosing equipment or planning an installation?", "需要選購設備或規劃安裝的協助嗎？", "設備の選定や設置計画でお困りですか？"])}</p>
+          <Link className="pv-button" href={links.inquiry}>{t(["Open equipment inquiry", "填寫設備詢價", "設備について問い合わせる"])}<Arrow /></Link>
+        </div>
+        <div className="pv-faq-answers">
+          {terms.length > 0 && <p role="status">{resultCount ? t([`${resultCount} results`, `找到 ${resultCount} 筆結果`, `${resultCount} 件`]) : t(["No results. Try a different search or open an equipment inquiry.", "找不到符合的內容。請換個關鍵字，或填寫設備詢價。", "該当する結果がありません。別のキーワードで検索するか、設備についてお問い合わせください。"])}</p>}
           {terms.length > 0 && documents.map(({doc, href, label}) => <div className="pv-manual-hit" key={href}>
             <Link className="pc-text-link" href={href}>{doc.title[index]}<Arrow /></Link>
             <span>{label}</span>
           </div>)}
-          {matches.map(topic => <section className="pv-support-topic" key={topic.id} id={topic.id}>
-            <h3>{t(topic.title)}</h3>
-            <div>{topic.articles.map(article => <details className="pv-details" key={article.question[0]} open={terms.length ? true : undefined}>
+          {matches.flatMap(topic => topic.articles.map((article, i) =>
+            <details className="pv-details" id={i === 0 ? topic.id : undefined} key={article.question[0]} open={terms.length ? true : undefined}>
               <summary>{t(article.question)}</summary>
               <p>{t(article.answer)}</p>
               {article.destination && article.action && <Link className="pc-text-link" href={links[article.destination]}>{t(article.action)}<Arrow /></Link>}
-            </details>)}</div>
-          </section>)}
-        </section>
-        <section className="pv-support-contact">
-          <h2>{t(["Contact us", "聯絡我們", "お問い合わせ"])}</h2>
-          <Link className="pv-button" href={links.contact}>{t(["Open equipment inquiry", "填寫設備詢價", "設備について問い合わせる"])}<Arrow /></Link>
-        </section>
-      </div>
+            </details>
+          ))}
+        </div>
+      </section>
     </main>
   </div>;
 }
