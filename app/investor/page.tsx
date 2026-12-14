@@ -46,7 +46,7 @@ export default function InvestorPage() {
           <div>
             <small>Investment overview</small>
             <h1>One equipment sale can lead to years of material supply.</h1>
-            <p>We sell PV Circulator lines to solar panel recyclers. We can buy qualifying materials from several sites under offtake agreements and combine them to fill a refiner’s order.</p>
+            <p>We sell PV Circulator lines to solar panel recyclers. We can buy qualifying materials from several sites under offtake agreements and combine them to fulfill a refiner’s request.</p>
             <p><strong>We’re raising US$10 million</strong> to deploy more lines and qualify materials with buyers.</p>
             <div className={s.actions}>{request}<a href="#offtake">How we earn ↓</a></div>
             <details id="notice">

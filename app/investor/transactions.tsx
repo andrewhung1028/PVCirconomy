@@ -30,7 +30,7 @@ function Tabs({ id, label, options, current, select }: {
 const activities = [
   {
     name: "Material sales",
-    copy: "We pay recyclers for cell powder that meets the agreed grade and quantity. We can combine batches from several sites to fill a refiner’s order. A buyer can order again if the material meets its needs.",
+    copy: "We pay recyclers for cell powder that meets the agreed grade and quantity. We can combine batches from several sites to fulfill a refiner’s request. A buyer can order again if the material meets its needs.",
   },
   {
     name: "Equipment",
@@ -61,7 +61,6 @@ export function BusinessModel() {
         <p key={name} role="tabpanel" id={"activity-panel-" + index} aria-labelledby={"activity-tab-" + index}
           hidden={active !== index} tabIndex={0}>{copy}</p>
       )}
-      <a href="#offtake">Follow a cell powder transaction →</a>
     </div>
     <div>
       <figure className={s.chart} aria-label="Payments to and from PV Circonomy">

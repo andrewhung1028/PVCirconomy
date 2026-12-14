@@ -43,6 +43,8 @@ async function checkInvestorPage() {
     assert.match(await page.locator("#overview").innerText(), /raising US\$10 million/);
     assert.equal(await page.locator('#overview a[href="#inquiry"]').count(), 1);
     assert.match(await page.locator("#profile").innerText(), /Who pays whom/);
+    assert.match(await page.locator("#activity-panel-0").innerText(), /fulfill a refiner’s request/);
+    assert.equal(await page.locator('#profile a[href="#offtake"]').count(), 0);
     const directions = await page.locator("#profile figure i").evaluateAll(arrows =>
       arrows.map(arrow => new DOMMatrix(getComputedStyle(arrow).transform).a));
     assert.deepEqual(directions, [1, 1, -1, 1]);
