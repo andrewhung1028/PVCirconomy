@@ -26,6 +26,11 @@ import type { EconomicsView } from "../../lib/our-solution-data";
 import { websiteNumber } from "../../lib/our-solution/public-data";
 import { initialRules, tierRate, type PricingRules } from "../../lib/pricing-rules";
 import "./review-home.css";
+import {
+  Applications, Benefits, Chapter, LocalRecycling, Network, Offtake, Pathways,
+  RecyclingRecord, Retirement, solutionActions, StoryLink, Supplement,
+} from "./solution-story";
+import s from "./solution-story.module.css";
 
 const panelCount = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
 
@@ -41,18 +46,18 @@ const defaultWaveAssumptions:WaveAssumptions={defaultLifetime:defaultModel.defau
 
 const sections = [
   ["overview", "Overview"],
-  ["wave", "Wave"],
-  ["stakes", "Stakes"],
+  ["wave", "Retirement"],
+  ["stakes", "Benefits"],
   ["system", "Solution"],
-  ["first-principles", "Principle"],
-  ["conventional", "Methods"],
-  ["regulation", "Impact"],
+  ["owners", "Owners"],
+  ["first-principles", "Process"],
+  ["offtake", "Offtake"],
   ["materials", "Materials"],
-  ["value", "Value"],
-  ["economic", "Economic"],
-  ["evidence", "Passport"],
-  ["scale", "Scale"],
-  ["pathways", "Action"],
+  ["evidence", "EasyCycle"],
+  ["regulation", "Impact"],
+  ["network", "Network"],
+  ["scale", "Markets"],
+  ["pathways", "Next steps"],
 ] as const;
 
 type SectionId = (typeof sections)[number][0];
@@ -130,165 +135,42 @@ function StoryDeck({ id, title, slides, variant, autoAdvanceMs }: { id: string; 
   </div>;
 }
 
-const stakeSolutions = {
-  cost: {
-    label: "Cost",
-    heading: "Recycling must make money—even without recycling fees",
-    summary: "Lower cost. Higher recovered value.",
-    stakeholders: [
-      ["Upstream owners", "Lower recycling cost and more value returned."],
-      ["Recyclers", "Lower CAPEX and OPEX; higher material revenue."],
-      ["Downstream users", "Recovered inputs priced below virgin material."],
-      ["Public", "Lower system-wide waste and environmental cost."],
-      ["PV Circonomy", "A profitable model that can scale responsible recycling."],
-    ],
-    intro: "PV Circonomy lowers total recycling cost by cutting unnecessary processing steps and keeping the value of recovered materials in the system.",
-    goal: "Same price as landfill.",
-    drivers: [
-      ["Remove avoidable treatment", "Use room-temperature physical processing to avoid chemical, thermal and water-treatment burdens."],
-      ["Automate repeatable work", "Use AI-assisted automation so one operator can run a consistent process."],
-      ["Protect material value", "Separate layer by layer so clean streams can be sold or upcycled instead of disposed."],
-      ["Deploy capacity closer", "Use a compact modular footprint to reduce facility and logistics burden through on-site or near-site processing."],
-      ["Share recovered value", "Use material revenue to offset processing cost and improve economics for owners and recyclers."],
-    ],
-    conclusion: "In our California business-case scenario, the lowest-impact process also delivers the highest operating profit.",
-    note: "Environmental performance becomes operating advantage.",
-  },
-  compliance: {
-    label: "Compliance",
-    heading: "Do not create another problem that requires treatment",
-    summary: "Provable treatment and handoffs.",
-    stakeholders: [
-      ["Upstream owners", "Proof of responsible treatment and final destination."],
-      ["Recyclers", "A repeatable process with less reporting burden."],
-      ["Downstream user", "Qualified inputs with traceable origin."],
-      ["Public", "Accountability across the full chain of custody."],
-      ["PV Circonomy", "Evidence that supports EPR, ESG, DPP and customer reporting."],
-    ],
-    intro: "PV Circonomy makes compliance part of the operating flow, connecting each panel, process step and material destination.",
-    goal: "Toward zero pollution.",
-    drivers: [
-      ["Define required evidence", "Start with the records owners, regulators and material buyers need to receive."],
-      ["Capture at intake", "Link source, condition, quantity and batch identity before treatment begins."],
-      ["Record the process", "Document the treatment path and reconcile inputs with separated outputs."],
-      ["Track every handoff", "Connect each output to its receiver, specification and intended next use."],
-      ["Deliver one usable record", "Use EasyCycle to organize evidence for reporting, audit and due diligence."],
-    ],
-    conclusion: "Compliance becomes proof of responsible treatment, not paperwork added after the fact.",
-    note: "What happened, where materials went and who received them remain visible.",
-  },
-  circularity: {
-    label: "Circularity",
-    heading: "Return materials to industry—not the environment",
-    summary: "Keep every material useful.",
-    stakeholders: [
-      ["Upstream owners", "Materials retained as assets, not disposal liability."],
-      ["Recyclers", "Clean output streams with higher market value."],
-      ["Downstream user", "Reliable alternatives to virgin materials."],
-      ["Public", "More resources kept in use and less sent to landfill."],
-      ["PV Circonomy", "A closed-loop market that supports the energy transition."],
-    ],
-    intro: "PV Circonomy designs recovery around the next use of each material—not only the percentage leaving the machine.",
-    goal: "100% reusable.",
-    drivers: [
-      ["Design from the next use", "Begin with downstream specifications and work backward to the required output."],
-      ["Keep materials distinct", "Use layer-by-layer separation to prevent valuable fractions from becoming mixed waste."],
-      ["Qualify each stream", "Define composition, quality and preparation requirements for material buyers."],
-      ["Build upcycling routes", "Connect glass, silicon, polymers and metals to applications that displace virgin resources."],
-      ["Return market feedback", "Use downstream performance to improve separation and output quality over time."],
-    ],
-    conclusion: "Separated materials are assets; mixed materials become waste.",
-    note: "Recovery measures what leaves the process. Circularity measures what returns to use.",
-  },
-  reputation: {
-    label: "Reputation",
-    heading: "Make outcomes visible and verifiable",
-    summary: "Visible, defensible outcomes.",
-    stakeholders: [
-      ["Upstream owners", "Defensible stewardship outcomes."],
-      ["Recyclers", "Credible and consistent delivery."],
-      ["Downstream user", "Responsible sourcing claims consumers can trust."],
-      ["Public", "Confidence in solar end-of-life management."],
-      ["PV Circonomy", "Trust built through transparent, verifiable results."],
-    ],
-    intro: "Trust comes from evidence: responsible end-of-life outcomes must be visible, independently verifiable and ready for stakeholder reporting.",
-    goal: "Proof, not paperwork.",
-    drivers: [
-      ["Measure before claiming", "Capture recovery, energy and carbon data before making environmental claims."],
-      ["Verify independently", "Use third-party validation for recovery performance and material quality."],
-      ["Prevent secondary harm", "Avoid chemicals, heat and water so recycling does not create a new pollution problem."],
-      ["Name the next use", "Show what recovered materials become and quantify the impact they avoid."],
-      ["Give everyone one record", "Use EasyCycle to preserve source, process and destination data for stakeholders and ESG reporting."],
-    ],
-    conclusion: "Reputation becomes a defensible result—not an unsupported claim.",
-    note: "Transparent evidence turns responsible end-of-life management into lasting trust.",
-  },
-} as const;
-type StakeTopic = keyof typeof stakeSolutions;
-
-function StakeIcon({ topic }: { topic: StakeTopic }) {
-  const paths = {
-    cost: <><path d="M5 7h9M5 12h14M5 17h7" /><path d="m15 15 3 3 4-6" /></>,
-    compliance: <><path d="M7 3h8l4 4v14H7z" /><path d="M15 3v5h4M10 14l2 2 4-5" /></>,
-    circularity: <><path d="M8 5a8 8 0 0 1 11 3l1-4M20 8h-4" /><path d="M18 19a8 8 0 0 1-11-3l-1 4M6 16h4" /></>,
-    reputation: <><path d="M12 3 20 6v6c0 5-3.4 8.2-8 10-4.6-1.8-8-5-8-10V6z" /><path d="m8.5 12 2.2 2.2 4.8-5" /></>,
-  } as const;
-  return <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><g stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">{paths[topic]}</g></svg>;
+function System({ data }: {data: OurSolutionView}) {
+  const recovery = webNum(data, "methods.circulator.product_recovery_percent");
+  const throughput = webNum(data, "methods.circulator.throughput_panels_per_hour") / 60;
+  const energy = webNum(data, "methods.circulator.energy_max_kwh_per_panel");
+  const steps = [
+    {
+      title: "PV Circulator", image: "pv-circulator", target: "#first-principles",
+      description: "Local recyclers separate each layer without chemicals, heat or process water. The glass stays intact and the silver stays concentrated in the cell powder.",
+      detail: `≥${compactNumber(recovery)}% recovery, ${compactNumber(throughput)} panel/min throughput, ${energy<1?"<1":compactNumber(energy)} kWh/panel`,
+    },
+    {
+      title: "Material Upcycling", image: "upcycling", target: "#materials",
+      description: "We work with industrial buyers to qualify materials for new uses, from glass in concrete to recycled EVA in footwear and recovered silicon for hydrogen production.",
+      detail: "Explore potential applications",
+    },
+    {
+      title: "EasyCycle", image: "easycycle", target: "#evidence",
+      description: "A digital record follows the panel from pickup to processing. When materials from several sites travel together, the buyer can still trace each batch to its source.",
+      detail: "See what the record can prove",
+    },
+  ];
+  return <section id="system" aria-labelledby="system-title" className={`pv-screen ${s.chapter}`}>
+    <div className={s.wrap}>
+      <div className={s.label}>Our solution</div>
+      <h2 id="system-title">One panel. Three connected solutions.</h2>
+      <div className={s.system}>
+        {steps.map(step => <a key={step.title} href={step.target}>
+          <img src={`/images/system-${step.image}-hd.png`} alt="" loading="lazy" />
+          <h3>{step.title} <span aria-hidden="true">↓</span></h3>
+          <p>{step.description}</p>
+          <small>{step.detail}</small>
+        </a>)}
+      </div>
+    </div>
+  </section>;
 }
-
-const systemTopics = {
-  process: ["PV Circulator", "Separates retired panels into distinct material streams at lower cost and with less environmental impact—turning recovered material into an asset while reducing the cost of recycling."],
-  upcycle: ["Material Upcycling", "Moves glass, silicon, polymers and metals into higher-value applications, helping recycling generate revenue."],
-  trace: ["EasyCycle", "Connects material origin, treatment, recovery results and final destination in a verifiable record—giving owners added value and a stronger reason to recycle."],
-} as const;
-type SystemTopic = keyof typeof systemTopics;
-const systemVisuals: Record<SystemTopic, { src: string; alt: string }> = {
-  process: { src: "/images/system-pv-circulator-hd.png", alt: "PV Circulator automated recycling equipment with AI and CES Innovation Awards recognition" },
-  upcycle: { src: "/images/system-upcycling-hd.png", alt: "Material Upcycling loop from PV Circulator through hydrogen to fuel-cell power" },
-  trace: { src: "/images/system-easycycle-hd.png", alt: "EasyCycle digital recycling passport and secure blockchain record" },
-};
-const staticSystemCardContent: Record<SystemTopic, { tagline: string; bullets: readonly string[] }> = {
-  process: {
-    tagline: "Clean × Compliant × Low-carbon",
-    bullets: [
-      "No chemicals, no heat, no process water; no secondary pollution",
-      "Product recovery, throughput and energy use are published from the Solution master data",
-      "Modular design for on-site and near-site deployment",
-    ],
-  },
-  upcycle: {
-    tagline: "From liability to asset",
-    bullets: [
-      "Glass → pozzolan, reducing cement use in concrete",
-      "EVA → PCR plastic for footwear and yoga mats",
-      "Silicon → hydrogen for energy and storage; silicates support carbon sequestration",
-    ],
-  },
-  trace: {
-    tagline: "Traceable, trusted, monetizable",
-    bullets: [
-      "Traceability of source, treatment method and end-use pathway",
-      "Supports ESG, EPR and digital product passport (DPP) reporting",
-      "Data for material markets, trading, funding tools and finance",
-    ],
-  },
-};
-
-function systemCardContent(data:OurSolutionView):Record<SystemTopic,{tagline:string;bullets:readonly string[]}>{
-  const recovery=webNum(data,"methods.circulator.product_recovery_percent"),throughput=webNum(data,"methods.circulator.throughput_panels_per_hour")/60,energy=webNum(data,"methods.circulator.energy_max_kwh_per_panel");
-  return {...staticSystemCardContent,process:{...staticSystemCardContent.process,bullets:[
-    staticSystemCardContent.process.bullets[0],
-    `≥${compactNumber(recovery)}% recovery, ${compactNumber(throughput)} panel/min throughput, ${energy<1?"<1":compactNumber(energy)} kWh/panel`,
-    staticSystemCardContent.process.bullets[2],
-  ]}};
-}
-
-const audienceTopics = {
-  owner: ["Owner / EPC / Contractor", "Retire panels at lower cost, with records you can prove.", "Prepare a project estimate", "/recycling/#pricing", "Plan quantity, condition, logistics and reporting requirements."],
-  recycler: ["Recycler", "Add capacity. Preserve material value.", "Evaluate PV Circulator", "/pv-circulator/", "Review feedstock, configuration, output quality, deployment and partnership options."],
-  investor: ["Investor / Strategic partner", "Help build the infrastructure behind circular solar.", "Discuss market expansion", "/support/", "Review market timing, technology evidence, commercial milestones and the potential revenue model."],
-} as const;
-type AudienceTopic = keyof typeof audienceTopics;
 
 const trendRegions = ["Europe", "United States", "Japan", "Taiwan", "Australia", "China", "Other markets"] as const;
 type TrendPoint = { year: string; total: number; totalLabel: string; values: readonly number[] };
@@ -494,7 +376,7 @@ function technologyRows(data:OurSolutionView):MethodRow[]{
 const marketMoney = (currency: string, digits = 0) => (value: number, precision = digits) =>
   formatCurrency(value, { currency }, { minimumFractionDigits: precision, maximumFractionDigits: precision });
 const displayWeight = (basis: { panelWeightLb: number; panelWeightKg?: number; weightUnit?: "kg" | "lb" }) =>
-  basis.weightUnit === "kg" ? `${basis.panelWeightKg} kg` : `${basis.panelWeightLb} lb`;
+  basis.weightUnit === "kg" ? `${basis.panelWeightKg} kg` : `${basis.panelWeightLb.toLocaleString("en-US", { maximumFractionDigits: 2 })} lb`;
 function economicsSolutions(data: OurSolutionView) { return {
   conventional: data.solutions.find((solution) => solution.code === "SHREDDING")!,
   hotKnife: data.solutions.find((solution) => solution.code === "HOT_KNIFE")!,
@@ -661,12 +543,25 @@ function RegulationSection({ metrics, assumptions, data }: { metrics: ImpactRout
     ["Japan.", "Used PV panels must be properly managed under the Waste Management Act. FIT/FIP business systems of 10 kW or more are subject to the decommissioning-cost reserve mechanism under the Renewable Energy Special Measures Act.", "https://www.env.go.jp/content/000378443.pdf", "MOE / METI"],
     ["Australia (Victoria).", "Photovoltaic panels are e-waste under the Environment Protection Regulations 2021. Victoria landfills cannot receive e-waste; generators, transporters and receivers have duties under the Environment Protection Act 2017.", "https://www.epa.vic.gov.au/electronic-waste", "EPA Victoria"],
   ];
-  return <section id="regulation" className="pv-screen os-regulation" aria-labelledby="regulation-title"><div className="os-regulation-main">
-    <h2 id="regulation-title">Less to landfill. Less carbon in the process.</h2>
-    <p>Per MW of retired panels ({assumptions.panelRating} W modules at {displayWeight(assumptions)} each, about {assumptions.tonnesPerMw.toFixed(1)} t), gate-to-gate: from panels arriving at the plant to separated materials leaving it. Process CO2e covers process electricity only.</p>
-    <EnvironmentalEvidenceChart metrics={metrics} />
-    <p className="os-chart-source">Residue may require landfill or further treatment. PV Circulator residue uses the published product recovery rate. The other methods use material-specific recovery assumptions. CO₂e = process electricity (kWh per panel, Our Solution parameters) × US grid average {compactNumber(webNum(data,"impact.grid_kg_co2e_per_kwh"))} kg CO2e/kWh (<a href="https://www.epa.gov/egrid/summary-data">EPA eGRID2023</a>). Transport, downstream refining and avoided emissions are excluded. Thermal-processing routes leave an encapsulant–cell layer that still needs further treatment before its metals are recovered.</p>
-  </div><div className="os-regulation-rules">{rules.map(([title, copy, href, source]) => <article key={title}><h3>{title}</h3><p>{copy}</p><a href={href}>{source} <Arrow /></a></article>)}</div></section>;
+  return (
+    <Chapter id="regulation" label="Governments and communities" title="What does the public gain?" gray
+      visual={<div className={s.impact}>
+        <EnvironmentalEvidenceChart metrics={metrics} />
+        <p>Per MW of retired panels ({assumptions.panelRating} W modules at {displayWeight(assumptions)} each, about {assumptions.tonnesPerMw.toFixed(1)} t). Residue may require disposal or further treatment.</p>
+        <p>Process emissions cover electricity only, using the U.S. grid average of {compactNumber(webNum(data,"impact.grid_kg_co2e_per_kwh"))} kg CO₂e/kWh (<a href="https://www.epa.gov/egrid/summary-data">EPA eGRID2023</a>). Transport, downstream refining and avoided emissions are excluded.</p>
+      </div>}
+      extras={<Supplement title="Check recycling regulations by location">
+        <div className={s.rules}>
+          {rules.map(([title, copy, href, source]) => <article key={title}>
+            <h3>{title}</h3><p>{copy}</p><StoryLink href={href}>{source}</StoryLink>
+          </article>)}
+        </div>
+      </Supplement>}>
+      <p><strong>Less waste.</strong> Separating glass, metals and polymers gives local businesses more material to reuse. Our goal is to find a use for {compactNumber(webNum(data, "stakes.circularity_goal_percent"))}% of the material in a panel.</p>
+      <p><strong>Lower processing emissions.</strong> The model compares the electricity used to recycle the same quantity of panels. Mechanical separation uses less electricity than shredding or thermal processing in this comparison.</p>
+      <p><strong>Public accountability.</strong> Local authorities can follow the records from pickup to delivery and check which materials reached a buyer and which still needed treatment.</p>
+    </Chapter>
+  );
 }
 
 function EnvironmentalEvidenceChart({metrics}:{metrics:ImpactRouteMetric[]}) {
@@ -791,9 +686,9 @@ function MaterialsSection({data}:{data:OurSolutionView}) {
   const silver=webNum(data,"materials.silver_demand_recovered_percent"),other=webNum(data,"materials.other_demand_recovered_percent"),start=webNum(data,"materials.demand_horizon_start_year"),end=webNum(data,"materials.demand_horizon_end_year"),aluminiumCarbon=webNum(data,"materials.recycled_aluminium_primary_carbon_percent");
   const glassShare=data.productMaterials.find(material=>material.name==="Glass")!.share*100;
   const pathways=materialPathways.map(pathway=>pathway.material==="Aluminum frame"?{...pathway,routes:[{...pathway.routes[0],detail:`Around ${compactNumber(aluminiumCarbon)}% of the carbon emissions of primary aluminum.`}]}:pathway.material==="Glass"?{...pathway,routes:[{...pathway.routes[0],detail:`About ${compactNumber(glassShare)}% of panel weight, prepared for pozzolan applications.`}]}:pathway);
-  return <section id="materials" className="pv-screen os-materials-section" aria-labelledby="materials-title">
+  return <section id="material-streams" className="pv-screen os-materials-section" aria-labelledby="streams-title">
     <div className="os-materials-overview">
-      <h2 id="materials-title">Recycling ends where feedstock begins.</h2>
+      <h2 id="streams-title">How much demand could recovered materials meet?</h2>
       <div className="os-materials-overview-grid">
         <div className="os-materials-demand"><strong><small>Nearly</small><span>{compactNumber(silver)}%</span></strong><h3>of solar-industry silver demand could be supplied by recovered material.</h3><p>Aluminum, copper, glass and silicon could each exceed {compactNumber(other)}% by {compactNumber(start)}–{compactNumber(end)} in the IEA assessment—if the recovered materials are clean enough to return as feedstock.</p><p className="os-materials-citation">Source: <a href="https://www.iea.org/reports/solar-pv-global-supply-chains">{data.websiteData["materials.silver_demand_recovered_percent"].source}</a>.</p></div>
         <div className="os-material-pathways" aria-label="Recovered materials and their upstream applications">{pathways.map(({ material, routes }) => <div className={`os-material-pathway${routes.length > 1 ? " is-grouped" : ""}`} key={material}><strong>{material}</strong>{routes.map(({ destination, detail }) => <div className="os-material-route" key={destination}><b>{destination}</b><span>{detail}</span></div>)}</div>)}</div>
@@ -811,8 +706,6 @@ export function OurSolution({ market, basicOperatingFootprint, equipmentClaims =
   const capacityFirst = capacityTrend[0], capacityLast = capacityTrend[capacityTrend.length - 1];
   const capacityMultiples=trendRegions.map((market,index)=>({market,multiple:capacityFirst.values[index]>0?capacityLast.values[index]/capacityFirst.values[index]:0}));
   const [active, setActive] = useState<SectionId>("overview");
-  const [stake, setStake] = useState<StakeTopic>("cost");
-  const [audience, setAudience] = useState<AudienceTopic>("owner");
   const activeMarket = market ?? "US";
   const defaultDemandMarket = solutionDemandMarket(activeMarket);
   const [demandMarket, setDemandMarket] = useState<DemandMarket>(defaultDemandMarket);
@@ -825,24 +718,33 @@ export function OurSolution({ market, basicOperatingFootprint, equipmentClaims =
   useEffect(() => {
     document.documentElement.classList.add("os-section-scroll");
     const observed = sections.map(([id]) => document.getElementById(id)).filter((element): element is HTMLElement => Boolean(element));
-    const visibleRatios = new Map<Element, number>();
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => visibleRatios.set(entry.target, entry.isIntersecting ? entry.intersectionRatio : 0));
-      const visible = observed.reduce<HTMLElement | null>((current, element) => {
-        if (!current) return element;
-        return (visibleRatios.get(element) ?? 0) > (visibleRatios.get(current) ?? 0) ? element : current;
-      }, null);
-      if (visible && (visibleRatios.get(visible) ?? 0) > 0) setActive(visible.id as SectionId);
-    }, { threshold: [0, 0.35, 0.55, 0.75, 1] });
-    observed.forEach((element) => observer.observe(element));
-    return () => { observer.disconnect(); document.documentElement.classList.remove("os-section-scroll"); };
+    // Track the chapter at the reading position even when a long chart is open.
+    const observer = new IntersectionObserver(entries => {
+      const current = entries.find(entry => entry.isIntersecting);
+      if (current) setActive(current.target.id as SectionId);
+    }, { rootMargin: "-30% 0px -69% 0px" });
+    observed.forEach(element => observer.observe(element));
+
+    // Keep links from the product and calculator pages pointing at the original figures.
+    function revealFigure() {
+      const target = document.getElementById(location.hash.slice(1));
+      const panel = target?.closest("details");
+      if (target && panel && !panel.open) {
+        panel.open = true;
+        target.scrollIntoView({ block: "start", behavior: "instant" });
+      }
+    }
+    revealFigure();
+    window.addEventListener("hashchange", revealFigure);
+    return () => {
+      window.removeEventListener("hashchange", revealFigure);
+      observer.disconnect();
+      document.documentElement.classList.remove("os-section-scroll");
+    };
   }, []);
 
-  const lightNavigation = ["wave", "stakes", "conventional", "regulation", "materials", "value", "economic", "system", "evidence", "scale", "pathways"].includes(active);
-  const selectedStake = stakeSolutions[stake];
-  const selectedAudience = audienceTopics[audience];
-  const selectedGoal=stake==="circularity"?`${compactNumber(webNum(economicsData,"stakes.circularity_goal_percent"))}% reusable.`:selectedStake.goal;
-  const cards=systemCardContent(economicsData);
+  const lightNavigation = active !== "overview" && active !== "first-principles";
+  const actions = solutionActions(activeMarket, calculatorHref);
   const demandYears=[2025,2030,2040,2050],lineCapacityMw=webNum(economicsData,"scale.line_capacity_mw_per_year"),demandWave=retirementMarketWaves[demandMarket];
   const demandIndex=demandYears.map(year=>demandWave.years.indexOf(year));
   const demand=(loss:"early"|"regular")=>demandIndex.map(index=>Math.ceil(demandWave[`${loss}_T${waveAssumptions.defaultLifetime}`][index]/waveAssumptions.tonnesPerMw/lineCapacityMw));
@@ -866,45 +768,85 @@ export function OurSolution({ market, basicOperatingFootprint, equipmentClaims =
     { label: "Secondary treatment and materials", navigationLabel: "Secondary treatment", visual: <MaterialMethodVisual data={economicsData} />, noteTitle: "The real difference is what still needs treatment.", note: <p>PV Circulator starts from first principles: panels are built in layers, so reverse the manufacturing process and separate them layer by layer. This preserves glass, silicon (cell) powder and polymers as distinct outputs and leaves less material requiring secondary treatment.</p> },
   ];
 
-  const scaleSlides: DeckSlide[] = [
-    { label: "Commercial footprint", navigationLabel:"Markets", visual: <div className="os-data-slide os-scale-map-slide"><h2>PV Circulator global commercialization</h2><GlobalDeploymentMap /></div>, noteTitle: "", note: <div className="os-scale-market-list"><article><strong>USA | Deployed</strong><span>Permitted by California DTSC</span><p>Permitted by the California Department of Toxic Substances Control (DTSC) to receive, process and recycle end-of-life PV panels; R2v3 and ISO 9001/14001/45001 management systems.</p></article><article><strong>Australia | Launch in {compactNumber(webNum(economicsData,"scale.australia_launch_year"))}</strong><p>An integrated solution combining PV Circulator and Material Upcycling technologies with downstream utilization pathways.</p></article><article><strong>Japan | Market development in progress</strong><p>Working with a Japanese trading company to promote PV Circulator in Japan.</p></article><article><strong>Europe | Partnership in progress</strong><p>Working with local partners to integrate PV Circulator into existing processes.</p></article><article><strong>Taiwan | Launch end of {compactNumber(webNum(economicsData,"scale.taiwan_launch_year"))}</strong><p>Planned for the Miaoli hydrogen zone, the alkaline route converts recovered silicon into hydrogen for fuel-cell power.</p></article></div> },
+  const demandSlides: DeckSlide[] = [
     { label:"Equipment demand",navigationLabel:"Equipment demand",visual:<div className="os-data-slide os-scale-demand-slide"><h2>Retirement volume becomes equipment demand.</h2><div className="os-demand-market-tabs" role="group" aria-label="Choose an equipment-demand market">{marketOptions.map(item=><button type="button" key={item.key} aria-pressed={demandMarket===item.key} onClick={()=>setDemandMarket(item.key)}>{item.label}</button>)}</div><EquipmentDemandChart years={demandYears} early={earlyDemand} regular={regularDemand} lineCapacityMw={lineCapacityMw} marketLabel={demandMarketLabel}/><PublishedCapacityGap data={economicsData} market={demandMarket}/></div>,noteTitle:"Capacity demand accelerates after 2030.",note:<div className="os-scale-demand-copy"><p>At <strong>{lineCapacityMw.toFixed(0)} MW per line-year</strong>, annual {demandMarketLabel} retirements imply {regularDemand.at(-1)?.toLocaleString("en-US")} systems in the regular-loss scenario and {earlyDemand.at(-1)?.toLocaleString("en-US")} in the early-loss scenario by 2050.</p><p>Scenario, not a forecast. Equipment demand is annual retired mass divided by modeled line capacity; utilization, geography, downtime and market share are not applied.</p></div>},
   ];
 
-  return <div className={`pv-review os-page${lightNavigation ? " pv-light-nav" : ""}`}>
+  return <div className={`pv-review os-page ${s.story}${lightNavigation ? " pv-light-nav" : ""}`}>
     <a className="pv-skip" href="#overview">Skip to Our Solution</a><PublicHeader languagePath="/solutions/" languageQuery={query} solutionMarket={market} assistantInlineLinks assistantTechnologyAnchor="#first-principles" />
-    <nav className="pv-dots" aria-label="Our Solution sections">{sections.map(([id, label]) => <a key={id} href={`#${id}`} aria-current={active === id ? "step" : undefined}><i /><span>{label}</span></a>)}</nav>
+    <nav className="pv-dots" aria-label="Our Solution sections">{sections.map(([id, label]) => <a key={id} href={`#${id}`} aria-label={label} aria-current={active === id ? "step" : undefined}><i /><span>{label}</span></a>)}</nav>
     <main>
-      <section id="overview" className="pv-screen pv-hero os-hero" aria-labelledby="os-title"><video autoPlay muted loop playsInline poster="/images/pvcirculator-oursolution-poster.jpg"><source src="/videos/pvcirculator-oursolution.mp4" type="video/mp4" /></video><div className="pv-hero-shade" /><div className="pv-hero-copy"><h1 id="os-title">Owners pay less.<br />Recyclers earn more.<br />Materials stay in circulation.</h1><p className="os-legacy-line">The next solar industry challenge begins when generation ends.</p><p className="os-hero-context">For owners, recyclers and investors, decommissioning brings cost, compliance, reputation and material value into the same decision.</p></div><a className="pv-down" href="#wave" aria-label="Continue to the coming decommissioning wave"><Arrow /></a></section>
-      <section id="wave" className="pv-screen os-deck-section" aria-label="The coming decommissioning wave"><StoryDeck id="wave-deck" title="The coming decommissioning wave" slides={waveSlides} variant="split" autoAdvanceMs={30000} /></section>
-      <section id="stakes" className="pv-screen os-stakes" aria-labelledby="stakes-title">
-        <div className="os-stakes-main">
-          <h2 id="stakes-title">What is at stake?</h2>
-          <p>Owners, recyclers, material users and the public each see retired panels differently—but they all need the same four things.</p>
-          <div className="os-stake-tabs" role="group" aria-label="Choose a stakeholder outcome">{(Object.keys(stakeSolutions) as StakeTopic[]).map((topic) => <button type="button" key={topic} aria-pressed={stake === topic} onClick={() => setStake(topic)}><StakeIcon topic={topic} /><strong>{stakeSolutions[topic].label}</strong></button>)}</div>
-          {stake==="cost"&&(market === "JP" ? <JapanFeeBenchmark data={economicsData.websiteData} locale="en-US" /> : showPublicPricingBenchmark?<CostBenchmarkChart data={economicsData} rules={pricingRules}/>:<MarketOperatingCostChart data={economicsData} watts={waveAssumptions.panelRating} locale="en-US" />)}
-          {stake==="compliance"&&<div className="os-compliance-risk"><strong className="os-compliance-risk-mark">HFCs</strong><div><h3>Keep fluorinated backsheets out of the environment.</h3><p>Some PV backsheets contain PVF or PVDF fluoropolymers. Under broad definitions, these materials fall within PFAS—the persistent chemicals often called “forever chemicals.” Thermal treatment can generate hydrogen fluoride (HF) and other fluorinated decomposition products, while landfill leaves persistent fluoropolymers in the environment. PV Circonomy’s first mission is to recover EVA and backsheets as separate streams and return them to qualified use.</p></div></div>}
-          {stake==="circularity"&&<div className="os-compliance-risk os-offtake-service"><strong className="os-circularity-mark"><b>{compactNumber(webNum(economicsData,"stakes.circularity_goal_percent"))}%</b><span>reusable</span></strong><div><h3>Build the next use market by market.</h3><p>PV Circonomy provides more than recycling technology: we also provide material-upcycling technology and offtake services. Our localized strategy keeps recovered materials in use close to where they are generated, adapting to the industrial ecosystem of each country and region. EVA and backsheet offtake connects these separated streams to qualified local or downstream uses so every recovered material can be put to responsible use.</p><span><b>Offtake service</b> EVA and backsheet qualification and downstream placement.</span></div></div>}
-          {stake==="reputation"&&<div className="os-compliance-risk os-connected-service"><strong className="os-connected-mark">Connected</strong><div><h3>Make recycling itself valuable.</h3><p>PV Circonomy connects upstream and downstream partners so recyclers can account responsibly to investors for where recovered materials go, while material users can disclose their origin to consumers. By making both destination and provenance visible, the work of recycling itself becomes valuable.</p></div></div>}
-          <div key={stake} className="os-stakeholder-needs" aria-live="polite"><strong>{selectedStake.label} by stakeholder</strong>{selectedStake.stakeholders.map(([stakeholder, need]) => <div key={stakeholder}><span>{stakeholder}</span><p>{need}</p></div>)}</div>
+      <section id="overview" className="pv-screen pv-hero os-hero" aria-labelledby="os-title">
+        <video autoPlay muted loop playsInline poster="/images/pvcirculator-oursolution-poster.jpg">
+          <source src="/videos/pvcirculator-oursolution.mp4" type="video/mp4" />
+        </video>
+        <div className="pv-hero-shade" />
+        <div className="pv-hero-copy">
+          <h1 id="os-title">Owners pay less.<br />Recyclers earn more.<br />Materials stay in circulation.</h1>
+          <p className="os-legacy-line">Follow a retired solar panel from a local pickup to its next use.</p>
+          <a className={s.link} href="#stakes">Find your role <span aria-hidden="true">↓</span></a>
         </div>
-        <aside className="os-speaker-notes" aria-live="polite"><div key={stake}><span className="os-note-label">{selectedStake.label}</span><h3>{selectedStake.heading}</h3><div className="os-note-copy"><p>{selectedStake.intro}</p></div><p className="os-stake-goal"><strong>Our goal</strong><span>{selectedGoal}</span></p><div className="os-solution-drivers">{selectedStake.drivers.map(([driver, outcome]) => <div key={driver}><strong>{driver}</strong><p>{outcome}</p></div>)}</div><div className="os-stakes-bridge"><strong>{activeMarket !== "US" && stake === "cost" ? `See Economics for the modeled results under the ${marketNames["en-US"][activeMarket]} operating assumptions.` : selectedStake.conclusion}</strong><small>{selectedStake.note}</small><a className="pv-text-button" href="#conventional">See why conventional methods fall short <Arrow /></a></div></div></aside>
+        <a className="pv-down" href="#wave" aria-label="Continue to panel retirement"><Arrow /></a>
       </section>
-      <section id="system" className="pv-screen os-system" aria-labelledby="system-title"><div className="os-system-stage"><div className="os-system-heading"><h2 id="system-title">Our solution</h2><p>One circular system answers the four shared needs: lower cost, provable compliance, material circularity and defensible reputation.</p>
-        <div className="os-system-actions">
-          {activeMarket === "US" && <Link className="pv-text-button" href="/recycling/#pricing">Get a panel recycling quote <Arrow /></Link>}
-          <Link className="pv-text-button" href={productHref + "#capability"}>Evaluate PV Circulator <Arrow /></Link>
-        </div>
-      </div><div className="os-system-flow" role="list" aria-label="The PV Circonomy circular value system">{(Object.keys(systemTopics) as SystemTopic[]).map((topic) => <article key={topic} role="listitem"><figure><img src={systemVisuals[topic].src} alt={systemVisuals[topic].alt} /></figure><div className="os-system-card-copy"><div><strong>{systemTopics[topic][0]}</strong><span> | {cards[topic].tagline}</span></div><ul>{cards[topic].bullets.map((bullet) => <li key={bullet}>{bullet}</li>)}</ul></div></article>)}</div></div></section>
-      <ProcessPlaylist infeedPanelsPerPallet={equipmentClaims.infeedPanelsPerPallet} active={active === "first-principles"} sectionId="first-principles" titleId="first-principles-title" heading={<>Simple principle.<br />Layer by layer.<br />Material by material.</>} />
-      <section id="conventional" className="pv-screen os-deck-section" aria-label="Why conventional recycling destroys value"><StoryDeck id="conventional-deck" title="Why conventional recycling destroys value" slides={conventionalSlides} variant="split" autoAdvanceMs={30000} /></section>
+      <Retirement>
+        <Supplement title="Explore solar installations and retirement projections">
+          <div className="pv-screen os-deck-section">
+            <StoryDeck id="wave-deck" title="The coming decommissioning wave" slides={waveSlides} variant="split" autoAdvanceMs={30000} />
+          </div>
+        </Supplement>
+      </Retirement>
+      <Benefits actions={actions} />
+      <System data={economicsData} />
+      <LocalRecycling action={actions.owner}>
+        <Supplement title="Compare recycling costs">
+          <div className={s.benchmark}>
+            {activeMarket === "JP" ? <JapanFeeBenchmark data={economicsData.websiteData} locale="en-US" />
+              : showPublicPricingBenchmark ? <CostBenchmarkChart data={economicsData} rules={pricingRules} />
+              : <MarketOperatingCostChart data={economicsData} watts={waveAssumptions.panelRating} locale="en-US" />}
+          </div>
+        </Supplement>
+      </LocalRecycling>
+      <ProcessPlaylist infeedPanelsPerPallet={equipmentClaims.infeedPanelsPerPallet} active={active === "first-principles"}
+        sectionId="first-principles" titleId="first-principles-title"
+        heading={<>Preserve material quality.<br />Recover more value.</>}
+        description="PV Circulator separates each layer mechanically. Clean glass and concentrated cell powder give recyclers more options for selling what they recover." />
+      <Offtake actions={actions} productHref={productHref}>
+        <Supplement title="Compare equipment, operating costs and secondary treatment">
+          <div id="conventional" className="pv-screen os-deck-section">
+            <StoryDeck id="conventional-deck" title="Compare recycling methods" slides={conventionalSlides} variant="split" autoAdvanceMs={30000} />
+          </div>
+        </Supplement>
+        <Supplement title="Explore the economics of a recycling line">
+          <EconomicSection productHref={productHref} calculatorHref={calculatorHref} economicsData={economicsData} breakeven={breakeven} priceSources={priceSources} />
+        </Supplement>
+      </Offtake>
+      <Applications action={actions.materials}>
+        <Supplement title="Explore all six material streams">
+          <MaterialsSection data={economicsData} />
+        </Supplement>
+        <Supplement title="See how silver concentration affects material value">
+          <ValueSection economicsData={economicsData} />
+        </Supplement>
+      </Applications>
+      <RecyclingRecord />
       <RegulationSection metrics={routeMetrics} assumptions={waveAssumptions} data={economicsData} />
-      <MaterialsSection data={economicsData} />
-      <ValueSection economicsData={economicsData} />
-      <EconomicSection productHref={productHref} calculatorHref={calculatorHref} economicsData={economicsData} breakeven={breakeven} priceSources={priceSources} />
-      <section id="evidence" className="pv-screen os-evidence-section os-passport-section" aria-labelledby="evidence-title"><div className="os-evidence-list os-passport-main"><div><h2 id="evidence-title">Every panel gets a record:<br /><span>origin, process, destination.</span></h2><p className="os-passport-intro">Lower recycling cost and higher material value are only the beginning. A verifiable record makes the act of recycling valuable in its own right.</p></div><div className="os-passport-flow" role="list" aria-label="The three parts of a panel recycling record"><article role="listitem"><strong>Origin</strong><p>Site, owner, quantity and module identity.</p></article><article role="listitem"><strong>Process</strong><p>Treatment path, energy use and recovery results.</p></article><article role="listitem"><strong>Destination</strong><p>The receiver and next use of every material stream.</p></article></div><div className="os-passport-value"><p><strong>Owners</strong> receive audit-ready data for ESG, EPR and digital product passports.</p><p><strong>Material buyers</strong> receive traceable origin, composition and intended-use data.</p></div></div><aside className="os-speaker-notes"><div><h3>From physical action to verifiable record.</h3><div className="os-note-copy"><p>EasyCycle creates the record at the machine, distributes it across the network and makes it efficient to verify at scale.</p></div><div className="os-passport-tech"><div><strong>Generate at the machine</strong><p>Sensors and edge computing automatically create the process record as the machine operates—reducing reliance on manual entry.</p></div><div><strong>Lock data integrity</strong><p>Cryptographic hashes, trusted timestamps and IPFS create a tamper-evident sequence of records.</p></div><div><strong>Scale storage with every machine</strong><p>Each PV Circulator acts as a decentralized edge node and contributes storage capacity as the network grows.</p></div><div><strong>Verify efficiently at scale</strong><p>Distributed capacity expands with each node; Merkle Tree batch proofs lower the incremental cost of verifying each record.</p></div><div><strong>Disclose selectively</strong><p>Ontology and role-based access connect the record while protecting raw data and commercial information.</p></div></div></div><Link className="pv-text-button" href="/easycycle/">Explore EasyCycle <Arrow /></Link></aside></section>
-      <section id="scale" className="pv-screen os-deck-section" aria-label="From technology to commercial scale"><StoryDeck id="scale-deck" title="From technology to commercial scale" slides={scaleSlides} variant="split" autoAdvanceMs={30000} /></section>
-      <section id="pathways" className="pv-screen os-audience" aria-labelledby="audience-title"><div className="os-audience-heading"><h2 id="audience-title">Choose your role in the circular solar economy—and take action.</h2><div className="os-audience-tabs" role="group" aria-label="Choose your role">{(Object.keys(audienceTopics) as AudienceTopic[]).map((topic) => <button type="button" key={topic} aria-pressed={audience === topic} onClick={() => setAudience(topic)}>{audienceTopics[topic][0]}</button>)}</div></div><div className="os-audience-detail" aria-live="polite"><span>{selectedAudience[0]}</span><h3>{selectedAudience[1]}</h3><p>{selectedAudience[4]}</p><div className="os-audience-actions">{(audience !== "owner" || activeMarket === "US") && <Link className="pv-button" href={audience === "recycler" ? productHref : audience === "investor" ? localizedPublicPath("en-US", "/support/") + query : selectedAudience[3]}>{selectedAudience[2]} <Arrow /></Link>}{audience === "recycler" && calculatorHref && <a className="pv-text-button" href={calculatorHref}>Calculate your business case <Arrow /></a>}</div></div></section>
+      <Network>
+        <Supplement title="Model equipment demand by market">
+          <div className="pv-screen os-deck-section">
+            <StoryDeck id="scale-deck" title="Estimated equipment demand" slides={demandSlides} variant="split" />
+          </div>
+        </Supplement>
+      </Network>
+      <Chapter id="scale" label="Local projects" title="Where we operate." gray
+        visual={<GlobalDeploymentMap />}>
+        <p><strong>United States.</strong> We recycle panels in Menifee under a California DTSC permit. A Texas customer has ordered a PV Circulator line.</p>
+        <p><strong>Taiwan.</strong> PV Circulator is in operation. A separate government build-operate-transfer (BOT) project in Miaoli’s hydrogen zone is scheduled to start converting recovered silicon into hydrogen for fuel cells in late {compactNumber(webNum(economicsData,"scale.taiwan_launch_year"))}.</p>
+        <p><strong>Australia.</strong> With Australian government support, we plan to start recycling panels in {compactNumber(webNum(economicsData,"scale.australia_launch_year"))}, subject to permits and local partnerships.</p>
+        <p><strong>Japan.</strong> A Japanese trading company is helping us introduce PV Circulator to local recyclers.</p>
+        <p><strong>Europe.</strong> We’re working with partners to integrate equipment into existing recycling facilities.</p>
+        <StoryLink href={actions.partner.href}>{actions.partner.label}</StoryLink>
+      </Chapter>
+      <Pathways actions={actions} />
     </main>
   </div>;
 }

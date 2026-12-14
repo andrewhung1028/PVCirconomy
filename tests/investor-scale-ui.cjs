@@ -8,6 +8,24 @@ async function checkInvestorPage() {
     const page = await browser.newPage({ reducedMotion: "reduce" });
     const url = new URL("/investor/#scale", process.argv[2] || "http://localhost:3000");
     await page.goto(url.href, { waitUntil: "domcontentloaded" });
+    const chapters = await page.locator("main > article").evaluateAll(sections => sections.map(section => section.id));
+    assert.equal(chapters.length, 17);
+    assert.deepEqual(chapters.slice(0, 4), ["overview", "profile", "roadmap", "opportunity"]);
+    assert.deepEqual(chapters.slice(10, 12), ["economics", "offtake"]);
+    assert.deepEqual(chapters.slice(14), ["scale", "mission", "inquiry"]);
+    assert.equal(await page.locator("#overview h1").innerText(), "One equipment sale can lead to years of material supply.");
+    assert.match(await page.locator("#overview").innerText(), /raising US\$10 million/);
+    assert.equal(await page.locator('#overview a[href="#inquiry"]').count(), 1);
+    assert.match(await page.locator("#profile").innerText(), /Who pays whom/);
+    const directions = await page.locator("#profile figure i").evaluateAll(arrows =>
+      arrows.map(arrow => new DOMMatrix(getComputedStyle(arrow).transform).a));
+    assert.deepEqual(directions, [1, 1, -1, 1]);
+    assert.match(await page.locator("#roadmap").innerText(), /California and Taiwan/);
+    assert.match(await page.locator("#roadmap").innerText(), /build-operate-transfer/);
+    assert.match(await page.locator("#economics").innerText(), /equipment buyer’s project/);
+    assert.deepEqual(await page.locator("#offtake dt span").allTextContents(), ["+", "−", "−", "−", "="]);
+    assert.match(await page.locator("#offtake figure").innerText(), /Gross profit per shipment/);
+    assert.equal(await page.locator('#inquiry a[href="/solutions/inquiry/?topic=offtake"]').count(), 1);
     const section = page.locator("#scale");
     const chart = section.locator("figure");
     assert.equal(await section.locator("h2").innerText(), "Why raise capital now?");
@@ -27,6 +45,20 @@ async function checkInvestorPage() {
 
     for (const width of [1440, 390]) {
       await page.setViewportSize({ width, height: 900 });
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
+      const markets = page.getByRole("group", { name: "Market opportunity" });
+      await markets.getByText("Projected retirements").click();
+      await page.locator('#opportunity [aria-label="Show or hide markets"]').waitFor();
+      await markets.getByText("Installed material value").click();
+      await page.locator('#opportunity [aria-label="Select a solar market"]').waitFor();
+      await page.locator('#economics button[aria-controls="ebitda-by-fee"]').click();
+      await page.locator("#ebitda-by-fee").waitFor();
+      await page.locator('#economics button[aria-controls="gross-revenue"]').click();
+      await page.locator("#gross-revenue").waitFor();
+      const terms = page.locator("#offtake figure summary");
+      await terms.click();
+      await page.locator("#aggregation").waitFor();
+      await terms.click();
       await summary.focus();
       await page.keyboard.press("Enter");
       await value.locator("table").waitFor();
@@ -52,7 +84,7 @@ async function checkInvestorPage() {
     await section.getByRole("link", { name: /Request investor materials/ }).click();
     await page.waitForURL("**/investor/#inquiry", { waitUntil: "domcontentloaded" });
     await page.locator("#inquiry form").waitFor();
-    console.log("Investor page passed funding, annual capacity, film duration and inquiry checks.");
+    console.log("Investor page passed chapter order, cash flows, market views, economics, funding, film and inquiry checks.");
   } finally {
     await browser.close();
   }

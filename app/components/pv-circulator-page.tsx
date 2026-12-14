@@ -157,11 +157,12 @@ function LoopVideo({ src, className = "" }: { src: string; className?: string })
   return <video ref={ref} className={className} autoPlay muted loop playsInline preload="metadata" aria-hidden="true"><source src={src} type="video/mp4" /></video>;
 }
 
-export function ProcessPlaylist({ active, sectionId = "process", titleId = "pvc-process-title", heading, locale = "en-US", productCopy = false, infeedPanelsPerPallet = defaultEquipmentQuantitative.claims.infeedPanelsPerPallet }: {
+export function ProcessPlaylist({ active, sectionId = "process", titleId = "pvc-process-title", heading, description, locale = "en-US", productCopy = false, infeedPanelsPerPallet = defaultEquipmentQuantitative.claims.infeedPanelsPerPallet }: {
   active: boolean;
   sectionId?: string;
   titleId?: string;
   heading?: ReactNode;
+  description?: string;
   locale?: ProductLocale;
   productCopy?: boolean;
   infeedPanelsPerPallet?: number;
@@ -205,7 +206,7 @@ export function ProcessPlaylist({ active, sectionId = "process", titleId = "pvc-
     <div className="pvc2-media-shade" />
     <div className="pvc2-process-heading">
       <h2 id={titleId}>{heading ?? (useChineseProductCopy ? <>{t("Layer by layer.")}<br />{t("Material by material.")}</> : isChinese ? <>逐層分離。<br />分類回收。</> : isJapanese ? <>層ごとに。<br />材料ごとに。</> : <>Layer by layer.<br />Material by material.</>)}</h2>
-      <p>{useChineseProductCopy ? t("Separate materials at the source. Preserve their value for what comes next.") : isChinese ? "從源頭分離材料，保留材料價值供下游再利用。" : isJapanese ? "処理の初めから材料を分け、次の用途に向けてその価値を保ちます。" : "Separate materials at the source. Preserve their value for what comes next."}</p>
+      <p>{description ?? (useChineseProductCopy ? t("Separate materials at the source. Preserve their value for what comes next.") : isChinese ? "從源頭分離材料，保留材料價值供下游再利用。" : isJapanese ? "処理の初めから材料を分け、次の用途に向けてその価値を保ちます。" : "Separate materials at the source. Preserve their value for what comes next.")}</p>
     </div>
     <div className="pvc2-process-footer">
       <div className="pvc2-process-description" aria-live="polite">

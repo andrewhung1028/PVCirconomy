@@ -26,7 +26,7 @@ const log=fs.openSync('/tmp/phase2-server.log','a');const server=spawn(process.e
   await page.waitForURL(url => url.pathname === '/business-case/');
   await page.locator('.bc-calculator').waitFor();
   // The deck reads prefers-reduced-motion when its timer effect starts, so allow motion before loading the page.
-  await page.emulateMedia({reducedMotion:"no-preference"});await page.goto(base+'/solutions/#wave');const deck=page.locator('#wave-deck');await deck.scrollIntoViewIfNeeded();
+  await page.emulateMedia({reducedMotion:"no-preference"});await page.goto(base+'/solutions/#wave');await page.locator('#wave > details > summary').click();const deck=page.locator('#wave-deck');await deck.scrollIntoViewIfNeeded();
   // Pointer and focus outside the deck permit its normal auto-advance timer.
   await page.mouse.move(1,1);await page.evaluate(()=>document.activeElement?.blur());
   await page.emulateMedia({reducedMotion:"no-preference"});await deck.locator(".os-slide-stage").scrollIntoViewIfNeeded();
@@ -47,6 +47,7 @@ const log=fs.openSync('/tmp/phase2-server.log','a');const server=spawn(process.e
   }
   await selector.selectOption('18');await page.clock.resume();await page.screenshot({path:`exports/phase2/solutions-wave-${width}.png`});
   await page.locator('#regulation').scrollIntoViewIfNeeded();await page.waitForFunction(()=>document.querySelector('.pv-dots a[href="#regulation"]')?.getAttribute('aria-current')==='step');await page.screenshot({path:`exports/phase2/solutions-regulation-${width}.png`});
+  await page.locator('#materials > details:has(#silver-trend) > summary').click();
   await page.locator('#silver-trend').scrollIntoViewIfNeeded();await page.screenshot({path:`exports/phase2/solutions-silver-${width}.png`});
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'solutions overflow');
   await page.goto(base+'/pv-circulator/#routes');await page.locator('#routes').scrollIntoViewIfNeeded();await page.waitForFunction(()=>document.querySelector('.pv-dots a[href="#routes"]')?.getAttribute('aria-current')==='step');assert.ok((await page.locator('#routes').innerText()).includes('67,453'));await page.screenshot({path:`exports/phase2/pv-circulator-routes-${width}.png`});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'circulator overflow');assert.deepEqual(errors,[]);await page.close();console.log(`T5/T6/T8: ${width}×${height}, nav order/hover/focus/mobile, SVG series/method, wave auto-advance, active dots, no overflow or JS errors; screenshots saved.`);

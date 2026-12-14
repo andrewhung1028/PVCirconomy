@@ -67,3 +67,17 @@ export function Markets({world, markets}: {world:Market; markets:(Market & {x:nu
     </details>
   </div>;
 }
+
+export function MarketViews({ fleet, retirements }: { fleet: React.ReactNode; retirements: React.ReactNode }) {
+  const [forecast, setForecast] = useState(false);
+  return (
+    <div className={s.views}>
+      <div className={s.switcher} role="group" aria-label="Market opportunity">
+        <button type="button" aria-pressed={!forecast} onClick={() => setForecast(false)}>Installed material value</button>
+        <button type="button" aria-pressed={forecast} onClick={() => setForecast(true)}>Projected retirements</button>
+      </div>
+      <div hidden={forecast}>{fleet}</div>
+      <div hidden={!forecast}>{retirements}</div>
+    </div>
+  );
+}

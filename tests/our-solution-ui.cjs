@@ -2,59 +2,100 @@ const assert = require("node:assert/strict");
 const { chromium } = require("playwright");
 
 const base = process.env.PV_TEST_BASE_URL || "http://localhost:3127";
+const chapters = ["overview", "wave", "stakes", "system", "owners", "first-principles", "offtake",
+  "materials", "evidence", "regulation", "network", "scale", "pathways"];
+const paths = ["/recycling/#pricing", "/business-case/?market=US&panelsPerMonth=1234",
+  "/solutions/inquiry/?topic=materials&market=US", "/solutions/inquiry/?topic=deployment&market=US",
+  "/investor/"];
+
+async function layout(page, width, height) {
+  await page.setViewportSize({ width, height });
+  await page.evaluate(() => document.fonts.ready);
+  const issues = await page.evaluate(() => {
+    const rect = selector => document.querySelector(selector).getBoundingClientRect();
+    const problems = [...document.querySelectorAll("main > section")].filter(s => s.scrollWidth > s.clientWidth + 1).map(s => s.id);
+    if (rect(".pv-hero-copy").top - rect("#overview").top < rect(".pv-header").height) problems.push("hero heading");
+    if (rect(".pv-hero-copy").bottom > rect(".pv-down").top) problems.push("hero link");
+    if (rect(".pvc2-process-heading").bottom > rect(".pvc2-process-footer").top) problems.push("process");
+    if (document.documentElement.scrollWidth > innerWidth) problems.push("page");
+    return problems;
+  });
+  assert.deepEqual(issues, [], width + "px overflow or overlap");
+}
 
 (async () => {
-  const browser = await chromium.launch({ headless: true });
+  const browser = await chromium.launch({ executablePath: process.env.PV_TEST_BROWSER_PATH });
   try {
-    for (const width of [1633, 390, 320]) {
-      const page = await browser.newPage({ viewport: { width, height: 900 } });
-      await page.emulateMedia({ reducedMotion: "reduce" });
-      await page.goto(base + "/solutions/", { waitUntil: "domcontentloaded" });
-      await page.locator("#os-title").waitFor();
-
-      assert.equal(
-        await page.locator("body").evaluate((body) => body.scrollWidth > body.clientWidth),
-        false,
-        `${width}px page should not overflow horizontally`,
-      );
-      assert.equal(
-        await page.locator("#os-title").innerText(),
-        "Owners pay less.\nRecyclers earn more.\nMaterials stay in circulation.",
-      );
-      assert.deepEqual(
-        await page.locator("#pathways article>span").allTextContents(),
-        ["Solar panel owner", "Recycler"],
-      );
-      await page.getByRole("heading", { name: "No heat. No chemicals. No water." }).waitFor();
-      await page.getByRole("heading", { name: "Every panel gets a record." }).waitFor();
-      await page.getByRole("heading", {
-        name: "TSGC builds. PV Circonomy runs. EasyCycle proves.",
-      }).waitFor();
-      assert.equal(await page.locator("main>.pv-screen").count(), 7);
-
-      if (width <= 760) {
-        await page.getByRole("button", { name: "Open navigation" }).click();
-        await page.locator("#os-main-navigation").getByRole("link", { name: "PV Circulator" }).waitFor();
-        assert.equal(
-          await page.locator("#os-main-navigation").evaluate((nav) => nav.scrollWidth > nav.clientWidth),
-          false,
-        );
-        await page.getByRole("button", { name: "Close navigation" }).click();
-      }
-
-      const output = width === 1633 ? "desktop" : `mobile-${width}`;
-      await page.screenshot({
-        path: `.impeccable/review/our-solution-${output}.png`,
-        fullPage: true,
-        timeout: 20000,
-      });
-      console.log(width, "Our Solution content, roles, navigation and overflow passed");
-      await page.close();
+    const page = await browser.newPage({ reducedMotion: "reduce" });
+    const errors = [];
+    page.on("pageerror", error => errors.push(error.message));
+    await page.route("**/*", r => r.request().resourceType() === "media" ? r.abort() : r.continue());
+    const url = base + "/solutions/?market=US&panelsPerMonth=1234";
+    await page.goto(url, { waitUntil: "domcontentloaded" });
+    await page.locator('#pathways a[href*="panelsPerMonth"]').waitFor();
+    assert.equal(await page.locator("#os-title").innerText(), "Owners pay less.\nRecyclers earn more.\nMaterials stay in circulation.");
+    assert.deepEqual(await page.locator("main > section").evaluateAll(items => items.map(item => item.id)), chapters);
+    assert.deepEqual(await page.locator("#pathways nav a").evaluateAll(items => items.map(item => item.getAttribute("href"))), paths);
+    assert.equal(await page.locator('#offtake a[href="/solutions/inquiry/?topic=offtake&market=US"]').count(), 1);
+    assert.equal(await page.locator("#materials a[href^='/material-upcycling/']").count(), 3);
+    assert.match(await page.locator("#scale").innerText(), /government build-operate-transfer/);
+    for (const [width, height] of [[1684,1345], [1280,720], [820,1024], [390,844], [320,568]]) {
+      await layout(page, width, height);
+      console.log(width, "Our Solution layout passed");
     }
+    await page.locator('button[aria-controls="pv-account-menu"]').click();
+    await page.locator("#pv-account-menu").getByRole("button", { name: "PV Circulator" }).waitFor();
+    await page.locator('button[aria-controls="pv-account-menu"]').click();
+    for (const width of [390, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      const roles = page.locator("#stakes button");
+      assert.equal(await roles.count(), 4);
+      for (let i = 0; i < 4; i++) {
+        await roles.nth(i).click();
+        await page.locator('#role-benefit a[href="' + paths[i] + '"]').waitFor();
+        assert.equal(await roles.nth(i).getAttribute("aria-pressed"), "true");
+        await page.locator("#role-benefit img").evaluate(img => { img.loading = "eager"; return img.decode(); });
+      }
+      const stages = page.locator(".pvc2-process-progress button");
+      assert.equal(await stages.count(), 6);
+      for (const button of await stages.all()) {
+        await button.click();
+        assert.equal(await button.getAttribute("aria-current"), "step");
+        await layout(page, width, 900);
+      }
+      const summary = page.locator("#wave > details > summary");
+      await summary.click();
+      await page.locator("#wave-deck").getByRole("button", { name: /Show slide 2/ }).click();
+      await page.locator("#wave-deck .os-wave-global-chart").waitFor();
+      await summary.click();
+      console.log(width, "Role selection, process stages and retirement charts passed");
+    }
+    for (const id of ["economic", "value", "conventional"]) {
+      await page.goto(url + "#" + id, { waitUntil: "domcontentloaded" });
+      await page.locator("details[open] #" + id).waitFor();
+      await page.locator("#" + id).evaluate(el => el.closest("details").open = false);
+    }
+    await page.locator('#materials a[href*="recovered-cell-powder"]').click();
+    await page.locator('main a[href*="material=recovered-cell-powder"]').first().click();
+    await page.getByRole("heading", { name: "Discuss material sourcing" }).waitFor();
+    assert.match(await page.locator('select[name="material"]').inputValue(), /cell powder/i);
+    await page.goto(base + "/solutions/?market=JP#pathways", { waitUntil: "domcontentloaded" });
+    await page.locator('.pv-dots a[href="#pathways"][aria-current]').waitFor({ state: "attached" });
+    await page.locator('#pathways a[href*="topic=recycling&market=JP"]').waitFor();
+    await page.locator('#pathways a[href*="topic=deployment"]').click();
+    await page.getByRole("heading", { name: "Discuss local deployment" }).waitFor();
+    assert.equal(await page.locator('input[name="location"]').inputValue(), "Japan");
+    for (const width of [1440, 390, 320]) {
+      await page.setViewportSize({ width, height: 810 });
+      assert.ok(await page.evaluate(() => {
+        const content = document.querySelector("main a").getBoundingClientRect();
+        return content.top + scrollY > document.querySelector("header").getBoundingClientRect().bottom &&
+          content.left > 0 && document.documentElement.scrollWidth <= innerWidth;
+      }), "Inquiry header spacing at " + width);
+    }
+    assert.deepEqual(errors, []);
+    console.log("Chart links, material inquiry and regional actions passed.");
   } finally {
     await browser.close();
   }
-})().catch((error) => {
-  console.error(error);
-  process.exit(1);
-});
+})().catch(error => { console.error(error); process.exitCode = 1; });

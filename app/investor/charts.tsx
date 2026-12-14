@@ -1,3 +1,4 @@
+import { Payments, MaterialMargin } from "./transactions";
 import { Impact } from "./impact";
 import { BatchHistory, Expansion } from "./supply";
 import { OwnerBenefits } from "./panel-supply";
@@ -6,7 +7,7 @@ import { NetworkEffect, OfftakeMaterials } from "./material-volumes";
 import { PolicyTable, RecyclingCosts, RetirementPressure } from "./opportunity";
 import { SolarCycle } from "./cycle";
 import { globalMarket, regionalMarkets } from "./market-data";
-import { Markets } from "./markets";
+import { Markets, MarketViews } from "./markets";
 import type { ReactNode } from "react";
 import s from "./charts.module.css";
 
@@ -49,7 +50,7 @@ const expansionMarkets: { market: string; projects: ExpansionProject[] }[] = [
     market: "Australia",
     projects: [{
       x: 703, y: 300, above: false, deployed: false,
-      status: "Services planned for 2027",
+      status: "Government-supported launch planned for 2027",
       detail: "The proposed joint venture would build and sell PV Circulator locally and connect recyclers with processors and buyers of recovered materials.",
     }],
   },
@@ -65,8 +66,8 @@ const expansionMarkets: { market: string; projects: ExpansionProject[] }[] = [
     market: "Taiwan",
     projects: [{
       x: 675, y: 173, above: false, deployed: true,
-      status: "Deployed",
-      detail: "PV Circulator is in operation. A silicon-to-hydrogen project is planned for late 2027.",
+      status: "Operating",
+      detail: "PV Circulator is in operation. A separate government build-operate-transfer (BOT) project in Miaoli’s hydrogen zone is scheduled to start producing hydrogen from recovered silicon in late 2027.",
     }],
   },
 ];
@@ -96,21 +97,22 @@ function MarketMap() {
         </div>
       )}
     </dl>
-    <div className={s.fine}><a href="/solutions/">See deployment status →</a></div>
+    <div className={s.fine}><a href="/solutions/#scale">See deployment status →</a></div>
   </div>;
 }
 
 const charts = {
   overview: [null, <img src="/images/les-mees-solar-panels.webp" alt="Rows of solar panels at Les Mées" />],
-  profile: [null, <Markets world={globalMarket} markets={regionalMarkets} />],
+  profile: ["Payments to and from PV Circonomy", <Payments />],
   mission: [null, <SolarCycle />],
-  opportunity: ["Projected panel retirements by market", <RetirementPressure />],
+  opportunity: ["Installed material value and projected panel retirements by market",
+    <MarketViews fleet={<Markets world={globalMarket} markets={regionalMarkets} />} retirements={<RetirementPressure />} />],
   "recycling-costs": ["Modeled recycling costs in China and silver concentration by method", <RecyclingCosts />],
   "regulatory-drivers": [null, <PolicyTable />],
   process: ["Potential uses for the materials in one MW of retired panels", <Impact />],
   easycycle: ["How four stakeholders use EasyCycle recycling records", <BatchHistory />],
   economics: ["Equipment buyer economics per MW of retired panels", <Economics />],
-  offtake: ["Offtake terms for EVA, backsheets, cell powder, and glass", <OfftakeMaterials />],
+  offtake: ["Illustrative gross profit on a cell powder shipment", <MaterialMargin><OfftakeMaterials /></MaterialMargin>],
   deployable: ["How recyclers can relocate PV Circulator today and what we plan for the mobile model", <Expansion />],
   feedstock: ["Potential benefits for an owner retiring 1 MW of solar panels", <OwnerBenefits />],
   scale: ["How a growing PV Circulator network can raise recycler margins and lower fees for owners", <NetworkEffect />],
@@ -119,7 +121,7 @@ const charts = {
     <div className={s.recap}><b>Work with us.</b>Choose a starting point for your project.</div>
     <a href="/recycling/">Recycle panels in California →</a>
     <a href="/business-case/">Model a recycling business →</a>
-    <a href="/support/">Discuss material offtake →</a>
+    <a href="/solutions/inquiry/?topic=offtake">Discuss material offtake →</a>
     <a href="/easycycle/">Explore EasyCycle →</a>
   </div>],
 } satisfies Record<string,[string | null,ReactNode]>;

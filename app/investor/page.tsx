@@ -16,7 +16,7 @@ export const metadata = {
   icons: { icon: "/images/pv-infinity.svg" },
   description: "Explore how PV Circonomy is building a global supply chain for materials recovered from solar panels through local recycling, equipment sales, and material offtake.",
   alternates: { canonical: "/investor/" },
-  openGraph: { title, description: "End-of-life solar panels, turned into resources for what comes next.", url: "/investor/" },
+  openGraph: { title, description: "One equipment sale can lead to years of material supply.", url: "/investor/" },
 };
 
 const request = <a className={s.action} href="#inquiry">Request investor materials ↓</a>;
@@ -39,36 +39,44 @@ export default function InvestorPage() {
         <article id="overview" className={s.hero}>
           <div>
             <small>Investors</small>
-            <h1>Every solar panel will retire. We make that the start of what comes next.</h1>
-            <p>PV Circonomy turns retired solar panels into resources for industry. We recycle panels in California, sell PV Circulator lines to local recyclers, and pool their recovered materials to fill larger orders for manufacturers.</p>
+            <h1>One equipment sale can lead to years of material supply.</h1>
+            <p>PV Circonomy sells PV Circulator equipment to local recyclers and secures access to qualifying recovered materials through offtake agreements.</p>
+            <p>As more lines enter operation, we can combine materials from several sites to fill larger orders more frequently.</p>
+            <p><strong>We’re raising US$10 million</strong> to accelerate deployment and expand our material recovery network.</p>
             <div className={s.actions}>{request}</div>
             <details id="notice">
               <summary>Important information</summary>
               <h2>What’s operating today, and what’s modeled?</h2>
               <p><strong>In operation.</strong> We process retired panels in Menifee, California. Our facility gives us a place to test how different panels run through the equipment and whether recovered materials meet buyer specifications.</p>
-              <p><strong>Illustrative scenarios.</strong> Revenue, earnings, and payback examples describe potential outcomes for equipment buyers. They do not describe PV Circonomy’s financial results or forecasts. We use estimated capacity and material equivalents to illustrate the potential scale of a project.</p>
+              <p><strong>Illustrative scenarios.</strong> The recycler examples describe potential outcomes for equipment buyers. The cell powder example explains how a material transaction could generate gross profit. The ten-line scenario illustrates equipment sales and the gross value of materials before costs. These examples do not forecast PV Circonomy’s revenue or earnings.</p>
               <p>This page is for general information only. It is not an offer to sell, or a solicitation of an offer to buy, any security. Forward-looking statements about plans, timing, markets, products, and research involve technical, regulatory, and market risks. Actual results may differ materially.</p>
             </details>
           </div>
           <div><Chart id="overview" /></div>
         </article>
 
-        <Chapter id="profile" label="The investment case" heading="One equipment sale can lead to years of material supply.">
+        <Chapter id="profile" label="The investment case" heading="How does PV Circonomy make money?">
+          <p><strong>Recycling services.</strong> Solar farm owners pay us to recycle retired panels at our California facility. We can also sell materials recovered from those panels.</p>
+          <p><strong>Equipment sales.</strong> Local recyclers buy PV Circulator lines from us. They arrange collection, secure local permits and earn the processing fees at their own sites.</p>
+          <p><strong>Material offtake and upcycling.</strong> Under agreed terms, we buy qualifying materials from operators and combine batches by grade. Selling to industrial buyers can generate repeat business as they place new orders.</p>
+          <a href="#offtake">Follow a cell powder transaction →</a>
+        </Chapter>
+        <Chapter id="roadmap" label="Operations and expansion" heading="Where is PV Circulator operating today?">
+          <p><strong>California and Taiwan.</strong> PV Circulator lines are operating in both markets. At our commercial facility in Menifee, California, we process retired panels under a California Department of Toxic Substances Control permit and test materials against buyer specifications.</p>
+          <p><strong>Texas.</strong> A customer has ordered a line for its own operation. We expect to ship it in the second quarter of 2027.</p>
+          <p><strong>Australia.</strong> Two federal programs have recognized our technology. We’re working toward a joint venture with a university, a distribution partner and a manufacturer. The 2027 launch depends on permits and local partnerships.</p>
+          <p>Local operators can purchase equipment and arrange <a href="#offtake">material offtake</a> without waiting for us to build our own plant in their region.</p>
+          <a href="/#operating">View projects by location →</a>
+        </Chapter>
+        <Chapter id="opportunity" label="Market opportunity" heading="How much material will become available?">
           <p><strong>The U.S. solar fleet already holds about $32B of materials.</strong> U.S. solar capacity reached 310 GWdc by September 2026. We valued the materials in those panels at November 2026 benchmark prices, before recovery losses and costs.</p>
           <p>Silver and aluminum make up about 80% of that value. Glass accounts for 70% of the weight but about 7% of the value. Only a fraction of the fleet retires each year.</p>
-          <p><strong>Operate in California.</strong> At our Menifee facility, we work with panel owners and test recovered materials against buyer requirements.</p>
-          <p><strong>Sell equipment to local operators.</strong> They invest in PV Circulator lines, secure local permits, and arrange panel collection.</p>
-          <p><strong>Pool qualifying materials.</strong> An offtake agreement lets us collect material from a line repeatedly. Combining batches across sites can fill orders that one recycler could not supply alone.</p>
-        </Chapter>
-        <Chapter id="mission" label="Our mission" heading="A clean beginning deserves a clean ending.">
-          <p>When a solar farm retires, its owner needs to know where the panels went. The recycler needs buyers for the glass, metals, and polymers after separation.</p>
-          <p>We design the recycling process to meet both needs. The owner gets a record of the work, and the recycler can separate materials to a buyer’s specifications.</p>
-          <p>As solar farms around the world reach retirement, each region will need enough recycling capacity to handle its panels.</p>
-        </Chapter>
-        <Chapter id="opportunity" label="The opportunity" heading="The Inevitable Wave">
           <p>Our model projects that retired solar panels will total <strong>442 million metric tons worldwide by 2050.</strong> Panels installed together often retire around the same time. Installation records can help recyclers plan where and when to add capacity.</p>
           <p>We expect the annual weight of retired panels to rise globally from <strong>0.67 kg per person in 2030 to 4.44 kg in 2050.</strong> Over the same period, the U.S. figure could rise ninefold, from 1.87 to 16.93 kg per person (about 4 to 37 pounds).</p>
-          <p>Australia leads the markets shown, with a projected 84.42 kg per person in 2050, nearly five times the U.S. estimate. We project 12.60 kg in Japan, 11.43 kg in Europe, 10.22 kg in China, and 9.06 kg in Taiwan.</p>
+          <details>
+            <summary>How do retirements vary by market?</summary>
+            <p>Australia leads the markets shown, with a projected 84.42 kg per person in 2050, nearly five times the U.S. estimate. We project 12.60 kg in Japan, 11.43 kg in Europe, 10.22 kg in China, and 9.06 kg in Taiwan.</p>
+          </details>
         </Chapter>
         <Chapter id="regulatory-drivers" label="The opportunity" heading="Regulation is turning recycling into infrastructure.">
           <p>U.S. owners must determine how waste rules apply to their panels. California allows qualifying hazardous waste panels to be managed as universal waste. Requirements vary by state and by how the panels are handled.</p>
@@ -148,21 +156,22 @@ export default function InvestorPage() {
           <p>A receipt confirms delivery. To substantiate a recycled content claim, a brand also needs production records showing how much material went into the product. Using solar panel EVA in footwear is still in development.</p>
           <a href="/easycycle/">Explore EasyCycle →</a>
         </Chapter>
-        <Chapter id="economics" label="Economics" heading="What can a recycler earn per MW?">
+        <Chapter id="economics" label="Equipment buyer economics" heading="What can a recycler earn per MW?">
           <p>At $10 per panel, a recycler collects about $33,333 in processing fees per MW. Selling finished products adds an estimated $88,373 at June 2026 prices, before costs. Silver alone accounts for about 44% of gross revenue.</p>
           <OperatorEarnings />
-          <p>Both examples describe an equipment buyer’s project. Returns depend on finding buyers for the materials and securing enough panels to keep the line running.</p>
+          <p>Both examples describe an equipment buyer’s project. Returns depend on finding buyers for the materials and securing enough panels to keep the line running. <a href="#offtake">What does PV Circonomy earn?</a></p>
           <details>
             <summary>How long could payback take?</summary>
             <p>A separate equipment buyer example estimates payback in under two years as a line ramps up to 94 MW annually by year five. The result depends on initial investment and cash flow during ramp-up. Use your site’s volume, costs, and fees to test it.</p>
           </details>
         </Chapter>
-        <Chapter id="offtake" label="Offtake" heading="We take the materials recyclers struggle to sell.">
-          <p><strong>No domestic processor.</strong> Recyclers often have nearby buyers for junction boxes, cables, and aluminum frames. In some markets, no one in the country can process EVA, backsheets, or cell powder.</p>
-          <p><strong>Too little volume.</strong> Even when a buyer is available, one recycler may need months to meet a manufacturer’s minimum order. Small shipments can cost more per ton, and waiting for a full load ties up space and cash.</p>
-          <p><strong>PV Circonomy pools materials by grade.</strong> In supported markets, we collect qualifying EVA, backsheets, and cell powder from PV Circulator customers. In the U.S., we also take glass.</p>
+        <Chapter id="offtake" label="PV Circonomy economics" heading="What can PV Circonomy earn after a line is sold?">
+          <p><strong>Consider a shipment of cell powder.</strong> A local recycler buys a PV Circulator line and starts recovering silver-bearing powder. Under an offtake agreement, we pay the operator for batches that meet the agreed grade and quantity.</p>
+          <p>It could take one site months to fill a refiner’s order. We can combine qualifying batches from several operators and sell the shipment to the refiner. EasyCycle links the silver test results to the batches in that shipment.</p>
+          <p><strong>The refiner can order again.</strong> Each sale can generate gross profit if the price covers what we paid for the powder and the direct costs of testing, processing and delivery.</p>
           <details>
             <summary>Offtake terms and eligible markets</summary>
+            <p>Local buyers often take aluminum frames, cables and junction boxes. We arrange offtake for qualifying EVA, backsheets and cell powder, plus glass in the U.S.</p>
             <p>Guaranteed offtake is available with a PV Circulator purchase or a trial-based purchase order. During project review, we confirm site availability and agree on specifications, minimum quantities, and pricing. Materials must meet those specifications without secondary treatment.</p>
             <p>We support qualifying projects in the United States, Australia, the European Union, the United Kingdom, Canada, and Japan. Glass offtake is available only in the United States.</p>
           </details>
@@ -185,28 +194,22 @@ export default function InvestorPage() {
         </Chapter>
         <Chapter id="scale" label="Scale" heading="Why raise capital now?">
           <p className={s.funding}><strong>We’re raising US$10 million to expand our recycling network.</strong> We plan to deploy 10 PV Circulator lines, starting in the United States, Australia, and Japan. At 100 MW per line, the network could recycle 1 GW of retired panels a year.</p>
-          <p>PV Circulator lines already operate in California and Taiwan. With support from the Australian government, PV Circulator will start recycling panels in Australia in 2027. We’ll use the funds to deploy new lines faster and build a material recovery network linking local recyclers with buyers.</p>
+          <p>PV Circulator is already operating in California and Taiwan. With support from the Australian government, PV Circulator will begin recycling panels in Australia in 2027.</p>
+          <p>It takes time to install a line and qualify its materials with buyers. Raising capital now lets us do both in parallel as we expand into new markets.</p>
           <ol className={s.growth}>
-            <li><strong>More lines, shorter hauls.</strong> With more recyclers nearby, solar farm owners have more pickup options and pay less for transport.</li>
-            <li><strong>More volume, bigger orders.</strong> We pool materials of the same grade across sites so recyclers can fill orders too large for any one site.</li>
-            <li><strong>Steady offtake, lower fees.</strong> Busier lines spread fixed costs over more panels. With reliable buyers for recovered materials, recyclers can earn more per panel while charging owners less.</li>
-            <li><strong>Lower fees, more panels.</strong> As more owners choose recycling, the steady flow of panels gives the next recycler a reason to invest.</li>
+            <li><strong>Deploy equipment.</strong> Accelerate manufacturing, delivery and commissioning so local operators can start processing panels sooner.</li>
+            <li><strong>Build the material network.</strong> Arrange collection, agree on quality standards and combine batches to meet buyers’ minimum orders.</li>
+            <li><strong>Turn first shipments into repeat orders.</strong> Track which lines enter service, which batches buyers accept and how often they reorder.</li>
           </ol>
           {request}
         </Chapter>
-        <Chapter id="roadmap" label="Operations and expansion" heading={<>Starting in California.{" "}<br />Building a global network.</>}>
-          <p><strong>In operation.</strong> We process retired panels at our commercial facility in Menifee under a California Department of Toxic Substances Control permit. Operators can test the quality of recovered materials against buyer specifications.</p>
-          <p><strong>Australia.</strong> Two Australian federal programs have recognized our technology. We’re working toward a joint venture with a university, a distribution partner and a manufacturer. We plan to launch recycling and material upcycling services in 2027, subject to permits, local partnerships and market conditions.</p>
-          <p>In other markets, local partners can explore equipment purchases and <a href="#offtake">material offtake</a> independently of a company-operated plant.</p>
-          <details>
-            <summary>Our team and milestones</summary>
-            <div id="people">
-              <p>Researchers at National University of Tainan in Taiwan developed a way to separate bonded panel layers. In 2022, our parent company, TSGC, began turning that research into industrial equipment. PV Circulator received CES Innovation Awards recognition in 2024.</p>
-              <p>Today, operators in Menifee test how new panel designs affect line speed, glass purity, and material quality. Their findings guide our engineers’ next tests.</p>
-              <div className={s.actions}>{request}<a href="/about-us/">Meet PV Circonomy →</a></div>
-            </div>
-          </details>
-          <a href="/#operating">View projects by location →</a>
+        <Chapter id="mission" label="Our team and mission" heading="A clean beginning deserves a clean ending.">
+          <p>When a solar farm retires, the owner needs to know where its panels went. The recycler needs buyers for the recovered materials. Those two needs guide how we design and test our equipment.</p>
+          <div id="people">
+            <p>Researchers at National University of Tainan in Taiwan developed a way to separate bonded panel layers. In 2022, our parent company, TSGC, began turning that research into industrial equipment. PV Circulator received CES Innovation Awards recognition in 2024.</p>
+            <p>Today, operators in Menifee test how new panel designs affect line speed, glass purity and material quality. Their findings guide our engineers’ next tests.</p>
+          </div>
+          <a href="/about-us/">Meet PV Circonomy →</a>
         </Chapter>
         <Chapter id="inquiry" label="Investor relations" heading="Request investor materials">
           <p>Tell us what you want to evaluate about our U.S. operations, equipment deployment, or material supply. We review each request and may ask for a confidentiality agreement before sharing additional information.</p>

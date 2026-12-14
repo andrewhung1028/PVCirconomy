@@ -30,6 +30,7 @@ export function TenLineValue() {
   const perMW = offtakeProducts.reduce((sum, { amount }) => sum + amount, 0);
   const total = perMW * annualMW;
   return <div className={s.materialValue}>
+    <div className={s.fine}>The US$10 million raise would fund expansion. The sales estimate assumes customers buy all ten lines.</div>
     <div className={s.equipmentSales}>
       Estimated one-time equipment sales for {lines} lines
       <strong>US$10 million</strong>
@@ -58,6 +59,7 @@ export function TenLineValue() {
       </table>
       <div className={s.fine}>We used <a href="#economics">June 2026 prices</a> for finished products after further processing. This example assumes a buyer for the copper and <a href="#offtake">U.S. glass offtake</a> for all {lines} lines. Gross material value excludes recycling fees and is calculated before costs. It is not a forecast of PV Circonomy’s revenue.</div>
     </details>
+    <div className={s.fine}>Offtake value measures the gross value of finished materials at full capacity, before costs. PV Circonomy’s revenue depends on which materials we sell and the prices buyers pay.</div>
   </div>;
 }
 

@@ -28,7 +28,7 @@ function materialPage(slug: string) {
     const [label, target] = field(key).split(" → ");
     const href = target.match(/\/[a-z/-]+\//)?.[0];
     if (!href) throw new Error("Invalid link in "+material.source);
-    return {label,href};
+    return { label, href: href === "/contact/" ? `/solutions/inquiry/?topic=materials&material=${material.slug}` : href };
   };
   return { ...material, field, action, body:text.slice(text.indexOf("## Technical Principle")) };
 }

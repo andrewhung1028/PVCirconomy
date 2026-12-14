@@ -207,3 +207,4 @@
 @container(max-width:520px) {
   .samples { grid-template-columns:repeat(2,1fr); font-size:14px; }
 }
+.materialValue > .fine { margin-top:12px; line-height:1.5; font-size:var(--solution-type-interface); }

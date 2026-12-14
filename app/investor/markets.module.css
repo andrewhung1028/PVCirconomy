@@ -50,3 +50,25 @@
 .markets .controls {display:flex;align-items:center;justify-content:space-between}
 .markets .controls button {border:1px solid var(--chart-line);padding:7px 16px;background:transparent;color:white;font-size:inherit}
 .markets .controls button[aria-pressed="true"] {background:var(--pv-yellow);color:var(--pv-ink)}
+
+.views .switcher {
+  display: flex;
+  gap: clamp(14px, 3vw, 36px);
+  border-bottom: 1px solid var(--chart-line);
+  margin-bottom: 20px;
+}
+.views .switcher button {
+  border-bottom: 3px solid transparent;
+  margin-bottom: -1px;
+  background: transparent;
+  color: var(--chart-muted);
+  padding: 12px 0;
+  font-size: var(--solution-type-body);
+}
+.views .switcher button[aria-pressed="true"] { color: var(--pv-ink); border-color: var(--pv-yellow); }
+.views .controls button { color: var(--pv-ink); }
+.views .world img { filter: none; }
+.views .world { width:min(100%,max(340px,48svh)); }
+@media(max-width:760px) {
+  .views .switcher button { font-size:var(--solution-type-interface); }
+}

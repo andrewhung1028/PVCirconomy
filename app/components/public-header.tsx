@@ -25,14 +25,14 @@ const investorTopic = {
   href: "/investor/",
   title: "Investors",
   paragraphs: [
-    "See how PV Circonomy earns revenue from recycling services and equipment sales.",
+    "See how PV Circonomy earns revenue from recycling and equipment sales, and how material offtake can lead to repeat orders.",
     "Explore our growth plans, review operating assumptions and request investor materials.",
   ],
 };
 
 const equipmentCopy = {
   "en-US": {
-    solution: ["Our Solution", "See how owners pay less, recyclers earn more, and recovered materials stay in circulation.", "Follow the story from the coming decommissioning wave to PV Circulator, material upcycling and EasyCycle—and discover your role in the circular solar economy."],
+    solution: ["Our Solution", "See how owners pay less, recyclers earn more, and recovered materials stay in circulation.", "Follow a retired panel from pickup to its next use. Find out what owners, recyclers, material users and communities gain at each step."],
     businesscase: ["Business Case", "Model the economics of a PV recycling line for your region: processing fee, material revenue, operating cost and annual EBITDA for PV Circulator, shredding and thermal-processing routes.", "Results are estimates based on published operating assumptions; you can request a follow-up after running your case."],
     circulator: ["PV Circulator", "Automated, layer-by-layer PV recycling for cleaner material streams, lower downstream processing and more value from each panel.", "Explore performance, output quality, feedstock, configurations and facility-planning specifications."],
     upcycling: ["Upcycling", "Explore the next use of materials recovered from end-of-life solar panels.", "Material specifications, available applications and supporting evidence will be added after confirmation."],
