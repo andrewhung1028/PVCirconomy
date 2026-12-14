@@ -6,13 +6,13 @@ html:has(.brief) { scroll-behavior:auto; scroll-snap-type:y proximity; }
 .brief article>div:first-child { padding-inline:clamp(24px, 12vw - 96px, 64px) clamp(22px, 6vw - 38px, 48px); }
 .brief article>div+div { padding-left:4vw; align-self:center; }
 .brief article>div:first-child>h2+details { margin-top:24px; }
-.brief article:nth-of-type(3n+1) { background:white; }
-.brief article:nth-of-type(3n+2) { background:var(--pv-gray); }
-.brief article:nth-of-type(3n) { --chart-muted:#ced2d4; --chart-line:#53585b; background:#262a33; color:white; }
+/* The white cover is followed by repeating dark, white, and gray chapters. */
+.brief article:nth-of-type(3n+4) { background:var(--pv-gray); }
+.brief article:nth-of-type(3n+2) { --chart-muted:#ced2d4; --chart-line:#53585b; background:#262a33; color:white; }
 .brief small { display:block; text-transform:uppercase; font-size:var(--solution-type-caption); font-weight:var(--solution-weight-regular); letter-spacing:.06em; line-height:1.4; margin-bottom:16px; color:#555d60; }
 .brief small[id="closing"] { scroll-margin-top:112px; }
-.brief small::before { content:counter(chapter, decimal-leading-zero) " / 23"; border-right:2px solid var(--pv-yellow); padding-right:12px; margin-right:12px; font-variant-numeric:tabular-nums; }
-.brief article:nth-of-type(3n) small { color:var(--pv-yellow); }
+.brief small::before { content:counter(chapter, decimal-leading-zero) " / 22"; border-right:2px solid var(--pv-yellow); padding-right:12px; margin-right:12px; font-variant-numeric:tabular-nums; }
+.brief article:nth-of-type(3n+2) small { color:var(--pv-yellow); }
 .brief :is(h1,h2,p,ul,ol,dl,dd) { margin:0; }
 .brief :is(h1,h2) { font-size:var(--solution-type-section); line-height:var(--pv-heading-leading); letter-spacing:var(--pv-heading-tracking); text-wrap:balance; }
 .brief h1 { font-size:var(--solution-type-display); line-height:var(--pv-display-leading); }
@@ -48,6 +48,9 @@ html:has(.brief) { scroll-behavior:auto; scroll-snap-type:y proximity; }
 .brief .actions { display:flex; flex-wrap:wrap; align-items:center; gap:12px 20px; margin-top:clamp(20px,2.1svh,28px); }
 .brief .actions a { margin:0; font-size:var(--solution-type-interface); }
 
+.brief .hero details { margin-top:10px; font-size:14px; scroll-margin-top:112px; }
+.brief .hero summary { color:#555d60; font-weight:var(--solution-weight-regular); }
+.brief .hero details h2 { margin-top:8px; font-size:16px; line-height:1.45; letter-spacing:normal; }
 .brief .hero>div+div { position:relative; align-self:stretch; padding:0; }
 .brief .hero figure { position:absolute; inset:0; max-width:none; }
 .brief .hero figure img { height:100%; max-height:none; object-fit:cover; }

@@ -41,20 +41,15 @@ export default function InvestorPage() {
             <h1>Retired solar panels can supply American industry.</h1>
             <p>We recycle panels in California and sell equipment to local recyclers. By collecting materials from multiple sites, we can fill orders too large for any one recycler.</p>
             <div className={s.actions}>{request}<a href="#economics">Explore the economics ↓</a></div>
+            <details id="notice">
+              <summary>Important information</summary>
+              <h2>What’s operating today, and what’s modeled?</h2>
+              <p><strong>In operation.</strong> We process retired panels in Menifee, California. Our facility gives us a place to test how different panels run through the equipment and whether recovered materials meet buyer specifications.</p>
+              <p><strong>Illustrative scenarios.</strong> Revenue, earnings, and payback examples describe potential outcomes for equipment buyers. They do not describe PV Circonomy’s financial results or forecasts. We use estimated capacity and material equivalents to illustrate the potential scale of a project.</p>
+              <p>This page is for general information only. It is not an offer to sell, or a solicitation of an offer to buy, any security. Forward-looking statements about plans, timing, markets, products, and research involve technical, regulatory, and market risks. Actual results may differ materially.</p>
+            </details>
           </div>
           <div><Chart id="overview" /></div>
-        </article>
-
-        <article id="notice">
-          <div>
-            <small>Important information</small>
-            <h2>What’s operating today, and what’s modeled?</h2>
-          </div>
-          <div>
-            <p><strong>In operation.</strong> We process retired panels in Menifee, California. Our facility gives us a place to test how different panels run through the equipment and whether recovered materials meet buyer specifications.</p>
-            <p><strong>Illustrative scenarios.</strong> Revenue, earnings, and payback examples describe potential outcomes for equipment buyers. They do not describe PV Circonomy’s financial results or forecasts. We use estimated capacity and material equivalents to illustrate the potential scale of a project.</p>
-            <p>This page is for general information only. It is not an offer to sell, or a solicitation of an offer to buy, any security. Forward-looking statements about plans, timing, markets, products, and research involve technical, regulatory, and market risks. Actual results may differ materially.</p>
-          </div>
         </article>
 
         <Chapter id="profile" label="The investment case" heading="One equipment sale can lead to years of material supply.">
