@@ -26,7 +26,7 @@ export function Circulator({ investor, children }: ChapterProps & { children?: R
     <>
       <div className="hn-copy">
         <Label className="hn-eyebrow">PV CIRCULATOR</Label>
-        <h2 id="technology-title">{investor ? "How do you separate a panel without crushing the glass?" : "Built for material quality, not just throughput."}</h2>
+        <h2 id="technology-title">{investor ? "How do you separate a panel without crushing the glass?" : "Built for material quality and throughput."}</h2>
         <p className="hn-body">{investor ? "After the junction box and frame come off, PV Circulator removes the backsheet, then separates the cells and encapsulant from the glass. The dry process keeps the glass intact and concentrates silver in a small fraction of the original shipment." : "Most recyclers focus only on tipping fees and aluminum frames, shredding the rest of the panel into low-value mixed waste. Yet solar panels are engineered to last over 25 years, meaning their core materials remain virtually as intact at end-of-life as the day they were manufactured. PV Circulator uses automated, layer-by-layer mechanical separation inside a compact 32.65 m² footprint to preserve that value, recovering clean, market-ready fractions at 100+ MW per year right where retired panels accumulate."}</p>
         {investor && <p className="hn-body">The 3D animation follows one panel through all seven stations of the Premium line. Sites that remove junction boxes separately can use the Basic line, which has a 351 sq ft footprint. Both configurations need additional space for access, staging, and storage.</p>}
         <div className="hn-links">

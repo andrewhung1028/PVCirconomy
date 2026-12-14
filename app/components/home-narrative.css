@@ -214,7 +214,6 @@ html:has(.hn-page #operating) #site-footer { scroll-snap-align: none; }
 }
 .hn-assumptions { margin: 16px 0 0; font-size: var(--pv-type-interface); line-height: 1.5; }
 .hn-chapter { font-weight: 400; }
-.hn-page .hn-chapter .hn-body { font-size: clamp(16px, 1.2vw, 21px); line-height: 1.56; }
 .hn-links { display:flex; flex-wrap:wrap; gap: 12px 22px; margin-top:24px; }
 .hn-links a { display:inline-flex; align-items:center; gap:10px; padding:10px 0; border-bottom:1px solid; text-decoration:none; font-size:15px; font-weight:800; }
 .hn-links svg { color:var(--pv-yellow); }
@@ -295,7 +294,7 @@ html:has(.hn-page #operating) #site-footer { scroll-snap-align: none; }
   .hn-page .hn-chapter .hn-copy { padding:82px 22px 24px 42px; }
   .hn-chapter .hn-eyebrow { margin-bottom:10px; }
   .hn-page .hn-chapter h2 { font-size:29px;max-width:100%; }
-  .hn-page .hn-chapter .hn-body { margin-top:12px;font-size:15px;line-height:1.45; }
+  .hn-page .hn-chapter .hn-body { margin-top:12px; }
   .hn-links { margin-top:10px;gap:0 16px; }
   .hn-links a { font-size:14px; }
   .hn-visual { flex:1; width:100%;padding:20px 20px 28px 42px; }

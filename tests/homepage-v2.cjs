@@ -14,9 +14,25 @@ const base = process.env.PV_TEST_ORIGIN || "http://localhost:3000";
         ["mission", "technology", "economics", "easycycle", "operating"]);
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
       assert.ok(await page.locator('header a[href="/recycling/"]').count());
+      assert.equal(await page.locator("#technology-title").innerText(), "Built for material quality and throughput.");
+      await page.locator("#technology").evaluate(node => node.scrollIntoView({ behavior: "instant" }));
+      assert.ok(await page.evaluate(() => window.scrollY > 0));
+      await page.getByRole("link", { name: "PV Circonomy home", exact: true }).click();
+      await page.waitForFunction(() => window.scrollY === 0, null, { timeout: 5000 });
       assert.deepEqual(await page.locator(".hn-links a").evaluateAll(nodes => nodes.map(n => n.pathname)),
         ["/pv-circulator/", "/recycling/", "/easycycle/", "/investor/"]);
       for (const id of ["technology", "economics", "easycycle", "operating"]) {
+        const typography = await page.locator("#" + id + " .hn-body").evaluate(node => {
+          const style = getComputedStyle(node);
+          return {
+            fontSize: style.fontSize,
+            bodySize: style.getPropertyValue("--pv-type-body").trim(),
+            lineHeight: parseFloat(style.lineHeight),
+            bodyHeight: parseFloat(style.fontSize) * parseFloat(style.getPropertyValue("--pv-body-leading")),
+          };
+        });
+        assert.equal(typography.fontSize, typography.bodySize, id + " body size");
+        assert.ok(Math.abs(typography.lineHeight - typography.bodyHeight) < 0.01, id + " body leading");
         const copy = await page.locator("#" + id + " .hn-copy").boundingBox();
         const visual = await page.locator("#" + id + " .hn-visual").boundingBox();
         if (width === 390) assert.ok(visual.y >= copy.y + copy.height - 1);

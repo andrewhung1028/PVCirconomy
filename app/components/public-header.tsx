@@ -212,6 +212,9 @@ export function PublicHeader({
         href={homeHref}
         className="pv-brand"
         aria-label={label("PV Circonomy home", "PV Circonomy 日本語サイト", "PV Circonomy 繁體中文")}
+        onNavigate={() => {
+          if (homeHref === "/" && window.location.pathname === "/") window.scrollTo({ top: 0 });
+        }}
       >
         <Mark />
         <span>PV Circonomy</span>
