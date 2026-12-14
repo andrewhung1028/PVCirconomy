@@ -114,8 +114,7 @@ export default function InvestorPage() {
               <section>
                 <img loading="lazy" src="/images/system-upcycling-hd.png" alt="Recovered silicon can produce hydrogen for fuel cells that supply electricity to buildings." />
                 <h3>Material Upcycling</h3>
-                <p>From liability to asset</p>
-                <p>Turns clean recovered streams into higher-value products. In development.</p>
+                <p>From liability to asset | Turns clean recovered streams into higher-value products. In development.</p>
                 <ul>
                   <li>Glass → pozzolan, replacing part of the cement in concrete</li>
                   <li>EVA → recycled polymers for footwear and consumer products</li>
@@ -125,8 +124,7 @@ export default function InvestorPage() {
               <section>
                 <img loading="lazy" src="/images/system-easycycle-hd.png" alt="EasyCycle recycling passport showing recovery, energy use and emissions records" />
                 <h3>EasyCycle</h3>
-                <p>Digital traceability</p>
-                <p>Records origin, process, and destination at the machine, so verified materials reach more buyers.</p>
+                <p>Digital traceability | Records origin, process, and destination at the machine, so verified materials reach more buyers.</p>
                 <ul>
                   <li>Connects origin, recycling process, and downstream use</li>
                   <li>Supports ESG reporting, EPR compliance, and digital product passports</li>
