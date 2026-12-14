@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import s from "./supply.module.css";
 
-const duration = 24;
+const duration = 20;
 const clock = (seconds: number) => "0:" + String(Math.floor(seconds)).padStart(2, "0");
 
 export function MobileFilm() {
@@ -61,7 +61,7 @@ export function MobileFilm() {
       src="/videos/pv-circulator-mobile.mp4"
       poster="/images/pv-circulator-mobile.webp"
       muted={muted} playsInline controls preload="none"
-      aria-label="Animation of PV Circulator Mobile arriving at a solar farm, opening its side doors, removing panel layers and stacking intact glass."
+      aria-label="PV Circulator Mobile arrives at a solar farm. Panels move forward as the milling heads sweep from side to side, exposing the gray cell backs and then clear glass. The line stacks the intact sheets."
       onClick={event => { if (!event.currentTarget.controls) toggle(); }}
       onTimeUpdate={event => setTime(event.currentTarget.currentTime)}
       onVolumeChange={event => setMuted(event.currentTarget.muted)}
