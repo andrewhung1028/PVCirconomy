@@ -21,15 +21,6 @@ const aboutTopic = {
   ],
 };
 
-const investorTopic = {
-  href: "/investor/",
-  title: "Investors",
-  paragraphs: [
-    "See how PV Circonomy earns revenue from recycling and equipment sales, and how material offtake can lead to repeat orders.",
-    "Explore our growth plans, review operating assumptions and request investor materials.",
-  ],
-};
-
 const equipmentCopy = {
   "en-US": {
     solution: ["Our Solution", "See how owners pay less, recyclers earn more, and recovered materials stay in circulation.", "Follow a retired panel from pickup to its next use. Find out what owners, recyclers, material users and communities gain at each step."],
@@ -121,7 +112,15 @@ export function PublicHeader({
   const monthlyVolume = new URLSearchParams(languageQuery).get("panelsPerMonth");
   const volumeQuery = monthlyVolume && /^\d+$/.test(monthlyVolume) ? "&panelsPerMonth=" + monthlyVolume : "";
   const solutionLink = solutionMarket ? solutionHref(locale, solutionMarket) + volumeQuery : localizedPublicPath(locale, "/solutions/");
-  const homeHref = isJapanese || isChinese ? solutionLink : "/";
+  const investorTopic = {
+    href: localizedPublicPath(locale, "/investor/"),
+    title: label("Investors", "投資家情報", "投資人專區"),
+    paragraphs: [
+      label("See how PV Circonomy earns revenue from recycling and equipment sales, and how material offtake can lead to repeat orders.", "リサイクルと設備販売による収益の仕組みと、回収材の買い取りが継続受注につながる理由をご紹介します。", "瞭解回收與設備銷售如何帶來營收，以及材料收購如何促成重複訂單。"),
+      label("Explore our growth plans, review operating assumptions and request investor materials.", "成長計画や試算の前提をご確認いただき、投資家向け資料をご請求いただけます。", "查看成長計畫與營運假設，並索取投資人資料。"),
+    ],
+  };
+  const homeHref = localizedPublicPath(locale, "/");
   const productPrefix = locale === "zh-TW" ? "/zh" : isJapanese ? "/ja" : "";
   const currentMarket = solutionMarket ?? (isJapanese ? "JP" : "US");
   const supportHref = `${localizedPublicPath(locale, "/support/")}?market=${currentMarket}`;
@@ -226,7 +225,7 @@ export function PublicHeader({
         className="pv-brand"
         aria-label={label("PV Circonomy home", "PV Circonomy 日本語サイト", "PV Circonomy 繁體中文")}
         onNavigate={() => {
-          if (homeHref === "/" && window.location.pathname === "/") window.scrollTo({ top: 0 });
+          if (window.location.pathname === homeHref) window.scrollTo({ top: 0 });
         }}
       >
         <Mark />

@@ -4,11 +4,15 @@ const { companyMaterials, revenueByYear } = require("../app/investor/revenue-mod
 
 const { monthlyPrices } = require("../server/metal-prices/service.ts");
 const prices = monthlyPrices([], "2026-11-30");
-const snapshot = companyMaterials(prices, 31.1034768);
+const snapshot = companyMaterials(prices, 31.1034768, {
+  kgPerMw: 20 * 1e6 / 300, panelsPerMw: 1e6 / 300, aluminiumShare: 0.17,
+});
+assert.equal(snapshot.customer.rows[2].tonnes.toFixed(2), "11.33");
+assert.equal(Math.round(snapshot.customer.fees), 33333);
 assert.equal(snapshot.silverSalePrice.toFixed(4), "43.8042");
 assert.equal(snapshot.customer.silver.toFixed(2), (28500 / 31.1034768 * prices.Silver.price * 0.95).toFixed(2));
 assert.equal(snapshot.customer.silverSalePrice.toFixed(4), "42.0344");
-assert.equal(Math.round(snapshot.customer.sales), 89389);
+assert.equal(Math.round(snapshot.customer.sales), 88998);
 for (const p of snapshot.products.slice(1)) {
   assert.equal(p.unitPrice, prices[p.source].price);
   assert.equal(snapshot.customer.rows.find(row => row.source === p.source).unitPrice, p.unitPrice);

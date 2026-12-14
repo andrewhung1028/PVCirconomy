@@ -1,3 +1,4 @@
+import { translate, type OurSolutionLocale } from "../../lib/i18n/narrative";
 import s from "./impact.module.css";
 
 function Slabs() {
@@ -59,32 +60,33 @@ function Phones() {
   </svg>;
 }
 
-const examples = [
-  { art: <Slabs/>, input: "43.89 metric tons of glass pozzolan", value: "32", use: "concrete floor slabs", note: "Each slab covers 1,000 sq ft at 6 inches thick. At 30% replacement, the displaced cement has a manufacturing footprint of 40.3 metric tons of CO₂e. Net savings remain unverified." },
-  { art: <Shoe/>, input: "2.55 metric tons of recycled EVA", value: "69,000", use: "pairs of shoe outsoles", note: "Recycled portion only, at 37 g per pair in a footwear study." },
-  {
-    art: <Phones/>,
-    input: "27.1 kg of silver from cell powder",
-    value: "300,000",
-    use: "smartphones’ worth of silver",
-    note: <><a href="/material-upcycling/silicates-for-carbon-sequestration/">Silicate</a> made from the silicon in the same cell powder can capture CO₂ as carbonate and help reduce emissions.</>,
-  },
-];
-
-function Assumptions() {
+function Assumptions({ locale }: { locale: OurSolutionLocale }) {
+  const t = translate(locale);
   return <details className={s.notes}>
-    <summary>How we calculated the equivalents</summary>
-    <small>Material yields</small>
-    <h4>From recovered weight to finished products</h4>
-    <div><b>Glass.</b> Assuming the <a href="#economics">finished product example’s</a> 43.89 metric tons of glass pozzolan can replace 30% of the cement by weight in a <a href="https://www.nrmca.org/wp-content/uploads/NRMCA_IWLCA_V4_FINAL_20261006-PM.pdf#page=51">U.S. reference mix</a> with 543.6 lb of cement per cubic yard, the mix yields about 593 cubic yards of concrete. A <a href="https://pozzotive.com/pozzotive-in-use/">Yale project</a> used a 30% replacement rate with a different glass source. Solar glass requires separate testing.</div>
-    <div><b>Carbon.</b> The displaced cement represents about 40.3 metric tons of CO₂e at <a href="https://www.cement.org/wp-content/uploads/2026/07/PCA_EPD_Portland_Athena_Final_revised_Jul2026.pdf">919 kg CO₂e per metric ton of U.S. Portland cement</a> from raw materials through manufacturing. Net savings depend on actual substitution, glass processing and transportation emissions.</div>
-    <div><b>Footwear.</b> The example assumes 5% EVA by panel weight, 90% recovery and 85% conversion into usable material. A <a href="https://doi.org/10.1007/s00170-023-11332-1">footwear study (Table 4)</a> used 18.5 g of recycled EVA per outsole from shoe manufacturing scrap. Solar EVA still needs footwear qualification.</div>
-    <div><b>Silver.</b> At 95% purity, 28.5 kg of the modeled silver product contains 27.075 kg of silver. A <a href="https://www.plymouth.ac.uk/news/scientists-use-a-blender-to-reveal-whats-in-our-smartphones">University of Plymouth test</a> found 90 mg in one smartphone. Silver content varies by model.</div>
-    <div><b>Silicate.</b> Net emissions reductions depend on the energy and chemicals used to make the silicate and how long the carbon stays bound. We have yet to measure the net reduction for our material.</div>
+    <summary>{t("How we calculated the equivalents")}</summary>
+    <small>{t("Material yields")}</small>
+    <h4>{t("From recovered weight to finished products")}</h4>
+    <div>{t("{0} Assuming the {1} 43.89 metric tons of glass pozzolan can replace 30% of the cement by weight in a {2} with 543.6 lb of cement per cubic yard, the mix yields about 593 cubic yards of concrete. A {3} used a 30% replacement rate with a different glass source. Solar glass requires separate testing.", <b>{t("Glass.")}</b>, <a href="#economics">{t("finished product example’s")}</a>, <a href="https://www.nrmca.org/wp-content/uploads/NRMCA_IWLCA_V4_FINAL_20261006-PM.pdf#page=51">{t("U.S. reference mix")}</a>, <a href="https://pozzotive.com/pozzotive-in-use/">{t("Yale project")}</a>)}</div>
+    <div>{t("{0} The displaced cement represents about 40.3 metric tons of CO₂e at {1} from raw materials through manufacturing. Net savings depend on actual substitution, glass processing and transportation emissions.", <b>{t("Carbon.")}</b>, <a href="https://www.cement.org/wp-content/uploads/2026/07/PCA_EPD_Portland_Athena_Final_revised_Jul2026.pdf">{t("919 kg CO₂e per metric ton of U.S. Portland cement")}</a>)}</div>
+    <div>{t("{0} The example assumes 5% EVA by panel weight, 90% recovery and 85% conversion into usable material. A {1} used 18.5 g of recycled EVA per outsole from shoe manufacturing scrap. Solar EVA still needs footwear qualification.", <b>{t("Footwear.")}</b>, <a href="https://doi.org/10.1007/s00170-023-11332-1">{t("footwear study (Table 4)")}</a>)}</div>
+    <div>{t("{0} At 95% purity, 28.5 kg of the modeled silver product contains 27.075 kg of silver. A {1} found 90 mg in one smartphone. Silver content varies by model.", <b>{t("Silver.")}</b>, <a href="https://www.plymouth.ac.uk/news/scientists-use-a-blender-to-reveal-whats-in-our-smartphones">{t("University of Plymouth test")}</a>)}</div>
+    <div>{t("{0} Net emissions reductions depend on the energy and chemicals used to make the silicate and how long the carbon stays bound. We have yet to measure the net reduction for our material.", <b>{t("Silicate.")}</b>)}</div>
   </details>;
 }
 
-export function Impact() {
+export function Impact({ locale }: { locale: OurSolutionLocale }) {
+  const t = translate(locale);
+  const examples = [
+    { art: <Slabs/>, input: t("43.89 metric tons of glass pozzolan"), value: "32", use: t("concrete floor slabs"), note: t("Each slab covers 1,000 sq ft at 6 inches thick. At 30% replacement, the displaced cement has a manufacturing footprint of 40.3 metric tons of CO₂e. Net savings remain unverified.") },
+    { art: <Shoe/>, input: t("2.55 metric tons of recycled EVA"), value: "69,000", use: t("pairs of shoe outsoles"), note: t("Recycled portion only, at 37 g per pair in a footwear study.") },
+    {
+      art: <Phones/>,
+      input: t("27.1 kg of silver from cell powder"),
+      value: "300,000",
+      use: t("smartphones’ worth of silver"),
+      note: <>{t("{0} made from the silicon in the same cell powder can capture CO₂ as carbonate and help reduce emissions.", <a href="/material-upcycling/silicates-for-carbon-sequestration/">{t("Silicate")}</a>)}</>,
+    },
+  ];
   return <div className={s.impact} id="traceability">
     {examples.map(item => <div key={item.input} className={s.row}>
       {item.art}
@@ -95,6 +97,6 @@ export function Impact() {
         <div className={s.caption}>{item.note}</div>
       </div>
     </div>)}
-    <Assumptions />
+    <Assumptions locale={locale} />
   </div>;
 }

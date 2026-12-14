@@ -1,5 +1,7 @@
 .scenario { font-variant-numeric:tabular-nums; }
 .controls { container-type:inline-size; --rule:var(--chart-line); }
+.silver dd { color:var(--pv-yellow); }
+.controls .silver dt a { display:inline; color:var(--chart-muted); text-decoration:underline; text-underline-offset:3px; }
 .controls .schedule { margin:22px 0; }
 .row { display:flex; justify-content:space-between; gap:12px; align-items:center; line-height:1.4; }
 .row > :last-child { white-space:nowrap; }

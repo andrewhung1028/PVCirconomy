@@ -1,19 +1,21 @@
+import { translate, type OurSolutionLocale } from "../../lib/i18n/narrative";
 import s from "../investor/charts.module.css";
 
 // Terms match the public PV Circulator equipment offer in pv-business-model.tsx.
-const offtakeMaterials = [
-  { name: "EVA", image: "eva", terms: "No disposal cost" },
-  { name: "Backsheets", image: "backsheet", terms: "No disposal cost" },
-  { name: "Cell powder", image: "cells", terms: "Paid" },
-  { name: "Glass", image: "glass", terms: "U.S. only" },
-];
 
-export function OfftakeMaterials({ eyebrow }: { eyebrow?: string }) {
+export function OfftakeMaterials({ locale = "en-US", eyebrow }: { eyebrow?: string } & { locale?: OurSolutionLocale }) {
+  const t = translate(locale);
+  const offtakeMaterials = [
+    { name: "EVA", image: "eva", terms: t("No disposal cost") },
+    { name: t("Backsheets"), image: "backsheet", terms: t("No disposal cost") },
+    { name: t("Cell powder"), image: "cells", terms: t("Paid") },
+    { name: t("Glass"), image: "glass", terms: t("U.S. only") },
+  ];
   const Title = eyebrow ? "h3" : "div";
   return <div id="aggregation" className={s.volumes}>
     {eyebrow && <small>{eyebrow}</small>}
-    <Title className={s.offerTitle}>Recyclers save on disposal and earn from cell powder.</Title>
-    <div>In supported markets, PV Circulator customers can arrange offtake for batches that meet agreed specifications and minimum quantities.</div>
+    <Title className={s.offerTitle}>{t("Recyclers save on disposal and earn from cell powder.")}</Title>
+    <div>{t("In supported markets, PV Circulator customers can arrange offtake for batches that meet agreed specifications and minimum quantities.")}</div>
     <div className={s.samples}>
       {offtakeMaterials.map(({ name, image, terms }) =>
         <div key={name}>

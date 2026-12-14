@@ -6,6 +6,7 @@ const manrope = localFont({ src: "../public/fonts/Manrope-Variable.ttf", weight:
 export const revalidate = 300;
 
 export const metadata = {
+  alternates: { canonical: "/", languages: { "en-US": "/", "zh-TW": "/zh/", "ja-JP": "/ja/" } },
   title: "Every solar panel will retire | PV Circonomy",
   description:
     "Our mission is to turn end-of-life solar panels into the resources for the next generation of renewable energy, without environmental impact and with real economic incentive.",

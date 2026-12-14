@@ -1,9 +1,11 @@
 "use client";
 
+import { translate, localHref, type OurSolutionLocale } from "../../lib/i18n/narrative";
 import { useState, type FormEvent } from "react";
 import { sendInquiry } from "./submit";
 
-export function Inquiry() {
+export function Inquiry({ locale }: { locale: OurSolutionLocale }) {
+  const t = translate(locale);
   const [status, setStatus] = useState("idle");
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -15,24 +17,22 @@ export function Inquiry() {
       setStatus("error");
     }
   }
-  if (status === "sent") return <p role="status">Thank you. Our team reviews each request personally before sharing materials.</p>;
+  if (status === "sent") return <p role="status">{t("Thank you. Our team reviews each request personally before sharing materials.")}</p>;
   return (
     <form onSubmit={submit}>
-      <label>Full name *<input name="name" autoComplete="name" required maxLength={120} /></label>
-      <label>Work email *<input name="email" type="email" autoComplete="email" required maxLength={254} /></label>
-      <label>Organization *<input name="organization" autoComplete="organization" required maxLength={160} /></label>
-      <label>Role<input name="role" autoComplete="organization-title" maxLength={120} /></label>
-      <label>Organization type *
-        <select name="type" required defaultValue="">
-          <option disabled value="">Select a type</option>
-          {["Strategic partner","Venture capital","Family office","Infrastructure","Other"].map(t => <option key={t}>{t}</option>)}
-        </select>
-      </label>
-      <label>Region<input name="region" maxLength={120} /></label>
-      <label>What would you like to discuss?<textarea name="message" rows={4} maxLength={2000} /></label>
-      <label><input name="consent" type="checkbox" required /> I agree that PV Circonomy may use these details to respond to my request under its <a href="/privacy-policy/">Privacy Policy</a>. *</label>
-      <button disabled={status === "pending"} type="submit">{status === "pending" ? "Sending…" : "Request investor materials"}</button>
-      {status === "error" && <p role="alert">We couldn’t send your request. Please try again or <a href="/support/">contact us</a>.</p>}
+      <label>{t("Full name *{0}", <input name="name" autoComplete="name" required maxLength={120} />)}</label>
+      <label>{t("Work email *{0}", <input name="email" type="email" autoComplete="email" required maxLength={254} />)}</label>
+      <label>{t("Organization *{0}", <input name="organization" autoComplete="organization" required maxLength={160} />)}</label>
+      <label>{t("Role{0}", <input name="role" autoComplete="organization-title" maxLength={120} />)}</label>
+      <label>{t("Organization type *{0}", <select name="type" required defaultValue="">
+          <option disabled value="">{t("Select a type")}</option>
+          {["Strategic partner","Venture capital","Family office","Infrastructure","Other"].map(type => <option key={type} value={type}>{t(type)}</option>)}
+        </select>)}</label>
+      <label>{t("Region{0}", <input name="region" maxLength={120} />)}</label>
+      <label>{t("What would you like to discuss?{0}", <textarea name="message" rows={4} maxLength={2000} />)}</label>
+      <label>{t("{0} I agree that PV Circonomy may use these details to respond to my request under its {1}. *", <input name="consent" type="checkbox" required />, <a href="/privacy-policy/">{t("Privacy Policy")}</a>)}</label>
+      <button disabled={status === "pending"} type="submit">{status === "pending" ? t("Sending…") : t("Request investor materials")}</button>
+      {status === "error" && <p role="alert">{t("We couldn’t send your request. Please try again or {0}.", <a href={localHref(locale, "/support/")}>{t("contact us")}</a>)}</p>}
     </form>
   );
 }

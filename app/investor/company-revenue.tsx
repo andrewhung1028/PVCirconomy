@@ -1,17 +1,22 @@
 "use client";
 
+import { translate, type OurSolutionLocale } from "../../lib/i18n/narrative";
 import { useState, type ReactNode } from "react";
 import { expansionLines, linePrice, mwPerLine, revenueByYear } from "./revenue-model";
 import s from "./company-revenue.module.css";
+import overview from "./overview.module.css";
 
 const years = 5;
 const initialDeliveries = Array<string>(years).fill(String(expansionLines));
 const compact = new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 });
 const exact = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
 const short = (value: number) => "$" + compact.format(value);
-const count = (n: number) => n === 1 ? "1 line" : n + " lines";
 
-export function RevenueChart({ perMW, children }: { perMW: number; children: ReactNode }) {
+export function RevenueChart({ locale, perMW, powder, shredded, children }: {
+  locale: OurSolutionLocale; perMW: number; powder: number; shredded: number; children: ReactNode;
+}) {
+  const t = translate(locale);
+  const count = (n: number) => n === 1 ? t("1 line") : t("{0} lines", n);
   const [deliveries, setDeliveries] = useState(initialDeliveries);
   const [share, setShare] = useState(100);
   const [view, setView] = useState<"annual" | "cumulative">("annual");
@@ -31,20 +36,25 @@ export function RevenueChart({ perMW, children }: { perMW: number; children: Rea
 
   return <article className={s.scenario} id="company-revenue">
     <div className={s.controls}>
-      <small>PV Circonomy revenue</small>
-      <h2>How does each new line add to revenue?</h2>
-      <p>Selling <strong>{expansionLines} lines a year</strong> at US${linePrice / 1e6} million each brings in <strong>US${expansionLines * linePrice / 1e6} million</strong> in annual equipment sales. Each line starts processing {mwPerLine} MW a year in the year after delivery.</p>
-      <p><strong>PV Circonomy extracts the silver.</strong> We buy qualifying cell powder from recyclers under offtake agreements, extract the silver ourselves and sell it at an assumed 99% of the XAG/USD spot price. Material sales also include copper, glass and silicon.</p>
-
+      <small>{t("PV Circonomy revenue")}</small>
+      <h2>{t("How does each new line add to revenue?")}</h2>
+      <p>{t("Selling {0} at US${1} million each brings in {2} in annual equipment sales. Each line starts processing {3} MW a year in the year after delivery.", <strong>{t("{0} lines a year", expansionLines)}</strong>, linePrice / 1e6, <strong>{t("US${0} million", expansionLines * linePrice / 1e6)}</strong>, mwPerLine)}</p>
+      <dl className={`hn-metrics ${overview.singleMetric} ${s.silver}`}>
+        <div>
+          <dt>{t("Silver concentration in cell powder vs. shredded material")} ·{" "}
+            <a href="#materials">{t("{0}% vs. {1}% by weight", powder.toFixed(3), shredded.toFixed(4))}</a>
+          </dt>
+          <dd>{Math.round(powder / shredded)}×</dd>
+        </div>
+      </dl>
+      <p>{t("{0} PV Circulator separates the cells from glass and polymers. The powder consists mainly of silicon and silver. Its higher silver concentration and simpler composition mean fewer impurities to remove and less material to refine. In this scenario, we buy qualifying powder and sell silver at 99% of XAG/USD spot. We also sell copper, glass and silicon.", <strong>{t("PV Circonomy extracts the silver.")}</strong>)}</p>
       <div className={s.schedule}>
         <div className={s.row}>
-          <strong id="delivery-label">New lines sold each year</strong>
-          <button type="button" onClick={reset}>Reset</button>
+          <strong id="delivery-label">{t("New lines sold each year")}</strong>
+          <button type="button" onClick={reset}>{t("Reset")}</button>
         </div>
         <div className={s.inputs} role="group" aria-labelledby="delivery-label">
-          {deliveries.map((value, index) => <label key={index}>
-            Year {index + 1}
-            <input type="number" inputMode="numeric" min={0} max={999} step={1} value={value}
+          {deliveries.map((value, index) => <label key={index}>{t("Year {0}{1}", index + 1, <input type="number" inputMode="numeric" min={0} max={999} step={1} value={value}
               onChange={event => {
                 const next = event.currentTarget.value;
                 if (/^\d{0,3}$/.test(next)) {
@@ -52,43 +62,43 @@ export function RevenueChart({ perMW, children }: { perMW: number; children: Rea
                 }
               }}
               onBlur={() => setDeliveries(deliveries.map((v, i) => i === index ? String(Number(v)) : v))}
-            />
-          </label>)}
+            />)}</label>)}
         </div>
       </div>
 
       <label className={s.share}>
-        <span className={s.row}><strong>Material output sold by PV Circonomy</strong><b>{share}%</b></span>
-        <input type="range" min={0} max={100} value={share} aria-label="Material output sold by PV Circonomy"
+        <span className={s.row}><strong>{t("Material output sold by PV Circonomy")}</strong><b>{share}%</b></span>
+        <input type="range" min={0} max={100} value={share} aria-label={t("Material output sold by PV Circonomy")}
           aria-valuetext={share + "%"} onChange={event => setShare(event.currentTarget.valueAsNumber)} />
       </label>
-      <div className={s.note}>At {share}%, material sales add <strong>{exact.format(perMW * mwPerLine * share / 100)}</strong> per operating line each year.</div>
+      <div className={s.note}>{t("At {0}%, material sales add {1} per operating line each year.", share, <strong>{exact.format(perMW * mwPerLine * share / 100)}</strong>)}</div>
       <details>
-        <summary>Material prices and quantities</summary>
-        <small>One line at full capacity</small>
-        <h3>Annual material value by product</h3>
+        <summary>{t("Material prices and quantities")}</summary>
+        <small>{t("One line at full capacity")}</small>
+        <h3>{t("Annual material value by product")}</h3>
+        <p>{t("Silver concentration affects the choice and cost of refining. Less feedstock for the same silver content can reduce reagent use and waste treatment costs. Our {0} with National University of Tainan is at laboratory scale. Commercial costs and yields still need validation.", <a href="/material-upcycling/high-purity-silver-recovery/">{t("silver recovery research")}</a>)}</p>
         {children}
       </details>
     </div>
 
     <div>
-      <figure className={s.chart} aria-label="PV Circonomy equipment and material sales over five years">
-        <div className={s.period} role="group" aria-label="Revenue period">
-          <button type="button" aria-pressed={!cumulative} onClick={() => setView("annual")}>Annual</button>
-          <button type="button" aria-pressed={cumulative} onClick={() => setView("cumulative")}>Cumulative</button>
+      <figure className={s.chart} aria-label={t("PV Circonomy equipment and material sales over five years")}>
+        <div className={s.period} role="group" aria-label={t("Revenue period")}>
+          <button type="button" aria-pressed={!cumulative} onClick={() => setView("annual")}>{t("Annual")}</button>
+          <button type="button" aria-pressed={cumulative} onClick={() => setView("cumulative")}>{t("Cumulative")}</button>
         </div>
         <div className={s.result} aria-live="polite" aria-atomic="true">
-          <strong>US{short(sales.total)}</strong>
-          <div>{cumulative ? "Total revenue through year " : "Revenue in year "}{current.year}</div>
+          <strong>{t("US{0}", short(sales.total))}</strong>
+          <div>{cumulative ? t("Total revenue through year {0}", current.year) : t("Revenue in year {0}", current.year)}</div>
           <div className={s.legend}>
-            <span>Equipment <b>{short(sales.equipment)}</b></span>
-            <span>Materials <b>{short(sales.materials)}</b></span>
+            <span>{t("Equipment {0}", <b>{short(sales.equipment)}</b>)}</span>
+            <span>{t("Materials {0}", <b>{short(sales.materials)}</b>)}</span>
           </div>
         </div>
-        <div className={s.plot} role="group" aria-label="Select a year to see its revenue breakdown">
+        <div className={s.plot} role="group" aria-label={t("Select a year to see its revenue breakdown")}>
           {rows.map((row, index) => {
             const { total, equipment, materials } = row[view];
-            const description = `Year ${row.year}, ${count(row.installed)} delivered to date, ${row.supplying} supplying material. ${view} revenue ${exact.format(total)}, equipment ${exact.format(equipment)}, materials ${exact.format(materials)}.`;
+            const description = t("Year {0}, {1} delivered to date, {2} supplying material. {3} revenue {4}, equipment {5}, materials {6}.", row.year, count(row.installed), row.supplying, t(view), exact.format(total), exact.format(equipment), exact.format(materials));
             return <button key={row.year} type="button" onClick={() => setSelected(index)}
               aria-pressed={index === selected} aria-label={description} title={description}>
               <span className={s.stack}>
@@ -96,15 +106,12 @@ export function RevenueChart({ perMW, children }: { perMW: number; children: Rea
                 <i style={{ height: materials / peak * 100 + "%" }} />
                 <i style={{ height: equipment / peak * 100 + "%" }} />
               </span>
-              <b>Year {row.year}</b>
-              <span>{row.installed} total</span>
+              <b>{t("Year {0}", row.year)}</b>
+              <span>{t("{0} total", row.installed)}</span>
             </button>;
           })}
         </div>
-        <figcaption>
-          <strong>Year {current.year}</strong> · {count(current.installed)} delivered to date, {current.supplying} supplying material. Select a bar to see the sales mix.
-          <div className={s.note}>This illustrative U.S. scenario holds prices constant and excludes recycling fees and aluminum sales. Actual sales depend on throughput and buyer demand.</div>
-        </figcaption>
+        <figcaption>{t("{0} · {1} delivered to date, {2} supplying material. Select a bar to see the sales mix.{3}", <strong>{t("Year {0}", current.year)}</strong>, count(current.installed), current.supplying, <div className={s.note}>{t("This illustrative U.S. scenario holds prices constant and excludes recycling fees and aluminum sales. Actual sales depend on throughput and buyer demand.")}</div>)}</figcaption>
       </figure>
     </div>
   </article>;

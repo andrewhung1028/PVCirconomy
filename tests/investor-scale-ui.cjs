@@ -228,6 +228,13 @@ async function checkInvestorPage() {
       assert.ok(await company.evaluate(el =>
         el.querySelector("small").getBoundingClientRect().top >= document.querySelector(".pv-header").getBoundingClientRect().bottom
       ), "The fixed header must clear the revenue section heading");
+      const grade = company.locator("dl.hn-metrics");
+      assert.equal(await grade.locator("dd").innerText(), "23×");
+      for (const tag of ["dt", "dd"]) {
+        assert.deepEqual(await grade.locator(tag).evaluate(typography), await section.locator(`.hn-metrics ${tag}`).evaluate(typography));
+      }
+      assert.match(await grade.innerText(), /1.408% vs. 0.0608%/);
+      assert.match(await company.locator("dl.hn-metrics + p > strong").innerText(), /^PV Circonomy extracts the silver\./);
       const results = company.locator("[aria-live]");
       const columns = company.locator('button[aria-label^="Year "]');
       const fields = company.getByRole("spinbutton");

@@ -6,7 +6,9 @@ export const expansionLines = 10;
 export const mwPerLine = 100;
 
 // Finished-product yields per MW. Pricing factors apply to sales, never to the shared quotes.
-export function companyMaterials(prices: EffectivePrices, gramsPerOunce: number) {
+export function companyMaterials(prices: EffectivePrices, gramsPerOunce: number,
+  panel: { kgPerMw: number; aluminiumShare: number; panelsPerMw: number },
+) {
   const silverKg = 28.5;
   const silverSalePrice = prices.Silver.price * 0.99;
   const customerSilverPrice = prices.Silver.price * 0.95;
@@ -20,13 +22,13 @@ export function companyMaterials(prices: EffectivePrices, gramsPerOunce: number)
     copper, glass, silicon,
   ];
   const sum = (rows: typeof products) => rows.reduce((total, item) => total + item.amount, 0);
-  // Preserve the original example's aluminum yield (USD 20,594 at USD 1,796/t).
+  const inputTonnes = panel.kgPerMw / 1000;
   const finished = [
     row("Silver", "95% Silver", silverKg / 1000, customerSilverPrice * 1e6 / gramsPerOunce),
-    row("Aluminum", "Recycled aluminum", 20594 / 1796, prices.Aluminium.price),
+    row("Aluminum", "Recycled aluminum", inputTonnes * panel.aluminiumShare, prices.Aluminium.price),
     copper, glass, silicon,
   ];
-  const fee = row("Recycling fees", "Panel processing ($10/panel)", 33333 / 500, 500);
+  const fee = row("Recycling fees", "Panel processing ($10/panel)", inputTonnes, 10 * panel.panelsPerMw / inputTonnes);
   const sales = sum(finished);
   const customer = {
     silverSalePrice: customerSilverPrice, rows: [fee, ...finished],

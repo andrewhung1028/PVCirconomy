@@ -45,7 +45,7 @@ export function SiteFooter() {
   return (
     <footer id="site-footer" ref={footer} className={styles.footer} lang={prefix === "/zh" ? "zh-TW" : prefix === "/ja" ? "ja" : "en"}>
       <div className={styles.columns}>
-        <a className={styles.brand} href="/"><img src="/images/pv-infinity.svg" alt="" />PV Circonomy</a>
+        <a className={styles.brand} href={prefix + "/"}><img src="/images/pv-infinity.svg" alt="" />PV Circonomy</a>
         {groups.map(([heading, links]) => (
           <nav key={heading} aria-label={heading}>
             <strong>{heading}</strong>
