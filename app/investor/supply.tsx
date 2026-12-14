@@ -34,12 +34,7 @@ export function Expansion() {
       <div><b>Mobile model planned</b>We plan to house PV Circulator Basic in a container with fold-out sides to simplify setup between projects.</div>
     </div>
     <details id="advantage">
-      <summary>Deployment assumptions and equipment comparison</summary>
-      <p><a href="https://www.linkedin.com/feed/update/urn:li:activity:7536988144127168512/">PV Circonomy’s feeder example</a> assumes 15–20 years between major replacements. Actual timing depends on each owner’s plans. When estimating annual output, allow for travel, setup, and gaps between projects.</p>
-      <div className={s.branch}>
-        <div><b>100 MW target</b>About 333,333 panels at 300 W each over 52 weeks, or about 6,410 panels a week across all sites.</div>
-        <div><b>101 MW capacity</b>336,960 panels per year at one per minute, running 24 hours a day, five days a week at 90% uptime.</div>
-      </div>
+      <summary>Compare equipment footprint, electricity use, and staffing</summary>
       <div className={s.squares}>
         {[[480,"Shredding"],[160,"Thermal processing"],[40,"PV Circulator"]].map(([area,name])=>
           <div key={area}><div><i style={{width:Math.sqrt(Number(area)/480)*100+"%"}} /></div>

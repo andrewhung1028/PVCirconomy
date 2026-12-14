@@ -168,7 +168,7 @@ export default function InvestorPage() {
         </Chapter>
         <Chapter id="deployable" label="Deployable" heading="What if the next wave of retirements is miles away?">
           <p>Solar farms often cluster along a local power line called a distribution feeder. When owners upgrade farms built around the same time, thousands of panels can come down in a single wave.</p>
-          <p><strong>The next wave may hit another feeder.</strong> In our example, the first feeder may see no major replacements for another 15–20 years. A fixed plant could sit idle or pay to haul panels from farther away.</p>
+          <p><strong>The next wave may hit another feeder.</strong> In <a href="https://www.linkedin.com/feed/update/urn:li:activity:7536988144127168512/">our example</a>, the first feeder may see no major replacements for another 15–20 years. A fixed plant could sit idle or pay to haul panels from farther away.</p>
           <p><strong>Move the line to the next project.</strong> Recyclers can set up PV Circulator at or near each site. That can shorten the trip for thousands of panels and keep one line working across several projects.</p>
           <a href="/business-case/?market=US">Model a local recycling project →</a>
         </Chapter>
