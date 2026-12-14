@@ -35,7 +35,10 @@ export function OfftakeFlow() {
     <div className={s.samples}>
       {offtakeMaterials.map(({ name, image, terms }) =>
         <div key={name}>
-          <img loading="lazy" src={`/images/pvc-material-${image}.webp`} alt="" />
+          <span className={s.samplePhoto}>
+            <img className={image === "cells" ? s.powder : undefined}
+              loading="lazy" src={`/images/pvc-material-${image}.webp`} alt="" />
+          </span>
           <b>{name}</b>
           {terms}
         </div>

@@ -95,7 +95,9 @@
 .samples,.pooling { display:grid; grid-template-columns:repeat(3,1fr); align-items:start; text-align:center; }
 .samples { margin:clamp(20px,4cqw,32px) 0; }
 .samples b,.pooling b { display:block; font-size:clamp(15px,2.6cqw,20px); line-height:1.25; margin-bottom:4px; }
-.samples img { width:clamp(70px,16cqw,128px); aspect-ratio:1; border-radius:50%; border:1px solid var(--rule); margin:0 auto 12px; }
+.samplePhoto { display:block; width:clamp(70px,16cqw,128px); aspect-ratio:1; overflow:hidden; margin:0 auto 12px; }
+.samplePhoto img { height:100%; max-height:none; }
+.powder { transform:scale(3); transform-origin:50% 82%; }
 .exampleLabel { border-top:1px solid var(--rule); padding-top:20px; color:var(--chart-muted); }
 .pooling { margin:22px 0; }
 .pooling>div { position:relative; }
