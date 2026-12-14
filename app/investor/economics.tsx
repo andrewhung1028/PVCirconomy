@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { model } from "../../lib/our-solution/model";
 import { labels, parameter, scenarioPanelWeightLb, solutionCodes } from "../../lib/our-solution/parameters";
 import { loadSolutionOperatingData } from "../../server/our-solution/public-view";
@@ -53,19 +54,34 @@ function dollars(n: number) {
 }
 const date = new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeZone: "UTC" });
 
-async function FeeComparison() {
-  // Keep the US operating assumptions and metal prices in sync with PV Circulator.
+// The zero-fee example and the interactive comparison use the same price snapshot.
+const equipmentScenario = cache(async () => {
   const source = await loadSolutionOperatingData("US");
-  if (!source) return <a href="/business-case/?market=US">Calculate your business case →</a>;
+  if (!source) return null;
   const { data, prices } = source;
   const { solutions, panelsPerMw, annualPanels } = model(data, prices);
+  return { data, prices, solutions, panelsPerMw, annualMW: annualPanels / panelsPerMw };
+});
+
+const number = (n: number) => n.toLocaleString("en-US", { maximumFractionDigits: 1 });
+
+export async function OperatorEarnings() {
+  const scenario = await equipmentScenario();
+  if (!scenario) return null;
+  const {data, annualMW, solutions} = scenario;
+  return <p><strong>What if the processing fee falls to zero?</strong> In a separate {data.scenario.region} model, a recycler processing {number(annualMW)} MW a year sells cell powder directly to a refiner. At $0.00 per pound in fees, the model estimates <strong>{dollars(solutions.PVCIRCULATOR.perMw.ebitda)} in EBITDA per MW</strong> with PV Circulator, before freight. Select “EBITDA by fee” to compare all three methods.</p>;
+}
+
+async function FeeComparison() {
+  const scenario = await equipmentScenario();
+  if (!scenario) return <a href="/business-case/?market=US">Calculate your business case →</a>;
+  const { data, prices, solutions, panelsPerMw, annualMW } = scenario;
   const operator = solutions.PVCIRCULATOR.perMw;
   const priceDates = Object.entries(prices).map(([metal, quote]) => {
     const name = metal === "Aluminium" ? "Aluminum" : metal;
     return name + " · " + (quote.workbookValue ? "model reference price" : date.format(new Date(quote.asOf)));
   });
   const weight = scenarioPanelWeightLb(data);
-  const annualMW = annualPanels / panelsPerMw;
   const referenceFee = parameter(data, 11, "Recovery fee");
   const choices = new Set([0, 0.1, 0.2, 0.3, referenceFee]);
   const fees = [...new Set([...choices, 0.05, 0.15, 0.25])].sort((a,b) => a-b);
@@ -78,7 +94,6 @@ async function FeeComparison() {
   const values = cases.flatMap(c => c.earnings);
   const min = Math.min(0, ...values);
   const range = Math.max(0, ...values) - min || 1;
-  const number = (n: number) => n.toLocaleString("en-US", { maximumFractionDigits: 1 });
 
   return <div className={us.comparison}>
     <fieldset>

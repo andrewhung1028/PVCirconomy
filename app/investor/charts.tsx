@@ -1,5 +1,6 @@
 import { Impact } from "./impact";
 import { BatchHistory, Expansion, Milestones } from "./supply";
+import { PanelSupply } from "./panel-supply";
 import { Economics } from "./economics";
 import { MaterialVolumes, OrderSize } from "./material-volumes";
 import { PolicyTable, RecyclingCosts, RetirementPressure } from "./opportunity";
@@ -14,14 +15,15 @@ const charts = {
   profile: [null, <Markets world={globalMarket} markets={regionalMarkets} />],
   mission: [null, <SolarCycle />],
   opportunity: ["Projected panel retirements by market", <RetirementPressure />],
-  "recycling-costs": ["PV Circulator recycling cost and silver concentration targets", <RecyclingCosts />],
+  "recycling-costs": ["Modeled recycling costs in China and silver concentration by method", <RecyclingCosts />],
   "regulatory-drivers": [null, <PolicyTable />],
   process: ["Potential uses for the materials in one MW of retired panels", <Impact />],
   easycycle: ["How four stakeholders use EasyCycle recycling records", <BatchHistory />],
   economics: ["Equipment buyer economics per MW of retired panels", <Economics />],
   offtake: ["Lines needed to fill a monthly recycled EVA order", <OrderSize />],
   scale: ["Average weekly panel volume for one line across multiple sites", <Expansion />],
-  network: ["Annual material content by line count", <MaterialVolumes />],
+  sourcing: ["Illustrative weeks of work from confirmed panel volumes", <PanelSupply />],
+  network: ["Annual material content across local recycling lines", <MaterialVolumes />],
   roadmap: ["Operating and planned markets", <>
     <div className={s.map}>
       <img loading="lazy" src="/images/home-footprint.svg" alt="World map" />

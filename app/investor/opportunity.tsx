@@ -16,27 +16,37 @@ const silverConcentrations = [
   ["PV Circulator", "cell powder", 1.4],
 ] as const;
 
+// Wang et al. (2025), Table S5, USD per metric ton. Use the published total
+// because the individual line items are rounded.
+const recyclingCost = 1050.2;
+const collectionAndTransport = 100.1 + 110.2;
+const disposal = 324.2;
+const costShare = (cost: number) => (100 * cost / recyclingCost).toFixed(1) + "%";
+const costGroups = [
+  {label: "Processing and other costs", cost: recyclingCost - collectionAndTransport - disposal},
+  {label: "Collection and transportation", cost: collectionAndTransport},
+  {label: "Residual disposal", cost: disposal},
+];
+
 export function RecyclingCosts() {
   return <div className={s.chart}>
-    <div className={s.targets}>PV Circulator targets</div>
     <div className={s.comparison}>
-      <div role="group" aria-label="Recycling cost target">
+      <div role="group" aria-label="Recycling costs in China">
+        <div className={s.targets}>Solar panel recycling costs in China · Wang et al. (2025)</div>
         <div className={s.headline}>
-          <strong>&gt;50%</strong>
-          <span>cost savings target</span>
+          <strong>{costShare(collectionAndTransport + disposal)}</strong>
+          <span>of modeled costs went to collection, transportation, and disposal</span>
         </div>
-        <div className={s.note}>Conventional recycling costs · Illustrative breakdown</div>
-        <div className={s.stack}>
-          <div><b>50%</b><span>Recycling process</span></div>
-          <div><b>25%</b><span>Transportation <em>Too far</em></span></div>
-          <div><b>25%</b><span>Residual disposal <em>Too little clean output</em></span></div>
+        <div className={s.stack} style={{gridTemplateColumns:costGroups.map(({cost}) => costShare(cost)).join(" ")}}>
+          {costGroups.map(({cost, label}) =>
+            <div key={label}><b>{costShare(cost)}</b><span>{label}</span></div>
+          )}
         </div>
-        <div className={s.explanation}>In this example, transportation and residual disposal each account for about 25% of total costs. PV Circulator targets both by processing panels closer to where they retire and sending less material to disposal. To save more than 50%, we also aim to cut processing costs by automating separation.</div>
+        <div className={s.explanation}>Collecting and transporting panels accounted for {costShare(collectionAndTransport)} of costs. Disposing of residues accounted for another {costShare(disposal)}. PV Circulator targets both by processing panels locally and separating more material for reuse.</div>
         <details className={s.note}>
-          <summary>Cost assumptions and sources</summary>
-          <div>PV Circonomy assumes a 50/25/25 split for this example. The studies below use different cost categories and do not measure PV Circulator savings.</div>
-          <p><strong>Collection, transportation, and disposal.</strong> In a model for China, transportation accounted for 10.5% of total costs and disposal for 30.9%. Together they accounted for 41.4%. Including collection brought the share to 50.9%. We calculated these shares from <a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12032929.1/mmc1.pdf#page=8">Wang et al. (2025, Table S5)</a>.</p>
-          <p><strong>Longer hauls and costly residues.</strong> In a narrower model for crystalline silicon panels, transportation cost $3.36 per m² and landfilling residues cost $3.11 per m² out of $6.72 per m² in private costs. The model included long hauls and high sludge disposal fees. <a href="https://www.mdpi.com/1996-1073/13/14/3650#energies-13-03650-f003">Markert et al. (2020, Fig. 3)</a></p>
+          <summary>Cost breakdown and sources</summary>
+          <div>We calculated these shares from <a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12032929.1/mmc1.pdf#page=8">Wang et al. (2025, Table S5)</a>. Of $1,050.20 per metric ton, collection cost $100.10, transportation $110.20, and disposal $324.20. The remaining 49.1% includes dismantling, processing, labor, depreciation, and other expenses.</div>
+          <p><strong>PV Circulator’s goal is to cut total costs by more than 50%.</strong> Automating separation can also reduce processing costs. The study estimates the cost breakdown in China. It does not measure PV Circulator’s savings. Actual savings depend on local conditions.</p>
           <p><strong>U.S. projects.</strong> Facility location and hazardous waste classification can affect hauling and landfill fees. <a href="https://iea-pvps.org/wp-content/uploads/2022/09/Report-IEA-PVPS-T12-24_2022_Status-of-PV-Module-Recycling.pdf#page=42">IEA PVPS (2022, p. 40)</a></p>
         </details>
       </div>

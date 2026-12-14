@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { PublicHeader } from "../components/public-header";
 import "../components/review-home.css";
 import { Chart, type ChartId } from "./charts";
+import { OperatorEarnings } from "./economics";
 import { LineTour } from "./line-tour";
 import { Inquiry } from "./inquiry";
 import { Circulator } from "../components/solution-chapters";
@@ -85,7 +86,7 @@ export default function InvestorPage() {
         <Chapter id="recycling-costs" label="The opportunity" heading="Why do recyclers struggle to cover costs?">
           <p>A recycler pays for transportation and processing before a buyer pays for any material. Three problems can leave the operator dependent on processing fees.</p>
           <ul>
-            <li><strong>Too far from the panels.</strong> Panels retire everywhere, but recycling plants sit in a few places. Long hauls take a large share of the cost, and plants struggle to stay busy as retirements arrive unevenly by region and year.</li>
+            <li><strong>Too far from the panels.</strong> Panels retire everywhere, but recycling plants sit in a few places. Long hauls can take a large share of the cost, and plants struggle to stay busy as retirements arrive unevenly by region and year.</li>
             <li><strong>Too little clean output.</strong> Shredding mixes materials together. Thermal glass removal leaves a cell laminate that still needs treatment. Much of what comes out goes to further processing or disposal instead of to buyers.</li>
             <li><strong>Too little value kept.</strong> If a buyer cannot verify purity or origin, the recycler may have to sell mixed material at a discount.</li>
           </ul>
@@ -149,14 +150,14 @@ export default function InvestorPage() {
         </Chapter>
         <Chapter id="economics" label="Economics" heading="What can a recycler earn per MW?">
           <p>At $10 per panel, a recycler collects about $33,333 in processing fees per MW. Selling finished products adds an estimated $88,373 at June 2026 prices, before costs. Silver alone accounts for about 44% of gross revenue.</p>
-          <p><strong>What if the fee falls to zero?</strong> Choose “EBITDA by fee” and select $0.00 to compare three recycling methods. In this separate California scenario, the operator sells cell powder directly to a refiner. All three methods use the same panel volume and metal prices.</p>
-          <p>Both examples model an equipment buyer’s project. Freight, equipment costs, and the time it takes to secure enough panels all affect payback.</p>
+          <OperatorEarnings />
+          <p>Both examples describe an equipment buyer’s project. Returns depend on finding buyers for the materials and securing enough panels to keep the line running.</p>
           <details>
             <summary>How long could payback take?</summary>
             <p>A separate equipment buyer example estimates payback in under two years as a line ramps up to 94 MW annually by year five. The result depends on initial investment and cash flow during ramp-up. Use your site’s volume, costs, and fees to test it.</p>
           </details>
         </Chapter>
-        <Chapter id="offtake" label="Offtake" heading="Why do valuable materials go unsold?">
+        <Chapter id="offtake" label="Offtake" heading="How can a small recycler fill a large order?">
           <p><strong>No local processor.</strong> Recyclers often have nearby buyers for junction boxes, cables, and aluminum frames. In some markets, no one nearby can process EVA, backsheets, or cell powder.</p>
           <p><strong>Too little volume.</strong> Even when a buyer is available, one recycler may need months to meet a manufacturer’s minimum order. Small shipments can cost more per ton, and waiting for a full load ties up space and cash.</p>
           <p><strong>PV Circonomy takes all three.</strong> In supported markets, we collect qualifying EVA, backsheets, and cell powder from PV Circulator customers and pool batches of each material by grade.</p>
@@ -167,15 +168,21 @@ export default function InvestorPage() {
           </details>
         </Chapter>
         <Chapter id="scale" label="Local deployment" heading="Panels retire in waves. PV Circulator can move with them.">
-          <p>A local power line, or distribution feeder, can handle only so much solar generation. Projects that connect around the same time may also upgrade together, retiring thousands of panels at once.</p>
-          <p><strong>What happens after the rush?</strong> In our example, the next major replacement on that feeder could be 15–20 years away. A fixed plant built for the peak could sit idle or have to bring in panels from farther away.</p>
+          <p>A distribution feeder is a local power line with a limit on how much solar generation it can accept. Projects on the same feeder often go up together. When owners upgrade those sites, thousands of panels can come down at once.</p>
+          <p><strong>What happens after the rush?</strong> In our example, the next major replacement on that feeder could be 15–20 years away. A fixed plant built for the peak may sit idle or pay to bring in panels from farther away.</p>
           <p><strong>One line can serve multiple sites.</strong> Recyclers can deploy modular PV Circulator lines at or near each project, then move them by trailer to the next site. Scheduling projects back to back can keep equipment working and reduce hauling costs.</p>
           <a href="/business-case/?market=US">Model a local recycling project →</a>
         </Chapter>
-        <Chapter id="network" label="The network" heading="What does each new line add?">
-          <p>Local operators invest in equipment, secure permits, and arrange collection. PV Circonomy can expand its material supply without building and operating every recycling plant.</p>
-          <p><strong>Ten lines at 100 MW each could process 1 GW a year.</strong> A buyer can then work with one supplier to verify material quality and trace batches across multiple sites.</p>
-          <p>The commercial test is how much of that material meets specifications and how often buyers reorder. Only qualifying batches under an offtake agreement enter our supply network.</p>
+        <Chapter id="sourcing" label="Panel supply" heading="Where will the next panels come from?">
+          <p><strong>Work with owners before removal.</strong> Solar farm owners and the contractors who upgrade their sites know which panels are coming down next. In California, we can quote a project while they plan the work.</p>
+          <p><strong>Confirm one batch at a time.</strong> We review the site, panel count, and condition with the customer, then agree on quantities and pickup or delivery dates. A local recycler can combine confirmed batches from several sites to plan the next deployment.</p>
+          <p><strong>Earn the next project.</strong> An EasyCycle recycling passport documents what happened to each batch. Owners can use it to close out the job and bring the same reporting process to their next site.</p>
+          <a href="/recycling/#delivery">See how delivery scheduling works →</a>
+        </Chapter>
+        <Chapter id="network" label="The total solution" heading="We bring a complete recycling system to local partners.">
+          <p>PV Circonomy builds recycling equipment and operates a recycling facility in California. We bring that experience to local partners, from arranging the first collection to finding buyers for recovered materials.</p>
+          <p><strong>The local operator</strong> secures permits, works with panel owners, and runs PV Circulator. EasyCycle gives the operator a record of each batch to share with customers.</p>
+          <p><strong>Our work continues after installation.</strong> We pool qualifying materials through offtake agreements so that manufacturers can buy from multiple sites through one supplier. Each new line can expand our supply without requiring us to build another plant.</p>
         </Chapter>
         <Chapter id="roadmap" label="Operations and expansion" heading="Operating in California. Planning for Australia.">
           <p><strong>In operation.</strong> We process retired panels at our commercial facility in Menifee under a California Department of Toxic Substances Control permit. Operators can test the quality of recovered materials against buyer specifications.</p>

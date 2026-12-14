@@ -49,8 +49,10 @@ export function OrderSize() {
 export function MaterialVolumes() {
   const [lines, setLines] = useState(10);
   const mass = lines * tonsPerLine;
+  const usableEVA = lines * monthlyEVA;
+  const orders = Math.floor(usableEVA / 100);
   return <div className={s.volumes}>
-    <div>Illustrative number of lines · 100 MW per line per year</div>
+    <div>Local lines in the network · Illustrative 100 MW per line per year</div>
     <div role="group" aria-label="Number of recycling lines">
       {[1, 10, 100, 1000].map(n => <button key={n} type="button" aria-pressed={n === lines}
         onClick={() => setLines(n)}>{fmt(n)}</button>)}
@@ -67,8 +69,14 @@ export function MaterialVolumes() {
           </div>
         )}
       </div>
+      <div className={s.orderExample}>
+        <b>{fmt(usableEVA)} t of usable EVA per month</b>
+        {orders === 0
+          ? "One line falls short of a manufacturer’s 100 t monthly minimum."
+          : `By pooling output from ${fmt(lines)} local lines, PV Circonomy could fill ${fmt(orders)} orders of 100 t each month.`}
+      </div>
     </div>
-    <div className={s.fine}>Hypothetical capacity at 300 W and 20 kg per panel. Figures show material in incoming panels before recovery losses. Actual supply depends on deliveries, recovery, and buyer acceptance.</div>
+    <div className={s.fine}>The three weights above show annual inputs at 300 W and 20 kg per panel. Monthly EVA assumes 90% recovery, 85% usable yield, and full participation. Only qualifying batches enter the offtake network.</div>
     <details>
       <summary>Material shares and annual input weights</summary>
       <table>
