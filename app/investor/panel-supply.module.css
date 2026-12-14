@@ -72,7 +72,6 @@
 .cost {
   display: flex;
   flex-direction: column;
-  justify-content: center;
   gap: 16px;
   text-wrap: pretty;
 }
@@ -82,6 +81,18 @@
   text-wrap: balance;
   letter-spacing: var(--pv-heading-tracking);
 }
+.cost dl { margin: 0; }
+.cost dl > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max-content;
+  align-items: baseline;
+  gap: 8px;
+  text-wrap: balance;
+}
+.cost dl > div + div { margin-top: 8px; }
+.cost dd { margin: 0; font-weight: 700; color: white; }
+.savings { border-top: 1px solid var(--rule); padding-top: 12px; }
+.savings b { display: block; margin-bottom: 6px; color: var(--pv-yellow); }
 .now { position: relative; padding: 0 0 16px 24px; margin-top: 12px; }
 .now::before {
   content: "";
@@ -130,12 +141,6 @@
   background: transparent;
   border: 2px dashed var(--pv-yellow);
 }
-.future span {
-  display: block;
-  margin-top: 6px;
-  color: var(--pv-yellow);
-  font-size: var(--solution-type-caption);
-}
 
 .flow {
   margin-top: 20px;
@@ -173,6 +178,7 @@
   border-right: 1px solid var(--pv-yellow);
   transform: rotate(45deg);
 }
+.owner details { margin-top: 12px; }
 .owner summary { width: fit-content; color: white; }
 .owner summary:focus-visible { outline: 3px solid var(--pv-yellow); outline-offset: 4px; }
 .owner details a { display: inline; text-decoration: underline; }

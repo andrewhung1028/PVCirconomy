@@ -1,4 +1,5 @@
-import { parameter } from "../../lib/our-solution/parameters";
+import { freightChargeForVehicle } from "../../lib/delivery";
+import { parameter, scenarioPanelWeightKg, scenarioPanelWeightLb } from "../../lib/our-solution/parameters";
 import { websiteDataFromAssumptions, websiteNumber } from "../../lib/our-solution/public-data";
 import { equipmentScenario } from "./economics";
 import s from "./panel-supply.module.css";
@@ -6,15 +7,26 @@ import s from "./panel-supply.module.css";
 const rounded = (n: number) => Math.round(n).toLocaleString("en-US");
 const dollars = (n: number) => n.toLocaleString("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
 
+// Fixed U.S. illustration using the PV Circulator freight model on Dec 14, 2026.
+// A 53-foot trailer fits 16 single-layer pallets of 30 panels at the modeled weight.
+const trailer = { base: 0, perMile: 3.11, minimum: 1000 };
+const panelsPerLoad = 16 * 30;
+const feePerLb = 0.10;
+const nearbyMiles = 200;
+const distantMiles = 600;
+
 export async function OwnerBenefits() {
   const scenario = await equipmentScenario();
   if (!scenario) return <a href="/solutions/?market=US#regulation">Compare processing emissions →</a>;
 
   const { data, panelsPerMw, solutions, annualMW } = scenario;
   const assumptions = websiteDataFromAssumptions(data.assumptions);
-  const low = websiteNumber(assumptions, "stakes.cost.nrel_landfill_low_usd_per_panel");
-  const high = websiteNumber(assumptions, "stakes.cost.nrel_landfill_high_usd_per_panel");
-  const fee = (low + high) / 2;
+  const weightLb = scenarioPanelWeightLb(data) * panelsPerMw;
+  const processing = weightLb * feePerLb;
+  const trips = Math.ceil(panelsPerMw / panelsPerLoad);
+  const freight = (miles: number) => trips * freightChargeForVehicle(miles, trailer)!;
+  const nearby = freight(nearbyMiles);
+  const distant = freight(distantMiles);
   const { SHREDDING: shredding, HOT_KNIFE: thermal, PVCIRCULATOR: circulator } = solutions;
   const methods = [shredding, thermal, circulator];
   const maxEmissions = Math.max(...methods.map(m => m.co2eTPerMw));
@@ -36,17 +48,23 @@ export async function OwnerBenefits() {
       <div className={s.twoReturns}>Two returns to the owner</div>
 
       <div className={s.cost}>
-        <div className={s.label}>Lower retirement cost</div>
-        <strong>Lower fee, or none</strong>
-        <div>If the recycler waives its fee, the owner could save <b>{dollars(panelsPerMw * fee)} in landfill fees</b> before transport.</div>
-        <div>At a $0 fee, our {data.scenario.region} model still shows <b>{dollars(circulator.perMw.ebitda)} in EBITDA per MW</b> for the recycler at {rounded(annualMW)} MW a year.</div>
+        <div className={s.label}>Estimated owner cost</div>
+        <strong>{dollars(processing + nearby)}</strong>
+        <dl>
+          <div><dt>Processing at ${feePerLb.toFixed(2)}/lb</dt><dd>{dollars(processing)}</dd></div>
+          <div><dt>Freight · {nearbyMiles} mi</dt><dd>{dollars(nearby)}</dd></div>
+        </dl>
+        <div className={s.savings}>
+          <b>{dollars(distant - nearby)} saved on freight</b>
+          <div>At {distantMiles} miles, freight for the same {trips} loads would cost {dollars(distant)}.</div>
+        </div>
       </div>
 
       <div className={s.carbon}>
         <div className={s.label}>Carbon result</div>
         <div className={s.now}>
           <div><b>Today</b> · Reputation through ESG disclosure</div>
-          <div><b>{reduction(shredding)} t CO₂e less than shredding</b> and {reduction(thermal)} t less than thermal processing. Each panel’s EasyCycle passport records the result.</div>
+          <div><b>{reduction(shredding)} t CO₂e less than shredding</b> or {reduction(thermal)} t less than thermal processing. Each panel’s EasyCycle passport records the result.</div>
           <div className={s.chart}>
             <div>Processing electricity emissions · t CO₂e per MW</div>
             {methods.map(method =>
@@ -60,8 +78,7 @@ export async function OwnerBenefits() {
         </div>
         <div className={s.future}>
           <b>Later</b> · Potential carbon credit revenue
-          <div>Glass pozzolan could replace cement whose production emits <b>40.3 t CO₂e per MW</b>.</div>
-          <span>Net savings unverified. No revenue assumed.</span>
+          <div>Owners could earn revenue if a carbon program verifies the emissions saved during recycling and issues credits they can sell.</div>
         </div>
       </div>
     </div>
@@ -79,9 +96,10 @@ export async function OwnerBenefits() {
     </div>
     <details>
       <summary>Assumptions and sources</summary>
-      <p><b>U.S. fees.</b> We use ${fee} per panel, the midpoint of the <a href="/solutions/?market=US#stakes">NREL landfill range</a> of ${low}–${high}. Actual savings depend on local fees. This example excludes transport and taxes. The <a href="#economics">recycler’s EBITDA estimate</a> uses modeled costs and material prices, before freight.</p>
+      <p><b>Owner costs.</b> This U.S. example assumes {scenarioPanelWeightKg(data)} kg per panel, or about {rounded(weightLb)} lb per MW. We apply ${feePerLb.toFixed(2)}/lb to panel weight alone. The estimate covers processing and inbound freight. It excludes removal, packing, handling and taxes. Actual quotes vary by site.</p>
+      <p><b>Freight.</b> The <a href="/pv-circulator/?market=US#pvc2-distance-title">U.S. freight model</a> (Dec. 14, 2026) allows up to {panelsPerLoad} panels per trailer. We model {trips} trips at ${trailer.perMile.toFixed(2)} per mile one way, with a {dollars(trailer.minimum)} minimum per trip. At the same processing rate, the owner pays {dollars(processing + distant)} for the {distantMiles}-mile route or {dollars(processing + nearby)} for the {nearbyMiles}-mile route.</p>
+      <p><b>Recycler earnings.</b> At the same fee, the <a href="#economics">{data.scenario.region} model</a> estimates {dollars(circulator.perMw.ebitda + processing)} in EBITDA per MW before freight for a recycler processing {rounded(annualMW)} MW a year.</p>
       <p><b>Processing.</b> Our <a href="/solutions/?market=US#regulation">U.S. model</a> uses {shredding.kwh}, {thermal.kwh} and {circulator.kwh} kWh per panel for shredding, thermal processing and PV Circulator, respectively. We apply the <a href="https://www.epa.gov/egrid/summary-data">EPA eGRID</a> average of {websiteNumber(assumptions, "impact.grid_kg_co2e_per_kwh")} kg CO₂e/kWh. This excludes transport and downstream processing.</p>
-      <p><b>Cement.</b> The <a href="#process">glass pozzolan example</a> assumes 43.89 metric tons of displaced cement at 919 kg CO₂e per metric ton. The manufacturing footprint is separate from the processing comparison. Net savings would require verification. Revenue depends on credits being issued and sold.</p>
     </details>
   </div>;
 }

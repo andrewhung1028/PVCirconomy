@@ -175,10 +175,10 @@ export default function InvestorPage() {
           <a href="/business-case/?market=US">Model a local recycling project →</a>
         </Chapter>
         <Chapter id="feedstock" label="Feedstock" heading="How do we keep panels coming in?">
-          <p>Recycling capacity is only as good as its pipeline. A verified carbon result and a lower cost of retirement give owners a reason to hand panels over.</p>
+          <p>Recycling capacity is only as good as its pipeline. Lower costs and documented emissions reductions give owners a reason to choose us.</p>
           <ol className={s.referrals}>
-            <li><strong>Give owners the carbon result.</strong> Each panel’s EasyCycle passport records avoided emissions and attributes them to the owner. Owners can build credibility by disclosing these savings in ESG reports alongside their Scope 3 figures. They could earn revenue if the reductions qualify for carbon credits.</li>
-            <li><strong>Make retirement pay.</strong> PV Circulator recovers higher-value materials, so recyclers can charge a lower fee or waive it entirely. Owners avoid paying to send panels to a landfill.</li>
+            <li><strong>Give owners the carbon result.</strong> Each panel’s EasyCycle passport shows how much less CO₂e the recycling process emits compared with other methods. Owners can share these estimates in ESG reports alongside their Scope 3 figures.</li>
+            <li><strong>Lower the cost of retirement.</strong> Recovering higher-value materials helps recyclers keep fees down. A nearby recycler and a clear price per pound help owners avoid extra hauling costs and high, opaque processing fees.</li>
             <li><strong>Route panels to our recyclers.</strong> Owners contact PV Circonomy once. We refer each project to the nearest PV Circulator operator, helping recyclers keep their lines full.</li>
           </ol>
           <a className={s.action} href="/recycling/#pricing">Retiring panels? Get a quote →</a>
