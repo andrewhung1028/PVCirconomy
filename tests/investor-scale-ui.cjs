@@ -10,10 +10,11 @@ async function checkInvestorPage() {
     await page.goto(url.href, { waitUntil: "domcontentloaded" });
     const section = page.locator("#scale");
     const chart = section.locator("figure");
-    const rationale = section.locator("p").last();
-    assert.equal(await rationale.locator("strong").innerText(), "Why $10 million.");
-    const copy = await rationale.innerText();
-    assert.ok(copy.includes("US$10 million to deploy 10 PV Circulator lines, starting in the United States, Australia, and Japan."));
+    assert.equal(await section.locator("h2").innerText(), "Why raise capital now?");
+    const funding = section.locator("h2 + p");
+    assert.equal(await funding.locator("strong").innerText(), "We’re raising US$10 million to expand our recycling network.");
+    const copy = await funding.innerText();
+    assert.ok(copy.includes("deploy 10 PV Circulator lines, starting in the United States, Australia, and Japan."));
     assert.ok(copy.includes("100 MW per line") && copy.includes("1 GW of retired panels a year"));
     assert.doesNotMatch(await section.textContent(), /\bEVA\b|Fundraising target|212\.5/);
     assert.doesNotMatch(await chart.textContent(), /Planned across|Recycled aluminum|88\.4 million/);

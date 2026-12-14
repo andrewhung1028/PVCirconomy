@@ -183,15 +183,15 @@ export default function InvestorPage() {
           </ol>
           <a className={s.action} href="/recycling/#pricing">Retiring panels? Get a quote →</a>
         </Chapter>
-        <Chapter id="scale" label="Scale" heading="How can each new line lower recycling costs?">
-          <p>Each new PV Circulator makes the next panel easier to collect and the next line easier to sell.</p>
+        <Chapter id="scale" label="Scale" heading="Why raise capital now?">
+          <p className={s.funding}><strong>We’re raising US$10 million to expand our recycling network.</strong> We plan to deploy 10 PV Circulator lines, starting in the United States, Australia, and Japan. At 100 MW per line, the network could recycle 1 GW of retired panels a year.</p>
+          <p>Our California plant is operating, and a Texas customer has ordered a line. Raising capital now gives us time to install equipment and secure buyers for recovered materials before the next wave of panel retirements.</p>
           <ol className={s.growth}>
             <li><strong>More lines, shorter hauls.</strong> With more recyclers nearby, solar farm owners have more pickup options and pay less for transport.</li>
             <li><strong>More volume, bigger orders.</strong> We pool materials of the same grade across sites so recyclers can fill orders too large for any one site.</li>
             <li><strong>Steady offtake, lower fees.</strong> Busier lines spread fixed costs over more panels. With reliable buyers for recovered materials, recyclers can earn more per panel while charging owners less.</li>
             <li><strong>Lower fees, more panels.</strong> As more owners choose recycling, the steady flow of panels gives the next recycler a reason to invest.</li>
           </ol>
-          <p className={s.funding}><strong>Why $10 million.</strong> We’re raising US$10 million to deploy 10 PV Circulator lines, starting in the United States, Australia, and Japan. At 100 MW per line, the network could recycle 1 GW of retired panels a year.</p>
           {request}
         </Chapter>
         <Chapter id="roadmap" label="Operations and expansion" heading={<>Starting in California.{" "}<br />Building a global network.</>}>

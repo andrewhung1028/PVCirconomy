@@ -156,5 +156,6 @@ html:has(.brief) { scroll-behavior:auto; scroll-snap-type:y proximity; }
   background:var(--pv-gray);
   color:var(--chart-muted);
   line-height:1.6;
+  text-wrap:pretty;
 }
-.funding strong { color:var(--pv-ink); }
+.funding strong { display:block; color:var(--pv-ink); text-wrap:balance; }
