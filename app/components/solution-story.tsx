@@ -32,6 +32,62 @@ export function Chapter({ id, label, title, children, visual, extras, gray }: {
   );
 }
 
+type BenefitTab = {
+  label: string;
+  title: string;
+  body: ReactNode;
+  visual: ReactNode;
+};
+
+export function BenefitChapter({ id, label, tabs, initialTab = 0, gray, extras }: {
+  id: string;
+  label: string;
+  tabs: BenefitTab[];
+  initialTab?: number;
+  gray?: boolean;
+  extras?: ReactNode;
+}) {
+  const [active, select] = useState(initialTab);
+  return (
+    <section id={id} aria-labelledby={id + "-label"} className={`pv-screen ${s.chapter} ${gray ? s.gray : ""}`}>
+      <div className={`${s.spread} ${s.benefitSpread}`}>
+        <div className={s.benefitHeader}>
+          <div className={s.label} id={id + "-label"}>{label}</div>
+          <div className={`pvc2-spec-tabs ${s.benefitTabs}`} role="tablist" aria-labelledby={id + "-label"}
+            onKeyDown={event => {
+              const next = event.key === "ArrowRight" ? (active + 1) % tabs.length
+                : event.key === "ArrowLeft" ? (active + tabs.length - 1) % tabs.length
+                : event.key === "Home" ? 0 : event.key === "End" ? tabs.length - 1 : -1;
+              if (next < 0) return;
+              event.preventDefault();
+              select(next);
+              event.currentTarget.querySelectorAll("button")[next].focus({ preventScroll: true });
+            }}>
+            {tabs.map((tab, index) => (
+              <button key={tab.label} id={id + "-tab-" + index} role="tab" type="button"
+                aria-controls={id + "-panel-" + index} aria-selected={active === index}
+                tabIndex={active === index ? 0 : -1} onClick={() => select(index)}>
+                {tab.label}
+              </button>
+            ))}
+          </div>
+        </div>
+        {tabs.map((tab, index) => (
+          <div key={tab.label} className={s.benefitPanel} id={id + "-panel-" + index} role="tabpanel"
+            aria-labelledby={id + "-tab-" + index} aria-hidden={active !== index} inert={active !== index}>
+            <div className={s.copy}>
+              <h2 id={active === index ? id + "-title" : undefined}>{tab.title}</h2>
+              {tab.body}
+            </div>
+            <div className={s.visual}>{tab.visual}</div>
+          </div>
+        ))}
+      </div>
+      {extras}
+    </section>
+  );
+}
+
 export function Supplement({ title, children }: { title: string; children: ReactNode }) {
   return (
     <details className={s.supplement}>
@@ -75,24 +131,24 @@ export function Retirement({ children }: { children: ReactNode }) {
 
 const roles = [
   {
-    id: "owner", label: "Solar farm owners", photo: "les-mees-solar-panels.webp",
-    title: "Turn a recycling expense into a measurable return.",
-    body: "A shorter haul can lower your recycling bill. EasyCycle helps you show the public where your panels went and report estimated emissions savings. If a carbon program verifies those savings and issues credits you can sell, the proceeds could offset part of the bill.",
+    id: "owner", label: "Panel owners", photo: "les-mees-solar-panels.webp",
+    title: "Get more from your recycling budget.",
+    body: "Local recycling can lower your bill. Show your community where and how your panels were recycled to build trust. EasyCycle also helps you report estimated carbon savings. If a carbon program verifies the reductions and issues tradable credits, eligible owners could sell them to help cover recycling costs.",
   },
   {
     id: "recycler", label: "Recyclers", photo: "easycycle-menifee.webp",
     title: "Earn more from every panel you process.",
-    body: "PV Circulator separates materials by layer to preserve their quality. Under agreed terms, we buy qualifying cell powder and take EVA and backsheets at no disposal charge. That gives you another source of income and fewer materials to dispose of.",
+    body: "Separating the layers keeps glass clean and concentrates silver in the cell powder, making it more valuable to refiners. An offtake agreement can cut disposal costs and secure a buyer. Under agreed terms, we buy qualifying cell powder and accept EVA and backsheets at no disposal charge.",
   },
   {
     id: "materials", label: "Material users", photo: "materials/03_low_carbon_cement_concrete.png",
     title: "Give customers a reason to choose your brand.",
-    body: "Show customers which parts of your product came from retired solar panels. Combine EasyCycle’s batch history with your production records to document the origin and quantity of recycled material you used.",
+    body: "We help you find recycled materials that meet your quality standards. Pair EasyCycle’s batch history with your production records to show customers where the materials came from and how much you used. That evidence builds trust in your brand.",
   },
   {
     id: "partner", label: "Governments and communities", photo: "pv-circulator-feeders.webp",
     title: "Build a responsible local recycling industry.",
-    body: "Nearby facilities can cut truck journeys and give local businesses a role in recovering materials. Public authorities can use shipment records to check where panels went, how much material was recovered and who received it.",
+    body: "Recycling nearby can shorten truck journeys and keep more material out of the waste stream. Local recyclers can supply regional manufacturers. Authorities can use shipment records to check where panels went, how much material was recovered and who received it.",
   },
 ] as const;
 
@@ -117,31 +173,89 @@ export function Benefits({ actions }: { actions: Actions }) {
   );
 }
 
-export function LocalRecycling({ action, children }: { action: Actions["owner"]; children: ReactNode }) {
+export function LocalRecycling({ action, carbonVisual, children }: {
+  action: Actions["owner"];
+  carbonVisual: ReactNode;
+  children: ReactNode;
+}) {
   return (
-    <Chapter id="owners" label="For panel owners" title="Bring recycling closer to where panels retire." gray
-      visual={<img className={s.photo} src="/images/pvc-deploy-onsite.webp" alt="An on-site PV Circulator installation at a solar farm" loading="lazy" />}
-      extras={children}>
-      <p>Glass makes up most of a solar panel’s weight. Shipping thousands of intact panels to a distant plant can add a substantial cost to a retirement project.</p>
-      <p>A local recycler can bring a compact PV Circulator line to a suitable site or operate nearby. Shorter trips can reduce freight costs, and selling recovered materials can help keep processing fees down.</p>
-      <p>Share your site location, panel count and pickup schedule to assess the options for your project.</p>
-      <StoryLink href={action.href}>{action.label}</StoryLink>
-    </Chapter>
+    <BenefitChapter id="owners" label="For panel owners" gray extras={children} tabs={[
+      {
+        label: "Lower recycling costs",
+        title: "Bring recycling closer to where panels retire.",
+        body: <>
+          <p>Glass makes up most of a solar panel’s weight. Shipping thousands of intact panels to a distant plant can add a substantial cost to a retirement project.</p>
+          <p>A local recycler can bring a compact PV Circulator line to a suitable site or operate nearby. Shorter trips can reduce freight costs, and selling recovered materials can help keep processing fees down.</p>
+          <p>Share your site location, panel count and pickup schedule to assess the options for your project.</p>
+          <StoryLink href={action.href}>{action.label}</StoryLink>
+        </>,
+        visual: <img className={s.photo} src="/images/pvc-deploy-onsite.webp" alt="An on-site PV Circulator installation at a solar farm" loading="lazy" />,
+      },
+      {
+        label: "Public trust",
+        title: "Show your community where the panels went.",
+        body: <>
+          <p>When neighbors ask what happened to retired panels, you can show them who collected the panels, how the recycler processed them and where the recovered materials went.</p>
+          <p>EasyCycle links those records in a digital passport. Sharing that evidence with residents and investors helps build your reputation for responsible recycling.</p>
+          <StoryLink href="/easycycle/">Explore EasyCycle</StoryLink>
+        </>,
+        visual: <img className={s.phones} src="/images/easycycle-phones-hd.webp" width="3072" height="2048" alt="EasyCycle showing a pickup request, a recycling journey and a product footprint" loading="lazy" />,
+      },
+      {
+        label: "Carbon savings",
+        title: "Measure the emissions your project could save.",
+        body: <>
+          <p>How much carbon could you save by choosing a different recycler? Compare the emissions from the electricity each method uses to process the same quantity of panels.</p>
+          <p>Use EasyCycle records to report estimated emissions savings. If a carbon program verifies the reductions and issues tradable credits, eligible owners could sell them to offset part of the recycling bill.</p>
+          <StoryLink href="#evidence">See what EasyCycle records</StoryLink>
+        </>,
+        visual: carbonVisual,
+      },
+    ]} />
   );
 }
 
 export function Offtake({ actions, productHref, children }: { actions: Actions; productHref: string; children: ReactNode }) {
   return (
-    <Chapter id="offtake" label="For recyclers" title="Who buys the recovered materials?"
-      visual={<OfftakeMaterials />} extras={children}>
-      <p>It can take one recycler months to accumulate enough material to fulfill a refiner’s request. In the meantime, unsold batches tie up cash and storage space.</p>
-      <p>Under material offtake agreements, PV Circonomy buys qualifying cell powder and arranges collection of EVA and backsheets. We pool batches of the same grade from multiple sites to reach the volumes needed for industrial-scale processing.</p>
-      <p>Recyclers gain access to buyers. Refiners and manufacturers get a more dependable supply of recovered materials.</p>
-      <div className={s.links}>
-        <StoryLink href={productHref + "#business-model"}>Review offtake terms</StoryLink>
-        <StoryLink href={actions.offtake.href}>{actions.offtake.label}</StoryLink>
-      </div>
-    </Chapter>
+    <BenefitChapter id="offtake" label="For recyclers" initialTab={2} extras={children} tabs={[
+      {
+        label: "Higher material value",
+        title: "Keep more silver in the cell powder.",
+        body: <>
+          <p>Refiners test each shipment for silver. When glass mixes with the cell powder, it dilutes the silver and reduces the value of each tonne of powder.</p>
+          <p>PV Circulator separates the glass before collecting the cells. The concentrated powder gives refiners more silver per tonne, and the clean glass can go to a separate buyer.</p>
+          <StoryLink href="#first-principles">See how the layers separate</StoryLink>
+        </>,
+        visual: <div className={s.materialPair}>
+          <figure><img src="/images/materials/cell-powder-detail.webp" alt="" loading="lazy" /><figcaption>Recovered cell powder</figcaption></figure>
+          <figure><img src="/images/materials/05_high_purity_silver_recovery.png" alt="" loading="lazy" /><figcaption>Silver after refining</figcaption></figure>
+        </div>,
+      },
+      {
+        label: "Lower costs",
+        title: "Spend less on handling and disposal.",
+        body: <>
+          <p>Automated separation reduces manual handling. Keeping glass, metals and polymers apart also leaves less mixed waste to treat or dispose of.</p>
+          <p>In supported markets, PV Circonomy accepts qualifying EVA and backsheets at no disposal charge under agreed terms. Use your monthly panel volume to estimate the cost of running a line.</p>
+          <StoryLink href={actions.recycler.href}>{actions.recycler.label}</StoryLink>
+        </>,
+        visual: <img className={s.photo} src="/images/pvc-function-03.webp" alt="PV Circulator equipment for automated layer separation" loading="lazy" />,
+      },
+      {
+        label: "Reliable offtake",
+        title: "Who buys the recovered materials?",
+        body: <>
+          <p>It can take one recycler months to accumulate enough material to fulfill a refiner’s request. In the meantime, unsold batches tie up cash and storage space.</p>
+          <p>Under material offtake agreements, PV Circonomy buys qualifying cell powder and arranges collection of EVA and backsheets. We pool batches of the same grade from multiple sites to reach the volumes needed for industrial-scale processing.</p>
+          <p>Recyclers gain access to buyers. Refiners and manufacturers get a more dependable supply of recovered materials.</p>
+          <div className={s.links}>
+            <StoryLink href={productHref + "#business-model"}>Review offtake terms</StoryLink>
+            <StoryLink href={actions.offtake.href}>{actions.offtake.label}</StoryLink>
+          </div>
+        </>,
+        visual: <OfftakeMaterials />,
+      },
+    ]} />
   );
 }
 
@@ -154,21 +268,40 @@ const applications = [
 
 export function Applications({ action, children }: { action: Actions["materials"]; children: ReactNode }) {
   return (
-    <Chapter id="materials" label="For material users" title="Give recovered materials a second market." gray
-      visual={<div className={s.applications}>
-        {applications.map(([material, title, description, slug, image, anchor = ""]) => (
-          <Link key={material} href={`/material-upcycling/${slug}/${anchor}`}>
-            <img src={"/images/" + image} alt="" loading="lazy" />
-            <div><small>{material}</small><h3>{title}</h3><p>{description}</p></div>
-            <span aria-hidden="true">→</span>
-          </Link>
-        ))}
-      </div>} extras={children}>
-      <p>Start with the product you want to make. Tell us which material you need, how much you use and what tests it must pass.</p>
-      <p>We work with recyclers to identify batches that match your requirements. Once you qualify the material, records of its origin can help your brand show customers how retired panels became part of a new product.</p>
-      <p>Some applications are still in development. Availability depends on the market and the results of material testing.</p>
-      <StoryLink href={action.href}>{action.label}</StoryLink>
-    </Chapter>
+    <BenefitChapter id="materials" label="For material users" gray extras={children} tabs={[
+      {
+        label: "Quality recycled materials",
+        title: "Find recycled materials that meet your specifications.",
+        body: <>
+          <p>Start with the product you want to make. Tell us which material you need, how much you use and what tests it must pass.</p>
+          <p>We work with recyclers to identify batches that match your requirements. You can check each batch against your specifications and trace it back to its source.</p>
+          <p>Some applications are still in development. Availability depends on the market and the results of material testing.</p>
+          <StoryLink href={action.href}>{action.label}</StoryLink>
+        </>,
+        visual: <div className={s.applications}>
+          {applications.map(([material, title, description, slug, image, anchor = ""]) => (
+            <Link key={material} href={`/material-upcycling/${slug}/${anchor}`}>
+              <img src={"/images/" + image} alt="" loading="lazy" />
+              <div><small>{material}</small><h3>{title}</h3><p>{description}</p></div>
+              <span aria-hidden="true">→</span>
+            </Link>
+          ))}
+        </div>,
+      },
+      {
+        label: "Brand value",
+        title: "Give customers proof of recycled content.",
+        body: <>
+          <p>The foam in a shoe can start as the protective EVA layer in a solar panel. Once the foam passes your tests, you can tell customers exactly which part of the shoe uses recycled material.</p>
+          <p>Pair EasyCycle’s batch history with your production records to show where the EVA came from and how much you used. That evidence gives customers a reason to trust your brand’s recycled content claims.</p>
+          <StoryLink href="/easycycle/">Explore material traceability</StoryLink>
+        </>,
+        visual: <div className={s.materialPair}>
+          <figure><img src="/images/materials/08_decrosslinked_eva_foam.png" alt="" loading="lazy" /><figcaption>Recovered EVA</figcaption></figure>
+          <figure><img src="/images/easycycle-footwear.webp" alt="" loading="lazy" /><figcaption>Foam for footwear</figcaption></figure>
+        </div>,
+      },
+    ]} />
   );
 }
 
@@ -198,7 +331,7 @@ export function Network({ children }: { children: ReactNode }) {
 
 export function Pathways({ actions }: { actions: Actions }) {
   const labels = [
-    ["owner", "Solar farm owners, EPCs and contractors"],
+    ["owner", "Panel owners, EPCs and contractors"],
     ["recycler", "Recyclers"],
     ["materials", "Material users"],
     ["partner", "Governments and strategic partners"],

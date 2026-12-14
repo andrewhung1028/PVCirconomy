@@ -25,6 +25,44 @@ async function layout(page, width, height) {
   assert.deepEqual(issues, [], width + "px overflow or overlap");
 }
 
+async function checkBenefits(page) {
+  for (const [id, labels] of Object.entries({
+    owners: ["Lower recycling costs", "Public trust", "Carbon savings"],
+    offtake: ["Higher material value", "Lower costs", "Reliable offtake"],
+    materials: ["Quality recycled materials", "Brand value"],
+    regulation: ["Less waste", "Local industry", "Public oversight"],
+  })) {
+    const section = page.locator("#" + id);
+    const tabs = section.getByRole("tab");
+    assert.deepEqual(await tabs.allTextContents(), labels);
+    const titles = new Set(), visuals = new Set();
+    for (const tab of await tabs.all()) {
+      await tab.click();
+      const panel = section.getByRole("tabpanel");
+      assert.equal(await panel.count(), 1);
+      assert.equal(await tab.getAttribute("aria-selected"), "true");
+      assert.equal(await tab.getAttribute("aria-controls"), await panel.getAttribute("id"));
+      assert.equal(await panel.getAttribute("aria-labelledby"), await tab.getAttribute("id"));
+      titles.add(await panel.locator("h2").innerText());
+      visuals.add(await panel.locator(":scope > div:last-child").evaluate(node =>
+        Array.from(node.querySelectorAll("img"), img => img.src).join(",") || node.innerText));
+      assert.ok(await tabs.evaluateAll(buttons => buttons.every(b => b.scrollWidth <= b.clientWidth + 1)));
+    }
+    assert.equal(titles.size, labels.length);
+    assert.equal(visuals.size, labels.length);
+    await tabs.last().press("ArrowRight");
+    assert.ok(await tabs.first().evaluate(node => document.activeElement === node && node.ariaSelected === "true"));
+    await tabs.first().press("ArrowLeft");
+    assert.equal(await tabs.last().getAttribute("aria-selected"), "true");
+    await tabs.last().press("Home");
+    assert.equal(await tabs.first().getAttribute("aria-selected"), "true");
+    if (id === "offtake") {
+      await tabs.first().press("End");
+      assert.equal(await tabs.last().getAttribute("aria-selected"), "true");
+    }
+  }
+}
+
 async function checkHeader(page, width) {
   await page.setViewportSize({ width, height: 844 });
   const header = page.locator("header.pv-header");
@@ -84,6 +122,9 @@ async function checkHeader(page, width) {
       await page.setViewportSize({ width, height: 900 });
       const roles = page.locator("#stakes button");
       assert.equal(await roles.count(), 4);
+      assert.equal(await roles.first().evaluate(el => el.firstChild.textContent), "Panel owners");
+      assert.doesNotMatch(await page.locator("main").textContent(), /solar farm owners/i);
+      await checkBenefits(page);
       for (let i = 0; i < 4; i++) {
         await roles.nth(i).click();
         await page.locator('#role-benefit a[href="' + paths[i] + '"]').waitFor();
@@ -102,7 +143,7 @@ async function checkHeader(page, width) {
       await page.locator("#wave-deck").getByRole("button", { name: /Show slide 2/ }).click();
       await page.locator("#wave-deck .os-wave-global-chart").waitFor();
       await summary.click();
-      console.log(width, "Role selection, process stages and retirement charts passed");
+      console.log(width, "Role selection, benefit tabs, process stages and retirement charts passed");
     }
     for (const id of ["economic", "value", "conventional"]) {
       await page.goto(url + "#" + id, { waitUntil: "domcontentloaded" });

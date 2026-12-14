@@ -97,6 +97,80 @@
 .supplement > :global(.pv-screen) { padding: 0; background: white; }
 .benchmark { width: min(var(--story-width), 880px); margin: 28px auto; }
 .benchmark > figure { margin-inline: 0; }
+/* The panels share grid tracks so changing a benefit keeps the tabs in place. */
+.spread.benefitSpread { grid-template-rows: auto auto; row-gap: 0; }
+.benefitHeader { grid-area: 1 / 1; align-self: end; z-index: 1; min-width: 0; }
+.story .benefitHeader .label { margin-bottom: 6px; }
+.benefitHeader .benefitTabs {
+  grid-template-columns: none;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  overflow: visible;
+  margin-bottom: 24px;
+}
+.benefitHeader .benefitTabs button {
+  min-width: 0;
+  padding: 8px 3px;
+  margin-bottom: -1px;
+  cursor: pointer;
+  text-wrap: balance;
+  line-height: 1.35;
+}
+.benefitTabs button:hover { color: var(--pv-ink); }
+.benefitTabs button:focus-visible { outline: 2px solid var(--pv-ink); outline-offset: -4px; }
+.benefitPanel {
+  display: grid;
+  grid-area: 1 / 1 / 3 / 3;
+  grid-template-columns: subgrid;
+  grid-template-rows: subgrid;
+  align-self: stretch;
+  min-width: 0;
+}
+.benefitPanel[aria-hidden="true"] { visibility: hidden; pointer-events: none; }
+.benefitPanel > .copy { grid-area: 2 / 1; min-width: 0; }
+.benefitPanel > .visual { grid-area: 1 / 2 / 3 / 3; align-self: center; min-width: 0; }
+.benefitPanel .phones { height: auto; }
+.materialPair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(12px, 2vw, 32px); }
+.materialPair figure, .emissions { margin: 0; }
+.materialPair img { aspect-ratio: 1; }
+.materialPair img[src$="easycycle-footwear.webp"] { background: white; object-fit: contain; }
+.materialPair figcaption { font-size: var(--pv-type-body); font-weight: 800; margin-top: 12px; text-align: center; }
+.emissions figcaption, .recordSteps h3 {
+  margin: 0;
+  color: var(--pv-ink);
+  font-size: var(--pv-type-subsection);
+  line-height: 1.25;
+  font-weight: 800;
+  text-wrap: balance;
+}
+.emissions > div {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+  font-size: var(--pv-type-body);
+  margin-block: 24px;
+}
+.emissions > div > div { grid-column: 1 / -1; background: #e2e4e3; }
+.emissions > div > div > div { height: 16px; background: var(--chart-muted); }
+.emissions > div:last-child > div > div { background: var(--pv-yellow); }
+.recordSteps { margin: 0; padding: 0; list-style: none; counter-reset: step; }
+.recordSteps li {
+  border-top: 1px solid var(--pv-line);
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 24px;
+  padding-block: 24px;
+  counter-increment: step;
+}
+.recordSteps li:last-child { border-bottom: 1px solid var(--pv-line); }
+.recordSteps li::before {
+  content: counter(step, decimal-leading-zero);
+  grid-row: span 2;
+  border-top: 3px solid var(--pv-yellow);
+  padding: 4px;
+  font-size: var(--pv-type-interface);
+}
+.recordSteps p { margin: 0; color: var(--chart-muted); font-size: var(--pv-type-body); }
 .roles { margin-top: 36px; }
 .roles button, .pathways a, .applications a {
   display: flex;
@@ -168,6 +242,10 @@
   .spread, .rules { grid-template-columns: minmax(0,1fr); gap: 32px; }
   .story .copy > h2 { font-size: var(--pv-type-section); text-wrap: pretty; margin-bottom: 20px; }
   .story .label { margin-bottom: 14px; }
+  .spread.benefitSpread { display: block; }
+  .benefitPanel { display: flex; flex-direction: column; gap: 28px; }
+  .benefitPanel > .visual { width: 100%; }
+  .benefitPanel[aria-hidden="true"] { display: none; }
   .roles { margin-top: 0; }
   .roles button { font-size: var(--pv-type-body); padding: 12px 0; gap: 6px; }
   .benefit .photo { aspect-ratio: 1.8; }

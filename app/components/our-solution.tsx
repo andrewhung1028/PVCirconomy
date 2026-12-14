@@ -27,7 +27,7 @@ import { websiteNumber } from "../../lib/our-solution/public-data";
 import { initialRules, tierRate, type PricingRules } from "../../lib/pricing-rules";
 import "./review-home.css";
 import {
-  Applications, Benefits, Chapter, LocalRecycling, Network, Offtake, Pathways,
+  Applications, BenefitChapter, Benefits, Chapter, LocalRecycling, Network, Offtake, Pathways,
   RecyclingRecord, Retirement, solutionActions, StoryLink, Supplement,
 } from "./solution-story";
 import platform from "./platform.module.css";
@@ -50,7 +50,7 @@ const sections = [
   ["wave", "Retirement"],
   ["stakes", "Benefits"],
   ["system", "Solution"],
-  ["owners", "Owners"],
+  ["owners", "Panel owners"],
   ["first-principles", "Process"],
   ["offtake", "Offtake"],
   ["materials", "Materials"],
@@ -533,6 +533,37 @@ function RetirementContext({ lifetime, wave: retirementWave, assumptions = defau
   </div>;
 }
 
+function EmissionsScope({ data }: { data: OurSolutionView }) {
+  return <p>Process emissions cover electricity only, using the U.S. grid average of {compactNumber(webNum(data, "impact.grid_kg_co2e_per_kwh"))} kg CO₂e/kWh (<a href="https://www.epa.gov/egrid/summary-data">EPA eGRID2023</a>). Transport, downstream refining and avoided emissions are excluded.</p>;
+}
+
+function impactComparisons(metrics: ImpactRouteMetric[]) {
+  return ["SHREDDING", "HOT_KNIFE", "PVCIRCULATOR"].map((code, index) => {
+    const item = metrics.find(metric => metric.code === code);
+    return { label: THREE_METHODS[index], residue: item?.residueTPerMw ?? 0, co2: item?.co2eTPerMw ?? 0, available: Boolean(item) };
+  });
+}
+
+function ProcessingEmissions({ metrics, data }: { metrics: ImpactRouteMetric[]; data: OurSolutionView }) {
+  const items = impactComparisons(metrics);
+  const peak = Math.max(1, ...items.map(item => item.co2));
+  return (
+    <div className={s.impact}>
+      <figure className={s.emissions}>
+        <figcaption>Processing emissions per MW of retired panels</figcaption>
+        {items.map(item => (
+          <div key={item.label}>
+            <span>{item.label}</span>
+            <strong>{item.available ? item.co2.toLocaleString("en-US", { maximumFractionDigits: 2 }) + " t CO₂e" : "—"}</strong>
+            <div aria-hidden="true"><div style={{ width: (item.co2 / peak * 100) + "%" }} /></div>
+          </div>
+        ))}
+      </figure>
+      <EmissionsScope data={data} />
+    </div>
+  );
+}
+
 function RegulationSection({ metrics, assumptions, data }: { metrics: ImpactRouteMetric[]; assumptions:WaveAssumptions;data:OurSolutionView }) {
   const rules = [
     ["United States (federal, RCRA).", "A retired solar panel that is discarded is a solid waste. It is hazardous waste if it fails the toxicity test for lead or cadmium (TCLP); the generator must make that determination. Solar panels are not yet a federal universal waste; EPA has a rulemaking in progress.", "https://www.epa.gov/hw/solar-panel-frequent-questions", "EPA FAQ"],
@@ -543,29 +574,58 @@ function RegulationSection({ metrics, assumptions, data }: { metrics: ImpactRout
     ["Australia (Victoria).", "Photovoltaic panels are e-waste under the Environment Protection Regulations 2021. Victoria landfills cannot receive e-waste; generators, transporters and receivers have duties under the Environment Protection Act 2017.", "https://www.epa.vic.gov.au/electronic-waste", "EPA Victoria"],
   ];
   return (
-    <Chapter id="regulation" label="Governments and communities" title="What does the public gain?" gray
-      visual={<div className={s.impact}>
-        <EnvironmentalEvidenceChart metrics={metrics} />
-        <p>Per MW of retired panels ({assumptions.panelRating} W modules at {displayWeight(assumptions)} each, about {assumptions.tonnesPerMw.toFixed(1)} t). Residue may require disposal or further treatment.</p>
-        <p>Process emissions cover electricity only, using the U.S. grid average of {compactNumber(webNum(data,"impact.grid_kg_co2e_per_kwh"))} kg CO₂e/kWh (<a href="https://www.epa.gov/egrid/summary-data">EPA eGRID2023</a>). Transport, downstream refining and avoided emissions are excluded.</p>
-      </div>}
+    <BenefitChapter id="regulation" label="For governments and communities" gray tabs={[
+      {
+        label: "Less waste",
+        title: "Keep more material out of the waste stream.",
+        body: <>
+          <p>Separating glass, metals and polymers gives local businesses more material to reuse. Our goal is to find a use for {compactNumber(webNum(data, "stakes.circularity_goal_percent"))}% of the material in a panel.</p>
+          <p>Compare how much residue each recycling method leaves behind and how much electricity it uses. In this model, mechanical separation uses less electricity than shredding or thermal processing.</p>
+          <StoryLink href="#materials">Explore uses for recovered materials</StoryLink>
+        </>,
+        visual: <div className={s.impact}>
+          <EnvironmentalEvidenceChart metrics={metrics} />
+          <p>Per MW of retired panels ({assumptions.panelRating} W modules at {displayWeight(assumptions)} each, about {assumptions.tonnesPerMw.toFixed(1)} t). Residue may require disposal or further treatment.</p>
+          <EmissionsScope data={data} />
+        </div>,
+      },
+      {
+        label: "Local industry",
+        title: "Keep recycling work in the region.",
+        body: <>
+          <p>A nearby recycling line gives local businesses a role in collecting panels, separating materials and preparing them for sale. It can also shorten the trip from a solar farm to a recycler.</p>
+          <p>Regional manufacturers can test the recovered materials for their own products. For example, a concrete producer can evaluate ground panel glass as a partial substitute for cement.</p>
+          <StoryLink href="#scale">See local projects</StoryLink>
+        </>,
+        visual: <img className={s.photo} src="/images/pvc-deploy-nearsite.webp" alt="Illustration of a regional solar panel recycling facility" loading="lazy" />,
+      },
+      {
+        label: "Public oversight",
+        title: "Follow each shipment from pickup to delivery.",
+        body: <>
+          <p>Local authorities can use EasyCycle to check where retired panels went and how the recycler handled them.</p>
+          <p>Compare pickup records with processing and delivery records to see how much material reached a buyer and what still needs treatment. The regulations below outline local requirements.</p>
+          <StoryLink href="/easycycle/">Explore the digital passport</StoryLink>
+        </>,
+        visual: <ol className={s.recordSteps}>
+          <li><h3>Pickup</h3><p>Where did the panels come from? How many did the carrier collect?</p></li>
+          <li><h3>Processing</h3><p>Which facility received the panels? How much glass, metal and plastic did it recover?</p></li>
+          <li><h3>Delivery</h3><p>Who received each batch? Which materials still need treatment?</p></li>
+        </ol>,
+      },
+    ]}
       extras={<Supplement title="Check recycling regulations by location">
         <div className={s.rules}>
           {rules.map(([title, copy, href, source]) => <article key={title}>
             <h3>{title}</h3><p>{copy}</p><StoryLink href={href}>{source}</StoryLink>
           </article>)}
         </div>
-      </Supplement>}>
-      <p><strong>Less waste.</strong> Separating glass, metals and polymers gives local businesses more material to reuse. Our goal is to find a use for {compactNumber(webNum(data, "stakes.circularity_goal_percent"))}% of the material in a panel.</p>
-      <p><strong>Lower processing emissions.</strong> The model compares the electricity used to recycle the same quantity of panels. Mechanical separation uses less electricity than shredding or thermal processing in this comparison.</p>
-      <p><strong>Public accountability.</strong> Local authorities can follow the records from pickup to delivery and check which materials reached a buyer and which still needed treatment.</p>
-    </Chapter>
+      </Supplement>} />
   );
 }
 
 function EnvironmentalEvidenceChart({metrics}:{metrics:ImpactRouteMetric[]}) {
-  const ordered=["SHREDDING","HOT_KNIFE","PVCIRCULATOR"].map(code=>metrics.find(item=>item.code===code));
-  const items=ordered.map((item,index)=>({label:THREE_METHODS[index],residue:item?.residueTPerMw??0,co2:item?.co2eTPerMw??0,available:Boolean(item)}));
+  const items = impactComparisons(metrics);
   const peak=Math.max(1,...items.flatMap(item=>[item.residue,item.co2])),format=(value:number)=>value.toLocaleString("en-US",{maximumFractionDigits:2});
   return <figure className="os-impact-mini-chart"><figcaption><strong>Residue and process carbon per MW</strong><span>metric tonnes / MW</span></figcaption><div className="os-impact-mini-legend" aria-hidden="true"><span><i className="is-landfill"/>Residue for landfill or further treatment</span><span><i className="is-carbon"/>Process CO₂e</span></div><div className="os-impact-mini-bars" role="img" aria-label={items.map(item=>`${item.label}: ${item.available?`${format(item.residue)} tonnes of residue for landfill or further treatment and ${format(item.co2)} tonnes process carbon dioxide equivalent per megawatt`:"data unavailable"}`).join(". ")}>{items.map(item=><article key={item.label}><div><i className="is-landfill" style={{height:`${item.residue/peak*100}%`}}><b>{item.available?format(item.residue):"—"}</b></i><i className="is-carbon" style={{height:`${item.co2/peak*100}%`}}><b>{item.available?format(item.co2):"—"}</b></i></div><strong>{item.label}</strong></article>)}</div></figure>;
 }
@@ -796,7 +856,7 @@ export function OurSolution({ market, basicOperatingFootprint, equipmentClaims =
       </Retirement>
       <Benefits actions={actions} />
       <System data={economicsData} />
-      <LocalRecycling action={actions.owner}>
+      <LocalRecycling action={actions.owner} carbonVisual={<ProcessingEmissions metrics={routeMetrics} data={economicsData} />}>
         <Supplement title="Compare recycling costs">
           <div className={s.benchmark}>
             {activeMarket === "JP" ? <JapanFeeBenchmark data={economicsData.websiteData} locale="en-US" />
