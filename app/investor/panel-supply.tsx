@@ -3,79 +3,85 @@ import { websiteDataFromAssumptions, websiteNumber } from "../../lib/our-solutio
 import { equipmentScenario } from "./economics";
 import s from "./panel-supply.module.css";
 
-function RetiredPanels() {
-  return <svg className={s.panels} viewBox="0 0 186 112" fill="none" stroke="currentColor" aria-hidden="true">
-    <path d="M4 80h137l41-60M4 90h137l41-60M4 100h137l41-60" strokeWidth="2" />
-    <g transform="matrix(1 0 -.68 1 45 5)">
-      <rect width="136" height="66" strokeWidth="2" />
-      <path d="M5 5h126v56H5zM19 5v56M33 5v56M47 5v56M61 5v56M75 5v56M89 5v56M103 5v56M117 5v56M5 19h126M5 33h126M5 47h126" strokeOpacity=".65" />
-    </g>
-  </svg>;
-}
+const rounded = (n: number) => Math.round(n).toLocaleString("en-US");
+const dollars = (n: number) => n.toLocaleString("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
 
 export async function OwnerBenefits() {
   const scenario = await equipmentScenario();
   if (!scenario) return <a href="/solutions/?market=US#regulation">Compare processing emissions →</a>;
 
-  const { data, panelsPerMw, solutions } = scenario;
+  const { data, panelsPerMw, solutions, annualMW } = scenario;
   const assumptions = websiteDataFromAssumptions(data.assumptions);
   const low = websiteNumber(assumptions, "stakes.cost.nrel_landfill_low_usd_per_panel");
   const high = websiteNumber(assumptions, "stakes.cost.nrel_landfill_high_usd_per_panel");
   const fee = (low + high) / 2;
-  const savings = Math.round(panelsPerMw * fee).toLocaleString("en-US");
-  const { SHREDDING: shredding, PVCIRCULATOR: circulator } = solutions;
-  const reduction = shredding.co2eTPerMw - circulator.co2eTPerMw;
+  const { SHREDDING: shredding, HOT_KNIFE: thermal, PVCIRCULATOR: circulator } = solutions;
+  const methods = [shredding, thermal, circulator];
+  const maxEmissions = Math.max(...methods.map(m => m.co2eTPerMw));
+  const reduction = (method: typeof shredding) => (method.co2eTPerMw - circulator.co2eTPerMw).toFixed(2);
 
   return <div className={s.owner}>
-    <div className={s.title}>
-      <h3>What the owner gets</h3>
-      <span>U.S. example</span>
-    </div>
-
+    <h3>What an owner gets from retiring 1&nbsp;MW</h3>
     <div className={s.diagram}>
       <div className={s.input}>
-        <RetiredPanels />
+        <svg viewBox="0 0 54 34" aria-hidden="true">
+          <path d="M1 1h52v32H1zM14 1v32M27 1v32M40 1v32M1 12h52M1 22h52" />
+        </svg>
         <div>
+          <div className={s.label}>Owner retires</div>
           <strong>1 MW</strong>
-          <b>of retired panels</b>
-          <span>About {Math.round(panelsPerMw).toLocaleString("en-US")} panels at {parameter(data, 10, "Panel rating")}&nbsp;W each</span>
+          ≈ {rounded(panelsPerMw)} panels at {parameter(data, 10, "Panel rating")}&nbsp;W
         </div>
       </div>
-      <div className={s.returns}>
-        <div className={s.savings}>
-          <strong>${savings}</strong>
-          <b>in avoided landfill fees</b>
-          <span>Assumes the recycler waives the processing fee.</span>
-        </div>
-        <div className={s.carbon}>
-          <strong>{reduction.toFixed(2)} <span>t CO₂e</span></strong>
-          <b>avoided compared with shredding</b>
-          <span>The EasyCycle passport records the reduction in emissions from electricity use.</span>
-        </div>
-        <div className={s.timeline}>
-          <div>
-            <b>Today</b>
-            ESG disclosure builds trust.
+      <div className={s.twoReturns}>Two returns to the owner</div>
+
+      <div className={s.cost}>
+        <div className={s.label}>Lower retirement cost</div>
+        <strong>Lower fee, or none</strong>
+        <div>If the recycler waives its fee, the owner could save <b>{dollars(panelsPerMw * fee)} in landfill fees</b> before transport.</div>
+        <div>At a $0 fee, our {data.scenario.region} model still shows <b>{dollars(circulator.perMw.ebitda)} in EBITDA per MW</b> for the recycler at {rounded(annualMW)} MW a year.</div>
+      </div>
+
+      <div className={s.carbon}>
+        <div className={s.label}>Carbon result</div>
+        <div className={s.now}>
+          <div><b>Today</b> · Reputation through ESG disclosure</div>
+          <div><b>{reduction(shredding)} t CO₂e less than shredding</b> and {reduction(thermal)} t less than thermal processing. Each panel’s EasyCycle passport records the result.</div>
+          <div className={s.chart}>
+            <div>Processing electricity emissions · t CO₂e per MW</div>
+            {methods.map(method =>
+              <div className={s.bar} key={method.code}>
+                <span>{method === thermal ? "Thermal" : method.label}</span>
+                <i aria-hidden="true" style={{ width: maxEmissions ? method.co2eTPerMw / maxEmissions * 100 + "%" : 0 }} />
+                <span>{method.co2eTPerMw.toFixed(2)}</span>
+              </div>
+            )}
           </div>
-          <div>
-            <b>Future potential</b>
-            Revenue if carbon credits are issued and sold.
-          </div>
+        </div>
+        <div className={s.future}>
+          <b>Later</b> · Potential carbon credit revenue
+          <div>Glass pozzolan could replace cement whose production emits <b>40.3 t CO₂e per MW</b>.</div>
+          <span>Net savings unverified. No revenue assumed.</span>
         </div>
       </div>
     </div>
 
-    <div className={s.route} role="group" aria-label="Project referral">
-      <span>Owner</span>
-      <i aria-hidden="true" />
-      <span><img src="/images/pv-infinity.svg" alt="" />PV Circonomy</span>
-      <i aria-hidden="true" />
-      <span>PV Circulator recycler</span>
+    <div className={s.flow}>
+      How panels reach the line
+      <div className={s.route}>
+        <div><b>Owner</b>Retires panels</div>
+        <i aria-hidden="true" />
+        <div><b>PV Circonomy</b>Refers the project</div>
+        <i aria-hidden="true" />
+        <div><b>Nearest PV Circulator recycler</b>Processes the panels</div>
+      </div>
+      One line needs about {rounded(100 * panelsPerMw / 52)} panels a week to reach 100 MW a year.
     </div>
     <details>
-      <summary>How we calculated this example</summary>
-      <p><b>Fees.</b> We use ${fee} per panel, the midpoint of the <a href="/solutions/?market=US#stakes">NREL landfill range</a> of ${low}–${high}. Actual savings depend on local disposal and recycling fees. This example excludes transport and taxes.</p>
-      <p><b>Emissions.</b> We compare processing electricity only. Shredding uses {shredding.kwh} kWh per panel and PV Circulator uses {circulator.kwh} kWh in this model. We apply the <a href="https://www.epa.gov/egrid/summary-data">EPA eGRID</a> U.S. average of {websiteNumber(assumptions, "impact.grid_kg_co2e_per_kwh")} kg CO₂e/kWh. The estimate excludes transport and downstream processing. We assume no carbon credit income.</p>
+      <summary>Assumptions and sources</summary>
+      <p><b>U.S. fees.</b> We use ${fee} per panel, the midpoint of the <a href="/solutions/?market=US#stakes">NREL landfill range</a> of ${low}–${high}. Actual savings depend on local fees. This example excludes transport and taxes. The <a href="#economics">recycler’s EBITDA estimate</a> uses modeled costs and material prices, before freight.</p>
+      <p><b>Processing.</b> Our <a href="/solutions/?market=US#regulation">U.S. model</a> uses {shredding.kwh}, {thermal.kwh} and {circulator.kwh} kWh per panel for shredding, thermal processing and PV Circulator, respectively. We apply the <a href="https://www.epa.gov/egrid/summary-data">EPA eGRID</a> average of {websiteNumber(assumptions, "impact.grid_kg_co2e_per_kwh")} kg CO₂e/kWh. This excludes transport and downstream processing.</p>
+      <p><b>Cement.</b> The <a href="#process">glass pozzolan example</a> assumes 43.89 metric tons of displaced cement at 919 kg CO₂e per metric ton. The manufacturing footprint is separate from the processing comparison. Net savings would require verification. Revenue depends on credits being issued and sold.</p>
     </details>
   </div>;
 }

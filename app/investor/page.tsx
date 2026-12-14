@@ -176,10 +176,12 @@ export default function InvestorPage() {
         </Chapter>
         <Chapter id="feedstock" label="Feedstock" heading="How do we keep panels coming in?">
           <p>Recycling capacity is only as good as its pipeline. A verified carbon result and a lower cost of retirement give owners a reason to hand panels over.</p>
-          <p><strong>Give owners the carbon result.</strong> Each panel’s EasyCycle passport records avoided emissions and attributes them to the owner. Owners can build credibility by disclosing these savings in ESG reports alongside their Scope 3 figures. They could earn revenue if the reductions qualify for carbon credits.</p>
-          <p><strong>Make retirement pay.</strong> PV Circulator recovers higher-value materials, so recyclers can charge a lower fee or waive it entirely. Owners avoid paying to send panels to a landfill.</p>
-          <p><strong>Route panels to our recyclers.</strong> Owners contact PV Circonomy once. We refer each project to the nearest PV Circulator operator, helping recyclers keep their lines full.</p>
-          <a href="/solutions/?market=US#regulation">Compare processing emissions →</a>
+          <ol className={s.referrals}>
+            <li><strong>Give owners the carbon result.</strong> Each panel’s EasyCycle passport records avoided emissions and attributes them to the owner. Owners can build credibility by disclosing these savings in ESG reports alongside their Scope 3 figures. They could earn revenue if the reductions qualify for carbon credits.</li>
+            <li><strong>Make retirement pay.</strong> PV Circulator recovers higher-value materials, so recyclers can charge a lower fee or waive it entirely. Owners avoid paying to send panels to a landfill.</li>
+            <li><strong>Route panels to our recyclers.</strong> Owners contact PV Circonomy once. We refer each project to the nearest PV Circulator operator, helping recyclers keep their lines full.</li>
+          </ol>
+          <a className={s.action} href="/recycling/#pricing">Retiring panels? Get a quote →</a>
         </Chapter>
         <Chapter id="scale" label="Scale" heading="How can one equipment sale lead to the next?">
           <p><strong>More lines bring recycling closer to owners.</strong> Each recycler who joins gives us another local partner for project referrals. Owners can shorten the haul and get consistent recycling records across sites.</p>
