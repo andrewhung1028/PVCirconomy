@@ -78,7 +78,7 @@
 .visual :global(.os-map-market):last-child { flex-direction: row-reverse; transform: translate(calc(-100% + 12px),-50%); }
 .supplement { width: 100%; }
 .supplement + .supplement { margin-top: calc(-1 * clamp(20px, 4svh, 52px)); }
-.supplement > summary {
+.story .supplement > summary {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -88,10 +88,11 @@
   cursor: pointer;
   list-style: none;
   font-size: var(--pv-type-body);
+  font-weight: var(--pv-weight-bold) !important;
   line-height: 1.45;
 }
 .supplement > summary::-webkit-details-marker { display: none; }
-.supplement > summary::after { content: "+"; font-size: 24px; line-height: 1; }
+.supplement > summary::after { content: "+"; font-size: 24px; font-weight: var(--pv-weight-light); line-height: 1; }
 .supplement[open] > summary::after { content: "−"; }
 .supplement > summary:hover { border-color: var(--pv-yellow); }
 .supplement > :global(.pv-screen) { padding: 0; background: white; }
@@ -111,14 +112,15 @@
 }
 .benefitHeader .benefitTabs button {
   min-width: 0;
-  padding: 8px 3px;
+  padding: 8px 6px 8px 0;
+  text-align: left;
   margin-bottom: -1px;
   cursor: pointer;
   text-wrap: balance;
   line-height: 1.35;
 }
 .benefitTabs button:hover { color: var(--pv-ink); }
-.benefitTabs button:focus-visible { outline: 2px solid var(--pv-ink); outline-offset: -4px; }
+.benefitTabs button:focus-visible { outline: 2px solid var(--pv-ink); outline-offset: 2px; }
 .benefitPanel {
   display: grid;
   grid-area: 1 / 1 / 3 / 3;
@@ -136,7 +138,7 @@
 .materialPair img { aspect-ratio: 1; }
 .materialPair img[src$="easycycle-footwear.webp"] { background: white; object-fit: contain; }
 .materialPair figcaption { font-size: var(--pv-type-body); font-weight: 800; margin-top: 12px; text-align: center; }
-.emissions figcaption, .recordSteps h3 {
+.emissions figcaption {
   margin: 0;
   color: var(--pv-ink);
   font-size: var(--pv-type-subsection);
@@ -154,24 +156,6 @@
 .emissions > div > div { grid-column: 1 / -1; background: #e2e4e3; }
 .emissions > div > div > div { height: 16px; background: var(--chart-muted); }
 .emissions > div:last-child > div > div { background: var(--pv-yellow); }
-.recordSteps { margin: 0; padding: 0; list-style: none; counter-reset: step; }
-.recordSteps li {
-  border-top: 1px solid var(--pv-line);
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 6px 24px;
-  padding-block: 24px;
-  counter-increment: step;
-}
-.recordSteps li:last-child { border-bottom: 1px solid var(--pv-line); }
-.recordSteps li::before {
-  content: counter(step, decimal-leading-zero);
-  grid-row: span 2;
-  border-top: 3px solid var(--pv-yellow);
-  padding: 4px;
-  font-size: var(--pv-type-interface);
-}
-.recordSteps p { margin: 0; color: var(--chart-muted); font-size: var(--pv-type-body); }
 .roles { margin-top: 36px; }
 .roles button, .pathways a, .applications a {
   display: flex;
@@ -272,24 +256,77 @@
 }
 .story :global(.os-hero .pv-down svg) { transform: rotate(90deg); }
 .story :global(.os-hero .pv-hero-copy) h1 { text-wrap: balance; }
-.story main > :global(#first-principles) {
-  background: #151719 url('/images/home-circulator.webp') center/cover no-repeat;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: clamp(108px, 14svh, 160px) var(--os-pad) clamp(35px, 7svh, 90px);
-  gap: 48px;
+.benefitPanel > .visual[id] { scroll-margin-top: 96px; }
+.processPlayer { container-type: inline-size; }
+.processPlayer :global(.pvc2-process-video) {
+  display: block;
+  position: static;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: contain;
+  background: var(--pv-ink);
 }
-.story :global(#first-principles) :is(:global(.pvc2-process-heading), :global(.pvc2-process-footer)) {
+.story :global(#first-principles .pvc2-process-footer) {
   position: static;
   translate: none;
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: stretch;
+  gap: 16px;
 }
-.story :global(.pvc2-process-footer) { grid-template-columns: minmax(270px,.72fr) minmax(0,1.28fr); }
-@media (max-width: 1000px) {
-  .story :global(.pvc2-process-footer) { grid-template-columns: minmax(0, 1fr); }
+.processPlayer :global(.pvc2-process-progress) {
+  display: grid;
+  border: 0;
+  overflow: visible;
 }
-.story :global(.pvc2-process-heading) { max-width: min(880px, 86%); }
-.story :global(.pvc2-process-heading) p { line-height: 1.55; }
+.processPlayer :global(.pvc2-process-progress) button {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 14px 4px 6px;
+  min-height: 48px;
+  min-width: 0;
+  text-align: center;
+  line-height: 1.35;
+  color: var(--chart-muted);
+  cursor: pointer;
+}
+.processPlayer :global(.pvc2-process-progress) button::before,
+.processPlayer :global(.pvc2-process-progress) i { top: 0; height: 3px; }
+.processPlayer :global(.pvc2-process-progress) button::before { background: #d6d9d8; }
+.processPlayer :global(.pvc2-process-progress) button:hover,
+.processPlayer :global(.pvc2-process-progress) button[aria-current] { color: var(--pv-ink); }
+.processPlayer :global(.pvc2-process-progress) button[aria-current]::before { background: #fbedbd; }
+.processPlayer :global(.pvc2-process-description) {
+  min-height: 154px;
+  border-top: 1px solid var(--pv-line);
+  padding-top: 18px;
+}
+.processPlayer :global(.pvc2-process-description) > span {
+  float: right;
+  margin: 6px 0 0 12px;
+  color: var(--chart-muted);
+  font-variant-numeric: tabular-nums;
+}
+.story .processPlayer :global(.pvc2-process-description) h3 {
+  font-size: var(--pv-type-subsection);
+  line-height: 1.18;
+  margin-bottom: 8px;
+}
+.processPlayer :global(.pvc2-process-description) p {
+  margin-top: 4px;
+  max-width: 68ch;
+  font-size: var(--pv-type-interface);
+  line-height: 1.5;
+  color: var(--chart-muted);
+}
+@container (max-width: 600px) {
+  .processPlayer :global(.pvc2-process-progress) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .processPlayer :global(.pvc2-process-progress) button { padding: 10px 1px 6px; align-items: center; }
+  .processPlayer :global(.pvc2-process-description) { min-height: 205px; }
+  .story .processPlayer :global(.pvc2-process-description) h3 { font-size: var(--pv-type-group); }
+}
 .impact :global(.os-impact-mini-legend) { margin-bottom: 25px; }
 .impact :global(.os-impact-mini-bars) { gap: 12px; }
 .impact :global(.os-impact-mini-bars) article > div { gap: 9px; }
@@ -298,16 +335,10 @@
 @media (min-width: 761px) {
   .story :global(.pv-dots) { top: 50%; transform: translateY(-50%); gap: min(4px, .36vh); }
   .story :global(.pv-dots a) { height: min(36px, 5svh); }
-  .story:global(.pv-review.os-page) :global(#first-principles .pvc2-process-heading h2) {
-    font-size: clamp(44px, min(5vw, 8svh), var(--pv-type-display));
-  }
 }
 @media (max-width: 760px) {
   .story :global(.os-hero .pv-hero-copy) { width: var(--story-width); margin-inline: auto; }
   .story :global(.os-hero .pv-hero-copy h1) { text-wrap: pretty; }
-  .story:global(.pv-review.os-page) :global(#first-principles .pvc2-process-heading h2) { font-size: var(--pv-type-section); }
-  .story main > :global(#first-principles) { padding: 94px 31px 30px; }
-  .story :global(.pvc2-process-heading) { max-width: 100%; }
   .story :global(.os-impact-mini-bars) article i b { font-size: 11px; }
   .story :global(.os-impact-mini-bars) article > strong { font-size: 11px; }
   .story :global(.os-impact-mini-legend) { flex-wrap: wrap; justify-content: flex-start; gap: 4px 12px; }

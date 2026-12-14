@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+import { ProcessPlaylist } from "./pv-circulator-page";
 import { NetworkGrowth, OfftakeMaterials } from "./material-network";
 import type { PublicSolutionMarket } from "../../lib/our-solution/market";
 import s from "./solution-story.module.css";
@@ -36,7 +37,8 @@ type BenefitTab = {
   label: string;
   title: string;
   body: ReactNode;
-  visual: ReactNode;
+  anchor?: string;
+  visual: ReactNode | ((selected: boolean) => ReactNode);
 };
 
 export function BenefitChapter({ id, label, tabs, initialTab = 0, gray, extras }: {
@@ -48,6 +50,35 @@ export function BenefitChapter({ id, label, tabs, initialTab = 0, gray, extras }
   extras?: ReactNode;
 }) {
   const [active, select] = useState(initialTab);
+  const linkedIndex = tabs.findIndex(tab => tab.anchor);
+  const anchor = tabs[linkedIndex]?.anchor;
+
+  // A former standalone chapter can now point directly into a benefit tab.
+  useEffect(() => {
+    if (!anchor) return;
+    function revealTab() {
+      select(linkedIndex);
+      requestAnimationFrame(() => {
+        const target = window.matchMedia("(max-width: 760px)").matches ? anchor : id;
+        if (target) document.getElementById(target)?.scrollIntoView({ block: "start" });
+      });
+    }
+    function followHash() {
+      if (location.hash === "#" + anchor) revealTab();
+    }
+    function followLink(event: MouseEvent) {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      // Next.js links and repeated clicks on the same fragment may not fire hashchange.
+      if (event.target instanceof Element && event.target.closest("a")?.getAttribute("href") === "#" + anchor) revealTab();
+    }
+    followHash();
+    window.addEventListener("hashchange", followHash);
+    document.addEventListener("click", followLink);
+    return () => {
+      window.removeEventListener("hashchange", followHash);
+      document.removeEventListener("click", followLink);
+    };
+  }, [anchor, id, linkedIndex]);
   return (
     <section id={id} aria-labelledby={id + "-label"} className={`pv-screen ${s.chapter} ${gray ? s.gray : ""}`}>
       <div className={`${s.spread} ${s.benefitSpread}`}>
@@ -79,7 +110,9 @@ export function BenefitChapter({ id, label, tabs, initialTab = 0, gray, extras }
               <h2 id={active === index ? id + "-title" : undefined}>{tab.title}</h2>
               {tab.body}
             </div>
-            <div className={s.visual}>{tab.visual}</div>
+            <div className={s.visual} id={tab.anchor}>
+              {typeof tab.visual === "function" ? tab.visual(active === index) : tab.visual}
+            </div>
           </div>
         ))}
       </div>
@@ -173,6 +206,10 @@ export function Benefits({ actions }: { actions: Actions }) {
   );
 }
 
+export function EasyCycleScreens() {
+  return <img className={s.phones} src="/images/easycycle-phones-hd.webp" width="3072" height="2048" alt="EasyCycle showing a pickup request, a recycling journey and a product footprint" loading="lazy" />;
+}
+
 export function LocalRecycling({ action, carbonVisual, children }: {
   action: Actions["owner"];
   carbonVisual: ReactNode;
@@ -199,7 +236,7 @@ export function LocalRecycling({ action, carbonVisual, children }: {
           <p>EasyCycle links those records in a digital passport. Sharing that evidence with residents and investors helps build your reputation for responsible recycling.</p>
           <StoryLink href="/easycycle/">Explore EasyCycle</StoryLink>
         </>,
-        visual: <img className={s.phones} src="/images/easycycle-phones-hd.webp" width="3072" height="2048" alt="EasyCycle showing a pickup request, a recycling journey and a product footprint" loading="lazy" />,
+        visual: <EasyCycleScreens />,
       },
       {
         label: "Carbon savings",
@@ -207,7 +244,7 @@ export function LocalRecycling({ action, carbonVisual, children }: {
         body: <>
           <p>How much carbon could you save by choosing a different recycler? Compare the emissions from the electricity each method uses to process the same quantity of panels.</p>
           <p>Use EasyCycle records to report estimated emissions savings. If a carbon program verifies the reductions and issues tradable credits, eligible owners could sell them to offset part of the recycling bill.</p>
-          <StoryLink href="#evidence">See what EasyCycle records</StoryLink>
+          <StoryLink href="/easycycle/">See what EasyCycle records</StoryLink>
         </>,
         visual: carbonVisual,
       },
@@ -215,7 +252,12 @@ export function LocalRecycling({ action, carbonVisual, children }: {
   );
 }
 
-export function Offtake({ actions, productHref, children }: { actions: Actions; productHref: string; children: ReactNode }) {
+export function Offtake({ actions, productHref, infeedPanelsPerPallet, children }: {
+  actions: Actions;
+  productHref: string;
+  infeedPanelsPerPallet: number;
+  children: ReactNode;
+}) {
   return (
     <BenefitChapter id="offtake" label="For recyclers" initialTab={2} extras={children} tabs={[
       {
@@ -233,13 +275,19 @@ export function Offtake({ actions, productHref, children }: { actions: Actions; 
       },
       {
         label: "Lower costs",
+        anchor: "first-principles",
         title: "Spend less on handling and disposal.",
         body: <>
+          <p>PV Circulator separates each layer mechanically. Clean glass and concentrated cell powder give recyclers more options for selling what they recover.</p>
           <p>Automated separation reduces manual handling. Keeping glass, metals and polymers apart also leaves less mixed waste to treat or dispose of.</p>
           <p>In supported markets, PV Circonomy accepts qualifying EVA and backsheets at no disposal charge under agreed terms. Use your monthly panel volume to estimate the cost of running a line.</p>
           <StoryLink href={actions.recycler.href}>{actions.recycler.label}</StoryLink>
         </>,
-        visual: <img className={s.photo} src="/images/pvc-function-03.webp" alt="PV Circulator equipment for automated layer separation" loading="lazy" />,
+        visual: selected => (
+          <div className={s.processPlayer} role="group" aria-label="PV Circulator operation">
+            <ProcessPlaylist inline active={selected} infeedPanelsPerPallet={infeedPanelsPerPallet} />
+          </div>
+        ),
       },
       {
         label: "Reliable offtake",
@@ -302,18 +350,6 @@ export function Applications({ action, children }: { action: Actions["materials"
         </div>,
       },
     ]} />
-  );
-}
-
-export function RecyclingRecord() {
-  return (
-    <Chapter id="evidence" label="EasyCycle" title="Connecting upstream liability with downstream benefit."
-      visual={<img className={s.phones} src="/images/easycycle-phones-hd.webp" alt="EasyCycle screens showing a recycling request, a panel’s journey and a product footprint" loading="lazy" />}>
-      <p><strong>Reputation.</strong> When owners pay for recycling, they can show their communities where the panels went. EasyCycle links the pickup to processing records and the destination of the recovered materials.</p>
-      <p><strong>Commercial value.</strong> Recyclers can show consistent quality across deliveries to win repeat orders. Brands can pair batch records with production data to back up recycled content claims.</p>
-      <p><strong>Carbon value.</strong> Owners can report estimated emissions savings. If a carbon program verifies those reductions and issues credits, eligible owners could sell them to help cover recycling costs.</p>
-      <StoryLink href="/easycycle/">Explore EasyCycle</StoryLink>
-    </Chapter>
   );
 }
 

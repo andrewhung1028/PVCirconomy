@@ -2,8 +2,8 @@ const assert = require("node:assert/strict");
 const { chromium } = require("playwright");
 
 const base = process.env.PV_TEST_BASE_URL || "http://localhost:3127";
-const chapters = ["overview", "wave", "stakes", "system", "owners", "first-principles", "offtake",
-  "materials", "evidence", "regulation", "network", "scale", "pathways"];
+const chapters = ["overview", "wave", "stakes", "system", "owners", "offtake",
+  "materials", "regulation", "network", "scale", "pathways"];
 const paths = ["/recycling/#pricing", "/business-case/?market=US&panelsPerMonth=1234",
   "/solutions/inquiry/?topic=materials&market=US", "/solutions/inquiry/?topic=deployment&market=US",
   "/investor/"];
@@ -18,7 +18,18 @@ async function layout(page, width, height) {
     if (intro.fontSize !== intro.getPropertyValue("--pv-type-body").trim()) problems.push("hero body size");
     if (rect(".pv-hero-copy").top - rect("#overview").top < rect(".pv-header").height) problems.push("hero heading");
     if (rect(".pv-hero-copy").bottom > rect(".pv-down").top) problems.push("hero link");
-    if (rect(".pvc2-process-heading").bottom > rect(".pvc2-process-footer").top) problems.push("process");
+    const video = rect("#offtake video");
+    const timeline = rect("#offtake .pvc2-process-progress");
+    const description = rect("#offtake .pvc2-process-description");
+    if (video.bottom > timeline.top + 1 || timeline.bottom > description.top + 1) problems.push("process");
+    const tabs = [...document.querySelectorAll("main [role=tablist][aria-labelledby$='-label'] [role=tab]")];
+    if (tabs.length !== 11 || tabs.some(tab => getComputedStyle(tab).textAlign !== "left" || tab.scrollWidth > tab.clientWidth + 1)) problems.push("benefit tabs");
+    const summaries = [...document.querySelectorAll("main > section > details > summary")];
+    if (summaries.length !== 8 || summaries.some(summary => {
+      const style = getComputedStyle(summary);
+      return style.fontWeight !== style.getPropertyValue("--pv-weight-bold").trim()
+        || style.fontSize !== style.getPropertyValue("--pv-type-body").trim();
+    })) problems.push("expandable headings");
     if (document.documentElement.scrollWidth > innerWidth) problems.push("page");
     return problems;
   });
@@ -103,6 +114,12 @@ async function checkHeader(page, width) {
     assert.equal(await page.locator("#os-title").innerText(), "Owners pay less.\nRecyclers earn more.\nMaterials stay in circulation.");
     assert.deepEqual(await page.locator("main > section").evaluateAll(items => items.map(item => item.id)), chapters);
     assert.deepEqual(await page.locator("#pathways nav a").evaluateAll(items => items.map(item => item.getAttribute("href"))), paths);
+    assert.equal(await page.locator('#evidence, a[href="#evidence"], .pv-dots a[href="#first-principles"]').count(), 0);
+    assert.equal(await page.locator('#system a[href="/easycycle/"]').count(), 1);
+    const oversight = page.locator("#regulation-panel-2");
+    assert.equal(await oversight.locator('img[src="/images/easycycle-phones-hd.webp"]').count(), 1);
+    assert.match(await oversight.textContent(), /automatically generates a recycling record/);
+    assert.match(await oversight.textContent(), /decentralized ledger/);
     const offtake = page.locator('#offtake a[href="/support/?market=US&topic=offtake#contact"]');
     assert.equal(await offtake.count(), 1);
     const applications = page.locator("#materials a[href^='/material-upcycling/']");
@@ -131,13 +148,23 @@ async function checkHeader(page, width) {
         assert.equal(await roles.nth(i).getAttribute("aria-pressed"), "true");
         await page.locator("#role-benefit img").evaluate(img => { img.loading = "eager"; return img.decode(); });
       }
-      const stages = page.locator(".pvc2-process-progress button");
+      await page.locator('#system a[href="#first-principles"]').click();
+      const player = page.locator("#offtake-panel-1 video[controls]");
+      await player.waitFor();
+      assert.equal(await page.locator("#offtake-tab-1").getAttribute("aria-selected"), "true");
+      const stages = page.locator("#offtake-panel-1 .pvc2-process-progress button");
       assert.equal(await stages.count(), 6);
-      for (const button of await stages.all()) {
+      for (const [index, button] of (await stages.all()).entries()) {
         await button.click();
         assert.equal(await button.getAttribute("aria-current"), "step");
+        assert.equal(await player.locator("source").getAttribute("src"), "/videos/pvc-process-0" + (index + 1) + ".mp4");
+        const heading = await page.locator("#offtake .pvc2-process-description h3").innerText();
+        assert.equal(await button.getAttribute("aria-label"), "Play " + heading);
         await layout(page, width, 900);
       }
+      await page.locator("#offtake-tab-2").click();
+      assert.equal(await player.isVisible(), false);
+      assert.ok(await player.evaluate(element => element.paused));
       const summary = page.locator("#wave > details > summary");
       await summary.click();
       await page.locator("#wave-deck").getByRole("button", { name: /Show slide 2/ }).click();

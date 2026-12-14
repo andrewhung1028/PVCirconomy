@@ -13,7 +13,6 @@ import { JapanFeeBenchmark } from "./japan-fee-benchmark";
 import { MarketOperatingCostChart } from "./market-operating-cost-chart";
 import { businessCaseHref, localizedPublicPath, marketNames, solutionDemandMarket, type PublicSolutionMarket } from "../../lib/our-solution/market";
 import { formatCurrency } from "../../lib/region-format";
-import { ProcessPlaylist } from "./pv-circulator-page";
 import { capacityTrend as buildCapacityTrend, usCumulativeMw, type CapacityTrendPoint } from "../../lib/market-capacity";
 import type { RetirementWave } from "../../lib/us-retirement-wave";
 import { seededOurSolutionData, economicsView } from "../../lib/our-solution-data";
@@ -27,8 +26,8 @@ import { websiteNumber } from "../../lib/our-solution/public-data";
 import { initialRules, tierRate, type PricingRules } from "../../lib/pricing-rules";
 import "./review-home.css";
 import {
-  Applications, BenefitChapter, Benefits, Chapter, LocalRecycling, Network, Offtake, Pathways,
-  RecyclingRecord, Retirement, solutionActions, StoryLink, Supplement,
+  Applications, BenefitChapter, Benefits, Chapter, EasyCycleScreens, LocalRecycling, Network, Offtake, Pathways,
+  Retirement, solutionActions, StoryLink, Supplement,
 } from "./solution-story";
 import platform from "./platform.module.css";
 import s from "./solution-story.module.css";
@@ -51,10 +50,8 @@ const sections = [
   ["stakes", "Benefits"],
   ["system", "Solution"],
   ["owners", "Panel owners"],
-  ["first-principles", "Process"],
-  ["offtake", "Offtake"],
+  ["offtake", "Recyclers"],
   ["materials", "Materials"],
-  ["evidence", "EasyCycle"],
   ["regulation", "Impact"],
   ["network", "Network"],
   ["scale", "Markets"],
@@ -150,7 +147,7 @@ function System({ data }: {data: OurSolutionView}) {
       detail: "Explore potential applications",
     },
     {
-      title: "EasyCycle", image: "easycycle", target: "#evidence",
+      title: "EasyCycle", image: "easycycle", target: "/easycycle/",
       description: "EasyCycle connects panel owners and manufacturers. Owners can show where and how their panels were recycled. Manufacturers can trace materials back to those panels. That shared record helps both build a reputation for transparency.",
       detail: "See what the record can prove",
     },
@@ -603,15 +600,12 @@ function RegulationSection({ metrics, assumptions, data }: { metrics: ImpactRout
         label: "Public oversight",
         title: "Follow each shipment from pickup to delivery.",
         body: <>
-          <p>Local authorities can use EasyCycle to check where retired panels went and how the recycler handled them.</p>
-          <p>Compare pickup records with processing and delivery records to see how much material reached a buyer and what still needs treatment. The regulations below outline local requirements.</p>
+          <p>PV Circulator automatically generates a recycling record as it processes each batch. EasyCycle links that record to pickup and delivery details in a digital passport.</p>
+          <p>EasyCycle uses a decentralized ledger so no single party can alter the recycling history without leaving a trace.</p>
+          <p>Local authorities can verify where the panels went, what the recycler recovered and who received each batch of materials.</p>
           <StoryLink href="/easycycle/">Explore the digital passport</StoryLink>
         </>,
-        visual: <ol className={s.recordSteps}>
-          <li><h3>Pickup</h3><p>Where did the panels come from? How many did the carrier collect?</p></li>
-          <li><h3>Processing</h3><p>Which facility received the panels? How much glass, metal and plastic did it recover?</p></li>
-          <li><h3>Delivery</h3><p>Who received each batch? Which materials still need treatment?</p></li>
-        </ol>,
+        visual: <EasyCycleScreens />,
       },
     ]}
       extras={<Supplement title="Check recycling regulations by location">
@@ -802,7 +796,7 @@ export function OurSolution({ market, basicOperatingFootprint, equipmentClaims =
     };
   }, []);
 
-  const lightNavigation = active !== "overview" && active !== "first-principles";
+  const lightNavigation = active !== "overview";
   const actions = solutionActions(activeMarket, calculatorHref);
   const demandYears=[2025,2030,2040,2050],lineCapacityMw=webNum(economicsData,"scale.line_capacity_mw_per_year"),demandWave=retirementMarketWaves[demandMarket];
   const demandIndex=demandYears.map(year=>demandWave.years.indexOf(year));
@@ -865,11 +859,7 @@ export function OurSolution({ market, basicOperatingFootprint, equipmentClaims =
           </div>
         </Supplement>
       </LocalRecycling>
-      <ProcessPlaylist infeedPanelsPerPallet={equipmentClaims.infeedPanelsPerPallet} active={active === "first-principles"}
-        sectionId="first-principles" titleId="first-principles-title"
-        heading={<>Preserve material quality.<br />Recover more value.</>}
-        description="PV Circulator separates each layer mechanically. Clean glass and concentrated cell powder give recyclers more options for selling what they recover." />
-      <Offtake actions={actions} productHref={productHref}>
+      <Offtake actions={actions} productHref={productHref} infeedPanelsPerPallet={equipmentClaims.infeedPanelsPerPallet}>
         <Supplement title="Compare equipment, operating costs and secondary treatment">
           <div id="conventional" className="pv-screen os-deck-section">
             <StoryDeck id="conventional-deck" title="Compare recycling methods" slides={conventionalSlides} variant="split" autoAdvanceMs={30000} />
@@ -887,7 +877,6 @@ export function OurSolution({ market, basicOperatingFootprint, equipmentClaims =
           <ValueSection economicsData={economicsData} />
         </Supplement>
       </Applications>
-      <RecyclingRecord />
       <RegulationSection metrics={routeMetrics} assumptions={waveAssumptions} data={economicsData} />
       <Network>
         <Supplement title="Model equipment demand by market">

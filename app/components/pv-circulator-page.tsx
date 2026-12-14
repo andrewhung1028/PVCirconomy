@@ -157,8 +157,9 @@ function LoopVideo({ src, className = "" }: { src: string; className?: string })
   return <video ref={ref} className={className} autoPlay muted loop playsInline preload="metadata" aria-hidden="true"><source src={src} type="video/mp4" /></video>;
 }
 
-export function ProcessPlaylist({ active, sectionId = "process", titleId = "pvc-process-title", heading, description, locale = "en-US", productCopy = false, infeedPanelsPerPallet = defaultEquipmentQuantitative.claims.infeedPanelsPerPallet }: {
+export function ProcessPlaylist({ active, inline = false, sectionId = "process", titleId = "pvc-process-title", heading, description, locale = "en-US", productCopy = false, infeedPanelsPerPallet = defaultEquipmentQuantitative.claims.infeedPanelsPerPallet }: {
   active: boolean;
+  inline?: boolean;
   sectionId?: string;
   titleId?: string;
   heading?: ReactNode;
@@ -170,6 +171,7 @@ export function ProcessPlaylist({ active, sectionId = "process", titleId = "pvc-
   const [stage, setStage] = useState(0);
   const [progress, setProgress] = useState(0);
   const video = useRef<HTMLVideoElement>(null);
+  const requestedPlay = useRef(false);
   const isChinese = locale === "zh-TW";
   const isJapanese = locale === "ja-JP";
   const stages = processStagesByLocale[locale];
@@ -178,36 +180,74 @@ export function ProcessPlaylist({ active, sectionId = "process", titleId = "pvc-
   const stageTitle = (index: number) => t(productStageTitles[index]);
   const current = stages[stage];
 
+  function playStage(index: number) {
+    if (inline && index === stage) {
+      const player = video.current;
+      if (player) {
+        player.currentTime = 0;
+        player.play().catch(() => {});
+      }
+      return;
+    }
+    requestedPlay.current = inline;
+    setStage(index);
+  }
+
   useEffect(() => {
     const player = video.current;
     if (!player) return;
-    player.currentTime = 0;
-    setProgress(0);
-    if (active && !matchMedia("(prefers-reduced-motion: reduce)").matches) player.play().catch(() => {});
-    else player.pause();
-  }, [stage, active]);
+    const autoplay = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!inline) {
+      player.currentTime = 0;
+      setProgress(0);
+      if (active && autoplay) player.play().catch(() => {});
+      else player.pause();
+      return;
+    }
+    if (!active) {
+      player.pause();
+      return;
+    }
+    // On phones the video can be below the fold even while its tab is selected.
+    let resume = requestedPlay.current || autoplay;
+    requestedPlay.current = false;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        if (resume) player.play().catch(() => {});
+      } else if (!player.paused) {
+        resume = true;
+        player.pause();
+      }
+    });
+    observer.observe(player);
+    return () => {
+      observer.disconnect();
+      player.pause();
+    };
+  }, [stage, active, inline]);
 
-  return <section id={sectionId} className="pv-screen pvc2-process" aria-labelledby={titleId}>
+  const clip = (
     <video
       ref={video}
       key={current.src}
       className="pvc2-process-video"
       muted
       playsInline
-      preload="metadata"
+      preload={inline && !active ? "none" : "metadata"}
+      controls={inline}
+      aria-label={inline ? current.title : undefined}
+      poster={inline ? "/images/pvc-function-03.webp" : undefined}
+      onLoadStart={() => setProgress(0)}
       onTimeUpdate={(event) => {
         const player = event.currentTarget;
         setProgress(player.duration ? Math.min(100, player.currentTime / player.duration * 100) : 0);
       }}
-      onEnded={() => setStage((value) => (value + 1) % processStages.length)}
+      onEnded={() => playStage((stage + 1) % stages.length)}
     >
       <source src={current.src} type="video/mp4" />
     </video>
-    <div className="pvc2-media-shade" />
-    <div className="pvc2-process-heading">
-      <h2 id={titleId}>{heading ?? (useChineseProductCopy ? <>{t("Layer by layer.")}<br />{t("Material by material.")}</> : isChinese ? <>逐層分離。<br />分類回收。</> : isJapanese ? <>層ごとに。<br />材料ごとに。</> : <>Layer by layer.<br />Material by material.</>)}</h2>
-      <p>{description ?? (useChineseProductCopy ? t("Separate materials at the source. Preserve their value for what comes next.") : isChinese ? "從源頭分離材料，保留材料價值供下游再利用。" : isJapanese ? "処理の初めから材料を分け、次の用途に向けてその価値を保ちます。" : "Separate materials at the source. Preserve their value for what comes next.")}</p>
-    </div>
+  );
+  const timeline = (
     <div className="pvc2-process-footer">
       <div className="pvc2-process-description" aria-live="polite">
         <span>{String(stage + 1).padStart(2, "0")} / {String(processStages.length).padStart(2, "0")}</span>
@@ -216,9 +256,20 @@ export function ProcessPlaylist({ active, sectionId = "process", titleId = "pvc-
         <p>{formatCopy(useChineseProductCopy && stage === 0 ? t(processStages[0].description) : current.description, { panelsPerPallet: infeedPanelsPerPallet.toLocaleString(locale) })}</p>
       </div>
       <div className="pvc2-process-progress" role="group" aria-label={useChineseProductCopy ? t("Process stages") : isChinese ? "處理步驟" : isJapanese ? "処理工程" : "Process stages"}>
-        {stages.map((item, index) => <button key={item.src} type="button" aria-current={index === stage ? "step" : undefined} onClick={() => setStage(index)} aria-label={useChineseProductCopy ? t(`Play ${processStages[index].title}`, formatCopy("播放 {e.title}", { "e.title": stageTitle(index) })) : isChinese ? `播放${item.title}` : isJapanese ? `${item.title}を再生` : `Play ${item.title}`}><i style={{ width: index === stage ? `${progress}%` : "0%" }} /><span>{useChineseProductCopy ? stageTitle(index) : item.short}</span></button>)}
+        {stages.map((item, index) => <button key={item.src} type="button" aria-current={index === stage ? "step" : undefined} onClick={() => playStage(index)} aria-label={useChineseProductCopy ? t(`Play ${processStages[index].title}`, formatCopy("播放 {e.title}", { "e.title": stageTitle(index) })) : isChinese ? `播放${item.title}` : isJapanese ? `${item.title}を再生` : `Play ${item.title}`}><i style={{ width: index === stage ? `${progress}%` : "0%" }} /><span>{useChineseProductCopy ? stageTitle(index) : item.short}</span></button>)}
       </div>
     </div>
+  );
+
+  if (inline) return <>{clip}{timeline}</>;
+  return <section id={sectionId} className="pv-screen pvc2-process" aria-labelledby={titleId}>
+    {clip}
+    <div className="pvc2-media-shade" />
+    <div className="pvc2-process-heading">
+      <h2 id={titleId}>{heading ?? (useChineseProductCopy ? <>{t("Layer by layer.")}<br />{t("Material by material.")}</> : isChinese ? <>逐層分離。<br />分類回收。</> : isJapanese ? <>層ごとに。<br />材料ごとに。</> : <>Layer by layer.<br />Material by material.</>)}</h2>
+      <p>{description ?? (useChineseProductCopy ? t("Separate materials at the source. Preserve their value for what comes next.") : isChinese ? "從源頭分離材料，保留材料價值供下游再利用。" : isJapanese ? "処理の初めから材料を分け、次の用途に向けてその価値を保ちます。" : "Separate materials at the source. Preserve their value for what comes next.")}</p>
+    </div>
+    {timeline}
   </section>;
 }
 
