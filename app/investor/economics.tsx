@@ -20,36 +20,45 @@ const revenuePerMW = [
   ...finishedProductsPerMW,
 ] as const;
 
-export function AnnualMaterialValue() {
+// The ten-line offtake scenario excludes locally sold aluminum frames.
+const offtakeProducts = finishedProductsPerMW.filter(({ source }) => source !== "Aluminum");
+
+export function TenLineValue() {
   const lines = 10;
   const mwPerLine = 100;
   const annualMW = lines * mwPerLine;
-  const perMW = finishedProductsPerMW.reduce((sum, { amount }) => sum + amount, 0);
+  const perMW = offtakeProducts.reduce((sum, { amount }) => sum + amount, 0);
   const total = perMW * annualMW;
-  return <details className={s.materialValue}>
-    <summary>
-      Estimated annual value of materials recovered by {lines} lines
-      <strong>US${(total / 1e6).toFixed(1)} million</strong>
-    </summary>
-    <div>{lines} lines × {mwPerLine} MW per year × ${perMW.toLocaleString("en-US")} per MW</div>
-    <table aria-label="Annual value of recovered materials after further processing">
-      <thead><tr>
-        <th scope="col">Finished product</th>
-        <th scope="col">Metric tons/year</th>
-        <th scope="col">Annual value (USD)</th>
-      </tr></thead>
-      <tbody>{finishedProductsPerMW.map(({ source, product, amount, unitPrice }) => {
-        const value = amount * annualMW;
-        return <tr key={source}>
-          <th scope="row">{product}</th>
-          <td>{(value / unitPrice).toLocaleString("en-US", { maximumFractionDigits: 1 })}</td>
-          <td>${value.toLocaleString("en-US")}</td>
-        </tr>;
-      })}</tbody>
-      <tfoot><tr><th scope="row" colSpan={2}>Gross material value</th><td>${total.toLocaleString("en-US")}</td></tr></tfoot>
-    </table>
-    <div className={s.fine}>We used <a href="#economics">June 2026 prices</a> for finished products after further processing. The total excludes recycling fees and does not deduct costs. It is not a forecast of PV Circonomy’s revenue.</div>
-  </details>;
+  return <div className={s.materialValue}>
+    <div className={s.equipmentSales}>
+      Estimated one-time equipment sales for {lines} lines
+      <strong>US$10 million</strong>
+    </div>
+    <details>
+      <summary>
+        Estimated annual material offtake value
+        <strong>US${(total / 1e6).toFixed(1)} million</strong>
+      </summary>
+      <div>{lines} lines × {mwPerLine} MW per year × ${perMW.toLocaleString("en-US")} per MW</div>
+      <table aria-label="Annual material offtake value after further processing">
+        <thead><tr>
+          <th scope="col">Finished product</th>
+          <th scope="col">Metric tons/year</th>
+          <th scope="col">Annual value (USD)</th>
+        </tr></thead>
+        <tbody>{offtakeProducts.map(({ source, product, amount, unitPrice }) => {
+          const value = amount * annualMW;
+          return <tr key={source}>
+            <th scope="row">{product}</th>
+            <td>{(value / unitPrice).toLocaleString("en-US", { maximumFractionDigits: 1 })}</td>
+            <td>${value.toLocaleString("en-US")}</td>
+          </tr>;
+        })}</tbody>
+        <tfoot><tr><th scope="row" colSpan={2}>Annual gross offtake value</th><td>${total.toLocaleString("en-US")}</td></tr></tfoot>
+      </table>
+      <div className={s.fine}>We used <a href="#economics">June 2026 prices</a> for finished products after further processing. This example assumes a buyer for the copper and <a href="#offtake">U.S. glass offtake</a> for all {lines} lines. Gross material value excludes recycling fees and is calculated before costs. It is not a forecast of PV Circonomy’s revenue.</div>
+    </details>
+  </div>;
 }
 
 function RevenuePerMW() {

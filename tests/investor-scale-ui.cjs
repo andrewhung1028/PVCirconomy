@@ -16,10 +16,11 @@ async function checkInvestorPage() {
     assert.ok(copy.includes("US$10 million to deploy 10 PV Circulator lines, starting in the United States, Australia, and Japan."));
     assert.ok(copy.includes("100 MW per line") && copy.includes("1 GW of retired panels a year"));
     assert.doesNotMatch(await section.textContent(), /\bEVA\b|Fundraising target|212\.5/);
-    assert.doesNotMatch(await chart.textContent(), /US\$10 million|Planned across/);
+    assert.doesNotMatch(await chart.textContent(), /Planned across|Recycled aluminum|88\.4 million/);
+    assert.match(await chart.innerText(), /Estimated one-time equipment sales for 10 lines\s*US\$10 million/);
     const value = chart.locator("details");
     const summary = value.locator("summary");
-    assert.match(await summary.innerText(), /10 lines\s*US\$88\.4 million/);
+    assert.match(await summary.innerText(), /Estimated annual material offtake value\s*US\$67\.8 million/);
     assert.equal(await chart.locator("ol li").count(), 6);
     await chart.locator("img").evaluate(image => image.decode());
 
@@ -29,9 +30,11 @@ async function checkInvestorPage() {
       await page.keyboard.press("Enter");
       await value.locator("table").waitFor();
       const rows = await value.locator("tbody td:last-child").allTextContents();
-      assert.deepEqual(rows, ["$53,378,000", "$20,594,000", "$7,019,000", "$4,389,000", "$2,993,000"]);
-      assert.equal(await value.locator("tfoot td").innerText(), "$88,373,000");
-      assert.equal(await value.locator("a").getAttribute("href"), "#economics");
+      assert.deepEqual(rows, ["$53,378,000", "$7,019,000", "$4,389,000", "$2,993,000"]);
+      assert.equal(await value.locator("tfoot td").innerText(), "$67,779,000");
+      assert.equal(await value.locator('a[href="#economics"]').count(), 1);
+      assert.equal(await value.locator('a[href="#offtake"]').count(), 1);
+      assert.match(await page.locator("#gross-revenue tbody").textContent(), /Recycled aluminum/);
       assert.equal(await section.evaluate(s => s.scrollWidth > s.clientWidth + 1), false);
       await summary.click();
     }
