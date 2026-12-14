@@ -85,7 +85,7 @@ async function checkInvestorPage() {
     assert.match(await chart.innerText(), /Estimated one-time equipment sales for 10 lines\s*US\$10 million/);
     const value = chart.locator("details");
     const summary = value.locator("summary");
-    assert.match(await summary.innerText(), /Annual gross material value at full capacity\s*US\$67\.8 million/);
+    assert.match(await summary.innerText(), /Annual gross material value at full capacity\s*US\$\d+\.\d million/);
     assert.deepEqual(await chart.locator("dt").allTextContents(), ["12 months", "24 months", "36 months"]);
     const missingHeadings = await page.locator("main details").evaluateAll(disclosures =>
       disclosures.filter(box => !Array.from(box.querySelectorAll("small + :is(h2,h3,h4)")).some(heading =>
@@ -196,12 +196,56 @@ async function checkInvestorPage() {
       await page.locator("#ebitda-by-fee").waitFor();
       await page.locator('#economics button[aria-controls="gross-revenue"]').click();
       await page.locator("#gross-revenue").waitFor();
+      const company = page.locator("#economics #company-revenue");
+      const results = company.locator("[aria-live]");
+      const columns = company.locator('button[aria-label^="Year "]');
+      const fields = company.getByRole("spinbutton");
+      const share = company.getByRole("slider");
+      assert.deepEqual(await fields.evaluateAll(els => els.map(el => el.value)), Array(5).fill("10"));
+      assert.equal(await share.inputValue(), "100");
+      assert.match(await company.locator("figcaption").innerText(), /50 lines delivered to date, 40 supplying material/);
+      assert.equal(await columns.count(), 5);
+      assert.match(await columns.first().getAttribute("aria-label"), /10 lines delivered to date, 0 supplying material.*equipment \$10,000,000, materials \$0\./);
+      assert.match(await columns.last().getAttribute("aria-label"), /50 lines delivered to date, 40 supplying material/);
+      assert.deepEqual(await columns.locator("span:last-child").allInnerTexts(), [10, 20, 30, 40, 50].map(n => "10 sold\n" + n + " total"));
+      await columns.first().click();
+      assert.equal(await results.locator("strong").innerText(), "US$10M");
+      await columns.last().click();
+      await company.getByRole("button", {name: "Cumulative"}).click();
+      assert.match(await results.innerText(), /Total revenue through year 5/);
+      assert.match(await results.innerText(), /Equipment \$50M/);
+      await share.press("Home");
+      assert.equal(await results.locator("strong").innerText(), "US$50M");
+      await fields.first().fill("0");
+      assert.equal(await results.locator("strong").innerText(), "US$40M");
+      await company.getByRole("button", {name: "Annual"}).click();
+      await columns.first().click();
+      assert.equal(await results.locator("strong").innerText(), "US$0");
+      await company.getByRole("button", {name: "Reset"}).click();
+      assert.equal(await share.inputValue(), "100");
+      assert.equal(await fields.first().inputValue(), "10");
+      await company.locator("summary").click();
+      assert.equal(await company.evaluate(s => s.scrollWidth > s.clientWidth + 1), false);
+      const oneLine = await company.locator("tfoot td").textContent();
+      await company.locator("summary").click();
       await summary.focus();
       await page.keyboard.press("Enter");
       await value.locator("table").waitFor();
       const rows = await value.locator("tbody td:last-child").allTextContents();
-      assert.deepEqual(rows, ["$53,378,000", "$7,019,000", "$4,389,000", "$2,993,000"]);
-      assert.equal(await value.locator("tfoot td").innerText(), "$67,779,000");
+      const asNumber = str => Number(str.replace(/[$,]/g, ""));
+      assert.deepEqual(await value.locator("tbody th").allTextContents(),
+        ["Silver · 99% of XAG/USD", "99% copper", "Glass pozzolan", "Metallurgical silicon"]);
+      assert.deepEqual(await value.locator("tbody td:first-of-type").allTextContents(),
+        ["28.5", "598.5", "43,890", "1,995.3"]);
+      const spot = Number((await value.innerText()).match(/99% of \$(\d+\.\d+)/)[1]);
+      assert.ok(Math.abs(asNumber(rows[0]) - 28500000 / 31.1034768 * spot * 0.99) < 47, "Spot is displayed to four decimals");
+      assert.deepEqual(rows.slice(1), ["$7,019,000", "$7,022,400", "$2,993,000"]);
+      const total = asNumber(await value.locator("tfoot td").innerText());
+      assert.equal(total, rows.map(asNumber).reduce((sum, amount) => sum + amount, 0));
+      assert.ok((await summary.innerText()).includes("US$" + (total / 1e6).toFixed(1) + " million"));
+      assert.ok(Math.abs(asNumber(oneLine) - total / 10) <= 0.5);
+      const annualRevenue = await columns.last().getAttribute("aria-label");
+      assert.ok(Math.abs(asNumber(annualRevenue.match(/annual revenue ([$,\d]+), equipment/)[1]) - (1e7 + 4 * total)) <= 2);
       assert.equal(await value.locator('a[href="#economics"]').count(), 1);
       assert.equal(await value.locator('a[href="#offtake"]').count(), 1);
       assert.match(await page.locator("#gross-revenue tbody").textContent(), /Recycled aluminum/);

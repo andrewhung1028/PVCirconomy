@@ -3,6 +3,8 @@ import { model } from "../../lib/our-solution/model";
 import { labels, parameter, scenarioPanelWeightLb, solutionCodes } from "../../lib/our-solution/parameters";
 import { loadSolutionOperatingData } from "../../server/our-solution/public-view";
 import { EconomicsViews } from "./economics-views";
+import { RevenueChart } from "./company-revenue";
+import { companyMaterials, copper, expansionLines, linePrice, mwPerLine, silicon } from "./revenue-model";
 import s from "./charts.module.css";
 import us from "./us-fees.module.css";
 
@@ -10,9 +12,9 @@ import us from "./us-fees.module.css";
 const finishedProductsPerMW = [
   { source: "Silver", product: "95% silver", unitPrice: 1872916, amount: 53378 },
   { source: "Aluminum", product: "Recycled aluminum", unitPrice: 1796, amount: 20594 },
-  { source: "Copper", product: "99% copper", unitPrice: 11727, amount: 7019 },
+  { source: "Copper", unitPrice: 11727, ...copper },
   { source: "Glass", product: "Glass pozzolan", unitPrice: 100, amount: 4389 },
-  { source: "Silicon", product: "Metallurgical silicon", unitPrice: 1500, amount: 2993 },
+  { source: "Silicon", unitPrice: 1500, ...silicon },
 ] as const;
 
 const revenuePerMW = [
@@ -20,21 +22,67 @@ const revenuePerMW = [
   ...finishedProductsPerMW,
 ] as const;
 
-// The ten-line offtake scenario excludes locally sold aluminum frames.
-const offtakeProducts = finishedProductsPerMW.filter(({ source }) => source !== "Aluminum");
+const loadCompanyMaterials = cache(async () => {
+  const scenario = await equipmentScenario();
+  if (!scenario) return null;
+  const { data, prices: { Silver } } = scenario;
+  return {
+    ...companyMaterials(Silver.price, parameter(data, 5, "Glass", 1), parameter(data, 9, "Grams per troy ounce")),
+    silverSource: Silver.workbookValue ? Silver.source : "XAG/USD spot · " + date.format(new Date(Silver.asOf)),
+  };
+});
 
-export function TenLineValue() {
-  const lines = 10;
-  const mwPerLine = 100;
+type Materials = NonNullable<Awaited<ReturnType<typeof loadCompanyMaterials>>>;
+const usd = (value: number) => "$" + Math.round(value).toLocaleString("en-US");
+
+function MaterialTable({ materials, lines }: { materials: Materials; lines: number }) {
+  const { products, perMW, silverKg, silverSalePrice, silverSource, silverPerOunce, cementPerTonne } = materials;
   const annualMW = lines * mwPerLine;
-  const perMW = offtakeProducts.reduce((sum, { amount }) => sum + amount, 0);
-  const total = perMW * annualMW;
-  const silverShare = finishedProductsPerMW.find(p => p.source === "Silver")!.amount / perMW;
+  return <>
+    <div>{lines} {lines === 1 ? "line" : "lines"} × {mwPerLine} MW per year × {usd(perMW)} per MW</div>
+    <table aria-label="Annual material offtake value after further processing">
+      <thead><tr>
+        <th scope="col">Finished product</th>
+        <th scope="col">Metric tons/year</th>
+        <th scope="col">Annual value (USD)</th>
+      </tr></thead>
+      <tbody>{products.map(({ product, tonnes, amount }) =>
+        <tr key={product}>
+          <th scope="row">{product}</th>
+          <td>{(tonnes * annualMW).toLocaleString("en-US", { maximumFractionDigits: lines === 1 ? 2 : 1 })}</td>
+          <td>{usd(amount * annualMW)}</td>
+        </tr>
+      )}</tbody>
+      <tfoot><tr><th scope="row" colSpan={2}>Annual gross offtake value</th><td>{usd(perMW * annualMW)}</td></tr></tfoot>
+    </table>
+    <div className={s.fine}>
+      Silver sales assume {silverKg} kg per MW. We use 99% of ${silverPerOunce.toFixed(4)} ({silverSource}), or ${silverSalePrice.toFixed(4)} per troy ounce.
+      Glass pozzolan uses the <a href="https://pubs.usgs.gov/periodicals/mcs2026/mcs2026-cement.pdf">U.S. cement price</a> of {usd(cementPerTonne)} per metric ton.
+      Copper and silicon use the <a href="#economics">June 2026 values</a>. The example assumes buyers for all four products after further processing and <a href="#offtake">U.S. glass offtake</a>. Figures are rounded.
+    </div>
+  </>;
+}
+
+export async function CompanyRevenue() {
+  const materials = await loadCompanyMaterials();
+  if (!materials) return null;
+  return <RevenueChart perMW={materials.perMW}>
+    <div className={s.materialValue}>
+      <MaterialTable materials={materials} lines={1} />
+    </div>
+  </RevenueChart>;
+}
+
+export async function TenLineValue() {
+  const materials = await loadCompanyMaterials();
+  if (!materials) return null;
+  const total = materials.perMW * expansionLines * mwPerLine;
+  const silverShare = materials.products[0].amount / materials.perMW;
   return <div className={s.materialValue}>
     <div className={s.equipmentSales}>Capital sought for expansion<strong>US$10 million</strong></div>
     <div className={s.equipmentSales}>
-      Estimated one-time equipment sales for {lines} lines
-      <strong>US$10 million</strong>
+      Estimated one-time equipment sales for {expansionLines} lines
+      <strong>US${expansionLines * linePrice / 1e6} million</strong>
     </div>
     <details>
       <summary>
@@ -43,26 +91,9 @@ export function TenLineValue() {
       </summary>
       <small>Ten-line scenario</small>
       <h4>Annual material value by product</h4>
-      <div>{lines} lines × {mwPerLine} MW per year × ${perMW.toLocaleString("en-US")} per MW</div>
-      <table aria-label="Annual material offtake value after further processing">
-        <thead><tr>
-          <th scope="col">Finished product</th>
-          <th scope="col">Metric tons/year</th>
-          <th scope="col">Annual value (USD)</th>
-        </tr></thead>
-        <tbody>{offtakeProducts.map(({ source, product, amount, unitPrice }) => {
-          const value = amount * annualMW;
-          return <tr key={source}>
-            <th scope="row">{product}</th>
-            <td>{(value / unitPrice).toLocaleString("en-US", { maximumFractionDigits: 1 })}</td>
-            <td>${value.toLocaleString("en-US")}</td>
-          </tr>;
-        })}</tbody>
-        <tfoot><tr><th scope="row" colSpan={2}>Annual gross offtake value</th><td>${total.toLocaleString("en-US")}</td></tr></tfoot>
-      </table>
-      <div className={s.fine}>We used <a href="#economics">June 2026 prices</a> for finished products after further processing. This example assumes a buyer for the copper and <a href="#offtake">U.S. glass offtake</a> for all {lines} lines. Gross material value excludes recycling fees and is calculated before costs. It is not a forecast of PV Circonomy’s revenue.</div>
+      <MaterialTable materials={materials} lines={expansionLines} />
     </details>
-    <div className={s.fine}>Equipment sales assume customers buy all ten lines. The annual figure represents finished materials at full capacity before costs. Silver accounts for about {Math.round(silverShare * 100)}% of that value at June 2026 prices. Actual revenue depends on what we sell and the prices buyers pay.</div>
+    <div className={s.fine}>These figures cover one group of ten lines. Silver accounts for about {Math.round(silverShare * 100)}% of annual material value before costs. Gross material value assumes full capacity and does not forecast company revenue. The <a href="#company-revenue">five-year revenue model</a> shows how much PV Circonomy could sell as lines start operating.</div>
   </div>;
 }
 

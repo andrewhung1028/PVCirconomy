@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { PublicHeader } from "../components/public-header";
 import "../components/review-home.css";
 import { Chart, type ChartId } from "./charts";
-import { OperatorEarnings } from "./economics";
+import { CompanyRevenue, OperatorEarnings } from "./economics";
 import { LineTour } from "./line-tour";
 import { FeederWaves } from "./supply";
 import { BusinessModel, CompanyEconomics } from "./transactions";
@@ -54,7 +54,7 @@ export default function InvestorPage() {
               <small>Investor notice</small>
               <h2>What’s operating today, and what’s modeled?</h2>
               <p><strong>In operation.</strong> We process retired panels in Menifee, California. Our facility gives us a place to test how different panels run through the equipment and whether recovered materials meet buyer specifications.</p>
-              <p><strong>Illustrative scenarios.</strong> The recycler examples describe potential outcomes for equipment buyers. The cell powder example explains how a material transaction could generate gross profit. The ten-line scenario illustrates equipment sales and the gross value of materials before costs. These examples do not forecast PV Circonomy’s revenue or earnings.</p>
+              <p><strong>Illustrative scenarios.</strong> The recycler examples describe potential outcomes for equipment buyers. The cell powder example explains how a material transaction could generate gross profit. The five-year model illustrates how equipment deliveries and material sales could contribute to company revenue. The ten-line scenario shows the gross value of materials at full capacity. These examples do not forecast PV Circonomy’s revenue or earnings.</p>
               <p>This page is for general information only. It is not an offer to sell, or a solicitation of an offer to buy, any security. Forward-looking statements about plans, timing, markets, products, and research involve technical, regulatory, and market risks. Actual results may differ materially.</p>
             </details>
           </div>
@@ -238,10 +238,10 @@ export default function InvestorPage() {
         </article>
         <NetworkEffect />
 
-        <Chapter id="economics" label="Customer economics" heading="What can a recycler earn per MW?">
+        <Chapter id="economics" label="Customer economics" heading="What can a recycler earn per MW?" extras={<CompanyRevenue />}>
           <p>At $10 per panel, a recycler collects about $33,333 in processing fees per MW. Selling finished products adds an estimated $88,373 at June 2026 prices, before costs. Silver alone accounts for about 44% of gross revenue.</p>
           <OperatorEarnings />
-          <p>Both examples describe an equipment buyer’s project. Returns depend on finding buyers for the materials and securing enough panels to keep the line running. <a href="#offtake">What does PV Circonomy earn?</a></p>
+          <p>Both examples describe an equipment buyer’s project. Returns depend on finding buyers for the materials and securing enough panels to keep the line running. <a href="#company-revenue">Model PV Circonomy’s revenue ↓</a></p>
           <details>
             <summary>How long could payback take?</summary>
             <small>Equipment investment</small>
