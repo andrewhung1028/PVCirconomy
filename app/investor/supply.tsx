@@ -29,7 +29,7 @@ export function BatchHistory() {
 export function FeederWaves() {
   return <div className={s.waves}>
     <div className={s.note}>One California feeder · Illustrative timeline</div>
-    <svg viewBox="0 -12 600 201" role="img" aria-label="One California feeder. The California Solar Initiative starts in 2007. With an assumed panel life of 15–20 years, farms could repower around 2025 and again around 2043.">
+    <svg viewBox="0 -12 600 201" role="img" aria-label="One California feeder. The California Solar Initiative starts in 2007. With an assumed panel life of 15–20 years, farms could repower in 2027 and again in 2047.">
       <path d="M300 19V7H324 M492 7H516V19 M1 146H596l-9 -7m9 7-9 7" fill="none" stroke="#727b82" strokeWidth="1.6" />
       <text x="408" y="14">15–20 years</text>
       <g className={s.buildOut}>
@@ -41,12 +41,12 @@ export function FeederWaves() {
       <g className={s.repower}>
         <text x="300" y="57">Repowering</text>
         <path d="M211 145C264 145 262 72 300 72S336 145 389 145" fill="#a3d487" stroke="#36811d" strokeWidth="2.5" />
-        <text x="300" y="180">~2025</text>
+        <text x="300" y="180">2027</text>
       </g>
       <g className={s.nextWave}>
         <text x="516" y="57">Next wave</text>
         <path d="M430 145C483 145 478 72 516 72S550 145 598 145" fill="#f4c52624" stroke="#ad7d00" strokeWidth="2.8" strokeDasharray="7 5" />
-        <text x="516" y="180">~2043</text>
+        <text x="516" y="180">2047</text>
       </g>
     </svg>
   </div>;

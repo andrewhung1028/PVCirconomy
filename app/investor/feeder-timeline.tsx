@@ -65,7 +65,7 @@ export function FeederTimeline() {
       src="/videos/pv-circulator-feeders.mp4"
       poster="/images/pv-circulator-feeders.webp"
       muted={muted} playsInline controls preload="none"
-      aria-label="California example. After a build-out beginning in 2007, panels on one feeder could retire around 2025 and again around 2043. A fixed plant may sit idle for 15–20 years while a deployable line can work at other sites."
+      aria-label="California example. After a build-out beginning in 2007, panels on one feeder could retire in 2027 and again in 2047. A fixed plant may sit idle for 15–20 years while a deployable line can work at other sites."
       onClick={event => { if (!event.currentTarget.controls) toggle(); }}
       onTimeUpdate={event => setTime(event.currentTarget.currentTime)}
       onVolumeChange={event => setMuted(event.currentTarget.muted)}
