@@ -12,8 +12,9 @@ import s from "./charts.module.css";
 // Pin positions use the 820 × 410 world map shared with the home page.
 type ExpansionProject = {
   state?: string;
-  // Only equipment deployments have a map pin. Research can share a market.
-  pin?: { x: number; y: number; above: boolean; deployed: boolean };
+  // A project can have a deployment status without a separate equipment pin.
+  deployed?: boolean;
+  pin?: { x: number; y: number; above: boolean };
   status: string;
   detail: string;
 };
@@ -23,12 +24,14 @@ const expansionMarkets: { market: string; projects: ExpansionProject[] }[] = [
     market: "United States",
     projects: [
       {
-        state: "California", pin: { x: 161, y: 147, above: true, deployed: true },
+        state: "California", pin: { x: 161, y: 147, above: true },
+        deployed: true,
         status: "Operating",
         detail: "We recycle panels commercially in Menifee under a state permit.",
       },
       {
-        state: "Texas", pin: { x: 197, y: 152, above: false, deployed: false },
+        state: "Texas", pin: { x: 197, y: 152, above: false },
+        deployed: false,
         status: "Equipment order received",
         detail: "We plan to ship in Q2 2027.",
       },
@@ -37,7 +40,8 @@ const expansionMarkets: { market: string; projects: ExpansionProject[] }[] = [
   {
     market: "Europe",
     projects: [{
-      pin: { x: 440, y: 105, above: true, deployed: false },
+      pin: { x: 440, y: 105, above: true },
+      deployed: false,
       status: "Partnerships in progress",
       detail: "A Southern European developer is evaluating a local plant and regional distribution.",
     }],
@@ -46,7 +50,8 @@ const expansionMarkets: { market: string; projects: ExpansionProject[] }[] = [
     market: "Australia",
     projects: [
       {
-        pin: { x: 703, y: 300, above: false, deployed: false },
+        pin: { x: 703, y: 300, above: false },
+        deployed: false,
         status: "QUAD",
         detail: "In 2027, we plan to deploy PV Circulator in Australia to build local solar panel recycling capacity.",
       },
@@ -59,18 +64,28 @@ const expansionMarkets: { market: string; projects: ExpansionProject[] }[] = [
   {
     market: "Japan",
     projects: [{
-      pin: { x: 700, y: 141, above: true, deployed: false },
+      pin: { x: 700, y: 141, above: true },
+      deployed: false,
       status: "Market development",
       detail: "An exclusive agent is building a local service network.",
     }],
   },
   {
     market: "Taiwan",
-    projects: [{
-      pin: { x: 675, y: 173, above: false, deployed: true },
-      status: "Operating",
-      detail: "PV Circulator operates under a hardware-as-a-service (HaaS) model. A separate government build-operate-transfer (BOT) project in Miaoli’s hydrogen zone is scheduled to start producing hydrogen from recovered silicon in late 2027.",
-    }],
+    projects: [
+      {
+        pin: { x: 675, y: 173, above: false },
+        deployed: true,
+        status: "Operating",
+        detail: "PV Circulator operates under a hardware-as-a-service (HaaS) model.",
+      },
+      {
+        state: "Miaoli",
+        deployed: false,
+        status: "Planned",
+        detail: "A separate government build-operate-transfer (BOT) project in the county’s hydrogen zone is scheduled to start producing hydrogen from recovered silicon in late 2027.",
+      },
+    ],
   },
 ];
 
@@ -78,8 +93,8 @@ function MarketMap() {
   return <div className={s.footprint}>
     <div className={s.map} aria-hidden="true">
       <img loading="lazy" src="/images/home-footprint.svg" alt="" />
-      {expansionMarkets.map(({market, projects}) => projects.map(({state, pin}) => pin &&
-        <span key={state ?? market} data-state={state} data-above={pin.above} data-deployed={pin.deployed}
+      {expansionMarkets.map(({market, projects}) => projects.map(({state, pin, deployed}) => pin &&
+        <span key={state ?? market} data-state={state} data-above={pin.above} data-deployed={deployed}
           style={{left: pin.x / 820 * 100 + "%", top: pin.y / 410 * 100 + "%"}}>{state ?? market}</span>
       ))}
     </div>
@@ -91,8 +106,8 @@ function MarketMap() {
       {expansionMarkets.map(({market, projects}) =>
         <div key={market}>
           <dt><b>{market}</b></dt>
-          {projects.map(({state, status, detail, pin}) =>
-            <dd key={state ?? status} data-deployed={pin?.deployed}>
+          {projects.map(({state, status, detail, deployed}) =>
+            <dd key={state ?? status} data-deployed={deployed}>
               <b>{state && state + " · "}{status}.</b> {detail}
             </dd>
           )}

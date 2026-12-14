@@ -65,7 +65,7 @@ export default function InvestorPage() {
                 <div><dt>California</dt><dd>Operating<br />Permitted facility</dd></div>
                 <div><dt>Taiwan</dt><dd>Operating<br />PV Circulator (HaaS)</dd></div>
                 <div><dt>Texas</dt><dd>Order received<br />Expected to ship Q2 2027</dd></div>
-                <div><dt>Australia</dt><dd><a href="#roadmap">CRC-P Round 17 · QUAD</a><br />2027 rollout planned</dd></div>
+                <div><dt>Australia</dt><dd>CRC-P Round 17 · QUAD<br />2027 rollout planned</dd></div>
               </dl>
             </figure>
           </div>

@@ -17,8 +17,9 @@ async function checkInvestorPage() {
     assert.match(await page.locator("#overview dt", { hasText: "Taiwan" }).locator("+ dd").innerText(), /Operating\s+PV Circulator \(HaaS\)/);
     assert.equal(await page.locator("#overview img").getAttribute("src"), "/images/easycycle-menifee.webp");
     assert.equal(await page.locator("#overview > div > small").innerText(), "INVESTMENT OVERVIEW");
-    assert.equal(await page.locator('#overview a[href="#roadmap"]').innerText(), "CRC-P Round 17 · QUAD");
-    assert.match(await page.locator("#overview").innerText(), /2027 rollout planned/);
+    const australiaOverview = page.locator("#overview dt", { hasText: "Australia" }).locator("+ dd");
+    assert.match(await australiaOverview.innerText(), /CRC-P Round 17 · QUAD\s+2027 rollout planned/);
+    assert.equal(await australiaOverview.locator("a").count(), 0);
     const australia = page.locator("#roadmap dl > div").filter({has: page.getByText("Australia", {exact: true})});
     const projects = australia.locator("dd");
     assert.deepEqual(await projects.locator("b").allTextContents(), ["QUAD.", "CRC-P Round 17."]);
@@ -53,9 +54,12 @@ async function checkInvestorPage() {
     assert.deepEqual(await manufacturer.locator("b").allTextContents(), ["Manufacturer", "PV Circonomy"]);
     assert.match(await manufacturer.innerText(), /PCR EVA, other recycled plastics, silicon or silver/);
     assert.match(await page.locator("#roadmap").innerText(), /California and Taiwan/);
-    const taiwan = await page.locator("#roadmap dt", { hasText: "Taiwan" }).locator("+ dd").innerText();
-    assert.match(taiwan, /PV Circulator operates under a hardware-as-a-service \(HaaS\) model/);
-    assert.match(taiwan, /A separate government build-operate-transfer \(BOT\) project.*late 2027/);
+    const taiwan = page.locator("#roadmap dt", { hasText: "Taiwan" }).locator("~ dd");
+    assert.deepEqual(await taiwan.locator("b").allTextContents(), ["Operating.", "Miaoli · Planned."]);
+    assert.equal(await taiwan.first().getAttribute("data-deployed"), "true");
+    assert.match(await taiwan.first().innerText(), /PV Circulator operates under a hardware-as-a-service \(HaaS\) model/);
+    assert.equal(await taiwan.last().getAttribute("data-deployed"), "false");
+    assert.match(await taiwan.last().innerText(), /government build-operate-transfer \(BOT\) project.*hydrogen from recovered silicon in late 2027/);
     assert.match(await page.locator("#economics").innerText(), /equipment buyer’s project/);
     assert.deepEqual(await page.locator("#offtake [role=tabpanel]:visible dt span").allTextContents(), ["+", "−", "−", "−", "="]);
     assert.match(await page.locator("#offtake figure").innerText(), /Gross profit per shipment/);

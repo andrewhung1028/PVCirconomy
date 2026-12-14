@@ -61,7 +61,6 @@ html:has(.brief) { scroll-behavior:auto; scroll-snap-type:y proximity; }
 .progress dl div { border-top:1px solid var(--chart-line); padding-top:12px; }
 .progress dt { font-weight:800; font-size:clamp(17px,2.8cqw,23px); letter-spacing:-.025em; }
 .progress dd { color:var(--chart-muted); font-size:var(--solution-type-interface); line-height:1.5; }
-.progress dd a { display:inline; text-decoration:underline; text-underline-offset:3px; }
 @container (max-width:660px) { .progress dl { grid-template-columns:1fr 1fr; } }
 @media(max-width:760px){
   .brief .hero>div+div { padding-inline:22px; }
