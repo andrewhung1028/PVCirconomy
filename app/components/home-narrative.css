@@ -63,6 +63,10 @@
   color: color-mix(in srgb, var(--pv-ink) 74%, var(--pv-paper));
 }
 
+.hn-page .hn-body + .hn-body {
+  margin-top: 12px;
+}
+
 .hn-hero {
   display: flex;
   flex-direction: column;

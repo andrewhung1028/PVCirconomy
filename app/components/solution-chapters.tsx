@@ -27,8 +27,19 @@ export function Circulator({ investor, children }: ChapterProps & { children?: R
       <div className="hn-copy">
         <Label className="hn-eyebrow">PV CIRCULATOR</Label>
         <h2 id="technology-title">{investor ? "How do you separate a panel without crushing the glass?" : "Built for material quality and throughput."}</h2>
-        <p className="hn-body">{investor ? "After the junction box and frame come off, PV Circulator removes the backsheet, then separates the cells and encapsulant from the glass. The dry process keeps the glass intact and concentrates silver in a small fraction of the original shipment." : "Most recyclers focus only on tipping fees and aluminum frames, shredding the rest of the panel into low-value mixed waste. Yet solar panels are engineered to last over 25 years, meaning their core materials remain virtually as intact at end-of-life as the day they were manufactured. PV Circulator uses automated, layer-by-layer mechanical separation inside a compact 32.65 m² footprint to preserve that value, recovering clean, market-ready fractions at 100+ MW per year right where retired panels accumulate."}</p>
-        {investor && <p className="hn-body">The 3D animation follows one panel through all seven stations of the Premium line. Sites that remove junction boxes separately can use the Basic line, which has a 351 sq ft footprint. Both configurations need additional space for access, staging, and storage.</p>}
+        {investor ? (
+          <>
+            <p className="hn-body">After the junction box and frame come off, PV Circulator removes the backsheet, then separates the cells and encapsulant from the glass. The dry process keeps the glass intact and concentrates silver in a small fraction of the original shipment.</p>
+            <p className="hn-body">The 3D animation follows one panel through all seven stations of the Premium line. Sites that remove junction boxes separately can use the Basic line, which has a 351 sq ft footprint. Both configurations need additional space for access, staging, and storage.</p>
+          </>
+        ) : (
+          <>
+            <p className="hn-body">Most recyclers focus only on tipping fees and aluminum frames, shredding the rest of the panel into low-value mixed waste.</p>
+            <p className="hn-body">Solar panels are engineered to last over 25 years. When they retire, much of the value of their materials remains.</p>
+            <p className="hn-body">PV Circulator separates each layer mechanically, preserving the purity and physical properties of recovered materials.</p>
+            <p className="hn-body">Each line gives a local recycler the ability to produce consistent, high-quality materials that manufacturers can use again.</p>
+          </>
+        )}
         <div className="hn-links">
           <Link href="/pv-circulator/">Explore PV Circulator <Arrow /></Link>
         </div>
@@ -53,8 +64,16 @@ export function Upcycling({ investor }: ChapterProps) {
     <>
       <div className="hn-copy">
         <Label className="hn-eyebrow">MATERIAL UPCYCLING</Label>
-        <h2 id="economics-title">{investor ? "What could buyers make with recovered materials?" : "Where recycling turns from a cost center into a materials business."}</h2>
-        <p className="hn-body">{investor ? "We are developing glass pozzolan for concrete, silver recovery from cell powder, and recycled EVA foam for footwear. Each application has a different test. Concrete must meet strength requirements, refiners need a consistent grade, and foam must hold up in use. Buyers qualify a material before placing repeat orders." : "Conventional recyclers stop at dismantling and sell contaminated scrap at a discount, leaving recycling dependent on disposal fees. PV Circonomy captures the highest economic value in the chain: because our separation preserves virgin-like purity, we upgrade every fraction into industrial-grade feedstocks, from low-carbon cement pozzolans and high-purity silver to hydrogen byproducts, PCR polymers, EVA foam, and carbon-sequestration silicates. That downstream value is what makes circular solar economically self-sustaining."}</p>
+        <h2 id="economics-title">{investor ? "What could buyers make with recovered materials?" : "One equipment sale can lead to years of material supply."}</h2>
+        {investor ? (
+          <p className="hn-body">We are developing glass pozzolan for concrete, silver recovery from cell powder, and recycled EVA foam for footwear. Each application has a different test. Concrete must meet strength requirements, refiners need a consistent grade, and foam must hold up in use. Buyers qualify a material before placing repeat orders.</p>
+        ) : (
+          <>
+            <p className="hn-body">A single recycler may take months to accumulate enough material to fill a manufacturer’s order.</p>
+            <p className="hn-body">Through material offtake agreements, PV Circonomy brings together qualifying materials from multiple PV Circulator operators, creating a more reliable supply for industrial buyers.</p>
+            <p className="hn-body">As more lines join the network, we can supply larger orders more frequently, reduce handling costs and develop higher-value applications for recovered materials.</p>
+          </>
+        )}
         {investor && (
           <div className="hn-links">
             <Link href="/material-upcycling/">Explore Material Upcycling <Arrow /></Link>
@@ -81,8 +100,16 @@ export function EasyCycle({ investor }: ChapterProps) {
     <>
       <div className="hn-copy">
         <Label className="hn-eyebrow">EASYCYCLE</Label>
-        <h2 id="easycycle-title">{investor ? "A record that follows the material." : "Connecting upstream accountability with downstream material value."}</h2>
-        <p className="hn-body">{investor ? "A solar farm owner needs proof of where retired panels went. A manufacturer needs to verify the origin and quality of the material it buys. EasyCycle links collection, processing, and delivery records so both parties can review the same batch history. These records can support audits, environmental reporting, and digital product passports." : "For upstream solar asset owners, recycling is a reputation issue: they need verifiable proof of where end-of-life panels actually go. For downstream industrial buyers, recycled feedstocks only work when origin, purity, and carbon data can be trusted. EasyCycle bridges both sides directly from the machine, turning every processed batch into an auditable digital passport that protects upstream brand credibility while qualifying downstream materials for premium offtake, Scope 3, and EU DPP compliance."}</p>
+        <h2 id="easycycle-title">{investor ? "A record that follows the material." : "Connecting upstream liability with downstream benefit."}</h2>
+        {investor ? (
+          <p className="hn-body">A solar farm owner needs proof of where retired panels went. A manufacturer needs to verify the origin and quality of the material it buys. EasyCycle links collection, processing, and delivery records so both parties can review the same batch history. These records can support audits, environmental reporting, and digital product passports.</p>
+        ) : (
+          <>
+            <p className="hn-body"><strong>Solar farm owners</strong> can use EasyCycle’s digital passport to show auditors where their panels went and report estimated recycling emissions.</p>
+            <p className="hn-body"><strong>Recyclers</strong> can show buyers how consistently their materials meet the agreed grade. That track record can help them win repeat orders.</p>
+            <p className="hn-body"><strong>Manufacturers</strong> can check each batch against their specifications, even in a shipment from several sites. If one batch falls short, they can trace it back to its source.</p>
+          </>
+        )}
         <div className="hn-links">
           {!investor && <Link href="/recycling/">Request Recycling Service <Arrow /></Link>}
           <Link href="/easycycle/">Explore EasyCycle <Arrow /></Link>
