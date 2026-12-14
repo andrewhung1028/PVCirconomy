@@ -13,7 +13,7 @@ export function companyMaterials(silverPerOunce: number, cementPerTonne: number,
   const silverSalePrice = silverPerOunce * silverPriceFactor;
   const glassTonnes = 43.89;
   const products = [
-    { product: "Silver · 99% of XAG/USD", tonnes: silverKg / 1000, amount: silverKg * 1000 / gramsPerOunce * silverSalePrice },
+    { product: "99% Silver", tonnes: silverKg / 1000, amount: silverKg * 1000 / gramsPerOunce * silverSalePrice },
     copper,
     { product: "Glass pozzolan", tonnes: glassTonnes, amount: glassTonnes * cementPerTonne },
     silicon,

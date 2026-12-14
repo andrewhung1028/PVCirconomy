@@ -238,6 +238,7 @@ async function checkInvestorPage() {
       assert.equal(await fields.first().inputValue(), "10");
       await company.locator("summary").click();
       assert.equal(await company.evaluate(s => s.scrollWidth > s.clientWidth + 1), false);
+      assert.equal(await company.locator("tbody th").first().innerText(), "99% Silver");
       const oneLine = await company.locator("tfoot td").textContent();
       await company.locator("summary").click();
       await summary.focus();
@@ -246,7 +247,7 @@ async function checkInvestorPage() {
       const rows = await value.locator("tbody td:last-child").allTextContents();
       const asNumber = str => Number(str.replace(/[$,]/g, ""));
       assert.deepEqual(await value.locator("tbody th").allTextContents(),
-        ["Silver · 99% of XAG/USD", "99% copper", "Glass pozzolan", "Metallurgical silicon"]);
+        ["99% Silver", "99% copper", "Glass pozzolan", "Metallurgical silicon"]);
       assert.deepEqual(await value.locator("tbody td:first-of-type").allTextContents(),
         ["28.5", "598.5", "43,890", "1,995.3"]);
       const spot = Number((await value.innerText()).match(/99% of \$(\d+\.\d+)/)[1]);
