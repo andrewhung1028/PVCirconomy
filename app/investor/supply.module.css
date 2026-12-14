@@ -8,7 +8,7 @@
 .history b { display:block; font-size:var(--solution-type-subsection); line-height:1.2; margin-bottom:6px; }
 .history span { display:block; margin-top:6px; font-weight:650; }
 .history span::before { content:""; display:inline-block; width:.55em; height:.55em; margin-right:.55em; border-radius:50%; background:#2db400; vertical-align:.1em; }
-.visual .machine { margin:0 0 6px; aspect-ratio:2.2; object-fit:cover; }
+.visual .machine { aspect-ratio:16/9; object-fit:contain; max-height:none; }
 .film { display:block; width:100%; aspect-ratio:16/9; margin-bottom:6px; background:#141a22; }
 .branch { display:grid; grid-template-columns:1fr 1fr; gap:5%; margin:20px 0; }
 .branch div { padding:15px 0; border-top:2px solid #aaa; }
@@ -30,15 +30,8 @@
 .waves { container-type:inline-size; margin-top:24px; }
 .waves svg { display:block; width:100%; margin-top:10px; }
 .waves text { fill:currentColor; text-anchor:middle; font-size:22px; font-weight:700; }
-.waves g path { transition:fill .35s; }
-article:has(.film[data-stage="build"]) .buildOut path:first-of-type { fill:#9bd276; }
-article:has(.film[data-stage="repower"]) .repower path { fill:#81c653; }
-article:has(.film[data-stage="gap"]) .nextWave path { fill:#f4c52652; }
 @container (max-width:430px) {
   .waves text { font-size:25px; }
-}
-@media (prefers-reduced-motion:reduce) {
-  .waves g path { transition:none; }
 }
 .film:not([controls]) { cursor:pointer; }
 .visual .film[controls]+.playback { display:none; }

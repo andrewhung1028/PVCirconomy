@@ -1,4 +1,4 @@
-import { FeederTimeline } from "./feeder-timeline";
+import { MobileFilm } from "./mobile-film";
 import s from "./supply.module.css";
 
 const stakeholders = [
@@ -32,18 +32,18 @@ export function FeederWaves() {
     <svg viewBox="0 -12 600 222" role="img" aria-label="One California feeder. The California Solar Initiative starts in 2007. With an assumed panel life of 15–20 years, farms could repower in 2027 and again in 2047.">
       <path d="M300 19V7H317 M483 7H500V19 M1 167H596l-9 -7m9 7-9 7" fill="none" stroke="#727b82" strokeWidth="1.6" />
       <text x="400" y="14">15–20 years</text>
-      <g className={s.buildOut}>
+      <g>
         <text x="100" y="89">Build-out</text>
         <path d="M6 166C47 166 54 105 100 105S153 166 194 166" fill="#cbe8bb" stroke="#36811d" strokeWidth="2.5" />
         <path d="M100 97V172" fill="none" stroke="#50585c" strokeWidth="1.6" strokeDasharray="4 4" />
         <text x="100" y="201">2007</text>
       </g>
-      <g className={s.repower}>
+      <g>
         <text x="300" y="73">Repowering</text>
         <path d="M206 166C271 166 271 89 300 89S329 166 394 166" fill="#a3d487" stroke="#36811d" strokeWidth="2.5" />
         <text x="300" y="201">2027</text>
       </g>
-      <g className={s.nextWave}>
+      <g>
         <text x="500" y="57">Next wave</text>
         <path d="M406 166C488 166 481 73 500 73S512 166 594 166" fill="#f4c52624" stroke="#ad7d00" strokeWidth="2.8" strokeDasharray="7 5" />
         <text x="500" y="201">2047</text>
@@ -54,7 +54,7 @@ export function FeederWaves() {
 
 export function Expansion() {
   return <div className={s.visual}>
-    <FeederTimeline />
+    <MobileFilm />
     <div className={s.branch}>
       <div><b>Deployable today</b>PV Circulator is compact and modular. Installation and decommissioning each take one day, excluding transport between sites.</div>
       <div><b>PV Circulator Mobile</b>We will begin deploying PV Circulator Mobile in the United States in Q3 2027. Its container opens on both sides to simplify on-site setup.</div>

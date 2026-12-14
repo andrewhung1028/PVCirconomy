@@ -6,7 +6,7 @@ import s from "./supply.module.css";
 const duration = 24;
 const clock = (seconds: number) => "0:" + String(Math.floor(seconds)).padStart(2, "0");
 
-export function FeederTimeline() {
+export function MobileFilm() {
   const video = useRef<HTMLVideoElement>(null);
   const [failed, setFailed] = useState(false);
   const [playing, setPlaying] = useState(false);
@@ -16,7 +16,7 @@ export function FeederTimeline() {
   useEffect(() => {
     const player = video.current;
     if (!player) return;
-    // Put the controls below the picture so the feeder labels remain visible.
+    // Keep the controls below the picture except in full screen.
     const syncControls = () => { player.controls = document.fullscreenElement === player; };
     syncControls();
     document.addEventListener("fullscreenchange", syncControls);
@@ -52,20 +52,16 @@ export function FeederTimeline() {
     else player?.webkitEnterFullscreen?.();
   }
 
-  if (failed) return <>
-    <img className={s.machine} loading="lazy" src="/images/pvc-deploy-onsite.webp" alt="Illustration of a PV Circulator line set up beside a solar farm" />
-    <div className={s.note}>Illustrative on-site deployment</div>
-  </>;
+  if (failed) return <img className={s.machine} loading="lazy" src="/images/pv-circulator-mobile.webp" alt="PV Circulator Mobile with its side doors open at a solar farm" />;
 
   return <>
     <video
       ref={video}
       className={s.film}
-      data-stage={time < 4 ? "build" : time < 9 ? "repower" : "gap"}
-      src="/videos/pv-circulator-feeders.mp4"
-      poster="/images/pv-circulator-feeders.webp"
+      src="/videos/pv-circulator-mobile.mp4"
+      poster="/images/pv-circulator-mobile.webp"
       muted={muted} playsInline controls preload="none"
-      aria-label="California example. After a build-out beginning in 2007, panels on one feeder could retire in 2027 and again in 2047. A fixed plant may sit idle for 15–20 years while a deployable line can work at other sites."
+      aria-label="Animation of PV Circulator Mobile arriving at a solar farm, opening its side doors, removing panel layers and stacking intact glass."
       onClick={event => { if (!event.currentTarget.controls) toggle(); }}
       onTimeUpdate={event => setTime(event.currentTarget.currentTime)}
       onVolumeChange={event => setMuted(event.currentTarget.muted)}
@@ -73,7 +69,7 @@ export function FeederTimeline() {
       onPause={() => setPlaying(false)}
       onError={() => setFailed(true)}
     />
-    <div className={s.playback} role="group" aria-label="Deployment video controls">
+    <div className={s.playback} role="group" aria-label="PV Circulator Mobile video controls">
       <button type="button" aria-label={playing ? "Pause" : time >= duration ? "Replay" : "Play"} onClick={toggle}>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d={playing ? "M5 4h5v16H5zM14 4h5v16h-5z" : "M6 3v18l15-9z"} /></svg>
       </button>
