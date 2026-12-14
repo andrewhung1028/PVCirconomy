@@ -8,11 +8,11 @@ html:has(.brief) { scroll-behavior:auto; scroll-snap-type:y proximity; }
 .brief article>div:first-child>h2+details { margin-top:24px; }
 /* Keep chart palettes tied to their content when chapters move. */
 .brief article:is([id="roadmap"], [id="offtake"], [id="competitive-advantage"], [id="mission"]) { background:var(--pv-gray); }
-.brief article:is([id="regulatory-drivers"],[id="economics"]) { --chart-muted:#ced2d4; --chart-line:#53585b; --detail-heading:white; background:#262a33; color:white; }
+.brief article:is([id="regulatory-drivers"],[id="economics"],[id="company-revenue"]) { --chart-muted:#ced2d4; --chart-line:#53585b; --detail-heading:white; background:#262a33; color:white; }
 .brief small { display:block; text-transform:uppercase; font-size:var(--solution-type-caption); font-weight:var(--solution-weight-regular); letter-spacing:.06em; line-height:1.4; margin-bottom:16px; color:#555d60; }
 .brief small[id] { scroll-margin-top:112px; }
-.brief article>div:first-child>small::before { content:counter(chapter, decimal-leading-zero) " / 12"; border-right:2px solid var(--pv-yellow); padding-right:12px; margin-right:12px; font-variant-numeric:tabular-nums; }
-.brief article:is([id="regulatory-drivers"],[id="economics"]) small { color:var(--pv-yellow); }
+.brief article>div:first-child>small::before { content:counter(chapter, decimal-leading-zero) " / 13"; border-right:2px solid var(--pv-yellow); padding-right:12px; margin-right:12px; font-variant-numeric:tabular-nums; }
+.brief article:is([id="regulatory-drivers"],[id="economics"],[id="company-revenue"]) small { color:var(--pv-yellow); }
 .brief :is(h1,h2,p,ul,ol,dl,dd) { margin:0; }
 .brief :is(h1,h2) { font-size:var(--solution-type-section); line-height:var(--pv-heading-leading); letter-spacing:var(--pv-heading-tracking); text-wrap:balance; }
 .brief h1 { font-size:var(--solution-type-display); line-height:var(--pv-display-leading); }
@@ -165,7 +165,6 @@ html:has(.brief) { scroll-behavior:auto; scroll-snap-type:y proximity; }
   .leaders { grid-template-columns:1fr; gap:0; }
   .leaders dd+dt { margin-top:12px; }
 }
-.brief article[id="economics"]>.extras, .brief article [id="company-revenue"] { scroll-margin-top:96px; }
 .brief article[id="economics"] p a { display:inline; }
 .brief article[id="scale"] .growth { margin-bottom:0; }
 @media(min-width:761px) {

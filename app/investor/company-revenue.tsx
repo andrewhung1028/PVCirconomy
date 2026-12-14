@@ -29,10 +29,10 @@ export function RevenueChart({ perMW, children }: { perMW: number; children: Rea
     setSelected(years - 1);
   }
 
-  return <div className={s.scenario} id="company-revenue">
+  return <article className={s.scenario} id="company-revenue">
     <div className={s.controls}>
       <small>PV Circonomy revenue</small>
-      <h3>How does each new line add to revenue?</h3>
+      <h2>How does each new line add to revenue?</h2>
       <p>Selling <strong>{expansionLines} lines a year</strong> at US${linePrice / 1e6} million each brings in <strong>US${expansionLines * linePrice / 1e6} million</strong> in annual equipment sales. In this scenario, we deliver each line in the year of sale. Starting the next year, it processes {mwPerLine} MW annually and supplies silver, copper, glass and silicon for us to sell.</p>
 
       <div className={s.schedule}>
@@ -65,44 +65,46 @@ export function RevenueChart({ perMW, children }: { perMW: number; children: Rea
       <details>
         <summary>Material prices and quantities</summary>
         <small>One line at full capacity</small>
-        <h4>Annual material value by product</h4>
+        <h3>Annual material value by product</h3>
         {children}
       </details>
     </div>
 
-    <figure className={s.chart} aria-label="PV Circonomy equipment and material sales over five years">
-      <div className={s.period} role="group" aria-label="Revenue period">
-        <button type="button" aria-pressed={!cumulative} onClick={() => setView("annual")}>Annual</button>
-        <button type="button" aria-pressed={cumulative} onClick={() => setView("cumulative")}>Cumulative</button>
-      </div>
-      <div className={s.result} aria-live="polite" aria-atomic="true">
-        <strong>US{short(sales.total)}</strong>
-        <div>{cumulative ? "Total revenue through year " : "Revenue in year "}{current.year}</div>
-        <div className={s.legend}>
-          <span>Equipment <b>{short(sales.equipment)}</b></span>
-          <span>Materials <b>{short(sales.materials)}</b></span>
+    <div>
+      <figure className={s.chart} aria-label="PV Circonomy equipment and material sales over five years">
+        <div className={s.period} role="group" aria-label="Revenue period">
+          <button type="button" aria-pressed={!cumulative} onClick={() => setView("annual")}>Annual</button>
+          <button type="button" aria-pressed={cumulative} onClick={() => setView("cumulative")}>Cumulative</button>
         </div>
-      </div>
-      <div className={s.plot} role="group" aria-label="Select a year to see its revenue breakdown">
-        {rows.map((row, index) => {
-          const { total, equipment, materials } = row[view];
-          const description = `Year ${row.year}, ${row.delivered} sold, ${count(row.installed)} delivered to date, ${row.supplying} supplying material. ${view} revenue ${exact.format(total)}, equipment ${exact.format(equipment)}, materials ${exact.format(materials)}.`;
-          return <button key={row.year} type="button" onClick={() => setSelected(index)}
-            aria-pressed={index === selected} aria-label={description} title={description}>
-            <span className={s.stack}>
-              <b>{short(total)}</b>
-              <i style={{ height: materials / peak * 100 + "%" }} />
-              <i style={{ height: equipment / peak * 100 + "%" }} />
-            </span>
-            <b>Year {row.year}</b>
-            <span>{row.delivered} sold<br />{row.installed} total</span>
-          </button>;
-        })}
-      </div>
-      <figcaption>
-        <strong>Year {current.year}</strong> · {count(current.installed)} delivered to date, {current.supplying} supplying material. Select a bar to see the sales mix.
-        <div className={s.note}>This illustrative U.S. scenario holds prices constant and excludes recycling fees and aluminum sales. Actual sales depend on throughput and buyer demand.</div>
-      </figcaption>
-    </figure>
-  </div>;
+        <div className={s.result} aria-live="polite" aria-atomic="true">
+          <strong>US{short(sales.total)}</strong>
+          <div>{cumulative ? "Total revenue through year " : "Revenue in year "}{current.year}</div>
+          <div className={s.legend}>
+            <span>Equipment <b>{short(sales.equipment)}</b></span>
+            <span>Materials <b>{short(sales.materials)}</b></span>
+          </div>
+        </div>
+        <div className={s.plot} role="group" aria-label="Select a year to see its revenue breakdown">
+          {rows.map((row, index) => {
+            const { total, equipment, materials } = row[view];
+            const description = `Year ${row.year}, ${count(row.installed)} delivered to date, ${row.supplying} supplying material. ${view} revenue ${exact.format(total)}, equipment ${exact.format(equipment)}, materials ${exact.format(materials)}.`;
+            return <button key={row.year} type="button" onClick={() => setSelected(index)}
+              aria-pressed={index === selected} aria-label={description} title={description}>
+              <span className={s.stack}>
+                <b>{short(total)}</b>
+                <i style={{ height: materials / peak * 100 + "%" }} />
+                <i style={{ height: equipment / peak * 100 + "%" }} />
+              </span>
+              <b>Year {row.year}</b>
+              <span>{row.installed} total</span>
+            </button>;
+          })}
+        </div>
+        <figcaption>
+          <strong>Year {current.year}</strong> · {count(current.installed)} delivered to date, {current.supplying} supplying material. Select a bar to see the sales mix.
+          <div className={s.note}>This illustrative U.S. scenario holds prices constant and excludes recycling fees and aluminum sales. Actual sales depend on throughput and buyer demand.</div>
+        </figcaption>
+      </figure>
+    </div>
+  </article>;
 }

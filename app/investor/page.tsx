@@ -238,7 +238,7 @@ export default function InvestorPage() {
         </article>
         <NetworkEffect />
 
-        <Chapter id="economics" label="Customer economics" heading="What can a recycler earn per MW?" extras={<CompanyRevenue />}>
+        <Chapter id="economics" label="Customer economics" heading="What can a recycler earn per MW?">
           <p>At $10 per panel, a recycler collects about $33,333 in processing fees per MW. Selling finished products adds an estimated $88,373 at June 2026 prices, before costs. Silver alone accounts for about 44% of gross revenue.</p>
           <OperatorEarnings />
           <p>Both examples describe an equipment buyer’s project. Returns depend on finding buyers for the materials and securing enough panels to keep the line running. <a href="#company-revenue">Model PV Circonomy’s revenue ↓</a></p>
@@ -249,6 +249,8 @@ export default function InvestorPage() {
             <p>A separate equipment buyer example estimates payback in under two years as a line ramps up to 94 MW annually by year five. The result depends on initial investment and cash flow during ramp-up. Use your site’s volume, costs, and fees to test it.</p>
           </details>
         </Chapter>
+
+        <CompanyRevenue />
 
         <Chapter id="scale" label="Expansion and use of funds" heading="Why raise capital now?">
           <p className={s.callout}><strong>We’re raising US$10 million to expand our recycling network.</strong> We plan to deploy 10 PV Circulator lines, starting in the United States, Australia, and Japan. At 100 MW per line, the network could recycle 1 GW of retired panels a year.</p>

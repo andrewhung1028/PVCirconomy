@@ -11,7 +11,7 @@ async function checkInvestorPage() {
     const chapters = await page.locator("main > article").evaluateAll(sections => sections.map(section => section.id));
     assert.deepEqual(chapters, [
       "overview", "roadmap", "profile", "offtake", "opportunity", "regulatory-drivers",
-      "platform", "competitive-advantage", "economics", "scale", "mission", "inquiry",
+      "platform", "competitive-advantage", "economics", "company-revenue", "scale", "mission", "inquiry",
     ]);
     assert.deepEqual(await page.locator("#overview dt").allTextContents(), ["California", "Taiwan", "Texas", "Australia"]);
     assert.match(await page.locator("#overview dt", { hasText: "Taiwan" }).locator("+ dd").innerText(), /Operating\s+PV Circulator \(HaaS\)/);
@@ -196,7 +196,14 @@ async function checkInvestorPage() {
       await page.locator("#ebitda-by-fee").waitFor();
       await page.locator('#economics button[aria-controls="gross-revenue"]').click();
       await page.locator("#gross-revenue").waitFor();
-      const company = page.locator("#economics #company-revenue");
+      const company = page.locator("main > article#company-revenue");
+      assert.equal(await company.locator(":scope > div:first-child > small").innerText(), "PV CIRCONOMY REVENUE");
+      assert.equal(await company.locator("h2").innerText(), "How does each new line add to revenue?");
+      const chapterLabels = await page.locator("main > article > div:first-child > small:first-child").evaluateAll(
+        labels => labels.map(label => getComputedStyle(label, "::before").content)
+      );
+      assert.equal(chapterLabels.length, chapters.length);
+      assert.ok(chapterLabels.every(label => label.includes(" / " + chapters.length)));
       await company.evaluate(el => el.scrollIntoView({ behavior: "instant", block: "start" }));
       assert.ok(await company.evaluate(el =>
         el.querySelector("small").getBoundingClientRect().top >= document.querySelector(".pv-header").getBoundingClientRect().bottom
@@ -211,7 +218,7 @@ async function checkInvestorPage() {
       assert.equal(await columns.count(), 5);
       assert.match(await columns.first().getAttribute("aria-label"), /10 lines delivered to date, 0 supplying material.*equipment \$10,000,000, materials \$0\./);
       assert.match(await columns.last().getAttribute("aria-label"), /50 lines delivered to date, 40 supplying material/);
-      assert.deepEqual(await columns.locator("span:last-child").allInnerTexts(), [10, 20, 30, 40, 50].map(n => "10 sold\n" + n + " total"));
+      assert.deepEqual(await columns.locator("span:last-child").allInnerTexts(), [10, 20, 30, 40, 50].map(n => n + " total"));
       await columns.first().click();
       assert.equal(await results.locator("strong").innerText(), "US$10M");
       await columns.last().click();
@@ -221,6 +228,7 @@ async function checkInvestorPage() {
       await share.press("Home");
       assert.equal(await results.locator("strong").innerText(), "US$50M");
       await fields.first().fill("0");
+      assert.equal(await columns.last().locator("span:last-child").innerText(), "40 total");
       assert.equal(await results.locator("strong").innerText(), "US$40M");
       await company.getByRole("button", {name: "Annual"}).click();
       await columns.first().click();

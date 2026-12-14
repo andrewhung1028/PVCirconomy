@@ -1,20 +1,5 @@
-.scenario {
-  display:grid;
-  grid-template-columns:minmax(0,43fr) minmax(0,57fr);
-  align-items:start;
-  gap:6vw;
-  padding:clamp(36px,5vw,84px) 0;
-  border-top:1px solid var(--chart-line);
-  font-variant-numeric:tabular-nums;
-}
+.scenario { font-variant-numeric:tabular-nums; }
 .controls { container-type:inline-size; --rule:var(--chart-line); }
-.controls h3 {
-  margin:0;
-  font-size:var(--solution-type-panel);
-  letter-spacing:var(--pv-heading-tracking);
-  line-height:var(--pv-heading-leading);
-  text-wrap:balance;
-}
 .controls .schedule { margin:22px 0; }
 .row { display:flex; justify-content:space-between; gap:12px; align-items:center; line-height:1.4; }
 .row > :last-child { white-space:nowrap; }
@@ -41,7 +26,7 @@
 .note strong { color:white; }
 .controls details { font-size:var(--solution-type-interface); border-top:1px solid var(--chart-line); margin-top:20px; }
 .controls details summary { font-weight:400; }
-.controls details h4+div { margin-top:0; border:none; }
+.controls details h3+div { margin-top:0; border:none; }
 .controls details a { display:inline; text-decoration:underline; text-underline-offset:3px; }
 .chart { margin:0 auto; width:100%; max-width:900px; container-type:inline-size; line-height:1.45; }
 .period { display:flex; gap:28px; border-bottom:1px solid var(--chart-line); }
@@ -87,7 +72,4 @@
   .inputs label { font-size:12px; }
   .legend { font-size:12px; column-gap:12px; }
   .stack b { font-size:clamp(10px,3.45cqw,13px); letter-spacing:-.04em; }
-}
-@media(max-width:900px) {
-  .scenario { grid-template-columns:minmax(0,1fr); gap:24px; padding:36px 0 8px; }
 }
