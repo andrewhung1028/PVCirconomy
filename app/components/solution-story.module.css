@@ -181,7 +181,9 @@
 }
 .roles button[aria-pressed="true"] { font-weight: 800 !important; box-shadow: inset 0 2px var(--pv-yellow); }
 .roles button[aria-pressed="true"] span, .roles button:hover span { opacity: 1; }
-.benefit .photo { aspect-ratio: 2.25; max-height: 36svh; margin-bottom: 24px; }
+.benefit .photo { aspect-ratio: 2.25; max-height: 36svh; }
+.benefit .photo, .mobileFilm { margin-bottom: 24px; }
+.mobileFilm button { border: 0; }
 .chapter .benefit h3 {
   font-size: var(--pv-type-subsection);
   line-height: 1.2;

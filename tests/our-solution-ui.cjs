@@ -146,8 +146,20 @@ async function checkHeader(page, width) {
         await roles.nth(i).click();
         await page.locator('#role-benefit a[href="' + paths[i] + '"]').waitFor();
         assert.equal(await roles.nth(i).getAttribute("aria-pressed"), "true");
-        await page.locator("#role-benefit img").evaluate(img => { img.loading = "eager"; return img.decode(); });
+        const film = page.locator("#role-benefit video");
+        if (i === 3) {
+          assert.equal(await film.getAttribute("src"), "/videos/pv-circulator-mobile.mp4");
+          assert.equal(await film.getAttribute("poster"), "/images/pv-circulator-mobile.webp");
+          const box = await film.boundingBox();
+          assert.ok(Math.abs(box.width / box.height - 16 / 9) < 0.01);
+          await page.getByRole("group", { name: "PV Circulator Mobile video controls" }).waitFor();
+        } else {
+          assert.equal(await film.count(), 0);
+          await page.locator("#role-benefit img").evaluate(img => { img.loading = "eager"; return img.decode(); });
+        }
       }
+      await roles.first().click();
+      assert.equal(await page.locator("#role-benefit video").count(), 0);
       await page.locator('#system a[href="#first-principles"]').click();
       const player = page.locator("#offtake-panel-1 video[controls]");
       await player.waitFor();

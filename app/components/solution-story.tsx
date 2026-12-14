@@ -2,6 +2,8 @@ import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
 import { ProcessPlaylist } from "./pv-circulator-page";
 import { NetworkGrowth, OfftakeMaterials } from "./material-network";
+import { MobileFilm } from "../investor/mobile-film";
+import supply from "../investor/supply.module.css";
 import type { PublicSolutionMarket } from "../../lib/our-solution/market";
 import s from "./solution-story.module.css";
 
@@ -179,7 +181,7 @@ const roles = [
     body: "We help you find recycled materials that meet your quality standards. Pair EasyCycle’s batch history with your production records to show customers where the materials came from and how much you used. That evidence builds trust in your brand.",
   },
   {
-    id: "partner", label: "Governments and communities", photo: "pv-circulator-feeders.webp",
+    id: "partner", label: "Governments and communities",
     title: "Build a responsible local recycling industry.",
     body: "Recycling nearby can shorten truck journeys and keep more material out of the waste stream. Local recyclers can supply regional manufacturers. Authorities can use shipment records to check where panels went, how much material was recovered and who received it.",
   },
@@ -191,7 +193,13 @@ export function Benefits({ actions }: { actions: Actions }) {
   return (
     <Chapter id="stakes" label="Shared benefits" title="Who benefits from better recycling?" gray
       visual={<div id="role-benefit" aria-live="polite" className={s.benefit}>
-        <img className={s.photo} src={"/images/" + selected.photo} alt="" loading="lazy" />
+        {selected.id === "partner" ? (
+          <div className={`${supply.visual} ${s.mobileFilm}`} aria-live="off">
+            <MobileFilm />
+          </div>
+        ) : (
+          <img className={s.photo} src={"/images/" + selected.photo} alt="" loading="lazy" />
+        )}
         <h3>{selected.title}</h3>
         <p>{selected.body}</p>
         <StoryLink href={action.href}>{action.label}</StoryLink>
