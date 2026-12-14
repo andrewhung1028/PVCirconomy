@@ -91,28 +91,11 @@
 }
 
 .offerTitle { font-size:clamp(22px,4cqw,32px); font-weight:750; line-height:1.2; letter-spacing:-.03em; text-wrap:balance; margin-bottom:10px; }
-.samples,.pooling { display:grid; grid-template-columns:repeat(3,1fr); align-items:start; text-align:center; }
-.samples { margin:clamp(20px,4cqw,32px) 0; }
-.samples b,.pooling b { display:block; font-size:clamp(15px,2.6cqw,20px); line-height:1.25; margin-bottom:4px; }
-.samplePhoto { display:block; width:min(32cqw,256px); aspect-ratio:1; overflow:hidden; margin:0 auto 12px; }
+.samples { display:grid; grid-template-columns:repeat(4,1fr); gap:20px clamp(8px,1.5cqw,14px); text-align:center; margin-top:clamp(20px,4cqw,32px); }
+.samples b { display:block; font-size:clamp(15px,2.6cqw,20px); line-height:1.25; margin-bottom:4px; }
+.samplePhoto { display:block; aspect-ratio:1; overflow:hidden; margin-bottom:12px; }
 .samplePhoto img { height:100%; max-height:none; }
 .powder { transform:scale(3); transform-origin:50% 82%; }
-.exampleLabel { border-top:1px solid var(--rule); padding-top:20px; color:var(--chart-muted); }
-.pooling { margin:22px 0; }
-.pooling>div { position:relative; }
-.pooling :is(img,svg) { display:block; height:clamp(34px,6cqw,46px); width:32%; margin:0 auto 12px; object-fit:contain; }
-.pooling svg { fill:none; stroke:currentColor; stroke-width:2.5; stroke-linejoin:round; stroke-linecap:round; }
-.pooling>div+div::before { content:""; position:absolute; top:clamp(17px,3cqw,23px); left:-24%; width:48%; height:1px; background:var(--chart-muted); }
-.pooling>div+div::after { content:""; position:absolute; top:clamp(17px,3cqw,23px); left:24%; width:9px; height:9px; border-top:1px solid var(--chart-muted); border-right:1px solid var(--chart-muted); transform:translate(-100%,-45%) rotate(45deg); }
-.orderSettings { margin-top:8px; }
-.volumes .orderSettings [role="group"] { margin:4px 0 12px; }
-@container(max-width:460px) {
-  .samples { font-size:13px; }
-  .samples b { font-size:14px; }
-  .pooling { grid-template-columns:1fr; gap:28px; margin:16px 0; }
-  .pooling>div { display:grid; grid-template-columns:44px 1fr auto; gap:12px; align-items:center; text-align:left; }
-  .pooling :is(img,svg) { width:44px; height:32px; margin:0; }
-  .pooling b { margin:0; }
-  .pooling>div+div::before { width:1px; height:18px; top:-23px; left:22px; }
-  .pooling>div+div::after { width:7px; height:7px; left:22px; top:-5px; transform:translate(-45%,-100%) rotate(135deg); }
+@container(max-width:520px) {
+  .samples { grid-template-columns:repeat(2,1fr); font-size:14px; }
 }

@@ -20,17 +20,15 @@ const fmt = (n:number) => n.toLocaleString("en-US", {maximumFractionDigits:2});
 
 // Terms match the public PV Circulator equipment offer in pv-business-model.tsx.
 const offtakeMaterials = [
-  { name: "EVA", image: "eva", terms: "No offtake fee" },
-  { name: "Backsheets", image: "backsheet", terms: "No offtake fee" },
-  { name: "Cell powder", image: "cells", terms: "We buy it" },
+  { name: "EVA", image: "eva", terms: "No disposal cost" },
+  { name: "Backsheets", image: "backsheet", terms: "No disposal cost" },
+  { name: "Cell powder", image: "cells", terms: "Paid" },
+  { name: "Glass", image: "glass", terms: "U.S. only" },
 ];
 
-export function OfftakeFlow() {
-  const [order, setOrder] = useState(orderTons);
-  const needed = Math.ceil(order / monthlyEVA);
-
+export function OfftakeMaterials() {
   return <div id="aggregation" className={s.volumes}>
-    <div className={s.offerTitle}>We supply the line. We also take the materials.</div>
+    <div className={s.offerTitle}>Recyclers save on disposal and earn from cell powder.</div>
     <div>In supported markets, PV Circulator customers can arrange offtake for batches that meet agreed specifications and minimum quantities.</div>
     <div className={s.samples}>
       {offtakeMaterials.map(({ name, image, terms }) =>
@@ -44,43 +42,6 @@ export function OfftakeFlow() {
         </div>
       )}
     </div>
-    <div className={s.exampleLabel}>Example monthly EVA order · metric tons</div>
-    <div aria-live="polite" aria-atomic="true">
-      <div className={s.pooling}>
-        <div>
-          <svg viewBox="0 0 80 48" aria-hidden="true">
-            {Array.from({ length: needed }, (_, i) => {
-              const y = 4 + i * 40 / (needed - 1);
-              return <path key={i} d={`M4 ${y} H18 C42 ${y} 42 24 62 24 H76`} />;
-            })}
-          </svg>
-          <b>{needed} recyclers</b>
-          <span>{fmt(monthlyEVA)} t each</span>
-        </div>
-        <div>
-          <img loading="lazy" src="/images/pv-infinity.svg" alt="" />
-          <b>PV Circonomy</b>
-          <span>{fmt(needed * monthlyEVA)} t pooled</span>
-        </div>
-        <div>
-          <svg viewBox="0 0 62 48" aria-hidden="true">
-            <path d="M4 44V21L21 11V21L38 11V21H45L46 4H55L56 21H58V44Z" />
-            <path d="M13 32H19M28 32H34M43 32H49" />
-          </svg>
-          <b>1 manufacturer</b>
-          <span>{order} t order</span>
-        </div>
-      </div>
-      <div>One recycler would need about {(order / monthlyEVA).toFixed(1)} months to accumulate {order} t. By pooling EVA of the same grade, we could fill that order <b>every month.</b></div>
-    </div>
-    <details className={s.orderSettings}>
-      <summary>Change the order size and review assumptions</summary>
-      <div role="group" aria-label="Illustrative monthly EVA order in metric tons">
-        {[50, 100, 200].map(n => <button key={n} type="button" aria-pressed={n === order}
-          onClick={() => setOrder(n)}>{n} t</button>)}
-      </div>
-      <div className={s.fine}>Each recycler runs one line at 100 MW per year. Panels weigh 20 kg each at 300 W, with 5% EVA by weight. We assume 90% recovery, 85% usable yield after recovery, even monthly supply, and full participation. Actual shipments depend on the offtake agreement.</div>
-    </details>
   </div>;
 }
 

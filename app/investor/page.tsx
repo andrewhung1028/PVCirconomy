@@ -157,9 +157,9 @@ export default function InvestorPage() {
           </details>
         </Chapter>
         <Chapter id="offtake" label="Offtake" heading="We take the materials recyclers struggle to sell.">
-          <p><strong>No local processor.</strong> Recyclers often have nearby buyers for junction boxes, cables, and aluminum frames. In some markets, no one nearby can process EVA, backsheets, or cell powder.</p>
+          <p><strong>No domestic processor.</strong> Recyclers often have nearby buyers for junction boxes, cables, and aluminum frames. In some markets, no one in the country can process EVA, backsheets, or cell powder.</p>
           <p><strong>Too little volume.</strong> Even when a buyer is available, one recycler may need months to meet a manufacturer’s minimum order. Small shipments can cost more per ton, and waiting for a full load ties up space and cash.</p>
-          <p><strong>PV Circonomy takes all three.</strong> In supported markets, we collect qualifying EVA, backsheets, and cell powder from PV Circulator customers and pool batches of each material by grade.</p>
+          <p><strong>PV Circonomy pools materials by grade.</strong> In supported markets, we collect qualifying EVA, backsheets, and cell powder from PV Circulator customers. In the U.S., we also take glass.</p>
           <details>
             <summary>Offtake terms and eligible markets</summary>
             <p>Guaranteed offtake is available with a PV Circulator purchase or a trial-based purchase order. During project review, we confirm site availability and agree on specifications, minimum quantities, and pricing. Materials must meet those specifications without secondary treatment.</p>

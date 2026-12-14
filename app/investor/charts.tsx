@@ -2,7 +2,7 @@ import { Impact } from "./impact";
 import { BatchHistory, Expansion, Milestones } from "./supply";
 import { PanelSupply } from "./panel-supply";
 import { Economics } from "./economics";
-import { NetworkEffect, OfftakeFlow } from "./material-volumes";
+import { NetworkEffect, OfftakeMaterials } from "./material-volumes";
 import { PolicyTable, RecyclingCosts, RetirementPressure } from "./opportunity";
 import { SolarCycle } from "./cycle";
 import { globalMarket, regionalMarkets } from "./market-data";
@@ -20,7 +20,7 @@ const charts = {
   process: ["Potential uses for the materials in one MW of retired panels", <Impact />],
   easycycle: ["How four stakeholders use EasyCycle recycling records", <BatchHistory />],
   economics: ["Equipment buyer economics per MW of retired panels", <Economics />],
-  offtake: ["Offtake terms for three materials and an example of pooling recycled EVA", <OfftakeFlow />],
+  offtake: ["Offtake terms for EVA, backsheets, cell powder, and glass", <OfftakeMaterials />],
   deployable: ["How recyclers can relocate PV Circulator today and what we plan for the mobile model", <Expansion />],
   feedstock: ["Illustrative weeks of work from confirmed panel volumes", <PanelSupply />],
   scale: ["How pooled EVA can support larger orders and attract more recyclers", <NetworkEffect />],
