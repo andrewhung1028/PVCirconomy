@@ -191,7 +191,7 @@ export default function InvestorPage() {
             <li><strong>Steady offtake, lower fees.</strong> Busier lines spread fixed costs over more panels. With reliable buyers for recovered materials, recyclers can earn more per panel while charging owners less.</li>
             <li><strong>Lower fees, more panels.</strong> As more owners choose recycling, the steady flow of panels gives the next recycler a reason to invest.</li>
           </ol>
-          <p className={s.funding}><strong>Why $10 million.</strong> We’re raising US$10 million to deploy 10 PV Circulator lines across the United States and Europe. At 100 MW per line, the network could recycle 1 GW of retired panels a year.</p>
+          <p className={s.funding}><strong>Why $10 million.</strong> We’re raising US$10 million to deploy 10 PV Circulator lines, starting in the United States, Australia, and Japan. At 100 MW per line, the network could recycle 1 GW of retired panels a year.</p>
           {request}
         </Chapter>
         <Chapter id="roadmap" label="Operations and expansion" heading={<>Starting in California.{" "}<br />Building a global network.</>}>

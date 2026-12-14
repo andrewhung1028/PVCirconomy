@@ -13,7 +13,7 @@ async function checkInvestorPage() {
     const rationale = section.locator("p").last();
     assert.equal(await rationale.locator("strong").innerText(), "Why $10 million.");
     const copy = await rationale.innerText();
-    assert.ok(copy.includes("US$10 million to deploy 10 PV Circulator lines across the United States and Europe"));
+    assert.ok(copy.includes("US$10 million to deploy 10 PV Circulator lines, starting in the United States, Australia, and Japan."));
     assert.ok(copy.includes("100 MW per line") && copy.includes("1 GW of retired panels a year"));
     assert.doesNotMatch(await section.textContent(), /\bEVA\b|Fundraising target|212\.5/);
     assert.doesNotMatch(await chart.textContent(), /US\$10 million|Planned across/);
