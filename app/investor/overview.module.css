@@ -14,7 +14,7 @@ html:has(.brief) { scroll-behavior:auto; scroll-snap-type:y proximity; }
 .brief article>div:first-child>small::before { content:counter(chapter, decimal-leading-zero) " / 12"; border-right:2px solid var(--pv-yellow); padding-right:12px; margin-right:12px; font-variant-numeric:tabular-nums; }
 .brief article:is([id="regulatory-drivers"],[id="economics"]) small { color:var(--pv-yellow); }
 .brief :is(h1,h2,p,ul,ol,dl,dd) { margin:0; }
-.brief :is(h1,h2),.brief .permitTime { font-size:var(--solution-type-section); line-height:var(--pv-heading-leading); letter-spacing:var(--pv-heading-tracking); text-wrap:balance; }
+.brief :is(h1,h2) { font-size:var(--solution-type-section); line-height:var(--pv-heading-leading); letter-spacing:var(--pv-heading-tracking); text-wrap:balance; }
 .brief h1 { font-size:var(--solution-type-display); line-height:var(--pv-display-leading); }
 @media(min-width:761px) {
   .brief .hero h1 { font-size:clamp(40px,4.45vw,var(--solution-type-display)); }
@@ -145,7 +145,7 @@ html:has(.brief) { scroll-behavior:auto; scroll-snap-type:y proximity; }
 .brief .growth { list-style:none; padding:0; }
 .brief .growth li { line-height:1.5; }
 .brief .growth li+li { margin-top:14px; }
-.brief .funding {
+.brief .callout {
   padding:1em 1.25em;
   border-left:5px solid var(--pv-yellow);
   background:var(--pv-gray);
@@ -153,19 +153,22 @@ html:has(.brief) { scroll-behavior:auto; scroll-snap-type:y proximity; }
   line-height:1.6;
   text-wrap:pretty;
 }
-.funding strong { display:block; color:var(--pv-ink); text-wrap:balance; }
-.permitTime { display:block; margin-bottom:8px; }
+.brief article[id="competitive-advantage"] .callout { background:color-mix(in srgb, var(--pv-gray), var(--pv-ink) 4%); }
+.callout:lang(zh-TW) strong { word-break:keep-all; }
+.callout strong { display:block; color:var(--pv-ink); text-wrap:balance; }
+.brief .permitTime { grid-template-columns:1fr; margin-top:24px; }
+.brief .permitTime > div { padding:0; border:0; }
 .brief article[id="mission"] [id="people"] { margin-top:24px; scroll-margin-top:112px; }
 .brief article[id="economics"] p a { display:inline; }
 .brief article[id="scale"] .growth { margin-bottom:0; }
 @media(min-width:761px) {
-  .brief article:is([id="opportunity"], [id="roadmap"], [id="scale"]) > div { padding-block:clamp(26px, 3.5vh, 62px); }
-  .brief article[id="scale"] > div:first-child > :is(p,ol,a) { margin-top:clamp(12px, 5vh - 33px, 24px); }
+  .brief article:is([id="opportunity"], [id="roadmap"], [id="competitive-advantage"], [id="scale"]) > div { padding-block:clamp(26px, 3.5vh, 62px); }
+  .brief article[id="scale"] > div:first-child > :is(p,ol,dl,a) { margin-top:clamp(12px, 5vh - 33px, 24px); }
 }
 @media(min-width:761px) and (max-height:960px) {
   .brief article[id="scale"] > div:first-child { padding-block:18px; }
   .brief .growth li+li { margin-top:10px; }
-  .brief .funding { padding-block:.75em; }
+  .brief .callout { padding-block:.75em; }
 }
 
 .brief .extras { grid-column:1/-1; width:100%; }

@@ -251,8 +251,11 @@ export default function InvestorPage() {
         </Chapter>
 
         <Chapter id="scale" label="Expansion and use of funds" heading="Why raise capital now?">
-          <p className={s.funding}><strong>We’re raising US$10 million to expand our recycling network.</strong> We plan to deploy 10 PV Circulator lines, starting in the United States, Australia, and Japan. At 100 MW per line, the network could recycle 1 GW of retired panels a year.</p>
-          <p><strong className={s.permitTime}>6–12 months</strong> That’s how long we typically allow for the permits most countries require to recycle solar panels. Through strategic partnerships, we plan to supply PV Circulator lines to selected recyclers and help them apply early.</p>
+          <p className={s.callout}><strong>We’re raising US$10 million to expand our recycling network.</strong> We plan to deploy 10 PV Circulator lines, starting in the United States, Australia, and Japan. At 100 MW per line, the network could recycle 1 GW of retired panels a year.</p>
+          <dl className={`hn-metrics ${s.permitTime}`}>
+            <div><dt>Estimated time for recycling permit approval</dt><dd>6–12 months</dd></div>
+          </dl>
+          <p>Most countries require a permit to recycle solar panels. Through strategic partnerships, we plan to supply PV Circulator lines to selected recyclers and help them apply early.</p>
           <ol className={s.growth}>
             <li><strong>Equipment.</strong> Build, ship and commission lines for our partners.</li>
             <li><strong>Material supply.</strong> Buy and test qualifying batches and cover freight before buyers pay us.</li>

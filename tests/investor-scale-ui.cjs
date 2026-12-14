@@ -75,7 +75,8 @@ async function checkInvestorPage() {
     const expansion = await section.locator(":scope > div").first().innerText();
     const permitTime = section.getByText("6–12 months", { exact: true });
     assert.equal(await permitTime.count(), 1);
-    assert.match(expansion, /permits most countries require to recycle solar panels/);
+    assert.equal(await section.locator(".hn-metrics dt").innerText(), "Estimated time for recycling permit approval");
+    assert.match(expansion, /Most countries require a permit to recycle solar panels/);
     assert.match(expansion, /supply PV Circulator lines to selected recyclers and help them apply early/);
     assert.match(expansion, /Repeat orders .*attract more recyclers to PV Circulator/);
     assert.doesNotMatch(await section.textContent(), /\bEVA\b|Fundraising target|212\.5/);
@@ -92,7 +93,16 @@ async function checkInvestorPage() {
       )).map(box => box.querySelector("summary").textContent));
     assert.deepEqual(missingHeadings, [], "Every disclosure needs its own eyebrow and heading");
     assert.equal(await page.locator("#roadmap").getByText("See deployment status →").count(), 0);
-    const cycle = page.getByRole("group", {name: "Select a step in the cycle"});
+    const advantage = page.locator("#competitive-advantage");
+    const cycle = advantage.locator('[role="group"]');
+    const language = advantage.locator("small button");
+    assert.deepEqual(await advantage.locator("p:not(:last-of-type) strong").allTextContents(), ["PV Circulator", "Material Upcycling", "EasyCycle"]);
+    const closing = advantage.locator("p:last-of-type");
+    assert.equal(await closing.locator("strong").textContent(), "A competitor can copy a machine. It cannot copy the network.");
+    const accent = element => getComputedStyle(element).borderLeft;
+    assert.equal(await closing.evaluate(accent), await funding.evaluate(accent));
+    const details = advantage.locator("#network-detail");
+    const evidence = ["40 m²", "guaranteed offtake", "23×", "every source batch", "contained silver", "again at 01"];
     const stages = cycle.locator("button");
     assert.equal(await stages.count(), 6);
     assert.match(await page.locator("#mission").innerText(), /Terry Ko/);
@@ -100,9 +110,20 @@ async function checkInvestorPage() {
     for (const width of [1440, 390]) {
       await page.setViewportSize({ width, height: 900 });
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
-      assert.equal(await permitTime.evaluate(element => getComputedStyle(element).display), "block");
-      const fontSize = element => getComputedStyle(element).fontSize;
-      assert.equal(await permitTime.evaluate(fontSize), await section.locator("h2").evaluate(fontSize));
+      const typography = element => {
+        const style = getComputedStyle(element);
+        return [style.fontSize, style.fontWeight, style.lineHeight, style.letterSpacing];
+      };
+      for (const tag of ["dt", "dd"]) {
+        assert.deepEqual(await section.locator(`.hn-metrics ${tag}`).evaluate(typography),
+          await page.locator(`#platform .hn-metrics ${tag}`).first().evaluate(typography));
+      }
+      const ringSize = await cycle.evaluate(ring => {
+        const bounds = ring.getBoundingClientRect();
+        return {width: bounds.width, height: bounds.height, figure: ring.parentElement.clientWidth};
+      });
+      assert.equal(ringSize.width, ringSize.height);
+      assert.ok(Math.abs(ringSize.width - Math.min(0.47 * ringSize.figure, 0.46 * 900) * 1.25) < 1);
       const timing = page.locator("#regulatory-drivers > div:first-child > details");
       await timing.locator("summary").click();
       const sizes = await timing.locator("svg text").evaluateAll(labels =>
@@ -154,9 +175,17 @@ async function checkInvestorPage() {
         "All six network steps should lie on the same circle");
       for (let i = 0; i < 6; i++) {
         await stages.nth(i).click();
-        assert.equal(await page.locator("#network-detail strong").textContent(), await stages.nth(i).locator("b").textContent());
+        assert.equal(await details.locator("strong").textContent(), `0${i + 1} ${await stages.nth(i).locator("b").textContent()}`);
+        assert.ok((await details.innerText()).replaceAll("\u00a0", " ").includes(evidence[i]));
         assert.equal(await stages.nth(i).getAttribute("aria-pressed"), "true");
       }
+      await language.click();
+      assert.equal(await closing.innerText(), "競爭者可以仿造一台機器，但複製不了一個網絡。");
+      assert.match(await details.innerText(), /06 回收業者報酬/);
+      await stages.nth(2).click();
+      assert.match(await details.innerText(), /銀濃度約為破碎法的 23 倍/);
+      await language.click();
+      assert.match(await details.innerText(), /03 Larger batches/);
       const markets = page.getByRole("group", { name: "Market opportunity" });
       await markets.getByText("Projected retirements").click();
       await page.locator('#opportunity [aria-label="Show or hide markets"]').waitFor();

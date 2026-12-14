@@ -1,10 +1,24 @@
+small button.language {
+  background:transparent;
+  padding:4px 0;
+  margin-left:18px;
+  font-size:var(--solution-type-interface);
+  text-decoration:underline;
+  text-underline-offset:4px;
+  text-decoration-color:var(--chart-line);
+}
+small button.language:hover { text-decoration-color:var(--pv-yellow); }
+@media (max-width:360px) {
+  small.eyebrow:lang(en) { font-size:11px; letter-spacing:.02em; }
+  small button.language { font-size:12px; margin-left:10px; }
+}
 .network { margin:auto; width:100%; max-width:780px; container-type:inline-size; }
 .ring {
   position:relative;
-  width:min(47%, max(300px, 46svh));
+  width:min(58.75%, max(375px, 57.5svh));
   aspect-ratio:1;
   background:center / contain no-repeat url("/images/pv-network-ribbon.svg");
-  margin:clamp(90px,14cqw,110px) auto clamp(110px,17cqw,134px);
+  margin:clamp(70px,11cqw,86px) auto clamp(86px,13cqw,102px);
 }
 .ring img { position:absolute; width:36%; left:50%; top:50%; transform:translate(-50%,-50%); }
 /* Keep each number centred on its fold of the ribbon. */
@@ -42,11 +56,11 @@
   font-variant-numeric:tabular-nums;
 }
 .label {
-  position:absolute; width:23cqw; text-wrap:balance;
+  position:absolute; width:20cqw; text-wrap:balance;
   font-size:clamp(13px,2cqw,16px); color:var(--chart-muted); line-height:1.4;
 }
 .label b {
-  display:block; color:var(--pv-ink); font-size:clamp(13px,2.7cqw,22px);
+  display:block; color:var(--pv-ink); font-size:clamp(13px,2.5cqw,20px);
   letter-spacing:var(--pv-heading-tracking); line-height:1.2;
 }
 .label span { display:block; margin-top:5px; }
@@ -56,10 +70,10 @@
 .ring button:first-of-type .label { bottom:calc(100% + 1.8cqw); }
 .ring button:nth-of-type(4) .label { top:calc(100% + 1.8cqw); }
 .ring button:is(:nth-of-type(2),:nth-of-type(3)) .label {
-  left:calc(100% + 5.6cqw); top:50%; transform:translateY(-50%); text-align:left;
+  left:calc(100% + 4.5cqw); top:50%; transform:translateY(-50%); text-align:left;
 }
 .ring button:is(:nth-of-type(5),:nth-of-type(6)) .label {
-  right:calc(100% + 5.6cqw); top:50%; transform:translateY(-50%); text-align:right;
+  right:calc(100% + 4.5cqw); top:50%; transform:translateY(-50%); text-align:right;
 }
 .ring button[aria-pressed="true"] .number { background:var(--pv-ink); color:var(--pv-yellow); }
 .ring button:is(:hover,:focus-visible,[aria-pressed="true"]) b {
@@ -67,11 +81,14 @@
   text-underline-offset:4px;
 }
 .ring button:focus-visible { outline:2px solid var(--pv-ink); outline-offset:3px; }
-.network figcaption { padding-top:18px; border-top:1px solid var(--chart-line); min-height:9em; color:var(--chart-muted); text-wrap:pretty; }
+.network figcaption { padding-top:18px; border-top:1px solid var(--chart-line); min-height:10em; color:var(--chart-muted); text-wrap:pretty; }
 .network strong { display:block; color:var(--pv-ink); font-size:var(--solution-type-group); line-height:1.25; margin-bottom:8px; }
 @container (max-width:510px) {
   .ring { margin-block:40px 54px; }
   .label span { display:none; }
-  .label b { font-size:clamp(13px,3.75cqw,17px); }
+  .label b { font-size:clamp(13px,3.65cqw,17px); }
   .ring button:is(:first-of-type,:nth-of-type(4)) .label { width:70cqw; }
+}
+@container (max-width:350px) {
+  .label b { font-size:12px; }
 }
