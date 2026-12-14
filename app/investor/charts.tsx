@@ -65,7 +65,7 @@ const expansionMarkets: { market: string; projects: ExpansionProject[] }[] = [
     projects: [{
       x: 675, y: 173, above: false, deployed: true,
       status: "Operating",
-      detail: "PV Circulator is in operation. A separate government build-operate-transfer (BOT) project in Miaoli’s hydrogen zone is scheduled to start producing hydrogen from recovered silicon in late 2027.",
+      detail: "PV Circulator operates under a hardware-as-a-service (HaaS) model. A separate government build-operate-transfer (BOT) project in Miaoli’s hydrogen zone is scheduled to start producing hydrogen from recovered silicon in late 2027.",
     }],
   },
 ];

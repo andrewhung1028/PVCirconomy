@@ -14,6 +14,7 @@ async function checkInvestorPage() {
       "platform", "competitive-advantage", "economics", "scale", "mission", "inquiry",
     ]);
     assert.deepEqual(await page.locator("#overview dt").allTextContents(), ["California", "Taiwan", "Texas", "Australia"]);
+    assert.match(await page.locator("#overview dt", { hasText: "Taiwan" }).locator("+ dd").innerText(), /Operating\s+PV Circulator \(HaaS\)/);
     assert.equal(await page.locator("#overview img").getAttribute("src"), "/images/easycycle-menifee.webp");
     assert.equal(await page.locator("#overview small").innerText(), "INVESTMENT OVERVIEW");
     assert.equal(await page.locator('#overview a[href="#roadmap"]').innerText(), "CRC-P Round 17 · QUAD");
@@ -37,7 +38,9 @@ async function checkInvestorPage() {
       arrows.map(arrow => new DOMMatrix(getComputedStyle(arrow).transform).a));
     assert.deepEqual(directions, [1, 1, -1, 1]);
     assert.match(await page.locator("#roadmap").innerText(), /California and Taiwan/);
-    assert.match(await page.locator("#roadmap").innerText(), /build-operate-transfer/);
+    const taiwan = await page.locator("#roadmap dt", { hasText: "Taiwan" }).locator("+ dd").innerText();
+    assert.match(taiwan, /PV Circulator operates under a hardware-as-a-service \(HaaS\) model/);
+    assert.match(taiwan, /A separate government build-operate-transfer \(BOT\) project.*late 2027/);
     assert.match(await page.locator("#economics").innerText(), /equipment buyer’s project/);
     assert.deepEqual(await page.locator("#offtake [role=tabpanel]:visible dt span").allTextContents(), ["+", "−", "−", "−", "="]);
     assert.match(await page.locator("#offtake figure").innerText(), /Gross profit per shipment/);

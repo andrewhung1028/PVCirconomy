@@ -62,7 +62,7 @@ export default function InvestorPage() {
               <img src="/images/easycycle-menifee.webp" alt="PV Circulator recycling line in Menifee, California" fetchPriority="high" />
               <dl>
                 <div><dt>California</dt><dd>Operating<br />Permitted facility</dd></div>
-                <div><dt>Taiwan</dt><dd>Operating<br />PV Circulator line</dd></div>
+                <div><dt>Taiwan</dt><dd>Operating<br />PV Circulator (HaaS)</dd></div>
                 <div><dt>Texas</dt><dd>Order received<br />Expected to ship Q2 2027</dd></div>
                 <div><dt>Australia</dt><dd><a href="#roadmap">CRC-P Round 17 · QUAD</a><br />2027 rollout planned</dd></div>
               </dl>
@@ -71,7 +71,7 @@ export default function InvestorPage() {
         </article>
 
         <Chapter id="roadmap" label="Commercial traction" heading="From our own plant to a customer’s line.">
-          <p><strong>California and Taiwan.</strong> PV Circulator operates in both markets. In Menifee, we process panels commercially under a California Department of Toxic Substances Control permit and test recovered materials against buyer specifications.</p>
+          <p><strong>California and Taiwan.</strong> In Menifee, we process panels commercially under a California Department of Toxic Substances Control permit and test recovered materials against buyer specifications. In Taiwan, we provide PV Circulator as a service.</p>
           <p><strong>Texas.</strong> A customer has ordered a line for its own operation. We expect to ship it in Q2 2027. This lets us enter a new market without building another plant of our own.</p>
           <p><strong>Australia.</strong> Second Life Solar leads <a href="https://business.gov.au/grants-and-programs/cooperative-research-centres-projects-crcp-grants/crc-projects-selection-round-outcomes#round-17">From Panels to Products: Aluminium-Silicon Alloys from PV Waste</a>. The team is using cell powder recovered by PV Circulator to develop a process for turning silicon from retired panels into these alloys.</p>
           <p>PV Circonomy also participates in a separate project under the Australian Government’s <a href="https://business.gov.au/grants-and-programs/quad-clean-energy-supply-chain-diversification-program">Quad Clean Energy Supply Chain Diversification Program</a>.</p>
