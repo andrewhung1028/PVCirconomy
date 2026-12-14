@@ -67,6 +67,10 @@ async function checkInvestorPage() {
     const copy = await funding.innerText();
     assert.ok(copy.includes("deploy 10 PV Circulator lines, starting in the United States, Australia, and Japan."));
     assert.ok(copy.includes("100 MW per line") && copy.includes("1 GW of retired panels a year"));
+    const expansion = await section.locator(":scope > div").first().innerText();
+    assert.match(expansion, /6–12 months for approval/);
+    assert.match(expansion, /supply PV Circulator lines to selected recyclers and help them apply for local permits/);
+    assert.match(expansion, /Repeat orders .*attract more recyclers to PV Circulator/);
     assert.doesNotMatch(await section.textContent(), /\bEVA\b|Fundraising target|212\.5/);
     assert.doesNotMatch(await chart.textContent(), /Planned across|Recycled aluminum|88\.4 million/);
     assert.match(await chart.innerText(), /Capital sought for expansion\s*US\$10 million/);

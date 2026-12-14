@@ -161,6 +161,7 @@ html:has(.brief) { scroll-behavior:auto; scroll-snap-type:y proximity; }
 .brief article[id="scale"] .growth { margin-bottom:0; }
 @media(min-width:761px) {
   .brief article:is([id="opportunity"], [id="roadmap"], [id="scale"]) > div { padding-block:clamp(26px, 3.5vh, 62px); }
+  .brief article[id="scale"] > div:first-child > :is(p,ol,a) { margin-top:clamp(14px, 5vh - 31px, 24px); }
 }
 
 .brief .extras { grid-column:1/-1; width:100%; }

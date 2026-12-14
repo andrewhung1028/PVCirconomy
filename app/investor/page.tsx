@@ -235,12 +235,13 @@ export default function InvestorPage() {
 
         <Chapter id="scale" label="Expansion and use of funds" heading="Why raise capital now?">
           <p className={s.funding}><strong>We’re raising US$10 million to expand our recycling network.</strong> We plan to deploy 10 PV Circulator lines, starting in the United States, Australia, and Japan. At 100 MW per line, the network could recycle 1 GW of retired panels a year.</p>
-          <p>Customers buy their own lines. Funding lets us build equipment and qualify materials in parallel. It also covers the gap between paying recyclers and collecting from buyers.</p>
+          <p>Most countries require a permit to recycle solar panels. We typically allow <strong>6–12 months</strong> for approval. Through strategic partnerships, we plan to supply PV Circulator lines to selected recyclers and help them apply for local permits early.</p>
           <ol className={s.growth}>
-            <li><strong>Equipment.</strong> Manufacture, ship and commission lines for local operators.</li>
-            <li><strong>Material supply.</strong> Purchase qualifying batches, test quality and arrange freight.</li>
-            <li><strong>Market expansion.</strong> Work with Australian partners on local equipment production, recycling and reuse, and develop the service network in Japan.</li>
+            <li><strong>Equipment.</strong> Build, ship and commission lines for our partners.</li>
+            <li><strong>Material supply.</strong> Buy and test qualifying batches and cover freight before buyers pay us.</li>
+            <li><strong>Market expansion.</strong> Develop local manufacturing, recycling and reuse in Australia and a service network in Japan.</li>
           </ol>
+          <p>More lines let us pool material to fill larger orders. Repeat orders can improve returns and attract more recyclers to PV Circulator.</p>
           {request}
         </Chapter>
 
