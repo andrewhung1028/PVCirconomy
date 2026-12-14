@@ -31,7 +31,7 @@
 .track { position:relative; background:#40454e; height:12px; margin-top:6px; }
 .track span { position:absolute; height:100%; background:#b8bec6; }
 .route:last-of-type .track span { background:var(--pv-yellow); }
-.negative { color:#ff8585; }
+.comparison .negative { color:var(--chart-red); font-weight:var(--pv-weight-bold) !important; }
 .comparison .track .negative { background:currentColor; }
 .track i { position:absolute; background:white; inset-block:-4px; width:1px; }
 .note { margin-top:14px; color:var(--chart-muted); font-size:var(--solution-type-caption); line-height:1.5; }

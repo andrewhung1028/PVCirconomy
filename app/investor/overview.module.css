@@ -1,6 +1,6 @@
 .page :global(.pv-header) { background:white; }
 html:has(.brief) { scroll-behavior:auto; scroll-snap-type:y proximity; }
-.brief { --chart-muted:#50585c; --chart-line:#c7c9c9; counter-reset:chapter; color:var(--pv-ink); background:white; font-size:var(--solution-type-body); line-height:1.65; overflow-wrap:anywhere; }
+.brief { --chart-muted:#50585c; --chart-line:#c7c9c9; --chart-red:#d32f2f; counter-reset:chapter; color:var(--pv-ink); background:white; font-size:var(--solution-type-body); line-height:1.65; overflow-wrap:anywhere; }
 .brief article { display:grid; grid-template-columns:43% 57%; border-bottom:1px solid #8885; align-items:center; min-height:100vh; min-height:100dvh; padding-top:88px; scroll-snap-align:start; counter-increment:chapter; }
 .brief article>div { padding:clamp(48px,5vw,96px) 6vw; min-width:0; }
 .brief article>div:first-child { padding-inline:clamp(24px, 12vw - 96px, 64px) clamp(22px, 6vw - 38px, 48px); }
