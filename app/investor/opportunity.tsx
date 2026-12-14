@@ -33,7 +33,7 @@ export function RecyclingCosts() {
         </div>
         <div className={s.note}>PV Circulator aims to cut costs by processing panels closer to where they retire, automating separation and sending less material to disposal.</div>
       </div>
-      <div role="group" aria-label="Silver concentration target">
+      <div id="materials" role="group" aria-label="Silver concentration target">
         <div className={s.headline}>
           <strong>&gt;20×</strong>
           <span>Silver concentration</span>
@@ -48,7 +48,7 @@ export function RecyclingCosts() {
             </div>
           )}
         </div>
-        <div className={s.note}>The comparison is by weight. A pound of cell powder contains about 23 times as much silver as a pound of shredded fragments.</div>
+        <div className={s.note}>To deliver 1 kg of contained silver, a refiner would handle about 71 kg of cell powder or 1,667 kg of shredded fragments. Actual silver recovery depends on refining.</div>
       </div>
     </div>
   </div>;

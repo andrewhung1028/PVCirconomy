@@ -1,6 +1,3 @@
-"use client";
-
-import { useState } from "react";
 import s from "./impact.module.css";
 
 function Slabs() {
@@ -63,7 +60,7 @@ function Phones() {
 }
 
 const examples = [
-  { art: <Slabs/>, input: "43.89 metric tons of glass pozzolan", value: "32", use: "concrete floor slabs", note: "1,000 sq ft each, 6 inches thick. Replacing 30% of the cement would displace cement with a manufacturing footprint of 40.3 metric tons of CO₂e. Net savings are unverified." },
+  { art: <Slabs/>, input: "43.89 metric tons of glass pozzolan", value: "32", use: "concrete floor slabs", note: "Each slab covers 1,000 sq ft at 6 inches thick. At 30% replacement, the displaced cement has a manufacturing footprint of 40.3 metric tons of CO₂e. Net savings remain unverified." },
   { art: <Shoe/>, input: "2.55 metric tons of recycled EVA", value: "69,000", use: "pairs of shoe outsoles", note: "Recycled portion only, at 37 g per pair in a footwear study." },
   { art: <Phones/>, input: "27.1 kg of contained silver", value: "300,000", use: "smartphones’ worth of silver", note: "Based on 90 mg of silver in one tested phone model." },
 ];
@@ -71,7 +68,7 @@ const examples = [
 function Assumptions() {
   return <details className={s.notes}>
     <summary>How we calculated the equivalents</summary>
-    <div><b>Glass.</b> Assuming the <a href="#economics">revenue model’s</a> 43.89 metric tons of glass pozzolan can replace 30% of the cement by weight in a <a href="https://www.nrmca.org/wp-content/uploads/NRMCA_IWLCA_V4_FINAL_20261006-PM.pdf#page=51">U.S. reference mix</a> with 543.6 lb of cement per cubic yard, the mix yields about 593 cubic yards of concrete. A <a href="https://pozzotive.com/pozzotive-in-use/">Yale project</a> used a 30% replacement rate with a different glass source. Solar glass requires separate testing.</div>
+    <div><b>Glass.</b> Assuming the <a href="#economics">finished product example’s</a> 43.89 metric tons of glass pozzolan can replace 30% of the cement by weight in a <a href="https://www.nrmca.org/wp-content/uploads/NRMCA_IWLCA_V4_FINAL_20261006-PM.pdf#page=51">U.S. reference mix</a> with 543.6 lb of cement per cubic yard, the mix yields about 593 cubic yards of concrete. A <a href="https://pozzotive.com/pozzotive-in-use/">Yale project</a> used a 30% replacement rate with a different glass source. Solar glass requires separate testing.</div>
     <div><b>Carbon.</b> The displaced cement represents about 40.3 metric tons of CO₂e at <a href="https://www.cement.org/wp-content/uploads/2026/07/PCA_EPD_Portland_Athena_Final_revised_Jul2026.pdf">919 kg CO₂e per metric ton of U.S. Portland cement</a> from raw materials through manufacturing. Net savings depend on actual substitution, glass processing and transportation emissions.</div>
     <div><b>Footwear.</b> The example assumes 5% EVA by panel weight, 90% recovery and 85% conversion into usable material. A <a href="https://doi.org/10.1007/s00170-023-11332-1">footwear study (Table 4)</a> used 18.5 g of recycled EVA per outsole from shoe manufacturing scrap. Solar EVA still needs footwear qualification.</div>
     <div><b>Silver.</b> At 95% purity, 28.5 kg of the modeled silver product contains 27.075 kg of silver. A <a href="https://www.plymouth.ac.uk/news/scientists-use-a-blender-to-reveal-whats-in-our-smartphones">University of Plymouth test</a> found 90 mg in one smartphone. Silver content varies by model.</div>
@@ -79,32 +76,16 @@ function Assumptions() {
 }
 
 export function Impact() {
-  const [record, setRecord] = useState(false);
-  return <div className={s.impact}>
-    <div className={s.header}>
-      <strong>1 MW of retired panels</strong>
-      <div role="group" aria-label="View batch example">
-        <button type="button" aria-pressed={!record} onClick={()=>setRecord(false)}>Potential uses</button>
-        <button type="button" aria-pressed={record} onClick={()=>setRecord(true)}>Batch record</button>
+  return <div className={s.impact} id="traceability">
+    {examples.map(item => <div key={item.input} className={s.row}>
+      {item.art}
+      <div>
+        <div className={s.input}>{item.input}</div>
+        <strong>{item.value}</strong>
+        <b>{item.use}</b>
+        <div className={s.caption}>{item.note}</div>
       </div>
-    </div>
-    {record ? <div className={s.record}>
-      <div><b>01</b><div><strong>Collection</strong>About 3,333 panels rated at 300 W each, weighing 66.7 metric tons in total at 20 kg per panel.</div></div>
-      <div><b>02</b><div><strong>Separation</strong>At 99.3% recovery by weight, the model yields about 66.2 metric tons of recovered material. Separation uses under 1 kWh per panel.</div></div>
-      <div><b>03</b><div><strong>Destination</strong>For each shipment, record the material, weight, recipient and next use. A buyer’s receipt documents delivery.</div></div>
-      <div className={s.caption}>Illustrative batch. Actual records rely on site measurements and delivery documents.</div>
-    </div> : <>
-      {examples.map(item=><div key={item.input} className={s.row}>
-        {item.art}
-        <div>
-          <div className={s.input}>{item.input}</div>
-          <strong>{item.value}</strong>
-          <b>{item.use}</b>
-          <div className={s.caption}>{item.note}</div>
-        </div>
-      </div>)}
-      <div className={s.caption}>Approximate material equivalents assuming all output meets buyer specifications. These applications are in development. Actual yields vary.</div>
-      <Assumptions/>
-    </>}
+    </div>)}
+    <Assumptions />
   </div>;
 }

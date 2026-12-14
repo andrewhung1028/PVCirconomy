@@ -1,0 +1,146 @@
+import { model } from "../../lib/our-solution/model";
+import { labels, parameter, scenarioPanelWeightLb, solutionCodes } from "../../lib/our-solution/parameters";
+import { loadSolutionOperatingData } from "../../server/our-solution/public-view";
+import s from "./charts.module.css";
+import us from "./us-fees.module.css";
+
+// Separate June 2026 finished product example, USD per MW of retired modules processed.
+const revenuePerMW = [
+  { source: "Recycling fees", product: "Panel processing ($10/panel)", unitPrice: 500, amount: 33333 },
+  { source: "Silver", product: "95% silver", unitPrice: 1872916, amount: 53378 },
+  { source: "Aluminum", product: "Recycled aluminum", unitPrice: 1796, amount: 20594 },
+  { source: "Copper", product: "99% copper", unitPrice: 11727, amount: 7019 },
+  { source: "Glass", product: "Glass pozzolan", unitPrice: 100, amount: 4389 },
+  { source: "Silicon", product: "Metallurgical silicon", unitPrice: 1500, amount: 2993 },
+] as const;
+
+function RevenuePerMW() {
+  const total = revenuePerMW.reduce((sum, { amount }) => sum + amount, 0);
+  return <div className={s.revenue}>
+    <strong>${total.toLocaleString("en-US")}</strong>
+    <span>Gross revenue per MW from fees and finished products</span>
+    <table>
+      <thead><tr>
+        <th scope="col">Source</th>
+        <th scope="col">Qty</th>
+        <th scope="col">Product</th>
+        <th scope="col">Unit Price (USD/t)</th>
+        <th scope="col">Share</th>
+        <th scope="col">Revenue (USD)</th>
+      </tr></thead>
+      <tbody>{revenuePerMW.map(({ source, product, unitPrice, amount }) => {
+        const tons = amount / unitPrice;
+        const share = amount / total * 100;
+        return <tr key={source}>
+          <th scope="row">{source}</th>
+          <td data-label="Qty">{source === "Silver" ? (tons * 1000).toFixed(1) + " kg" : tons.toLocaleString("en-US", { maximumSignificantDigits: 4 }) + " t"}</td>
+          <td data-label="Product">{product}</td>
+          <td data-label="Unit Price (USD/t)">${unitPrice.toLocaleString("en-US")}</td>
+          <td data-label="Share"><i aria-hidden="true"><span style={{width: share + "%"}} /></i>{share.toFixed(1)}%</td>
+          <td data-label="Revenue (USD)">${amount.toLocaleString("en-US")}</td>
+        </tr>;
+      })}</tbody>
+    </table>
+    <div>One MW represents about 3,333 panels at 300 W and 20 kg each. Unit prices are per metric ton (t). The 28.5 kg of 95% silver product contains about 27.1 kg of silver, valued at 85% of the June 2026 spot price. Product prices assume further processing. Gross revenue excludes processing costs and any additional premiums for upcycling or traceability.</div>
+  </div>;
+}
+
+const dollars = (n: number) => (n < 0 ? "−$" : "$") + Math.round(Math.abs(n)).toLocaleString("en-US");
+const date = new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeZone: "UTC" });
+
+async function FeeComparison() {
+  // Keep the US operating assumptions and metal prices in sync with PV Circulator.
+  const source = await loadSolutionOperatingData("US");
+  if (!source) return <a href="/business-case/?market=US">Calculate your business case →</a>;
+  const { data, prices } = source;
+  const { solutions, panelsPerMw, annualPanels } = model(data, prices);
+  const operator = solutions.PVCIRCULATOR.perMw;
+  const priceDates = Object.entries(prices).map(([metal, quote]) => {
+    const name = metal === "Aluminium" ? "Aluminum" : metal;
+    return name + " · " + (quote.workbookValue ? "model reference price" : date.format(new Date(quote.asOf)));
+  });
+  const weight = scenarioPanelWeightLb(data);
+  const annualMW = annualPanels / panelsPerMw;
+  const referenceFee = parameter(data, 11, "Recovery fee");
+  const choices = new Set([0, 0.1, 0.2, 0.3, referenceFee]);
+  const fees = [...new Set([...choices, 0.05, 0.15, 0.25])].sort((a,b) => a-b);
+  const cases = fees.map(rate => {
+    const feeRevenue = rate * weight * panelsPerMw;
+    const earnings = solutionCodes.map(code => solutions[code].perMw.ebitda + feeRevenue);
+    const revenue = operator.materialRevenue + feeRevenue;
+    return { rate, feeRevenue, revenue, earnings, ebitda: operator.ebitda + feeRevenue };
+  });
+  const values = cases.flatMap(c => c.earnings);
+  const min = Math.min(0, ...values);
+  const range = Math.max(0, ...values) - min || 1;
+  const number = (n: number) => n.toLocaleString("en-US", { maximumFractionDigits: 1 });
+
+  return <div id="economic-advantage" className={us.comparison}>
+    <fieldset>
+      <legend>{data.scenario.region} · {number(annualMW)} MW/year · Processing fee per pound</legend>
+      <div className={us.choices} style={{ gridTemplateColumns: `repeat(${choices.size}, minmax(0, 1fr))` }}>
+        {cases.filter(c => choices.has(c.rate)).map(({rate, feeRevenue, revenue, earnings, ebitda}) => {
+          const params = new URLSearchParams({
+            market: "US", region: data.scenario.region_code,
+            panelsPerMonth: String(Math.round(data.scenario.panels_per_month)), fee: rate.toFixed(2),
+          });
+          return <div key={rate} className={us.choice}>
+            <label>
+              <input type="radio" name="ca-fee" value={rate} defaultChecked={rate === referenceFee} />
+              <span>${rate.toFixed(2)}</span>
+            </label>
+            <div className={us.result} aria-live="polite">
+              <strong>{dollars(ebitda)}</strong>
+              <div>Modeled operator EBITDA per MW with PV Circulator</div>
+              <dl className={us.math}>
+                <div><dt>Processing fees</dt><dd>{dollars(feeRevenue)}</dd></div>
+                <div><dt>Material sales</dt><dd>{dollars(operator.materialRevenue)}</dd></div>
+                <div><dt>Gross revenue</dt><dd>{dollars(revenue)}</dd></div>
+                <div><dt>Operating costs</dt><dd>{dollars(-operator.opex)}</dd></div>
+              </dl>
+              {earnings.map((value, i) =>
+                <div key={labels[i]} className={us.route}>
+                  <div><span>{labels[i]}</span><b>{dollars(value)}</b></div>
+                  <div className={us.track} aria-hidden="true">
+                    <span style={{
+                      left: (Math.min(0, value) - min) * 100 / range + "%",
+                      width: Math.abs(value) * 100 / range + "%",
+                    }} />
+                    <i style={{ left: -min * 100 / range + "%" }} />
+                  </div>
+                </div>
+              )}
+              <a className={us.calculate} href={"/business-case/?" + params}>Calculate your business case →</a>
+            </div>
+          </div>;
+        })}
+      </div>
+    </fieldset>
+    <div className={us.note}>Equipment buyer scenario · USD per MW. Excludes freight, capital spending, interest, taxes, depreciation, and amortization. Figures may differ by $1 due to rounding.</div>
+    <details>
+      <summary>Compare fees and review assumptions</summary>
+      <table>
+        <caption>Modeled operator EBITDA per MW (USD)</caption>
+        <thead><tr><th scope="col">Fee/lb</th>{labels.map(name => <th key={name} scope="col">{name}</th>)}</tr></thead>
+        <tbody>{cases.map(({rate, earnings}) =>
+          <tr key={rate}><th scope="row">${rate.toFixed(2)}</th>{earnings.map((value,i) =>
+            <td key={labels[i]}>{dollars(value)}</td>)}</tr>
+        )}</tbody>
+      </table>
+      <div className={us.note}>The model assumes {number(data.scenario.panels_per_month)} panels per month at {number(1e6 / panelsPerMw)} W and {number(weight)} lb each. It adds processing fees to material sales and subtracts operating costs, including residue disposal. Metal prices can change. The business case calculator lets you vary local costs and volume.</div>
+      <div className={us.note}>{priceDates.join(" / ")}</div>
+      <a href="/pv-circulator/?market=US#routes">Review the U.S. equipment model →</a>
+    </details>
+  </div>;
+}
+
+export function Economics() {
+  return <>
+    <FeeComparison />
+    <details className={us.alternate}>
+      <summary>Separate example · Finished product sales, June 2026</summary>
+      <p>This example assumes further processing with a $10 fee per panel. Fees contribute $33,333 and finished products contribute $88,373. Silver accounts for about 44% of gross revenue. This alternative uses June 2026 prices and replaces direct cell powder sales.</p>
+      <RevenuePerMW />
+    </details>
+  </>;
+}
