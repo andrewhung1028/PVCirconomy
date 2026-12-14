@@ -98,7 +98,7 @@ export function NetworkEffect() {
   return <div className={s.volumes}>
     <div>Participating lines · Example based on monthly EVA orders of {orderTons} metric tons each</div>
     <div role="group" className={s.lineChoices} aria-label="Number of recycling lines">
-      {[1, 5, 9, 10, 100, 1000].map(n => <button key={n} type="button" aria-pressed={n === lines}
+      {[1, 10, 100, 1000].map(n => <button key={n} type="button" aria-pressed={n === lines}
         onClick={() => setLines(n)}>{fmt(n)}</button>)}
     </div>
     <div aria-live="polite" aria-atomic="true">

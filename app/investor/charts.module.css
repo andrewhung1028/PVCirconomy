@@ -86,8 +86,7 @@
 .threshold { margin:22px 0 10px; font-size:var(--solution-type-body); }
 .volumes details>div+div { margin-top:10px; }
 @container(max-width:460px) {
-  .volumes .lineChoices { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-bottom:14px; }
-  .volumes .lineChoices button { grid-column:auto; justify-self:stretch; }
+  .volumes .lineChoices { gap:6px; margin-bottom:14px; }
   .flywheel path { stroke-width:1.5; }
 }
 
