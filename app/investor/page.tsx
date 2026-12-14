@@ -23,8 +23,9 @@ const request = <a className={s.action} href="#inquiry">Request investor materia
 function Chapter({id, label, heading, children}: {
   id:ChartId; label:string; heading:ReactNode; children:ReactNode;
 }) {
+  const previousAnchor: Partial<Record<ChartId, string>> = { inquiry: "closing", scale: "network" };
   return <article id={id}>
-    <div><small id={id === "inquiry" ? "closing" : undefined}>{label}</small><h2>{heading}</h2>{children}</div>
+    <div><small id={previousAnchor[id]}>{label}</small><h2>{heading}</h2>{children}</div>
     <div><Chart id={id} /></div>
   </article>;
 }
@@ -157,7 +158,7 @@ export default function InvestorPage() {
             <p>A separate equipment buyer example estimates payback in under two years as a line ramps up to 94 MW annually by year five. The result depends on initial investment and cash flow during ramp-up. Use your site’s volume, costs, and fees to test it.</p>
           </details>
         </Chapter>
-        <Chapter id="offtake" label="Offtake" heading="Who takes the materials recyclers can’t sell locally?">
+        <Chapter id="offtake" label="Offtake" heading="We take the materials recyclers struggle to sell.">
           <p><strong>No local processor.</strong> Recyclers often have nearby buyers for junction boxes, cables, and aluminum frames. In some markets, no one nearby can process EVA, backsheets, or cell powder.</p>
           <p><strong>Too little volume.</strong> Even when a buyer is available, one recycler may need months to meet a manufacturer’s minimum order. Small shipments can cost more per ton, and waiting for a full load ties up space and cash.</p>
           <p><strong>PV Circonomy takes all three.</strong> In supported markets, we collect qualifying EVA, backsheets, and cell powder from PV Circulator customers and pool batches of each material by grade.</p>
@@ -167,7 +168,7 @@ export default function InvestorPage() {
             <p>We support qualifying projects in the United States, Australia, the European Union, the United Kingdom, Canada, and Japan. Glass offtake is available only in the United States.</p>
           </details>
         </Chapter>
-        <Chapter id="deployable" label="Deployable recycling" heading="What if the next wave of retirements is miles away?">
+        <Chapter id="deployable" label="Deployable" heading="What if the next wave of retirements is miles away?">
           <p>Solar farms often cluster along a local power line called a distribution feeder. When owners upgrade farms built around the same time, thousands of panels can come down in a single wave.</p>
           <p><strong>The next wave may hit another feeder.</strong> In our example, the first feeder may see no major replacements for another 15–20 years. A fixed plant could sit idle or pay to haul panels from farther away.</p>
           <p><strong>Move the line to the next project.</strong> Recyclers can set up PV Circulator at or near each site. That can shorten the trip for thousands of panels and keep one line working across several projects.</p>
@@ -179,10 +180,10 @@ export default function InvestorPage() {
           <p><strong>Earn repeat business.</strong> An EasyCycle recycling passport shows what happened to each batch. Owners and contractors can use it to close out one job and ask us to quote the next site using the same reporting process.</p>
           <a href="/recycling/#delivery">See how delivery scheduling works →</a>
         </Chapter>
-        <Chapter id="network" label="The total solution" heading="We bring a complete recycling system to local partners.">
-          <p>PV Circonomy builds recycling equipment and operates a recycling facility in California. We bring that experience to local partners, from arranging the first collection to finding buyers for recovered materials.</p>
-          <p><strong>The local operator</strong> secures permits, works with panel owners, and runs PV Circulator. EasyCycle gives the operator a record of each batch to share with customers.</p>
-          <p><strong>Our work continues after installation.</strong> We pool qualifying materials through offtake agreements so that manufacturers can buy from multiple sites through one supplier. Each new line can expand our supply without requiring us to build another plant.</p>
+        <Chapter id="scale" label="Scale" heading="How can one equipment sale lead to the next?">
+          <p><strong>Each line adds supply.</strong> Each recycler that joins our offtake network can supply qualifying materials. That lets us grow without building a plant in every market.</p>
+          <p><strong>Manufacturers can place larger orders.</strong> We combine batches of the same grade from several sites. A manufacturer can then place one recurring order with us, even when no single recycler could fill it.</p>
+          <p><strong>Repeat orders can attract the next recycler.</strong> A recycler considering PV Circulator wants to know who will take its output. With buyers placing repeat orders, we can offer that outlet before the recycler invests in a line.</p>
         </Chapter>
         <Chapter id="roadmap" label="Operations and expansion" heading="Operating in California. Planning for Australia.">
           <p><strong>In operation.</strong> We process retired panels at our commercial facility in Menifee under a California Department of Toxic Substances Control permit. Operators can test the quality of recovered materials against buyer specifications.</p>

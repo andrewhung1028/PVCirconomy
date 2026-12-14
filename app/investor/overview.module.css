@@ -10,7 +10,7 @@ html:has(.brief) { scroll-behavior:auto; scroll-snap-type:y proximity; }
 .brief article:nth-of-type(3n+4) { background:var(--pv-gray); }
 .brief article:nth-of-type(3n+2) { --chart-muted:#ced2d4; --chart-line:#53585b; background:#262a33; color:white; }
 .brief small { display:block; text-transform:uppercase; font-size:var(--solution-type-caption); font-weight:var(--solution-weight-regular); letter-spacing:.06em; line-height:1.4; margin-bottom:16px; color:#555d60; }
-.brief small[id="closing"] { scroll-margin-top:112px; }
+.brief small[id] { scroll-margin-top:112px; }
 .brief small::before { content:counter(chapter, decimal-leading-zero) " / 18"; border-right:2px solid var(--pv-yellow); padding-right:12px; margin-right:12px; font-variant-numeric:tabular-nums; }
 .brief article:nth-of-type(3n+2) small { color:var(--pv-yellow); }
 .brief :is(h1,h2,p,ul,ol,dl,dd) { margin:0; }
