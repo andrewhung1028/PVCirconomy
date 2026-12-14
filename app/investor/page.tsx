@@ -175,9 +175,10 @@ export default function InvestorPage() {
           <a href="/business-case/?market=US">Model a local recycling project →</a>
         </Chapter>
         <Chapter id="feedstock" label="Feedstock" heading="How do we keep panels coming in?">
-          <p><strong>Less paperwork for owners.</strong> Contractors can hand over an EasyCycle recycling passport at project closeout. Solar farm owners can use the same record of material destinations, recovery rates, electricity use, and estimated emissions for audits and environmental reports.</p>
-          <p><strong>Credibility with investors.</strong> At the same recycling fee, owners can show investors how they cut electricity use and related emissions compared with shredding. PV Circulator uses under 1 kWh per panel. At the U.S. grid average, that electricity accounts for less than 1 kg of CO₂e per panel.</p>
-          <p><strong>From referral to scheduled work.</strong> When owners want the same record for their next site, PV Circonomy refers them to a local recycler who bought PV Circulator. The recycler quotes the job and confirms the volume only when both parties agree on quantities and dates.</p>
+          <p>Recycling capacity is only as good as its pipeline. A verified carbon result and a lower cost of retirement give owners a reason to hand panels over.</p>
+          <p><strong>Give owners the carbon result.</strong> Each panel’s EasyCycle passport records avoided emissions and attributes them to the owner. Owners can build credibility by disclosing these savings in ESG reports alongside their Scope 3 figures. They could earn revenue if the reductions qualify for carbon credits.</p>
+          <p><strong>Make retirement pay.</strong> PV Circulator recovers higher-value materials, so recyclers can charge a lower fee or waive it entirely. Owners avoid paying to send panels to a landfill.</p>
+          <p><strong>Route panels to our recyclers.</strong> Owners contact PV Circonomy once. We refer each project to the nearest PV Circulator operator, helping recyclers keep their lines full.</p>
           <a href="/solutions/?market=US#regulation">Compare processing emissions →</a>
         </Chapter>
         <Chapter id="scale" label="Scale" heading="How can one equipment sale lead to the next?">

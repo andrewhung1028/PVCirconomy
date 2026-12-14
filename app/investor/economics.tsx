@@ -54,8 +54,8 @@ function dollars(n: number) {
 }
 const date = new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeZone: "UTC" });
 
-// The zero-fee example and the interactive comparison use the same price snapshot.
-const equipmentScenario = cache(async () => {
+// Keep the operator and owner examples on the same U.S. assumptions.
+export const equipmentScenario = cache(async () => {
   const source = await loadSolutionOperatingData("US");
   if (!source) return null;
   const { data, prices } = source;

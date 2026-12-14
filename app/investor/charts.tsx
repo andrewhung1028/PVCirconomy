@@ -1,6 +1,6 @@
 import { Impact } from "./impact";
 import { BatchHistory, Expansion } from "./supply";
-import { PanelSupply } from "./panel-supply";
+import { OwnerBenefits } from "./panel-supply";
 import { Economics } from "./economics";
 import { NetworkEffect, OfftakeMaterials } from "./material-volumes";
 import { PolicyTable, RecyclingCosts, RetirementPressure } from "./opportunity";
@@ -22,7 +22,7 @@ const charts = {
   economics: ["Equipment buyer economics per MW of retired panels", <Economics />],
   offtake: ["Offtake terms for EVA, backsheets, cell powder, and glass", <OfftakeMaterials />],
   deployable: ["How recyclers can relocate PV Circulator today and what we plan for the mobile model", <Expansion />],
-  feedstock: ["Illustrative weeks of work from confirmed panel volumes", <PanelSupply />],
+  feedstock: ["Potential benefits for an owner retiring 1 MW of solar panels", <OwnerBenefits />],
   scale: ["How pooled EVA can support larger orders and attract more recyclers", <NetworkEffect />],
   roadmap: ["Operating and planned markets", <>
     <div className={s.map}>
