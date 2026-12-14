@@ -42,6 +42,7 @@ async function checkInvestorPage() {
     assert.equal(await page.locator("#overview h1").innerText(), "One equipment sale can lead to years of material supply.");
     assert.match(await page.locator("#overview").innerText(), /raising US\$10 million/);
     assert.equal(await page.locator('#overview a[href="#inquiry"]').count(), 1);
+    assert.equal(await page.locator('#overview a[href="#offtake"]').count(), 0);
     assert.match(await page.locator("#profile").innerText(), /Who pays whom/);
     assert.match(await page.locator("#activity-panel-0").innerText(), /fulfill a refiner’s request/);
     assert.equal(await page.locator('#profile a[href="#offtake"]').count(), 0);
