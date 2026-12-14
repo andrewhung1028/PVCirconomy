@@ -270,10 +270,10 @@ export default function InvestorPage() {
             <dl className={s.leaders}>
               <dt>
                 <a href="https://humeco.nutn.edu.tw/teacherfulltime_view.aspx?item=20261013163254647" hrefLang="zh-Hant">
-                  <strong>Dr. Yaw-Shyan Fu</strong> <span lang="zh-Hant">(傅耀賢)</span>
+                  <strong>Dr. Yaw-Shyan Fu</strong>
                 </a>
               </dt>
-              <dd>Founder</dd>
+              <dd>Founder · Professor at National University of Tainan</dd>
               <dt><strong>Andrew Hung</strong></dt>
               <dd>Co-founder and CEO of TSGC and PV Circonomy</dd>
               <dt><strong>Terry Ko</strong></dt>
