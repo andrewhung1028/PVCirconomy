@@ -22,22 +22,27 @@ export function OrderSize() {
   const max = 260;
 
   return <div id="aggregation" className={s.volumes}>
-    <div>Example monthly EVA order · metric tons</div>
+    <div>Manufacturer’s monthly order for recycled EVA · metric tons</div>
     <div role="group" aria-label="Illustrative monthly EVA order in metric tons">
       {[50,100,200].map(n=><button key={n} type="button" aria-pressed={n===order}
         onClick={()=>setOrder(n)}>{n} t</button>)}
     </div>
     <div aria-live="polite" aria-atomic="true">
-      <strong>{needed} lines</strong>
-      <div>{fmt((needed-1)*monthlyEVA)} t from {needed-1} lines. Adding one more line brings monthly supply to {fmt(needed*monthlyEVA)} t.</div>
+      <div className={s.orderSupply}>
+        <div>One line<strong>{fmt(monthlyEVA)} t<span>/mo</span></strong></div>
+        <span aria-hidden="true">→</span>
+        <div>{needed} lines combined<strong>{fmt(needed*monthlyEVA)} t<span>/mo</span></strong></div>
+      </div>
+      <div>One line would take about {(order/monthlyEVA).toFixed(1)} months to fill a {order} t order. <b>Together, {needed} lines could fill it every month.</b></div>
     </div>
-    <div className={s.orderChart} role="img" aria-label={`Each line contributes 21.25 metric tons per month. The first ${needed} lines together meet the ${order} ton target.`}>
+    <div className={s.orderChart} role="img" aria-label={`Each line contributes ${fmt(monthlyEVA)} metric tons per month. The first ${needed} lines together meet the ${order} ton target.`}>
       {Array.from({length:10},(_,i)=> <div key={i} style={{height:(i+1)*monthlyEVA/max*100+"%"}}
         data-hit={i+1===needed}><span>{i+1}</span></div>)}
-      <b style={{bottom:order/max*100+"%"}}><span>{order} t order</span></b>
+      <b style={{bottom:order/max*100+"%"}}><span>{order} t minimum</span></b>
     </div>
     <div className={s.axis}>Participating lines</div>
-    <div className={s.fine}>Hypothetical order size. Each line processes 100 MW/year with 5% EVA by weight, 90% recovery and 85% usable yield after recovery. Assumes even monthly supply and full participation.</div>
+    <div>Pooling same-grade batches lets a manufacturer place one recurring order. Larger loads can spread fixed freight costs over more tons.</div>
+    <div className={s.fine}>Illustrative monthly supply. Each line processes 100 MW/year with 5% EVA by weight, 90% recovery, and 85% usable yield after recovery. Assumes even monthly supply and full participation.</div>
   </div>;
 }
 

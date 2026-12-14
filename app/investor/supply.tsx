@@ -28,15 +28,16 @@ export function BatchHistory() {
 export function Expansion() {
   return <div className={s.visual}>
     <div className={s.title}>6,410 panels a week</div>
-    <div className={s.note}>Average deliveries for a 100 MW annual processing target</div>
+    <div className={s.note}>Average across all sites for one line targeting 100 MW a year</div>
     <img className={s.machine} loading="lazy" src="/images/pvc-deploy-onsite.webp" alt="Illustration of a PV Circulator line set up beside a solar farm" />
     <div className={s.note}>Illustrative on-site deployment</div>
     <div className={s.branch}>
-      <div><b>100 MW target</b>About 333,333 panels per year at 300 W each, spread over 52 weeks.</div>
+      <div><b>100 MW target</b>About 333,333 panels at 300 W each over 52 weeks. Volume can vary from one project to the next.</div>
       <div><b>101 MW capacity</b>336,960 panels per year at one per minute, running 24 hours a day, five days a week at 90% uptime.</div>
     </div>
     <details id="advantage">
-      <summary>Compare equipment space, energy, and staffing</summary>
+      <summary>Deployment assumptions and equipment comparison</summary>
+      <p><a href="https://www.linkedin.com/feed/update/urn:li:activity:7536988144127168512/">PV Circonomy’s feeder example</a> assumes 15–20 years between major replacements. Actual timing depends on each owner’s plans. When estimating annual output, allow for travel, setup, and gaps between projects.</p>
       <div className={s.squares}>
         {[[480,"Shredding"],[160,"Thermal processing"],[40,"PV Circulator"]].map(([area,name])=>
           <div key={area}><div><i style={{width:Math.sqrt(Number(area)/480)*100+"%"}} /></div>
@@ -47,7 +48,7 @@ export function Expansion() {
         <div><b>&lt;1 kWh per panel</b>vs. 5 for shredding and 2.67 for thermal processing.</div>
         <div><b>3 people per shift</b>vs. 7 for shredding and 5 for thermal processing.</div>
       </div>
-      <div className={s.note}>Squares show relative area. The 40 m² comparison allowance differs from the 32.65 m² Basic machine body. A working site also needs clearance and storage.</div>
+      <div className={s.note}>The 40 m² comparison allowance is one-twelfth the area of the shredding equipment. The Basic machine body occupies 32.65 m². A working site also needs clearance and storage.</div>
       <a href="/solutions/">Compare methods and sources →</a>
     </details>
   </div>;

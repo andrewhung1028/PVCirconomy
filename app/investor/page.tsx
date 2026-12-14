@@ -156,19 +156,20 @@ export default function InvestorPage() {
             <p>A separate equipment buyer example estimates payback in under two years as a line ramps up to 94 MW annually by year five. The result depends on initial investment and cash flow during ramp-up. Use your site’s volume, costs, and fees to test it.</p>
           </details>
         </Chapter>
-        <Chapter id="offtake" label="Offtake" heading="We take the materials recyclers struggle to sell.">
-          <p>Local buyers often take junction boxes, cables, and aluminum frames. Recyclers can struggle to sell EVA, backsheets, and cell powder, especially in markets without local processors.</p>
-          <p><strong>PV Circonomy takes all three.</strong> We collect qualifying materials from PV Circulator customers in supported markets. We combine batches of each material by grade so recyclers can reach buyers with larger minimum orders.</p>
-          <p>One line processing 100 MW a year could supply 21.25 metric tons of recycled EVA a month. A manufacturer ordering 100 metric tons a month would need five participating lines.</p>
+        <Chapter id="offtake" label="Offtake" heading="Why do valuable materials go unsold?">
+          <p><strong>No local processor.</strong> Recyclers often have nearby buyers for junction boxes, cables, and aluminum frames. In some markets, no one nearby can process EVA, backsheets, or cell powder.</p>
+          <p><strong>Too little volume.</strong> Even when a buyer is available, one recycler may need months to meet a manufacturer’s minimum order. Small shipments can cost more per ton, and waiting for a full load ties up space and cash.</p>
+          <p><strong>PV Circonomy takes all three.</strong> In supported markets, we collect qualifying EVA, backsheets, and cell powder from PV Circulator customers and pool batches of each material by grade.</p>
           <details>
             <summary>Offtake terms and eligible markets</summary>
             <p>Guaranteed offtake is available with a PV Circulator purchase or a trial-based purchase order. During project review, we confirm site availability and agree on specifications, minimum quantities, and pricing. Materials must meet those specifications without secondary treatment.</p>
             <p>We support qualifying projects in the United States, Australia, the European Union, the United Kingdom, Canada, and Japan. Glass offtake is available only in the United States.</p>
           </details>
         </Chapter>
-        <Chapter id="scale" label="Local deployment" heading="A local line needs a steady supply.">
-          <p><strong>Where will the panels come from?</strong> Before investing, a recycler can compare retirement schedules at nearby solar farms with weekly processing needs. Seasonal deliveries may require storage or extra shifts.</p>
-          <p>A compact line can bring processing closer to retiring panels. The reference equipment area is about one-twelfth that of shredding equipment. A working site also needs room to stage panels and store recovered materials.</p>
+        <Chapter id="scale" label="Local deployment" heading="Panels retire in waves. PV Circulator can move with them.">
+          <p>A local power line, or distribution feeder, can handle only so much solar generation. Projects that connect around the same time may also upgrade together, retiring thousands of panels at once.</p>
+          <p><strong>What happens after the rush?</strong> In our example, the next major replacement on that feeder could be 15–20 years away. A fixed plant built for the peak could sit idle or have to bring in panels from farther away.</p>
+          <p><strong>One line can serve multiple sites.</strong> Recyclers can deploy modular PV Circulator lines at or near each project, then move them by trailer to the next site. Scheduling projects back to back can keep equipment working and reduce hauling costs.</p>
           <a href="/business-case/?market=US">Model a local recycling project →</a>
         </Chapter>
         <Chapter id="network" label="The network" heading="What does each new line add?">

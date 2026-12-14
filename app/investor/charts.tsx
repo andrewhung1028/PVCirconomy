@@ -20,7 +20,7 @@ const charts = {
   easycycle: ["How four stakeholders use EasyCycle recycling records", <BatchHistory />],
   economics: ["Equipment buyer economics per MW of retired panels", <Economics />],
   offtake: ["Lines needed to fill a monthly recycled EVA order", <OrderSize />],
-  scale: ["Weekly panel supply for one line", <Expansion />],
+  scale: ["Average weekly panel volume for one line across multiple sites", <Expansion />],
   network: ["Annual material content by line count", <MaterialVolumes />],
   roadmap: ["Operating and planned markets", <>
     <div className={s.map}>
