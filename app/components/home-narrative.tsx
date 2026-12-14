@@ -38,7 +38,7 @@ const projects = [
   {
     place: "Taiwan", x: 675, y: 173, label: "below",
     title: "Hydrogen from recovered silicon",
-    description: "In Miaoli’s hydrogen zone, we plan to convert silicon recovered from solar cells into hydrogen for fuel cells. The project is scheduled to launch in late 2027."
+    description: "In Miaoli’s hydrogen zone, we plan to convert silicon recovered from solar cells into hydrogen for fuel cells. This government build-operate-transfer (BOT) project is scheduled to launch in late 2027."
   },
   {
     place: "Australia", x: 703, y: 300, label: "below",
