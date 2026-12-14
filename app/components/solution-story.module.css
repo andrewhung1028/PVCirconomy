@@ -100,7 +100,8 @@
 /* The panels share grid tracks so changing a benefit keeps the tabs in place. */
 .spread.benefitSpread { grid-template-rows: auto auto; row-gap: 0; }
 .benefitHeader { grid-area: 1 / 1; align-self: end; z-index: 1; min-width: 0; }
-.story .benefitHeader .label { margin-bottom: 6px; }
+.story .benefitHeader .label { margin-bottom: 6px; color: var(--pv-yellow); }
+.benefitHeader .label::before { content: none; }
 .benefitHeader .benefitTabs {
   grid-template-columns: none;
   grid-auto-flow: column;
