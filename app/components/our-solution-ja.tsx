@@ -867,7 +867,7 @@ function EconomicSection({ productHref, economicsData, breakeven, priceSources, 
   const scenarioRegion = economicsRegionLabel(economicsData.scenario);
   const money = marketMoney(currency, 2);
   const feeSuffix = processingFeeUnit.replace(/^[A-Z]{3}/, "");
-  const scenarioWeight = feeSuffix === "/kg" ? `${panelWeightKg} kg` : `${panelWeightLb} lb`;
+  const scenarioWeight = feeSuffix === "/kg" ? `${panelWeightKg} kg` : `${panelWeightLb.toLocaleString("en-US", {maximumFractionDigits: 2})} lb`;
   const currentFeeLabel = `${money(currentFee)}${feeSuffix}`;
     const [current, setCurrent] = useState(0);
     const [isPaused, setIsPaused] = useState(false);
@@ -915,7 +915,7 @@ function EconomicSection({ productHref, economicsData, breakeven, priceSources, 
       <div className="os-economic-copy-body"><h2 id="economic-title">セル粉末の直接販売が収益性のある基本ケースを支援</h2><p>{scenarioRegion}の年間 {panelCount.format(economicsData.scenario.annualPanels)} 枚のシナリオで、PV Circulator は材料価値を保ち、分離したセル粉末を直接販売します。</p><DirectCellPowderSale rates={economicsData.cellPowder.directSaleRealization} locale="ja-JP" /><strong className="os-economic-result">現在の処理費 {currentFeeLabel} で、年間 EBITDA は約 <b>{money(circulator.annualEbitdaAtCurrentFee, 0)}</b></strong><div className="os-economic-actions">{calculatorHref ? <a className="pv-button os-economic-cta" href={calculatorHref}>自社の運営条件で試算 <Arrow /></a> : <Link className="pv-button os-economic-cta" href={productHref + "&inquiry=1#specification"}>プロジェクトについて相談する <Arrow /></Link>}<a className="pv-text-button" href={productHref + "#routes"}>利益の源泉を確認 <Arrow /></a></div></div>
       <div className="os-deck-navigation" onMouseEnter={() => setIsPaused(true)} onMouseLeave={() => setIsPaused(false)}><div className="os-deck-progress" aria-label="経済性グラフを選択">{slides.map((item, index) => <button key={item.label} type="button" aria-label={`経済性グラフ ${index + 1}：${item.label}`} aria-pressed={current === index} onClick={() => setCurrent(index)}><span /><small>{item.label}</small></button>)}</div></div>
     </aside>
-    <div className="os-economic-visual" aria-live="polite"><div key={`economic-${current}`} className="os-economic-slide"><div className="os-economic-slide-copy"><h3>{slide.heading}</h3><p>{slide.copy}</p><small>{slide.detail}</small></div><div className="os-economic-slide-graphic">{slide.visual}</div><p className="os-economic-source">{priceSources}{currency === "JPY" ? "。米ドル建ての週次金属価格はワークブックの為替レートで円換算しています。" : " · "}シナリオ値は参考値であり、商業成果を保証するものではありません。</p></div></div>
+    <div className="os-economic-visual" aria-live="polite"><div key={`economic-${current}`} className="os-economic-slide"><div className="os-economic-slide-copy"><h3>{slide.heading}</h3><p>{slide.copy}</p><small>{slide.detail}</small></div><div className="os-economic-slide-graphic">{slide.visual}</div><p className="os-economic-source">{priceSources}。金属価格は前月末の最終公表値を各市場の設定為替レートで換算しています。実際の販売価格は取引条件によって異なります。</p></div></div>
   </section>;
 }
 const materialOutputs = [

@@ -2,10 +2,9 @@ import { Impact } from "./impact";
 import { BatchHistory, Expansion } from "./supply";
 import { OwnerBenefits } from "./panel-supply";
 import { Economics, TenLineValue } from "./economics";
-import { PolicyTable, RecyclingCosts, RetirementPressure } from "./opportunity";
+import { InstalledMarkets, PolicyTable, RecyclingCosts, RetirementPressure } from "./opportunity";
 import { DelegationPhoto } from "./delegation-photo";
-import { globalMarket, regionalMarkets } from "./market-data";
-import { Markets, MarketViews } from "./markets";
+import { MarketViews } from "./markets";
 import type { ReactNode } from "react";
 import s from "./charts.module.css";
 
@@ -120,7 +119,7 @@ function MarketMap() {
 const charts = {
   mission: [null, <DelegationPhoto />],
   opportunity: ["Installed material value and projected panel retirements by market",
-    <MarketViews fleet={<Markets world={globalMarket} markets={regionalMarkets} />} retirements={<RetirementPressure />} />],
+    <MarketViews fleet={<InstalledMarkets />} retirements={<RetirementPressure />} />],
   "recycling-costs": ["Modeled recycling costs in China and silver concentration by method", <RecyclingCosts />],
   policies: [null, <PolicyTable />],
   process: ["Potential uses for the materials in one MW of retired panels", <Impact />],

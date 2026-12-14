@@ -155,11 +155,20 @@ const assert=require('node:assert/strict'),{PGlite}=require('@electric-sql/pglit
    assert.equal((await store.ourSolutionHistory(market)).length,1);
   }
   assert.equal((await store.activeOurSolutionParameterData('AU')).version,australiaSaved.version);
-  const {metalPriceStore}=require('../server/metal-prices/store.ts');assert.deepEqual(await metalPriceStore.latest(),[]);
-  const row={metal:'Silver',price:45.5,unit:'USD/troy oz',source:'Mock',as_of:'2026-11-20',fetched_at:new Date().toISOString()};
+  const {metalPriceStore}=require('../server/metal-prices/store.ts');assert.deepEqual(await metalPriceStore.latest('2026-11-30'),[]);
+  const row={metal:'Silver',price:45.5,unit:'USD/troy oz',source:'Mock',as_of:'2026-11-30',month_end:'2026-11-30',fetched_at:new Date().toISOString()};
   await metalPriceStore.save([row]);await metalPriceStore.save([row]);
   assert.equal((await db.query('SELECT count(*)::int AS n FROM pv_metal_prices')).rows[0].n,1,'SQL insert idempotency guard');
-  assert.equal((await metalPriceStore.latest())[0].price,45.5);assert.ok(locks>=4,'table creation and writes use advisory locks');
+  assert.equal((await metalPriceStore.latest('2026-11-30'))[0].price,45.5);assert.deepEqual(await metalPriceStore.latest('2026-10-31'),[]);
+  await metalPriceStore.save([{...row, price: 46, as_of:'2026-12-31', month_end:'2026-12-31'}]);
+  assert.equal((await metalPriceStore.latest('2026-12-31'))[0].price,46);
+  assert.equal((await metalPriceStore.latest('2026-11-30'))[0].price,45.5);
+  assert.deepEqual(await metalPriceStore.latest('2026-12-31',true),[]);
+  await metalPriceStore.save(['Silicon','Copper','Aluminium'].map(metal=>({...row,metal,unit:'USD/metric ton'})));
+  const complete = await metalPriceStore.latest('2026-12-31',true);
+  assert.equal(complete.length,4);
+  assert.ok(complete.every(r=>r.month_end==='2026-11-30'), 'A partial month must not mix with the previous set');
+  assert.ok(locks>=4,'table creation and writes use advisory locks');
   console.log('Our Solution/metal SQL: independent US/JP/AU/CA/UK/EU versions, legacy readback, publish, stale-version conflict, immutable history, table creation, advisory locks and idempotent insert passed on isolated PostgreSQL.');
  }finally{await db.close();}
 })().catch(e=>{console.error(e);process.exit(1)});

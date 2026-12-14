@@ -2,7 +2,8 @@ import type { ReactNode } from "react";
 import { PublicHeader } from "../components/public-header";
 import "../components/review-home.css";
 import { Chart, type ChartId } from "./charts";
-import { CompanyRevenue, OperatorEarnings } from "./economics";
+import { FleetSummary } from "./opportunity";
+import { CompanyRevenue, CustomerSummary, OperatorEarnings } from "./economics";
 import { LineTour } from "./line-tour";
 import { FeederWaves } from "./supply";
 import { BusinessModel, CompanyEconomics } from "./transactions";
@@ -94,8 +95,7 @@ export default function InvestorPage() {
         </CompanyEconomics>
 
         <Chapter id="opportunity" label="Market opportunity" heading="How much material will become available?">
-          <p><strong>The U.S. solar fleet already holds about $32B of materials.</strong> U.S. solar capacity reached 310 GWdc by September 2026. We valued the materials in those panels at November 2026 benchmark prices, before recovery losses and costs.</p>
-          <p>Silver and aluminum make up about 80% of that value. Glass accounts for 70% of the weight but about 7% of the value. Only a fraction of the fleet retires each year.</p>
+          <FleetSummary />
           <p>Our model projects that retired solar panels will total <strong>442 million metric tons worldwide by 2050.</strong> Panels installed together often retire around the same time. Installation records can help recyclers plan where and when to add capacity.</p>
           <p>We expect the annual weight of retired panels to rise globally from <strong>0.67 kg per person in 2030 to 4.44 kg in 2050.</strong> Over the same period, the U.S. figure could rise ninefold, from 1.87 to 16.93 kg per person (about 4 to 37 pounds).</p>
           <details>
@@ -239,7 +239,7 @@ export default function InvestorPage() {
         <NetworkEffect />
 
         <Chapter id="economics" label="Customer economics" heading="What can a recycler earn per MW?">
-          <p>At $10 per panel, a recycler collects about $33,333 in processing fees per MW. Selling finished products adds an estimated $88,373 at June 2026 prices, before costs. Silver alone accounts for about 44% of gross revenue.</p>
+          <CustomerSummary />
           <OperatorEarnings />
           <p>Both examples describe an equipment buyer’s project. Returns depend on finding buyers for the materials and securing enough panels to keep the line running. <a href="#company-revenue">Model PV Circonomy’s revenue ↓</a></p>
           <details>

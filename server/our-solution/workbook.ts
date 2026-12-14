@@ -511,8 +511,7 @@ export async function createOurSolutionWorkbook(data:Parameters, _template=false
     get(instructions,'Contents','Instructions').getCell(2).value='Market-specific calculations use Assumptions, Scenario and Transport. Shared engineering assumptions, constants, capacity history and population are managed in the shared workbook. Unhighlighted shared cells in Assumptions are references for the formulas.';
     get(instructions,'Sheets','Instructions').getCell(2).value='Assumptions · Scenario · Product Value · Transport · MOU. Leave all entries for an unavailable vehicle blank, or provide the full rate and loading inputs.';
   }
-  // Silicon is deliberately workbook-only; no claim of an automated SMM feed.
-  w.getWorksheet('Instructions')!.getCell('B12').value=additional ? `This market uses the ${currency} benchmark prices entered in the workbook.` : 'Weekly prices: silver XAG/USD spot via currency-api; LME aluminium cash and LME copper 3-month via Westmetall. Silicon SMM #553 remains the workbook value (no reliable free feed).';
+  w.getWorksheet('Instructions')!.getCell('B12').value='Metals use the last available quote of the previous month. Silver uses XAG/USD spot, aluminium uses LME cash, copper uses LME 3-month and silicon uses SMM East China #553. Glass uses the USGS annual U.S. cement benchmark. Local prices use the workbook exchange rate.';
   return Buffer.from(await w.xlsx.writeBuffer());
 }
 

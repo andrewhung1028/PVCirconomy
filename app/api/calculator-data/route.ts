@@ -45,6 +45,7 @@ export async function GET() {
 
     return NextResponse.json({
       source: d.source,
+      metalDates: d.metalDates,
       regions,
       solutions,
       opex,

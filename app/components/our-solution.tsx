@@ -139,7 +139,7 @@ function System({ data }: {data: OurSolutionView}) {
     {
       title: "PV Circulator", image: "pv-circulator", target: "#first-principles",
       description: `PV Circulator recovers at least ${compactNumber(recovery)}% of a panel by weight without generating wastewater or off-gas. Selling the recovered glass, aluminum and cell powder can improve recyclers’ profit margins.`,
-      detail: `${compactNumber(throughput)} panel/min throughput, ${energy<1?"<1":compactNumber(energy)} kWh/panel`,
+      detail: `${compactNumber(throughput)} panel/min throughput, <${compactNumber(energy)} kWh/panel`,
     },
     {
       title: "Material Upcycling", image: "upcycling", target: "#materials",
@@ -670,7 +670,7 @@ function EconomicSection({ productHref, economicsData, breakeven, priceSources, 
   const { currency, processingFee: currentFee, processingFeeUnit, annualProcessingFeeRevenue: feeRevenue, panelWeightKg, panelWeightLb } = economicsData.scenario;
   const money = marketMoney(currency, 2);
   const feeSuffix = processingFeeUnit.replace(/^[A-Z]{3}/, "");
-  const scenarioWeight = feeSuffix === "/kg" ? `${panelWeightKg} kg` : `${panelWeightLb} lb`;
+  const scenarioWeight = feeSuffix === "/kg" ? `${panelWeightKg} kg` : `${panelWeightLb.toLocaleString("en-US", {maximumFractionDigits: 2})} lb`;
   const currentFeeLabel = `${money(currentFee)}${feeSuffix}`;
   const [current, setCurrent] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
@@ -711,7 +711,7 @@ function EconomicSection({ productHref, economicsData, breakeven, priceSources, 
       <div className="os-economic-copy-body"><h2 id="economic-title">Direct cell-powder sales support a profitable base case.</h2><p>For {panelCount.format(economicsData.scenario.annualPanels)} retired panels per year in the {economicsData.scenario.region} business-case scenario, PV Circulator preserves material value and sells the separated cell powder directly. Recycling-fee sensitivity and the modeled purification upside are shown separately.</p><DirectCellPowderSale rates={economicsData.cellPowder.directSaleRealization} locale="en-US" /><strong className="os-economic-result">PV Circulator delivers about <b>{currency === "JPY" ? money(circulator.annualEbitdaAtCurrentFee, 0) : `${money(circulator.annualEbitdaAtCurrentFee / 1000, 0)}k`}</b> annual EBITDA at {currentFeeLabel}</strong><div className="os-economic-actions">{calculatorHref ? <a className="pv-button os-economic-cta" href={calculatorHref}>Run the numbers for your operation <Arrow /></a> : <Link className="pv-button os-economic-cta" href={productHref + "&inquiry=1#specification"}>Discuss your project <Arrow /></Link>}<a className="pv-text-button" href={productHref + "#routes"}>See where the profit is <Arrow /></a></div></div>
       <div className="os-deck-navigation" onMouseEnter={() => setIsPaused(true)} onMouseLeave={() => setIsPaused(false)}><div className="os-deck-progress" aria-label="Choose an economic chart">{slides.map((item, index) => <button key={item.label} type="button" aria-label={`Show economic chart ${index + 1}: ${item.label}`} aria-pressed={current === index} onClick={() => setCurrent(index)}><span /><small>{item.label}</small></button>)}</div></div>
     </aside>
-    <div className="os-economic-visual" aria-live="polite"><div key={`economic-${current}`} className="os-economic-slide"><div className="os-economic-slide-copy"><h3>{slide.heading}</h3><p>{slide.copy}</p><small>{slide.detail}</small></div><div className="os-economic-slide-graphic">{slide.visual}</div><p className="os-economic-source">{priceSources} · Weekly sources: silver XAG/USD spot via currency-api; LME aluminium cash and LME copper 3-month via Westmetall; SMM silicon #553 workbook value.{currency === "USD" ? ` Glass benchmarked to US cement ${economicsData.productMaterials.find(m=>m.name === "Glass")!.value / economicsData.productMaterials.find(m=>m.name === "Glass")!.share} USD/t, USGS Mineral Commodity Summaries 2026.` : ""} Scenario values are illustrative, not guaranteed commercial outcomes.</p></div></div>
+    <div className="os-economic-visual" aria-live="polite"><div key={`economic-${current}`} className="os-economic-slide"><div className="os-economic-slide-copy"><h3>{slide.heading}</h3><p>{slide.copy}</p><small>{slide.detail}</small></div><div className="os-economic-slide-graphic">{slide.visual}</div><p className="os-economic-source">{priceSources} · Metal prices use the last available quote of the previous month. Local prices use the market’s exchange rate. Actual sales may vary.</p></div></div>
   </section>;
 }
 

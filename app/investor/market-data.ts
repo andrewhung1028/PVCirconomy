@@ -1,4 +1,5 @@
-import parameters from "../../data/our-solution-parameters.json";
+import { pricePerTonne, type EffectivePrices } from "../../lib/our-solution/model";
+import type { Parameters } from "../../lib/our-solution/parameters";
 
 // Extend the 2025 average installation pace through September 2026.
 const estimateQ3 = (end2025:number, added2025:number) => end2025 + added2025 * 9 / 12;
@@ -19,13 +20,12 @@ const materials = [
   ["Copper", "kt"], ["EVA", "kt"], ["Silver", "t"],
 ] as const;
 
-function summarize<T extends typeof world>(market:T) {
+function summarize<T extends typeof world>(market:T, parameters: Parameters, prices: EffectivePrices) {
   const moduleTonnes = market.gw * 1e9 / 300 * 20 / 1000;
   const rows = materials.map(([key, unit]) => {
     const [share, price, currencyUnit] = parameters.assumptions[5][key];
-    const perTonne = currencyUnit === "USD/troy oz"
-      ? Number(price) * 1e6 / 31.1034768
-      : Number(price);
+    const quote = prices[key];
+    const perTonne = pricePerTonne(quote?.price ?? Number(price), quote?.unit ?? String(currencyUnit), parameters);
     const tonnes = moduleTonnes * Number(share);
     return {label:key === "Aluminium" ? "Aluminum" : key, unit, tonnes,
       percent:Number((Number(share) * 100).toFixed(2)), value:tonnes * perTonne};
@@ -33,6 +33,12 @@ function summarize<T extends typeof world>(market:T) {
   return {...market, rows, total:rows.reduce((sum, row)=>sum+row.value, 0)};
 }
 
-export const globalMarket = summarize(world);
-export const regionalMarkets = markets.map(summarize);
-export type Market = typeof globalMarket;
+export function marketValues(data: Parameters, prices: EffectivePrices) {
+  const dates = [...new Set(Object.values(prices).map(p => p.asOf).filter(d => d.length === 10))].sort();
+  return {
+    world: summarize(world, data, prices),
+    markets: markets.map(m => summarize(m, data, prices)),
+    dates: dates.join(" / "),
+  };
+}
+export type Market = ReturnType<typeof marketValues>["world"];

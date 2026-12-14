@@ -36,6 +36,11 @@ process.env.NODE_PATH=path.join(process.cwd(),'node_modules');require('module').
  global.__businessCaseSql=realSql;assert.equal((await upload(await workbook.exportWorkbook())).status,200);
  console.log('Passed: import validation before DB, unconfigured/unavailable DB 503, valid import 200.');
  // Disabled-mail follow-ups run against the same isolated PostgreSQL database.
+ for(const f of ['server/metal-prices/service.ts','server/metal-prices/store.ts','lib/our-solution/parameters.ts',
+   'lib/our-solution/model.ts','lib/our-solution/public-data.ts','lib/us-retirement-wave.ts'])compile(f);
+ fs.mkdirSync(path.join(dir,'data'),{recursive:true});
+ fs.copyFileSync('data/our-solution-parameters.json',path.join(dir,'data/our-solution-parameters.json'));
+ global.__businessCaseSql.transaction=queries=>Promise.all(queries);
  for(const f of ['app/api/follow-up/route.ts','lib/region-format.ts','lib/business-case/master-data.ts','lib/business-case/calibrated-recovery.ts','lib/circulator-recovery.ts','lib/business-case/input.ts','lib/business-case/supported-countries.ts','lib/business-case/report-time.ts','lib/business-case/solution-labels.ts','lib/business-case/business-case-email.ts','lib/business-case/business-case-pdf.ts'])compile(f);
  const followFile=path.join(dir,'app/api/follow-up/route.js');fs.writeFileSync(followFile,fs.readFileSync(followFile,'utf8').replaceAll('require("@/','require("'+dir+'/'));
  const mailFile=path.join(dir,'server/delivery/communications.js');fs.mkdirSync(path.dirname(mailFile),{recursive:true});fs.writeFileSync(mailFile,'exports.mailConfigured=()=>false;exports.sendBusinessCaseMessage=()=>{throw Error("Unexpected mail call")};');

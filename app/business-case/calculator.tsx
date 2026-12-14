@@ -857,7 +857,7 @@ export default function Page({sourceLabel, locale = 'en-US', initialRegion, requ
             <h2>
               {t("Start with your operation.")}
             </h2>
-            <p className="bc-source" role="status">{source}</p>
+            <p className="bc-source" role="status">{source}{data?.metalDates?.length > 0 && <> · {text("Month-end metal prices", "月末の金属価格", "月底金屬報價")} {data.metalDates.join(" / ")}</>}</p>
             {marketUnavailable && <p className="bc-source" role="status">{text(
               'Calculator data for this market is currently unavailable. Choose another country to continue.',
               'この市場の試算データは現在ご利用いただけません。別の国を選択してください。',

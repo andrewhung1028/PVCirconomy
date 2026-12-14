@@ -514,7 +514,6 @@
   "{min}–{max}/lb": "{min}–{max}/lb",
   "{n} kWh / panel": "{n} kWh / panel",
   "{n} people / shift": "{n} 人 / シフト",
-  "{priceSources}· Weekly sources: silver XAG/USD spot via currency-api; LME aluminium cash and LME copper 3-month via Westmetall; SMM silicon #553 workbook value. Glass benchmarked to US cement {share}USD/t, USGS Mineral Commodity Summaries 2026. Scenario values are illustrative, not guaranteed commercial outcomes.": "{priceSources}· 週次の出典：銀 XAG/USD スポット価格は currency-api、LME アルミニウム現金価格と LME 銅 3 か月物は Westmetall、SMM シリコン #553 はワークブックの値を使用しています。ガラスは米国セメント {share}USD/t を基準とし、出典は USGS Mineral Commodity Summaries 2026 です。シナリオの値は例示であり、商業的成果を保証するものではありません。",
   "{region} business-case scenario: {value} panels/month, {value} panels/year and {panelWeightLb} lb/panel. CAPEX and equipment depreciation are excluded; maintenance is included.": "{region} のビジネスケースシナリオ：月間 {value} 枚、年間 {value} 枚、パネル当たり {panelWeightLb} lb です。設備投資（CAPEX）と設備減価償却は含まず、保守費用は含みます。",
   "{region} operating scenario at {value} panels/month. CAPEX and equipment depreciation are excluded; maintenance is included.": "{region} の運営シナリオ、月間 {value} 枚です。設備投資（CAPEX）と設備減価償却は含まず、保守費用は含みます。",
   "{value}k t/year": "{value}k t/year",

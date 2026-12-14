@@ -33,7 +33,8 @@ export function RevenueChart({ perMW, children }: { perMW: number; children: Rea
     <div className={s.controls}>
       <small>PV Circonomy revenue</small>
       <h2>How does each new line add to revenue?</h2>
-      <p>Selling <strong>{expansionLines} lines a year</strong> at US${linePrice / 1e6} million each brings in <strong>US${expansionLines * linePrice / 1e6} million</strong> in annual equipment sales. In this scenario, we deliver each line in the year of sale. Starting the next year, it processes {mwPerLine} MW annually and supplies silver, copper, glass and silicon for us to sell.</p>
+      <p>Selling <strong>{expansionLines} lines a year</strong> at US${linePrice / 1e6} million each brings in <strong>US${expansionLines * linePrice / 1e6} million</strong> in annual equipment sales. Each line starts processing {mwPerLine} MW a year in the year after delivery.</p>
+      <p><strong>PV Circonomy extracts the silver.</strong> We buy qualifying cell powder from recyclers under offtake agreements, extract the silver ourselves and sell it at an assumed 99% of the XAG/USD spot price. Material sales also include copper, glass and silicon.</p>
 
       <div className={s.schedule}>
         <div className={s.row}>

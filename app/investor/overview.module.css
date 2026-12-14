@@ -155,6 +155,7 @@ html:has(.brief) { scroll-behavior:auto; scroll-snap-type:y proximity; }
 }
 .brief article[id="competitive-advantage"] .callout { background:color-mix(in srgb, var(--pv-gray), var(--pv-ink) 4%); }
 .callout strong { display:block; color:var(--pv-ink); text-wrap:balance; }
+.callout strong + strong { margin-top:.5em; text-wrap:pretty; }
 .brief .permitTime { grid-template-columns:1fr; margin-top:24px; }
 .brief .permitTime > div { padding:0; border:0; }
 .brief article[id="mission"] [id="people"] { margin-top:24px; scroll-margin-top:112px; }

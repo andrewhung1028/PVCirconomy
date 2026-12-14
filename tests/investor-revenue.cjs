@@ -2,19 +2,27 @@ const assert = require("node:assert/strict");
 require("./helpers/typescript.cjs");
 const { companyMaterials, revenueByYear } = require("../app/investor/revenue-model.ts");
 
-// Production quote on Dec 12, 2026. The 99% applies once, to the spot price.
-const snapshot = companyMaterials(43.74608716, 160, 31.1034768);
-assert.equal(snapshot.silverSalePrice.toFixed(4), "43.3086");
+const { monthlyPrices } = require("../server/metal-prices/service.ts");
+const prices = monthlyPrices([], "2026-11-30");
+const snapshot = companyMaterials(prices, 31.1034768);
+assert.equal(snapshot.silverSalePrice.toFixed(4), "43.8042");
+assert.equal(snapshot.customer.silver.toFixed(2), (28500 / 31.1034768 * prices.Silver.price * 0.95).toFixed(2));
+assert.equal(snapshot.customer.silverSalePrice.toFixed(4), "42.0344");
+assert.equal(Math.round(snapshot.customer.sales), 89389);
+for (const p of snapshot.products.slice(1)) {
+  assert.equal(p.unitPrice, prices[p.source].price);
+  assert.equal(snapshot.customer.rows.find(row => row.source === p.source).unitPrice, p.unitPrice);
+}
 assert.deepEqual(snapshot.products.map(p => Math.round(p.tonnes * 10000) / 10), [28.5, 598.5, 43890, 1995.3]);
-assert.deepEqual(snapshot.products.map(p => Math.round(p.amount * 1000)), [39683533, 7019000, 7022400, 2993000]);
-assert.equal(Math.round(snapshot.perMW * 1000), 56717933);
+assert.deepEqual(snapshot.products.map(p => Math.round(p.amount * 1000)), [40137644, 7285541, 7022400, 2979202]);
+assert.equal(Math.round(snapshot.perMW * 1000), 57424787);
 
 const rows = revenueByYear([10, 10, 10, 10, 10], snapshot.perMW, 100);
 assert.deepEqual(rows.map(r => r.installed), [10, 20, 30, 40, 50]);
 assert.deepEqual(rows.map(r => r.supplying), [0, 10, 20, 30, 40]);
 assert.ok(rows.every(r => r.annual.equipment === 1e7));
-assert.deepEqual(rows.map(r => Math.round(r.annual.total)), [10000000, 66717933, 123435866, 180153799, 236871732]);
-assert.equal(Math.round(rows[4].cumulative.total), 617179330);
+assert.deepEqual(rows.map(r => Math.round(r.annual.total)), [10000000, 67424787, 124849575, 182274362, 239699149]);
+assert.equal(Math.round(rows[4].cumulative.total), 624247874);
 assert.equal(rows[4].cumulative.equipment, 5e7);
 assert.equal(rows[4].cumulative.total.toFixed(2), rows.reduce((total, row) => total + row.annual.total, 0).toFixed(2));
 const staggered = revenueByYear([0, 3, 0, 0, 1], 1000, 50);

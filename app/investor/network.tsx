@@ -17,6 +17,7 @@ const copy = {
   figure: "How a recycling network can grow",
   prompt: "Select a step in the cycle",
   message: "A competitor can copy a machine. It cannot copy the network.",
+  closing: "Each line we install adds supply, data and returns that a newcomer would have to rebuild site by site. The network compounds; a single machine does not.",
   steps: [
     ["More lines", "Recyclers serve more sites.", "Each new operator recycles panels close to where they retire. The operator handles permits and collection. We supply equipment that installs in a day and fits in 40 m², so a new site can start without building a plant."],
     ["More suppliers", "More operators can sell materials.", "Every operator that buys a line or signs a trial-based PO qualifies for guaranteed offtake. We set minimum quantities and quality requirements for each eligible market, so every new line adds supply that buyers can rely on."],
@@ -38,7 +39,10 @@ export function NetworkEffect() {
         <p key={name}><strong>{name}</strong> {description}</p>
       )}
       <p>{copy.conclusion}</p>
-      <p className={overview.callout}><strong>{copy.message}</strong></p>
+      <p className={overview.callout}>
+        <strong>{copy.message}</strong>
+        <strong>{copy.closing}</strong>
+      </p>
       <a href="#economics">{copy.link} ↓</a>
     </div>
     <div>

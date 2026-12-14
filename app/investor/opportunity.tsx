@@ -1,12 +1,34 @@
-import { model } from "../../lib/our-solution/model";
-import { activeOurSolutionDataOrSeed } from "../../server/our-solution/store";
+import { cache } from "react";
+import { equipmentScenario } from "./economics";
+import { marketValues } from "./market-data";
+import { Markets } from "./markets";
 import { MarketBars } from "./market-bars";
 import s from "./opportunity.module.css";
 
+const fleet = cache(async () => {
+  const scenario = await equipmentScenario();
+  return scenario && marketValues(scenario.data, scenario.prices);
+});
+
+export async function InstalledMarkets() {
+  const values = await fleet();
+  return values && <Markets {...values} />;
+}
+
+export async function FleetSummary() {
+  const us = (await fleet())?.markets.find(m => m.code === "US");
+  if (!us) return null;
+  const share = (...labels: string[]) => Math.round(us.rows.filter(row => labels.includes(row.label))
+    .reduce((value, row) => value + row.value, 0) * 100 / us.total);
+  return <>
+    <p><strong>The U.S. solar fleet already holds about ${Math.round(us.total / 1e9)}B of materials.</strong> U.S. solar capacity reached {us.gw} GWdc by September 2026. We value the metals in those panels at the previous month’s closing prices, before recovery losses and costs.</p>
+    <p>Silver and aluminum make up about {share("Silver", "Aluminum")}% of that value. Glass accounts for 70% of the weight but about {share("Glass")}% of the value. Only a fraction of the fleet retires each year.</p>
+  </>;
+}
+
 export async function RetirementPressure() {
-  const { data } = await activeOurSolutionDataOrSeed("US");
-  const { perCapitaKg } = model(data);
-  return <MarketBars pressure={perCapitaKg} />;
+  const scenario = await equipmentScenario();
+  return scenario && <MarketBars pressure={scenario.perCapitaKg} />;
 }
 
 const silverScaleMax = 1.5;

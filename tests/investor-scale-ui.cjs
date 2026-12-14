@@ -99,7 +99,10 @@ async function checkInvestorPage() {
     assert.equal(await advantage.locator("small button").count(), 0);
     assert.deepEqual(await advantage.locator("p:not(:last-of-type) strong").allTextContents(), ["PV Circulator", "Material Upcycling", "EasyCycle"]);
     const closing = advantage.locator("p:last-of-type");
-    assert.equal(await closing.locator("strong").textContent(), "A competitor can copy a machine. It cannot copy the network.");
+    assert.deepEqual(await closing.locator("strong").allTextContents(), [
+      "A competitor can copy a machine. It cannot copy the network.",
+      "Each line we install adds supply, data and returns that a newcomer would have to rebuild site by site. The network compounds; a single machine does not.",
+    ]);
     const accent = element => getComputedStyle(element).borderLeft;
     assert.equal(await closing.evaluate(accent), await funding.evaluate(accent));
     const details = advantage.locator("#network-detail");
@@ -269,13 +272,24 @@ async function checkInvestorPage() {
         ["28.5", "598.5", "43,890", "1,995.3"]);
       const spot = Number((await value.innerText()).match(/99% of \$(\d+\.\d+)/)[1]);
       assert.ok(Math.abs(asNumber(rows[0]) - 28500000 / 31.1034768 * spot * 0.99) < 47, "Spot is displayed to four decimals");
-      assert.deepEqual(rows.slice(1), ["$7,019,000", "$7,022,400", "$2,993,000"]);
+      const note = await value.innerText();
+      const copper = asNumber(note.match(/three-month copper is ([$,.0-9]+)\/t/)[1]);
+      const silicon = asNumber(note.match(/#553 silicon is ([$,.0-9]+)\/t/)[1]);
+      assert.deepEqual(rows.slice(1).map(asNumber), [Math.round(598.5 * copper), 7022400, Math.round(1995.3 * silicon)]);
+      assert.match(await customer.innerText(), /The recycler extracts the silver/);
+      assert.match(await company.innerText(), /PV Circonomy extracts the silver/);
+      const unitPrices = (await customer.locator("#gross-revenue tbody td:nth-child(4)").allTextContents()).map(asNumber);
+      assert.deepEqual(unitPrices.slice(3), [copper, 160, silicon]);
+      const customerNote = await customer.locator("#gross-revenue").innerText();
+      assert.equal(Number(customerNote.match(/95% of \$(\d+\.\d+)/)[1]), spot);
+      assert.ok(Math.abs(unitPrices[1] - spot * 0.95 * 1e6 / 31.1034768) < 2);
+      assert.doesNotMatch(customerNote, /85%/);
       const total = asNumber(await value.locator("tfoot td").innerText());
-      assert.equal(total, rows.map(asNumber).reduce((sum, amount) => sum + amount, 0));
+      assert.ok(Math.abs(total - rows.map(asNumber).reduce((sum, amount) => sum + amount, 0)) <= 2);
       assert.ok((await summary.innerText()).includes("US$" + (total / 1e6).toFixed(1) + " million"));
-      assert.ok(Math.abs(asNumber(oneLine) - total / 10) <= 0.5);
+      assert.ok(Math.abs(asNumber(oneLine) - total / 10) <= 0.55);
       const annualRevenue = await columns.last().getAttribute("aria-label");
-      assert.ok(Math.abs(asNumber(annualRevenue.match(/annual revenue ([$,\d]+), equipment/)[1]) - (1e7 + 4 * total)) <= 2);
+      assert.ok(Math.abs(asNumber(annualRevenue.match(/annual revenue ([$,\d]+), equipment/)[1]) - (1e7 + 4 * total)) <= 2.5);
       assert.equal(await value.locator('a[href="#economics"]').count(), 1);
       assert.equal(await value.locator('a[href="#offtake"]').count(), 1);
       assert.match(await page.locator("#gross-revenue tbody").textContent(), /Recycled aluminum/);

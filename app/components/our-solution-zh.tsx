@@ -867,7 +867,7 @@ function EconomicSection({ productHref, economicsData, breakeven, priceSources, 
   const scenarioRegion = economicsRegionLabel(economicsData.scenario);
   const money = marketMoney(currency, 2);
   const feeSuffix = processingFeeUnit.replace(/^[A-Z]{3}/, "");
-  const scenarioWeight = feeSuffix === "/kg" ? `${panelWeightKg} kg` : `${panelWeightLb} lb`;
+  const scenarioWeight = feeSuffix === "/kg" ? `${panelWeightKg} kg` : `${panelWeightLb.toLocaleString("en-US", {maximumFractionDigits: 2})} lb`;
   const currentFeeLabel = `${money(currentFee)}${feeSuffix}`;
     const [current, setCurrent] = useState(0);
     const [isPaused, setIsPaused] = useState(false);
@@ -915,7 +915,7 @@ function EconomicSection({ productHref, economicsData, breakeven, priceSources, 
       <div className="os-economic-copy-body"><h2 id="economic-title">直接出售回收電池粉可支撐基本情境的獲利</h2><p>{scenarioRegion}情境每年處理 {panelCount.format(economicsData.scenario.annualPanels)} 片。PV Circulator 保留材料價值，並直接出售分離後的電池粉末。</p><DirectCellPowderSale rates={economicsData.cellPowder.directSaleRealization} locale="zh-TW" /><strong className="os-economic-result">目前處理費 {currentFeeLabel} 年度 EBITDA 約為 <b>{money(circulator.annualEbitdaAtCurrentFee, 0)}</b></strong><div className="os-economic-actions">{calculatorHref ? <a className="pv-button os-economic-cta" href={calculatorHref}>根據您自己的操作情況估算 <Arrow /></a> : <Link className="pv-button os-economic-cta" href={productHref + "&inquiry=1#specification"}>聯絡我們討論您的專案 <Arrow /></Link>}<a className="pv-text-button" href={productHref + "#routes"}>檢查利潤來源 <Arrow /></a></div></div>
       <div className="os-deck-navigation" onMouseEnter={() => setIsPaused(true)} onMouseLeave={() => setIsPaused(false)}><div className="os-deck-progress" aria-label="選擇經濟圖表">{slides.map((item, index) => <button key={item.label} type="button" aria-label={`經濟圖${index + 1}:${item.label}`} aria-pressed={current === index} onClick={() => setCurrent(index)}><span /><small>{item.label}</small></button>)}</div></div>
     </aside>
-    <div className="os-economic-visual" aria-live="polite"><div key={`economic-${current}`} className="os-economic-slide"><div className="os-economic-slide-copy"><h3>{slide.heading}</h3><p>{slide.copy}</p><small>{slide.detail}</small></div><div className="os-economic-slide-graphic">{slide.visual}</div><p className="os-economic-source">{priceSources}{currency === "JPY" ? "。以美元計價的每週金屬價格使用工作簿的匯率轉換為日圓。" : " · "}場景值僅供參考，不保證商業效果。</p></div></div>
+    <div className="os-economic-visual" aria-live="polite"><div key={`economic-${current}`} className="os-economic-slide"><div className="os-economic-slide-copy"><h3>{slide.heading}</h3><p>{slide.copy}</p><small>{slide.detail}</small></div><div className="os-economic-slide-graphic">{slide.visual}</div><p className="os-economic-source">{priceSources}。金屬採上月底最後可得的報價，依各市場設定的匯率換算。實際售價依交易條件而定。</p></div></div>
   </section>;
 }
 const materialOutputs = [

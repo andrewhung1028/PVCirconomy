@@ -4,39 +4,22 @@ import { labels, parameter, scenarioPanelWeightLb, solutionCodes } from "../../l
 import { loadSolutionOperatingData } from "../../server/our-solution/public-view";
 import { EconomicsViews } from "./economics-views";
 import { RevenueChart } from "./company-revenue";
-import { companyMaterials, copper, expansionLines, linePrice, mwPerLine, silicon } from "./revenue-model";
+import { silverUrls, siliconUrl, westmetallUrl } from "../../server/metal-prices/service";
+import { companyMaterials, expansionLines, linePrice, mwPerLine } from "./revenue-model";
 import s from "./charts.module.css";
 import us from "./us-fees.module.css";
-
-// Separate June 2026 finished product example, USD per MW of retired modules processed.
-const finishedProductsPerMW = [
-  { source: "Silver", product: "95% silver", unitPrice: 1872916, amount: 53378 },
-  { source: "Aluminum", product: "Recycled aluminum", unitPrice: 1796, amount: 20594 },
-  { source: "Copper", unitPrice: 11727, ...copper },
-  { source: "Glass", product: "Glass pozzolan", unitPrice: 100, amount: 4389 },
-  { source: "Silicon", unitPrice: 1500, ...silicon },
-] as const;
-
-const revenuePerMW = [
-  { source: "Recycling fees", product: "Panel processing ($10/panel)", unitPrice: 500, amount: 33333 },
-  ...finishedProductsPerMW,
-] as const;
 
 const loadCompanyMaterials = cache(async () => {
   const scenario = await equipmentScenario();
   if (!scenario) return null;
-  const { data, prices: { Silver } } = scenario;
-  return {
-    ...companyMaterials(Silver.price, parameter(data, 5, "Glass", 1), parameter(data, 9, "Grams per troy ounce")),
-    silverSource: Silver.workbookValue ? Silver.source : "XAG/USD spot · " + date.format(new Date(Silver.asOf)),
-  };
+  return companyMaterials(scenario.prices, parameter(scenario.data, 9, "Grams per troy ounce"));
 });
 
 type Materials = NonNullable<Awaited<ReturnType<typeof loadCompanyMaterials>>>;
 const usd = (value: number) => "$" + Math.round(value).toLocaleString("en-US");
 
 function MaterialTable({ materials, lines }: { materials: Materials; lines: number }) {
-  const { products, perMW, silverKg, silverSalePrice, silverSource, silverPerOunce, cementPerTonne } = materials;
+  const { products, perMW, silverKg, silverSalePrice, prices: { Silver, Copper, Silicon, Glass } } = materials;
   const annualMW = lines * mwPerLine;
   return <>
     <div>{lines} {lines === 1 ? "line" : "lines"} × {mwPerLine} MW per year × {usd(perMW)} per MW</div>
@@ -56,9 +39,11 @@ function MaterialTable({ materials, lines }: { materials: Materials; lines: numb
       <tfoot><tr><th scope="row" colSpan={2}>Annual gross offtake value</th><td>{usd(perMW * annualMW)}</td></tr></tfoot>
     </table>
     <div className={s.fine}>
-      Silver sales assume {silverKg} kg per MW. We use 99% of ${silverPerOunce.toFixed(4)} ({silverSource}), or ${silverSalePrice.toFixed(4)} per troy ounce.
-      We price glass pozzolan at {usd(cementPerTonne)} per metric ton, the 2025 U.S. average mill value for cement (USGS, Mineral Commodity Summaries 2026).
-      Copper and silicon use the <a href="#economics">June 2026 values</a>. The example assumes buyers for all four products after further processing and <a href="#offtake">U.S. glass offtake</a>. Figures are rounded.
+      In this scenario, PV Circonomy buys cell powder under offtake agreements, extracts {silverKg} kg of silver per MW and sells it at 99% of ${Silver.price.toFixed(4)} (<a href={silverUrls(Silver.asOf)[0]}>XAG/USD spot</a> · {quoteDate(Silver.asOf)}), or ${silverSalePrice.toFixed(4)} per troy ounce.{" "}
+      <a href={westmetallUrl("Copper", Copper.asOf)}>LME three-month copper</a> is {unitUSD(Copper.price)}/t ({quoteDate(Copper.asOf)}).{" "}
+      <a href={siliconUrl}>SMM East China #553 silicon</a> is {unitUSD(Silicon.price)}/t ({quoteDate(Silicon.asOf)}).{" "}
+      We use the same month-end benchmarks as the <a href="#economics">recycler example</a>. Glass uses the {Glass.asOf} U.S. cement mill value of {usd(Glass.price)}/t (USGS).
+      The example assumes buyers for all four products and <a href="#offtake">U.S. glass offtake</a>. Figures are rounded.
     </div>
   </>;
 }
@@ -97,10 +82,22 @@ export async function TenLineValue() {
   </div>;
 }
 
-function RevenuePerMW() {
-  const total = revenuePerMW.reduce((sum, { amount }) => sum + amount, 0);
+export async function CustomerSummary() {
+  const materials = await loadCompanyMaterials();
+  if (!materials) return null;
+  const { fees, sales, silver, total } = materials.customer;
+  return <>
+    <p>At $10 per panel, a recycler collects about {usd(fees)} in processing fees per MW. Selling finished products adds an estimated {usd(sales)} before costs.</p>
+    <p><strong>The recycler extracts the silver.</strong> The equipment buyer processes its own cell powder and sells the recovered silver at an assumed 95% of the XAG/USD spot price. Silver accounts for about {Math.round(silver / total * 100)}% of gross revenue.</p>
+  </>;
+}
+
+async function RevenuePerMW() {
+  const materials = await loadCompanyMaterials();
+  if (!materials) return null;
+  const { customer: { rows, total, silverSalePrice }, prices: { Silver, Aluminium }, silverKg } = materials;
   return <div className={s.revenue}>
-    <strong>${total.toLocaleString("en-US")}</strong>
+    <strong>{usd(total)}</strong>
     <span>Estimated gross revenue per MW from fees and finished products</span>
     <table>
       <thead><tr>
@@ -111,20 +108,19 @@ function RevenuePerMW() {
         <th scope="col">Share</th>
         <th scope="col">Revenue (USD)</th>
       </tr></thead>
-      <tbody>{revenuePerMW.map(({ source, product, unitPrice, amount }) => {
-        const tons = amount / unitPrice;
+      <tbody>{rows.map(({ source, product, unitPrice, amount, tonnes: tons }) => {
         const share = amount / total * 100;
         return <tr key={source}>
           <th scope="row">{source}</th>
           <td data-label="Qty">{source === "Silver" ? (tons * 1000).toFixed(1) + " kg" : tons.toLocaleString("en-US", { maximumSignificantDigits: 4 }) + " t"}</td>
           <td data-label="Product">{product}</td>
-          <td data-label="Unit Price (USD/t)">${unitPrice.toLocaleString("en-US")}</td>
+          <td data-label="Unit Price (USD/t)">{unitUSD(unitPrice)}</td>
           <td data-label="Share"><i aria-hidden="true"><span style={{width: share + "%"}} /></i>{share.toFixed(1)}%</td>
-          <td data-label="Revenue (USD)">${amount.toLocaleString("en-US")}</td>
+          <td data-label="Revenue (USD)">{usd(amount)}</td>
         </tr>;
       })}</tbody>
     </table>
-    <div>One MW represents about 3,333 panels at 300 W and 20 kg each. Unit prices are per metric ton (t). The 28.5 kg of 95% silver product contains about 27.1 kg of silver, valued at 85% of the June 2026 spot price. Product prices assume further processing. Gross revenue excludes processing costs and any additional premiums for upcycling or traceability.</div>
+    <div>One MW represents about 3,333 panels at 300 W and 20 kg each. The recycler sells {silverKg} kg of silver per MW at 95% of ${Silver.price.toFixed(4)} (<a href={silverUrls(Silver.asOf)[0]}>XAG/USD spot</a> · {quoteDate(Silver.asOf)}), or ${silverSalePrice.toFixed(4)} per troy ounce. Aluminum uses <a href={westmetallUrl("Aluminium", Aluminium.asOf)}>LME cash</a> ({quoteDate(Aluminium.asOf)}). Copper, silicon and glass use the <a href="#company-revenue">same benchmarks as PV Circonomy</a>. Gross revenue excludes processing costs and any additional premiums.</div>
     <a className={us.calculate} href="/business-case/?market=US">Calculate your business case →</a>
   </div>;
 }
@@ -135,13 +131,16 @@ function dollars(n: number) {
 }
 const date = new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeZone: "UTC" });
 
+const unitUSD = (n: number) => "$" + n.toLocaleString("en-US", { maximumFractionDigits: 2 });
+const quoteDate = (asOf: string) => asOf.length === 4 ? asOf : date.format(new Date(asOf));
+
 // Keep the operator and owner examples on the same U.S. assumptions.
 export const equipmentScenario = cache(async () => {
   const source = await loadSolutionOperatingData("US");
   if (!source) return null;
   const { data, prices } = source;
-  const { solutions, panelsPerMw, annualPanels } = model(data, prices);
-  return { data, prices, solutions, panelsPerMw, annualMW: annualPanels / panelsPerMw };
+  const { solutions, panelsPerMw, annualPanels, perCapitaKg } = model(data, prices);
+  return { data, prices, solutions, panelsPerMw, perCapitaKg, annualMW: annualPanels / panelsPerMw };
 });
 
 const number = (n: number) => n.toLocaleString("en-US", { maximumFractionDigits: 1 });
@@ -160,7 +159,7 @@ async function FeeComparison() {
   const operator = solutions.PVCIRCULATOR.perMw;
   const priceDates = Object.entries(prices).map(([metal, quote]) => {
     const name = metal === "Aluminium" ? "Aluminum" : metal;
-    return name + " · " + (quote.workbookValue ? "model reference price" : date.format(new Date(quote.asOf)));
+    return name + " · " + (quote.workbookValue ? "model reference price" : quoteDate(quote.asOf));
   });
   const weight = scenarioPanelWeightLb(data);
   const referenceFee = parameter(data, 11, "Recovery fee");

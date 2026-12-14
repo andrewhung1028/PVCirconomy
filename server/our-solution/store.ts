@@ -27,6 +27,7 @@ function currentSeed(reference: OurSolutionEconomics): OurSolutionEconomics {
     data.scenario.panel_weight_lb = 20 / parameter(data, 3, "Kilograms per pound");
   }
   data.assumptions[10]["Panel rating"][0] = 300;
+  data.assumptions[12]["stakes.cost.reference_panel_watts"][0] = data.assumptions[10]["Panel rating"][0];
   data.assumptions[6].EVA[3] = 0;
   data.assumptions[6].Backsheet[3] = 0;
   return data;

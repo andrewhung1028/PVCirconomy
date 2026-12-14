@@ -3,7 +3,7 @@
 import { useState } from "react";
 import s from "./markets.module.css";
 
-import type { Market } from "./market-data";
+import type { Market, marketValues } from "./market-data";
 
 function mass(tonnes:number, unit:"Mt"|"kt"|"t") {
   const amount = tonnes / ({Mt:1e6,kt:1e3,t:1}[unit]);
@@ -14,7 +14,7 @@ const usd = new Intl.NumberFormat("en-US", {
   style:"currency", currency:"USD", notation:"compact", maximumSignificantDigits:3,
 });
 
-export function Markets({world, markets}: {world:Market; markets:(Market & {x:number; y:number})[]}) {
+export function Markets({world, markets, dates}: ReturnType<typeof marketValues>) {
   const [market, select] = useState<Market>(() => markets.find(m=>m.code==="US") ?? world);
 
   return <div className={s.markets}>
@@ -65,7 +65,7 @@ export function Markets({world, markets}: {world:Market; markets:(Market & {x:nu
       <div>Brazil · 66 GW + 75% of 13.8 GW</div>
       <div>United States · Q3 2026 · SEIA / Wood Mackenzie</div>
       <div>Australia · September 2026 · <a href="https://pv-map.apvi.org.au/analyses">APVI / Clean Energy Regulator</a></div>
-      <div>Gross values use PV Circonomy’s November 2026 USD benchmarks. Glass uses a cement price proxy. EVA has no assigned resale value. Totals use unrounded amounts. B = billion · M = million.</div>
+      <div>Metal values use the last available USD quotes of the previous month ({dates}). Glass uses the USGS U.S. cement benchmark. EVA has no assigned resale value. Totals use unrounded amounts. B = billion · M = million.</div>
       <div>World includes all markets. Each GW represents about 66,667 metric tons of modules. Material mass equals module mass times the weight share shown above. Actual composition varies by technology and year. Mt = million metric tons · kt = thousand metric tons · t = metric tons.</div>
     </details>
   </div>;

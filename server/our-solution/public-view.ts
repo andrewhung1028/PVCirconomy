@@ -14,7 +14,7 @@ import { activeOurSolutionDataOrSeed, activeOurSolutionParameterData } from "./s
 const retirementMarkets = ["World", "Europe", "United States", "Japan", "Taiwan", "Australia", "China", "Other markets"] as const;
 
 const japaneseMetalNames: Record<string, string> = {
-  Silver: "銀", Aluminium: "アルミニウム", Copper: "銅", Silicon: "シリコン",
+  Glass: "ガラス", Silver: "銀", Aluminium: "アルミニウム", Copper: "銅", Silicon: "シリコン",
 };
 
 const japanesePriceSources: Record<string, string> = {
@@ -25,11 +25,12 @@ const japanesePriceSources: Record<string, string> = {
   "XAG/USD spot via currency-api": "銀の米ドル建て現物価格（currency-api）",
   "LME aluminium cash via Westmetall": "LME アルミニウム現物価格（Westmetall）",
   "LME copper 3-month via Westmetall": "LME 銅3カ月物（Westmetall）",
+  "USGS U.S. cement mill value": "米国セメントの平均工場出荷価格（USGS）",
   "SMM silicon metal East China #553": "SMM 華東地区の金属シリコン #553",
 };
 
 const chineseMetalNames: Record<string, string> = {
-  Silver: "銀", Aluminium: "鋁", Copper: "銅", Silicon: "矽",
+  Glass: "玻璃", Silver: "銀", Aluminium: "鋁", Copper: "銅", Silicon: "矽",
 };
 
 const chinesePriceSources: Record<string, string> = {
@@ -40,6 +41,7 @@ const chinesePriceSources: Record<string, string> = {
   "XAG/USD spot via currency-api": "美元計價白銀現貨價（currency-api）",
   "LME aluminium cash via Westmetall": "LME 鋁現貨價（Westmetall）",
   "LME copper 3-month via Westmetall": "LME 三個月期銅價（Westmetall）",
+  "USGS U.S. cement mill value": "美國水泥平均出廠價（USGS）",
   "SMM silicon metal East China #553": "SMM 華東 #553 金屬矽價格",
 };
 
@@ -113,7 +115,7 @@ export async function loadSolutionView(market: PublicSolutionMarket, locale: Our
     showPublicPricingBenchmark: market === "US",
     priceSources: Object.entries(prices).map(([metal, value]) => {
       if (!citation) return `${metal}: ${value.source}${value.workbookValue ? "" : `, ${value.asOf}`}`;
-      const date = value.workbookValue ? "" : `（${new Intl.DateTimeFormat(locale, { dateStyle: "long", timeZone: "UTC" }).format(new Date(value.asOf))}）`;
+      const date = value.workbookValue ? "" : value.asOf.length === 4 ? `（${value.asOf}）` : `（${new Intl.DateTimeFormat(locale, { dateStyle: "long", timeZone: "UTC" }).format(new Date(value.asOf))}）`;
       return `${citation.metals[metal] ?? metal}：${citation.sources[value.source] ?? value.source}${date}`;
     }).join(citation ? "／" : " · "),
   };

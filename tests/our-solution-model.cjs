@@ -26,7 +26,7 @@ function compare(a,b,path=''){for(const [k,v]of Object.entries(b)){if(typeof v==
  for(const [market,v]of Object.entries(ref.capacity2050))close(m.capacity[market][2050],v,market+' 2050');
  assert.deepEqual(await parse(await exportBook(parsed)),parsed,'export → parse lossless');
  assert.deepEqual(await parse(await exportBook(parsed),parsed),parsed,'current admin export includes required Assumptions section 12');
- assert.deepEqual(await parse(await exportBook(parsed,false,require('../server/metal-prices/service.ts').workbookPrices(parsed))),parsed,'DB-unavailable API export → parse lossless');
+ assert.deepEqual(await parse(await exportBook(parsed,false,require('../server/metal-prices/service.ts').applyMarketPrices(parsed,{}))),parsed,'DB-unavailable API export → parse lossless');
  assert.deepEqual(await parse(await exportBook(parsed,true)),parsed,'template is a complete parameter master');
  const japanWorkbook=await exportBook(japanSeed),japanParsed=await parse(japanWorkbook,japanSeed);
  assert.deepEqual(japanParsed,japanSeed,'Japan parameter export → parse is lossless and preserves Japan metadata');
