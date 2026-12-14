@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-155 -155 310 310">
+ <defs>
+  <linearGradient id="front" x1="0%" y1="28%" x2="100%" y2="61%">
+   <stop stop-color="#b37301"/>
+   <stop offset=".09" stop-color="#dc9504"/>
+   <stop offset=".26" stop-color="#f6be18"/>
+   <stop offset=".48" stop-color="#ffd444"/>
+   <stop offset=".58" stop-color="#ffeb88"/>
+   <stop offset=".73" stop-color="#ffce2d"/>
+   <stop offset=".92" stop-color="#ecac00"/>
+   <stop offset="1" stop-color="#bf7c00"/>
+  </linearGradient>
+  <linearGradient id="back" x1="0%" y1="45%" x2="100%" y2="65%">
+   <stop stop-color="#704000"/>
+   <stop offset=".42" stop-color="#a96400"/>
+   <stop offset=".72" stop-color="#dd9000"/>
+   <stop offset="1" stop-color="#885000"/>
+  </linearGradient>
+  <path id="turn" fill="url(#back)" d="M41.88 -93.46 C27 -115 63 -151 86 -121 C96 -99 51 -77 41.88 -93.46Z"/>
+  <path id="face" fill="url(#front)" d="M-60 -83 C-66 -99 -35 -147 8 -148 C40 -149 80 -134 86 -121 C74 -136 41 -103 0 -102 C-37 -101 -55 -73 -60 -83Z"/>
+ </defs>
+  <use href="#turn" transform="rotate(0)"/>
+  <use href="#turn" transform="rotate(60)"/>
+  <use href="#turn" transform="rotate(120)"/>
+  <use href="#turn" transform="rotate(180)"/>
+  <use href="#turn" transform="rotate(240)"/>
+  <use href="#turn" transform="rotate(300)"/>
+  <use href="#face" transform="rotate(0)"/>
+  <use href="#face" transform="rotate(60)"/>
+  <use href="#face" transform="rotate(120)"/>
+  <use href="#face" transform="rotate(180)"/>
+  <use href="#face" transform="rotate(240)"/>
+  <use href="#face" transform="rotate(300)"/>
+</svg>

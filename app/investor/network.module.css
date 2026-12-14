@@ -3,14 +3,15 @@
   position:relative;
   width:min(47%, max(300px, 46svh));
   aspect-ratio:1;
+  background:center / contain no-repeat url("/images/pv-network-ribbon.svg");
   margin:clamp(90px,14cqw,110px) auto clamp(110px,17cqw,134px);
 }
 .ring img { position:absolute; width:36%; left:50%; top:50%; transform:translate(-50%,-50%); }
-/* The 48-unit band is centred 126 units from the centre of a 300-unit circle. */
+/* Keep each number centred on its fold of the ribbon. */
 .network .ring button {
   position:absolute;
-  left:calc(50% + 42% * sin(var(--angle)));
-  top:calc(50% - 42% * cos(var(--angle)));
+  left:calc(50% + 40.5% * sin(var(--angle)));
+  top:calc(50% - 40.5% * cos(var(--angle)));
   transform:translate(-50%, -50%);
   width:16%;
   aspect-ratio:1;
@@ -20,14 +21,23 @@
   line-height:1.25;
   text-decoration:none;
 }
-.ring svg {
-  position:absolute; inset:0; width:100%; height:100%; overflow:visible;
-  transform:rotate(var(--angle)); fill:var(--pv-yellow);
+/* Extend the click target along the full curve of each fold. */
+.ring button::before {
+  content:"";
+  position:absolute;
+  inset:-35% -108%;
+  transform:rotate(var(--angle));
+  clip-path:polygon(0 39%, 24% 18%, 50% 12%, 76% 18%, 100% 39%, 81% 100%, 50% 83%, 19% 100%);
 }
-.ring path { pointer-events:visiblePainted; }
 .number {
   position:relative;
-  font-size:clamp(12px, 2.8cqw, 22px);
+  display:grid;
+  place-items:center;
+  width:max(20px, 70%);
+  aspect-ratio:1;
+  margin:auto;
+  border-radius:50%;
+  font-size:clamp(11px, 2.4cqw, 19px);
   font-weight:750;
   font-variant-numeric:tabular-nums;
 }
@@ -51,8 +61,7 @@
 .ring button:is(:nth-of-type(5),:nth-of-type(6)) .label {
   right:calc(100% + 5.6cqw); top:50%; transform:translateY(-50%); text-align:right;
 }
-.ring button[aria-pressed="true"] svg { fill:var(--pv-ink); }
-.ring button[aria-pressed="true"] .number { color:var(--pv-yellow); }
+.ring button[aria-pressed="true"] .number { background:var(--pv-ink); color:var(--pv-yellow); }
 .ring button:is(:hover,:focus-visible,[aria-pressed="true"]) b {
   text-decoration:underline var(--pv-yellow) 2px;
   text-underline-offset:4px;

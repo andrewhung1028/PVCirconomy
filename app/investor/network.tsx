@@ -29,9 +29,6 @@ export function NetworkEffect() {
           {stages.map(([name, caption], i) =>
             <button type="button" key={name} aria-pressed={active === i} aria-controls="network-detail"
               style={{ "--angle": `${60 * i}deg` } as CSSProperties} onClick={() => select(i)}>
-              <svg viewBox="-24 -24 48 48" aria-hidden="true">
-                <path d="M-81.7 .2 A150 150 0 0 1 61 -11 L64.9 18 41.5 32.8 A102 102 0 0 0 -55.6 40.5 L-55.2 12.8 Z" />
-              </svg>
               <span className={s.number}>0{i+1}</span>
               <span className={s.label}><b>{name}</b><span>{caption}</span></span>
             </button>
