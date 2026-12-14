@@ -3,6 +3,7 @@ export const materials = [
     "title": "High-Purity Recycled Glass (>99%)",
     "slug": "high-purity-recycled-glass",
     "image": "01_high_purity_recycled_glass.png",
+    "tileImage": "recycled-glass-detail.webp",
     "source": "01-high-purity-recycled-glass.md"
   },
   {

@@ -66,6 +66,8 @@ const base = process.env.PV_TEST_ORIGIN || "http://localhost:3000";
       assert.match(await project.locator("p").innerText(), /Miaoli.*government build-operate-transfer \(BOT\) project.*late 2027/);
       const tiles = page.locator("#economics .hn-tiles a");
       assert.equal(await tiles.count(), 9);
+      assert.equal(await tiles.first().getAttribute("href"), "/material-upcycling/high-purity-recycled-glass/");
+      assert.equal(await tiles.first().locator("img").getAttribute("src"), "/images/materials/recycled-glass-detail.webp");
       assert.equal(await tiles.filter({ hasText: "Recovered Cell Powder" }).locator("img").getAttribute("src"),
         "/images/materials/cell-powder-detail.webp");
       for (const w of width === 390 ? [320, 390] : [width]) {
