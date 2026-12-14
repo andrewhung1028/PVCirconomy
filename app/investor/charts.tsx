@@ -12,10 +12,8 @@ import s from "./charts.module.css";
 // Pin positions use the 820 × 410 world map shared with the home page.
 type ExpansionProject = {
   state?: string;
-  x: number;
-  y: number;
-  above: boolean;
-  deployed: boolean;
+  // Only equipment deployments have a map pin. Research can share a market.
+  pin?: { x: number; y: number; above: boolean; deployed: boolean };
   status: string;
   detail: string;
 };
@@ -25,12 +23,12 @@ const expansionMarkets: { market: string; projects: ExpansionProject[] }[] = [
     market: "United States",
     projects: [
       {
-        state: "California", x: 161, y: 147, above: true, deployed: true,
+        state: "California", pin: { x: 161, y: 147, above: true, deployed: true },
         status: "Operating",
         detail: "We recycle panels commercially in Menifee under a state permit.",
       },
       {
-        state: "Texas", x: 197, y: 152, above: false, deployed: false,
+        state: "Texas", pin: { x: 197, y: 152, above: false, deployed: false },
         status: "Equipment order received",
         detail: "We plan to ship in Q2 2027.",
       },
@@ -39,23 +37,29 @@ const expansionMarkets: { market: string; projects: ExpansionProject[] }[] = [
   {
     market: "Europe",
     projects: [{
-      x: 440, y: 105, above: true, deployed: false,
+      pin: { x: 440, y: 105, above: true, deployed: false },
       status: "Partnerships in progress",
       detail: "A Southern European developer is evaluating a local plant and regional distribution.",
     }],
   },
   {
     market: "Australia",
-    projects: [{
-      x: 703, y: 300, above: false, deployed: false,
-      status: "CRC-P Round 17",
-      detail: "RMIT University and Rio Tinto are among the eight partners. The Australian Government awarded A$3 million to the A$7.6 million project. Its July 2025–June 2028 timeline reaches the halfway point at the end of 2026.",
-    }],
+    projects: [
+      {
+        pin: { x: 703, y: 300, above: false, deployed: false },
+        status: "QUAD",
+        detail: "In 2027, we plan to deploy PV Circulator in Australia to build local solar panel recycling capacity.",
+      },
+      {
+        status: "CRC-P Round 17",
+        detail: "RMIT University and Rio Tinto are among the eight partners developing aluminium-silicon alloys. The Australian Government awarded A$3 million to the A$7.6 million project. Its July 2025–June 2028 timeline reaches the halfway point at the end of 2026.",
+      },
+    ],
   },
   {
     market: "Japan",
     projects: [{
-      x: 700, y: 141, above: true, deployed: false,
+      pin: { x: 700, y: 141, above: true, deployed: false },
       status: "Market development",
       detail: "An exclusive agent is building a local service network.",
     }],
@@ -63,7 +67,7 @@ const expansionMarkets: { market: string; projects: ExpansionProject[] }[] = [
   {
     market: "Taiwan",
     projects: [{
-      x: 675, y: 173, above: false, deployed: true,
+      pin: { x: 675, y: 173, above: false, deployed: true },
       status: "Operating",
       detail: "PV Circulator operates under a hardware-as-a-service (HaaS) model. A separate government build-operate-transfer (BOT) project in Miaoli’s hydrogen zone is scheduled to start producing hydrogen from recovered silicon in late 2027.",
     }],
@@ -74,9 +78,9 @@ function MarketMap() {
   return <div className={s.footprint}>
     <div className={s.map} aria-hidden="true">
       <img loading="lazy" src="/images/home-footprint.svg" alt="" />
-      {expansionMarkets.map(({market, projects}) => projects.map(({state, x, y, above, deployed}) =>
-        <span key={state ?? market} data-state={state} data-above={above} data-deployed={deployed}
-          style={{left: x / 820 * 100 + "%", top: y / 410 * 100 + "%"}}>{state ?? market}</span>
+      {expansionMarkets.map(({market, projects}) => projects.map(({state, pin}) => pin &&
+        <span key={state ?? market} data-state={state} data-above={pin.above} data-deployed={pin.deployed}
+          style={{left: pin.x / 820 * 100 + "%", top: pin.y / 410 * 100 + "%"}}>{state ?? market}</span>
       ))}
     </div>
     <div className={s.legend}>
@@ -87,8 +91,8 @@ function MarketMap() {
       {expansionMarkets.map(({market, projects}) =>
         <div key={market}>
           <dt><b>{market}</b></dt>
-          {projects.map(({state, status, detail, deployed}) =>
-            <dd key={state ?? market} data-deployed={deployed}>
+          {projects.map(({state, status, detail, pin}) =>
+            <dd key={state ?? status} data-deployed={pin?.deployed}>
               <b>{state && state + " · "}{status}.</b> {detail}
             </dd>
           )}
