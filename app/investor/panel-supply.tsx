@@ -13,10 +13,10 @@ export function PanelSupply() {
   const remaining = annualTargetMW - confirmed;
 
   return <div className={s.plan}>
-    <div className={s.caption}>Illustrative supply plan · One line · 100 MW annual target</div>
+    <div className={s.caption}>Illustrative feedstock plan · One line · 100 MW annual target</div>
     <div className={s.result} aria-live="polite" aria-atomic="true">
       <strong>{weeks} weeks</strong>
-      <div>of work at the target pace</div>
+      <div>of work from confirmed projects at the target pace</div>
     </div>
     <div className={s.weeks} aria-hidden="true">
       {Array.from({length:weeksPerYear}, (_, index) =>
@@ -37,8 +37,8 @@ export function PanelSupply() {
     </fieldset>
     <div className={s.gap}>{remaining > 0
       ? <>The recycler would need about <b>{Math.round(remaining * panelsPerMW).toLocaleString("en-US")} more panels</b> to reach the annual target.</>
-      : <>The full year’s volume is covered. The recycler still needs to fit collection, travel, and setup into the schedule.</>}
+      : <>The full year’s volume is covered. The recycler can start lining up projects for next year.</>}
     </div>
-    <div className={s.note}>Each block represents one week of volume at about 6,410 panels per week, assuming 300 W per panel. This example counts only confirmed quantities and dates. It does not represent actual orders.</div>
+    <div className={s.note}>Each block represents about 6,410 panels at 300 W each. This example counts only batches with agreed quantities and dates. It excludes outstanding quotes and does not represent actual orders.</div>
   </div>;
 }

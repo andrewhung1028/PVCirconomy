@@ -157,7 +157,7 @@ export default function InvestorPage() {
             <p>A separate equipment buyer example estimates payback in under two years as a line ramps up to 94 MW annually by year five. The result depends on initial investment and cash flow during ramp-up. Use your site’s volume, costs, and fees to test it.</p>
           </details>
         </Chapter>
-        <Chapter id="offtake" label="Offtake" heading="How can a small recycler fill a large order?">
+        <Chapter id="offtake" label="Offtake" heading="Who takes the materials recyclers can’t sell locally?">
           <p><strong>No local processor.</strong> Recyclers often have nearby buyers for junction boxes, cables, and aluminum frames. In some markets, no one nearby can process EVA, backsheets, or cell powder.</p>
           <p><strong>Too little volume.</strong> Even when a buyer is available, one recycler may need months to meet a manufacturer’s minimum order. Small shipments can cost more per ton, and waiting for a full load ties up space and cash.</p>
           <p><strong>PV Circonomy takes all three.</strong> In supported markets, we collect qualifying EVA, backsheets, and cell powder from PV Circulator customers and pool batches of each material by grade.</p>
@@ -167,16 +167,16 @@ export default function InvestorPage() {
             <p>We support qualifying projects in the United States, Australia, the European Union, the United Kingdom, Canada, and Japan. Glass offtake is available only in the United States.</p>
           </details>
         </Chapter>
-        <Chapter id="scale" label="Local deployment" heading="Panels retire in waves. PV Circulator can move with them.">
-          <p>A distribution feeder is a local power line with a limit on how much solar generation it can accept. Projects on the same feeder often go up together. When owners upgrade those sites, thousands of panels can come down at once.</p>
-          <p><strong>What happens after the rush?</strong> In our example, the next major replacement on that feeder could be 15–20 years away. A fixed plant built for the peak may sit idle or pay to bring in panels from farther away.</p>
-          <p><strong>One line can serve multiple sites.</strong> Recyclers can deploy modular PV Circulator lines at or near each project, then move them by trailer to the next site. Scheduling projects back to back can keep equipment working and reduce hauling costs.</p>
+        <Chapter id="deployable" label="Deployable recycling" heading="What if the next wave of retirements is miles away?">
+          <p>Solar farms often cluster along a local power line called a distribution feeder. When owners upgrade farms built around the same time, thousands of panels can come down in a single wave.</p>
+          <p><strong>The next wave may hit another feeder.</strong> In our example, the first feeder may see no major replacements for another 15–20 years. A fixed plant could sit idle or pay to haul panels from farther away.</p>
+          <p><strong>Move the line to the next project.</strong> Recyclers can set up PV Circulator at or near each site. That can shorten the trip for thousands of panels and keep one line working across several projects.</p>
           <a href="/business-case/?market=US">Model a local recycling project →</a>
         </Chapter>
-        <Chapter id="sourcing" label="Panel supply" heading="Where will the next panels come from?">
-          <p><strong>Work with owners before removal.</strong> Solar farm owners and the contractors who upgrade their sites know which panels are coming down next. In California, we can quote a project while they plan the work.</p>
-          <p><strong>Confirm one batch at a time.</strong> We review the site, panel count, and condition with the customer, then agree on quantities and pickup or delivery dates. A local recycler can combine confirmed batches from several sites to plan the next deployment.</p>
-          <p><strong>Earn the next project.</strong> An EasyCycle recycling passport documents what happened to each batch. Owners can use it to close out the job and bring the same reporting process to their next site.</p>
+        <Chapter id="feedstock" label="Feedstock" heading="How do we keep panels coming in?">
+          <p><strong>Quote the job early.</strong> We work with solar farm owners and contractors while they plan upgrades. In California, we can quote recycling based on the site, panel count, and panel condition before removal starts.</p>
+          <p><strong>Put confirmed volumes on the calendar.</strong> Once we agree on quantities and pickup or delivery dates, the recycler can plan the work and see how many more panels it needs to secure.</p>
+          <p><strong>Earn repeat business.</strong> An EasyCycle recycling passport shows what happened to each batch. Owners and contractors can use it to close out one job and ask us to quote the next site using the same reporting process.</p>
           <a href="/recycling/#delivery">See how delivery scheduling works →</a>
         </Chapter>
         <Chapter id="network" label="The total solution" heading="We bring a complete recycling system to local partners.">

@@ -1,5 +1,4 @@
 .visual { container-type:inline-size; font-size:var(--solution-type-interface); }
-.title { font-size:clamp(31px,8.2cqw,76px); line-height:1.1; font-weight:800; letter-spacing:var(--pv-heading-tracking); text-wrap:balance; margin-bottom:10px; }
 .note { font-size:var(--solution-type-interface); color:#50585c; line-height:1.55; }
 .history { list-style:none; }
 .visual .history { padding:0; }
@@ -9,7 +8,7 @@
 .history b { display:block; font-size:var(--solution-type-subsection); line-height:1.2; margin-bottom:6px; }
 .history span { display:block; margin-top:6px; font-weight:650; }
 .history span::before { content:""; display:inline-block; width:.55em; height:.55em; margin-right:.55em; border-radius:50%; background:#2db400; vertical-align:.1em; }
-.visual .machine { margin:24px 0 6px; aspect-ratio:2.2; object-fit:cover; }
+.visual .machine { margin:0 0 6px; aspect-ratio:2.2; object-fit:cover; }
 .branch { display:grid; grid-template-columns:1fr 1fr; gap:5%; margin:20px 0; }
 .branch div { padding:15px 0; border-top:2px solid #aaa; }
 .branch div+div { border-color:var(--pv-yellow); }

@@ -16,33 +16,66 @@ const monthlyEVA = tonsPerLine * 0.05 * 0.9 * 0.85 / 12;
 const fmtTons = (n: number) => Math.round(n).toLocaleString("en-US");
 const fmt = (n:number) => n.toLocaleString("en-US", {maximumFractionDigits:2});
 
-export function OrderSize() {
+// Terms match the public PV Circulator equipment offer in pv-business-model.tsx.
+const offtakeMaterials = [
+  { name: "EVA", image: "eva", terms: "No offtake fee" },
+  { name: "Backsheets", image: "backsheet", terms: "No offtake fee" },
+  { name: "Cell powder", image: "cells", terms: "We buy it" },
+];
+
+export function OfftakeFlow() {
   const [order, setOrder] = useState(100);
   const needed = Math.ceil(order / monthlyEVA);
-  const max = 260;
 
   return <div id="aggregation" className={s.volumes}>
-    <div>Manufacturer’s monthly order for recycled EVA · metric tons</div>
-    <div role="group" aria-label="Illustrative monthly EVA order in metric tons">
-      {[50,100,200].map(n=><button key={n} type="button" aria-pressed={n===order}
-        onClick={()=>setOrder(n)}>{n} t</button>)}
+    <div className={s.offerTitle}>We supply the line. We also take the materials.</div>
+    <div>In supported markets, PV Circulator customers can arrange offtake for batches that meet agreed specifications and minimum quantities.</div>
+    <div className={s.samples}>
+      {offtakeMaterials.map(({ name, image, terms }) =>
+        <div key={name}>
+          <img loading="lazy" src={`/images/pvc-material-${image}.webp`} alt="" />
+          <b>{name}</b>
+          {terms}
+        </div>
+      )}
     </div>
+    <div className={s.exampleLabel}>Example monthly EVA order · metric tons</div>
     <div aria-live="polite" aria-atomic="true">
-      <div className={s.orderSupply}>
-        <div>One line<strong>{fmt(monthlyEVA)} t<span>/mo</span></strong></div>
-        <span aria-hidden="true">→</span>
-        <div>{needed} lines combined<strong>{fmt(needed*monthlyEVA)} t<span>/mo</span></strong></div>
+      <div className={s.pooling}>
+        <div>
+          <svg viewBox="0 0 80 48" aria-hidden="true">
+            {Array.from({ length: needed }, (_, i) => {
+              const y = 4 + i * 40 / (needed - 1);
+              return <path key={i} d={`M4 ${y} H18 C42 ${y} 42 24 62 24 H76`} />;
+            })}
+          </svg>
+          <b>{needed} recyclers</b>
+          <span>{fmt(monthlyEVA)} t each</span>
+        </div>
+        <div>
+          <img loading="lazy" src="/images/pv-infinity.svg" alt="" />
+          <b>PV Circonomy</b>
+          <span>{fmt(needed * monthlyEVA)} t pooled</span>
+        </div>
+        <div>
+          <svg viewBox="0 0 62 48" aria-hidden="true">
+            <path d="M4 44V21L21 11V21L38 11V21H45L46 4H55L56 21H58V44Z" />
+            <path d="M13 32H19M28 32H34M43 32H49" />
+          </svg>
+          <b>1 manufacturer</b>
+          <span>{order} t order</span>
+        </div>
       </div>
-      <div>One line would take about {(order/monthlyEVA).toFixed(1)} months to fill a {order} t order. <b>Together, {needed} lines could fill it every month.</b></div>
+      <div>One recycler would need about {(order / monthlyEVA).toFixed(1)} months to accumulate {order} t. By pooling EVA of the same grade, we could fill that order <b>every month.</b></div>
     </div>
-    <div className={s.orderChart} role="img" aria-label={`Each line contributes ${fmt(monthlyEVA)} metric tons per month. The first ${needed} lines together meet the ${order} ton target.`}>
-      {Array.from({length:10},(_,i)=> <div key={i} style={{height:(i+1)*monthlyEVA/max*100+"%"}}
-        data-hit={i+1===needed}><span>{i+1}</span></div>)}
-      <b style={{bottom:order/max*100+"%"}}><span>{order} t minimum</span></b>
-    </div>
-    <div className={s.axis}>Participating lines</div>
-    <div>Pooling same-grade batches lets a manufacturer place one recurring order. Larger loads can spread fixed freight costs over more tons.</div>
-    <div className={s.fine}>Illustrative monthly supply. Each line processes 100 MW/year with 5% EVA by weight, 90% recovery, and 85% usable yield after recovery. Assumes even monthly supply and full participation.</div>
+    <details className={s.orderSettings}>
+      <summary>Change the order size and review assumptions</summary>
+      <div role="group" aria-label="Illustrative monthly EVA order in metric tons">
+        {[50, 100, 200].map(n => <button key={n} type="button" aria-pressed={n === order}
+          onClick={() => setOrder(n)}>{n} t</button>)}
+      </div>
+      <div className={s.fine}>Each recycler runs one line at 100 MW per year. Panels weigh 20 kg each at 300 W, with 5% EVA by weight. We assume 90% recovery, 85% usable yield after recovery, even monthly supply, and full participation. Actual shipments depend on the offtake agreement.</div>
+    </details>
   </div>;
 }
 
