@@ -275,7 +275,7 @@ export default function InvestorPage() {
               </dt>
               <dd>Founder</dd>
               <dt><strong>Andrew Hung</strong></dt>
-              <dd>Co-founder</dd>
+              <dd>Co-founder and CEO of TSGC and PV Circonomy</dd>
               <dt><strong>Terry Ko</strong></dt>
               <dd>Chief Operating Officer, TSGC and PV Circonomy</dd>
             </dl>

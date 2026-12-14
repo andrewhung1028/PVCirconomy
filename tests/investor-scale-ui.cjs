@@ -107,7 +107,7 @@ async function checkInvestorPage() {
     assert.equal(await stages.count(), 6);
     const leaders = page.locator("#mission #people dl");
     assert.deepEqual(await leaders.locator("dt").allTextContents(), ["Dr. Yaw-Shyan Fu (傅耀賢)", "Andrew Hung", "Terry Ko"]);
-    assert.deepEqual(await leaders.locator("dd").allTextContents(), ["Founder", "Co-founder", "Chief Operating Officer, TSGC and PV Circonomy"]);
+    assert.deepEqual(await leaders.locator("dd").allTextContents(), ["Founder", "Co-founder and CEO of TSGC and PV Circonomy", "Chief Operating Officer, TSGC and PV Circonomy"]);
     assert.equal(await leaders.locator("a").getAttribute("href"), "https://humeco.nutn.edu.tw/teacherfulltime_view.aspx?item=20261013163254647");
 
     for (const width of [1440, 390]) {
