@@ -37,6 +37,7 @@ const base = process.env.PV_TEST_BASE_URL || "http://localhost:3118";
       assert.deepEqual(await solutionTopics.getByRole("link").allTextContents(), [
         "About us",
         "Our Solution",
+        "Business Case",
         "Investors",
       ]);
       const topicBoxes = await solutionTopics.getByRole("link").evaluateAll((links) =>

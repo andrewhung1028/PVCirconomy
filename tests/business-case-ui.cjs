@@ -7,11 +7,12 @@ const server=spawn(process.execPath,['node_modules/next/dist/bin/next','start','
  browser=await chromium.launch({...(process.env.PV_TEST_BROWSER_PATH?{executablePath:process.env.PV_TEST_BROWSER_PATH}:{}),headless:true});
  for(const width of [1440,390]){const page=await browser.newPage({viewport:{width,height:1000},reducedMotion:'reduce'});const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto(base+'/business-case/');await page.getByRole('status').filter({hasText:'Built-in fallback'}).waitFor();
- const header=page.locator('header');assert.equal(await header.getByRole('link',{name:'Business Case',exact:true}).count(),0);
- if(width<760){await page.getByRole('button',{name:'Open account menu',exact:true}).click();assert.equal(await page.locator('.pv-mobile-company').getByRole('link',{name:'Business Case',exact:true}).count(),0);await page.locator('.pv-mobile-company').getByRole('button',{name:'PV Circulator',exact:true}).click();}
- else await page.getByRole('navigation',{name:'Company navigation',exact:true}).getByRole('button',{name:'PV Circulator',exact:true}).click();
- const equipment=page.getByRole('navigation',{name:'PV Circulator information',exact:true});await equipment.waitFor();assert.deepEqual((await equipment.getByRole('link').allTextContents()).slice(0,2),['Business Case','PV Circulator']);
- const businessCase=equipment.getByRole('link',{name:'Business Case',exact:true});assert.equal(await businessCase.getAttribute('href'),'/business-case/');await businessCase.focus();await page.locator('.pv-company-content').getByRole('heading',{name:'Business Case',exact:true}).waitFor();await page.screenshot({path:`/tmp/pv-navigation-${width}.png`});await businessCase.click();await equipment.waitFor({state:'hidden'});assert.equal(new URL(page.url()).pathname,'/business-case/');console.log(`Passed: ${width}px navigation order, no top-level Business Case, keyboard preview and unchanged calculator URL.`);
+ const businessCase = await require("./business-case-menu.cjs")(page);
+ await page.screenshot({path:`/tmp/pv-navigation-${width}.png`});
+ await businessCase.click();
+ await page.locator('#pv-company-panel').waitFor({state:'hidden'});
+ assert.equal(new URL(page.url()).pathname,'/business-case/');
+ console.log(`Passed: ${width}px Business Case in Company, keyboard preview and calculator URL.`);
  await page.getByRole('combobox',{name:'Operating region',exact:true}).selectOption('US-CA');await page.getByRole('button',{name:/CALCULATE BUSINESS CASE/}).click();await page.waitForFunction(()=>document.querySelector('#business-case')?.textContent.includes('PV Circulator'));
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);await page.screenshot({path:`/tmp/pv-business-case-${width}.png`,fullPage:false});assert.equal(errors.length,0,errors.join('\n'));
  const {SignJWT}=await import('jose');const cookie=await new SignJWT({kind:'staff-session',role:'staff',tenant,oid:'local-test',email:'andrew@tsgc.com.tw'}).setProtectedHeader({alg:'HS256'}).setIssuer('pv-circonomy').setAudience('pv-staff').setIssuedAt().setExpirationTime('1h').sign(new TextEncoder().encode(secret));await page.context().addCookies([{name:'pv_staff_session',value:cookie,url:base}]);

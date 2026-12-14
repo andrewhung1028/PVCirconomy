@@ -139,17 +139,28 @@ export function PublicHeader({
   const [menu, setMenu] = useState(false);
   const [panel, setPanel] = useState<"equipment" | "company" | null>(null);
   const [solutionTitle, ...solutionParagraphs] = equipmentCopy[locale].solution;
+  const [businessCaseTitle, ...businessCaseParagraphs] = isChinese && languagePath === "/pv-circulator/"
+    ? ["營運試算", "依營運地區比較回收費、材料收入、營運成本及年度 EBITDA。"]
+    : equipmentCopy[locale].businesscase;
   const companyTopics = [
     aboutTopic,
     { href: solutionLink, title: solutionTitle, paragraphs: solutionParagraphs },
+    {
+      href: solutionMarket ? businessCaseHref(locale, solutionMarket) + volumeQuery : `${productPrefix}/business-case/`,
+      title: businessCaseTitle,
+      paragraphs: businessCaseParagraphs,
+    },
     investorTopic,
   ];
   const [companyIndex, setCompanyIndex] = useState(0);
   const companyTopic = companyTopics[companyIndex];
-  const [equipmentTopic, setEquipmentTopic] = useState<keyof typeof equipmentCopy["en-US"]>("circulator");
-  const [equipmentTitle, ...equipmentParagraphs] = isChinese && languagePath === "/pv-circulator/" && equipmentTopic === "businesscase"
-    ? ["營運試算", "依營運地區比較回收費、材料收入、營運成本及年度 EBITDA。"]
-    : equipmentCopy[locale][equipmentTopic];
+  const equipmentTopics = [
+    ["circulator", `${productPrefix}/pv-circulator/${solutionMarket ? `?market=${solutionMarket}${volumeQuery}` : ""}`],
+    ["upcycling", `${productPrefix}/material-upcycling/`],
+    ["easycycle", `${productPrefix}/easycycle/`],
+  ] as const;
+  const [equipmentTopic, setEquipmentTopic] = useState<(typeof equipmentTopics)[number][0]>("circulator");
+  const [equipmentTitle, ...equipmentParagraphs] = equipmentCopy[locale][equipmentTopic];
   const header = useRef<HTMLElement>(null);
   const accountButton = useRef<HTMLButtonElement>(null);
   const panelOpener = useRef<HTMLButtonElement | null>(null);
@@ -334,12 +345,7 @@ export function PublicHeader({
           {panel === "equipment" ? (
             <>
               <nav className="pv-company-topics" aria-label={label("PV Circulator information", "PV Circulator の関連情報", "PV Circulator 相關資訊")}>
-                {([
-                  ["businesscase", solutionMarket ? businessCaseHref(locale, solutionMarket) + volumeQuery : `${productPrefix}/business-case/`],
-                  ["circulator", `${productPrefix}/pv-circulator/${solutionMarket ? `?market=${solutionMarket}${volumeQuery}` : ""}`],
-                  ["upcycling", `${productPrefix}/material-upcycling/`],
-                  ["easycycle", `${productPrefix}/easycycle/`],
-                ] as const).map(([id, href]) => (
+                {equipmentTopics.map(([id, href]) => (
                   <Link
                     key={id}
                     href={href}

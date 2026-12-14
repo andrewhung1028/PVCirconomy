@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Fragment, useEffect, useMemo, useState } from "react";
 import type { OurSolutionLocale, PublicSolutionMarket } from "../../lib/our-solution/market";
 import { PublicHeader } from "./public-header";
+import { useTransferredVolume } from "./use-transferred-volume";
 import "./review-home.css";
 
 type PageAction = { label: string; href: string };
@@ -52,6 +53,7 @@ function MultilineTitle({ children }: { children: string }) {
 export function UnifiedPublicPage({ pageLabel, hero, sections, footerNote, locale = "en-US", languageHref, languagePath, solutionMarket }: UnifiedPublicPageProps) {
   const japanese = locale === "ja-JP";
   const chinese = locale === "zh-TW";
+  const volume = useTransferredVolume();
   const heroId = "overview";
   const [active, setActive] = useState(heroId);
   const navigation = useMemo(
@@ -82,7 +84,7 @@ export function UnifiedPublicPage({ pageLabel, hero, sections, footerNote, local
   return (
     <div className={`pv-review${active !== heroId ? " pv-light-nav" : ""}`}>
       <a className="pv-skip" href={`#${heroId}`}>{chinese ? `跳至${pageLabel}` : japanese ? `${pageLabel}へスキップ` : `Skip to ${pageLabel}`}</a>
-      <PublicHeader locale={locale} solutionMarket={solutionMarket} languageHref={languageHref} languagePath={languagePath} assistantInlineLinks assistantTechnologyAnchor={sections[0] ? `#${sections[0].id}` : "#overview"} />
+      <PublicHeader locale={locale} solutionMarket={solutionMarket} languageHref={languageHref} languagePath={languagePath} languageQuery={solutionMarket && volume ? `?panelsPerMonth=${volume}` : ""} assistantInlineLinks assistantTechnologyAnchor={sections[0] ? `#${sections[0].id}` : "#overview"} />
       <nav className="pv-dots" aria-label={chinese ? `${pageLabel}章節` : japanese ? `${pageLabel}のセクション` : `${pageLabel} sections`}>
         {navigation.map(([id, label]) => (
           <a key={id} href={`#${id}`} aria-current={active === id ? "step" : undefined}>

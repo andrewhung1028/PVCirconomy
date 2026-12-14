@@ -18,11 +18,13 @@ const log=fs.openSync('/tmp/phase2-server.log','a');const server=spawn(process.e
   const page=await browser.newPage({viewport:{width,height},reducedMotion:'reduce'}),errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.clock.install();
   await page.goto(base+'/solutions/');await page.locator('#overview').waitFor();
-  assert.equal(await page.locator('.pv-topnav').getByRole('link',{name:'Business Case',exact:true}).count(),0);
-  if(width<760){await page.getByRole('button',{name:'Open account menu',exact:true}).click();assert.equal(await page.locator('.pv-mobile-company').getByRole('link',{name:'Business Case',exact:true}).count(),0);await page.locator('.pv-mobile-company').getByRole('button',{name:'PV Circulator',exact:true}).click();}
-  else await page.getByRole('navigation',{name:'Company navigation',exact:true}).getByRole('button',{name:'PV Circulator',exact:true}).click();
-  const panel=page.getByRole('navigation',{name:'PV Circulator information',exact:true});await panel.waitFor();assert.deepEqual(await panel.getByRole('link').allTextContents(),['Business Case','PV Circulator','Upcycling','EasyCycle']);
-  const link=panel.getByRole('link',{name:'Business Case',exact:true});assert.equal(await link.getAttribute('href'),'/business-case/');await link.hover();await page.locator('.pv-company-content').getByText(/Model the economics of a PV recycling line/).waitFor();await link.focus();await page.locator('.pv-company-content').getByRole('heading',{name:'Business Case',exact:true}).waitFor();await page.screenshot({path:`exports/phase2/navigation-${width}.png`});await link.click();await page.waitForURL(/\/business-case\/$/);await page.locator('.bc-calculator').waitFor();
+  const link = await require("./business-case-menu.cjs")(page);
+  await link.hover();
+  await page.locator('.pv-company-content').getByText(/Model the economics of a PV recycling line/).waitFor();
+  await page.screenshot({path:`exports/phase2/navigation-${width}.png`});
+  await link.click();
+  await page.waitForURL(url => url.pathname === '/business-case/');
+  await page.locator('.bc-calculator').waitFor();
   // The deck reads prefers-reduced-motion when its timer effect starts, so allow motion before loading the page.
   await page.emulateMedia({reducedMotion:"no-preference"});await page.goto(base+'/solutions/#wave');const deck=page.locator('#wave-deck');await deck.scrollIntoViewIfNeeded();
   // Pointer and focus outside the deck permit its normal auto-advance timer.
