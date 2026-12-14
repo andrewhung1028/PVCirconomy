@@ -3,11 +3,11 @@
 .note:last-child {margin-top:20px}
 .comparison {--spacing:clamp(18px,3cqw,28px);display:grid;gap:var(--spacing)}
 .comparison>div+div {border-top:1px solid var(--rule);padding-top:var(--spacing)}
-.targets {font-size:var(--solution-type-interface);text-transform:uppercase;letter-spacing:.06em;font-weight:700;color:#555d60;margin-bottom:16px}
+.targets {font-size:var(--solution-type-interface);text-transform:uppercase;letter-spacing:.06em;font-weight:700;color:var(--chart-muted);margin-bottom:16px}
 .headline {display:flex;align-items:center;gap:4cqw;margin-bottom:18px;font-size:var(--solution-type-group);font-weight:750;line-height:1.25}
 .headline strong {white-space:nowrap;flex:0 0 25%;font-size:clamp(51px,11.25cqw,96px);font-weight:800;letter-spacing:-.05em;line-height:1.1}
 .stack {display:grid;margin-top:10px}
-.stack b {display:block;text-align:center;background:#dedede;padding:12px 0;font-size:var(--solution-type-group)}
+.stack b {display:block;text-align:center;background:#dedede;color:var(--pv-ink);padding:12px 0;font-size:var(--solution-type-group)}
 .stack>div:nth-child(2) b {background:var(--chart-red);color:white}
 .stack>div:last-child b {background:#8b151b;color:white}
 .stack span {display:block;margin-top:7px;padding-right:8px;font-weight:700}
@@ -18,8 +18,8 @@
 .rates>div {display:grid;grid-template-columns:40% 1fr 12%;align-items:center;gap:2cqw}
 .rates b {text-align:right}
 .rates>div:last-child {font-weight:800}
-.track {height:16px;background:#eee}
-.track span {display:block;height:100%;background:#737373}
+.track {height:16px;background:var(--chart-line)}
+.track span {display:block;height:100%;background:var(--chart-muted)}
 .rates>div:last-child .track span {background:var(--pv-yellow)}
 @container (max-width:580px) {
   .headline {font-size:16px}

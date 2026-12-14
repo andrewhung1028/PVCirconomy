@@ -104,6 +104,7 @@ export default function InvestorPage() {
         <Chapter id="regulatory-drivers" label="Why now" heading="What happens when whole solar farms retire?" extras={<>
           <Extra id="recycling-costs" title="How transport and disposal affect recycling costs">
             <div>
+              <h3>What drives recycling costs</h3>
               <p>A recycler pays for transportation and processing before a buyer pays for any material. Three problems can leave the operator dependent on processing fees.</p>
               <ul>
                 <li><strong>Too far from the panels.</strong> Panels retire everywhere, but recycling plants sit in a few places. Long hauls can take a large share of the cost, and plants struggle to stay busy as retirements arrive unevenly by region and year.</li>

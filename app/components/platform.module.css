@@ -24,6 +24,7 @@
   max-height: 40svh;
   object-fit: contain;
   background: white;
+  box-shadow: 0 4px 20px rgb(21 23 25 / 10%);
 }
 .columns h3 {
   margin: 20px 0 4px;

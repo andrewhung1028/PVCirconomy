@@ -175,10 +175,6 @@ html:has(.brief) { scroll-behavior:auto; scroll-snap-type:y proximity; }
   padding:32px 0 48px; scroll-margin-top:150px;
 }
 .extraBody > :first-child > :first-child { margin-top:0; }
-.extraBody:is([id="recycling-costs"]) {
-  background:white; color:var(--pv-ink); --chart-muted:#50585c; --chart-line:#c7c9c9;
-  padding-inline:5vw; margin-inline:-5vw;
-}
 .extraBody :is(p,li) a { display:inline; }
 .brief article[id="regulatory-drivers"] { align-content:center; }
 .brief article[id="regulatory-drivers"]>div { padding-block:24px; }
@@ -189,7 +185,6 @@ html:has(.brief) { scroll-behavior:auto; scroll-snap-type:y proximity; }
 @media(max-width:760px) {
   .extraBody { grid-template-columns:minmax(0,1fr); gap:30px; padding-block:24px 36px; }
   .brief article>.extras { padding:0 22px 36px; }
-  .extraBody:is([id="recycling-costs"]) { padding-inline:22px; margin-inline:-22px; }
   .brief article[id="mission"]>div+div { padding-inline:22px; }
 }
 
@@ -197,8 +192,8 @@ html:has(.brief) { scroll-behavior:auto; scroll-snap-type:y proximity; }
 .brief article[id="platform"] .extras { margin-top:20px; }
 .brief .actions a+a { margin-top:0; text-decoration:underline; }
 .brief .progress dt,.brief .extra>summary { font-weight:750 !important; }
-.brief .extraBody[id="policies"] { align-items:start; }
-.brief .extraBody[id="policies"] h3 { font-size:var(--solution-type-panel); line-height:1.2; }
+.brief .extraBody:is([id="recycling-costs"],[id="policies"]) { align-items:start; }
+.brief .extraBody:is([id="recycling-costs"],[id="policies"]) h3 { font-size:var(--solution-type-panel); line-height:1.2; text-wrap:balance; }
 .brief [id="deployable"] { --pv-ink:white; }
 .brief [id="deployable"] button { color:white; }
 .brief [id="deployable"] summary { color:white; }

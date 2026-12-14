@@ -198,7 +198,6 @@
   background: white;
 }
 .system a { text-decoration: none; color: inherit; display: flex; flex-direction: column; }
-.system img { box-shadow: 0 4px 20px rgb(21 23 25 / 10%); }
 .system small { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--pv-line); color: var(--chart-muted); font-size: var(--pv-type-interface); }
 .system a:hover small { border-color: var(--pv-yellow); }
 .applications a { display: grid; grid-template-columns: 24% 1fr auto; gap: clamp(12px, 1.6vw, 28px); }
