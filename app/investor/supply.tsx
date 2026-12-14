@@ -57,7 +57,7 @@ export function Expansion() {
     <FeederTimeline />
     <div className={s.branch}>
       <div><b>Deployable today</b>PV Circulator is compact and modular. Installation and decommissioning each take one day, excluding transport between sites.</div>
-      <div><b>Mobile model planned</b>We plan to house PV Circulator Basic in a container with fold-out sides to simplify setup between projects.</div>
+      <div><b>PV Circulator Mobile</b>We will begin deploying PV Circulator Mobile in the United States in Q3 2027. Its container opens on both sides to simplify on-site setup.</div>
     </div>
     <details id="advantage">
       <summary>Compare equipment footprint, electricity use, and staffing</summary>
