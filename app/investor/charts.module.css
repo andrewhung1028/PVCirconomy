@@ -199,13 +199,13 @@
 }
 
 .offerTitle { font-size:clamp(22px,4cqw,32px); font-weight:750; line-height:1.2; letter-spacing:-.03em; text-wrap:balance; margin-bottom:10px; }
-.samples { display:grid; grid-template-columns:repeat(4,1fr); gap:20px clamp(8px,1.5cqw,14px); text-align:center; margin-top:clamp(20px,4cqw,32px); }
+.samples { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:20px clamp(8px,1.5cqw,14px); text-align:center; margin-top:clamp(20px,4cqw,32px); }
 .samples b { display:block; font-size:clamp(15px,2.6cqw,20px); line-height:1.25; margin-bottom:4px; }
 .samplePhoto { display:block; aspect-ratio:1; overflow:hidden; margin-bottom:12px; }
-.samplePhoto img { height:100%; max-height:none; }
+.samplePhoto img { display:block; width:100%; height:100%; max-height:none; object-fit:cover; }
 .powder { transform:scale(3); transform-origin:50% 82%; }
 @container(max-width:520px) {
-  .samples { grid-template-columns:repeat(2,1fr); font-size:14px; }
+  .samples { grid-template-columns:repeat(2,minmax(0,1fr)); font-size:14px; }
 }
 .materialValue > .fine { margin-top:12px; line-height:1.5; font-size:var(--solution-type-interface); }
 .checkpoints { margin-top:36px; }

@@ -93,11 +93,28 @@ async function checkInvestorPage() {
       assert.equal(await page.locator('#profile [data-active="true"]').count(), 3);
       assert.equal(await manufacturer.getAttribute("data-active"), "true");
       assert.match(await page.locator("#activity-panel-0").innerText(), /Manufacturers can also buy refined recycled materials/);
-      await page.getByRole("tab", { name: "Per line per year" }).click();
+      const annual = page.getByRole("tab", { name: "Per line per year" });
+      await annual.click();
       assert.match(await page.locator("#offtake h2").innerText(), /one line/);
       assert.match(await page.locator("#offtake [role=tabpanel]:visible").innerText(), /Annual cell powder gross profit/);
+      const terms = page.locator("#offtake figure summary");
+      const samples = page.locator("#aggregation");
+      await terms.click();
+      await samples.scrollIntoViewIfNeeded();
+      await samples.locator("img").evaluateAll(images => Promise.all(images.map(img => img.decode())));
+      assert.deepEqual(await samples.locator("b").allTextContents(), ["EVA", "Backsheets", "Cell powder", "Glass"]);
+      // The outer page can clip oversized material images without reporting overflow.
+      const fits = () => samples.evaluate(grid => grid.scrollWidth <= grid.clientWidth + 1);
+      assert.ok(await fits(), "Annual material comparison exceeds its column");
+      const rowsOfPhotos = await samples.locator("img").evaluateAll(images =>
+        new Set(images.map(img => img.parentElement.offsetTop)).size);
+      assert.equal(rowsOfPhotos, width === 390 ? 2 : 1);
+      await annual.focus();
       await page.keyboard.press("ArrowLeft");
       assert.match(await page.locator("#offtake h2").innerText(), /shipment/);
+      assert.ok(await fits(), "Shipment material comparison exceeds its column");
+      await terms.click();
+      await samples.waitFor({ state: "hidden" });
       for (let i = 0; i < 6; i++) {
         await stages.nth(i).click();
         assert.equal(await page.locator("#network-detail strong").textContent(), await stages.nth(i).locator("b").textContent());
@@ -112,10 +129,6 @@ async function checkInvestorPage() {
       await page.locator("#ebitda-by-fee").waitFor();
       await page.locator('#economics button[aria-controls="gross-revenue"]').click();
       await page.locator("#gross-revenue").waitFor();
-      const terms = page.locator("#offtake figure summary");
-      await terms.click();
-      await page.locator("#aggregation").waitFor();
-      await terms.click();
       await summary.focus();
       await page.keyboard.press("Enter");
       await value.locator("table").waitFor();
