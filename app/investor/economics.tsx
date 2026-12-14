@@ -57,7 +57,7 @@ function MaterialTable({ materials, lines }: { materials: Materials; lines: numb
     </table>
     <div className={s.fine}>
       Silver sales assume {silverKg} kg per MW. We use 99% of ${silverPerOunce.toFixed(4)} ({silverSource}), or ${silverSalePrice.toFixed(4)} per troy ounce.
-      Glass pozzolan uses the <a href="https://pubs.usgs.gov/periodicals/mcs2026/mcs2026-cement.pdf">U.S. cement price</a> of {usd(cementPerTonne)} per metric ton.
+      We price glass pozzolan at {usd(cementPerTonne)} per metric ton, the 2025 U.S. average mill value for cement (USGS, Mineral Commodity Summaries 2026).
       Copper and silicon use the <a href="#economics">June 2026 values</a>. The example assumes buyers for all four products after further processing and <a href="#offtake">U.S. glass offtake</a>. Figures are rounded.
     </div>
   </>;

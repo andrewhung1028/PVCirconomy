@@ -165,7 +165,7 @@ html:has(.brief) { scroll-behavior:auto; scroll-snap-type:y proximity; }
   .leaders { grid-template-columns:1fr; gap:0; }
   .leaders dd+dt { margin-top:12px; }
 }
-.brief article[id="economics"]>.extras { scroll-margin-top:96px; }
+.brief article[id="economics"]>.extras, .brief article [id="company-revenue"] { scroll-margin-top:96px; }
 .brief article[id="economics"] p a { display:inline; }
 .brief article[id="scale"] .growth { margin-bottom:0; }
 @media(min-width:761px) {

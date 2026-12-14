@@ -197,6 +197,10 @@ async function checkInvestorPage() {
       await page.locator('#economics button[aria-controls="gross-revenue"]').click();
       await page.locator("#gross-revenue").waitFor();
       const company = page.locator("#economics #company-revenue");
+      await company.evaluate(el => el.scrollIntoView({ behavior: "instant", block: "start" }));
+      assert.ok(await company.evaluate(el =>
+        el.querySelector("small").getBoundingClientRect().top >= document.querySelector(".pv-header").getBoundingClientRect().bottom
+      ), "The fixed header must clear the revenue section heading");
       const results = company.locator("[aria-live]");
       const columns = company.locator('button[aria-label^="Year "]');
       const fields = company.getByRole("spinbutton");
