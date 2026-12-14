@@ -36,28 +36,81 @@
   .revenue tbody tr td:not(:last-child) { grid-column:1/-1; display:flex; justify-content:space-between; gap:8px; text-align:right; }
   .revenue td:not(:last-child)::before { content:attr(data-label); color:var(--chart-muted); }
 }
-.map { position:relative; aspect-ratio:2; }
-.map img { height:100%; max-height:none; }
-.map span { position:absolute; top:36%; left:20%; transform:translateX(-50%); text-align:center; background:var(--pv-ink); color:white; font-size:var(--solution-type-interface); padding:5px; }
-.map span:last-child { top:73%; left:85%; }
-.map span::before { content:""; display:block; width:12px; height:12px; border:2px solid var(--pv-yellow); background:var(--pv-yellow); border-radius:50%; margin:-10px auto 5px; }
-.map span:last-child::before { background:transparent; }
 @media(max-width:1000px) {
   .figure {font-size:14px;}
-  .map span {font-size:12px; white-space:nowrap;}
-  .map {margin-bottom:32px;}
 }
-
-.status {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4%;margin:32px 0 18px;font-size:var(--solution-type-interface);}
-.status div {border-top:1px solid var(--chart-line);padding-top:14px;color:var(--chart-muted);}
-.status b {display:block;font-size:var(--solution-type-group);color:var(--pv-ink);margin-bottom:6px;}
+.footprint { container-type:inline-size; }
+.map { position:relative; aspect-ratio:2; width:min(100%, max(440px, 76svh)); margin:0 auto; }
+.map img { height:100%; max-height:none; opacity:.72; }
+.map span {
+  --pin-x:50%;
+  position:absolute;
+  transform:translate(calc(-1 * var(--pin-x)), 2px);
+  padding:10px 8px 5px;
+  white-space:nowrap;
+  background:var(--pv-ink);
+  color:white;
+  font-size:clamp(11px, 2cqw, 14px);
+  line-height:1.3;
+}
+.map span[data-state="California"] { --pin-x:76%; }
+.map span[data-state="Texas"] { --pin-x:24%; }
+.map span[data-above="true"] {
+  transform:translate(calc(-1 * var(--pin-x)), calc(-100% - 2px));
+  padding-block:5px 10px;
+}
+.footprint [data-deployed]::before {
+  box-sizing:border-box;
+  content:"";
+  position:absolute;
+  width:var(--dot-size,12px);
+  height:var(--dot-size,12px);
+  border:2px solid var(--pv-yellow);
+  border-radius:50%;
+}
+.footprint [data-deployed="true"]::before { background:var(--pv-yellow); }
+.map span::before {
+  --dot-size:clamp(10px, 2.2cqw, 16px);
+  left:var(--pin-x);
+  top:-2px;
+  transform:translate(-50%, -50%);
+}
+.map span[data-above="true"]::before { top:calc(100% + 2px); }
+.legend {
+  display:flex;
+  justify-content:center;
+  gap:22px;
+  margin:6px 0 14px;
+  color:var(--chart-muted);
+  font-size:var(--solution-type-interface);
+}
+.legend span { position:relative; padding-left:19px; }
+.status { font-size:var(--solution-type-interface); color:var(--chart-muted); }
+.status > div {
+  display:grid;
+  grid-template-columns:20% 1fr;
+  column-gap:2%;
+  row-gap:8px;
+  align-items:baseline;
+  border-top:1px solid var(--chart-line);
+  padding:11px 0;
+}
+.status dt { font-size:var(--solution-type-body); }
+.status dd { position:relative; grid-column:2; padding-left:22px; text-wrap:pretty; }
+.legend span::before, .status dd::before { left:0; top:calc(.725em - 6px); }
+.status b { color:var(--pv-ink); }
+.footprint .fine { margin-top:8px; }
+@container (max-width:580px) {
+  .status > div { grid-template-columns:1fr; row-gap:5px; }
+  .status dd { grid-column:1; }
+}
+@container (max-width:420px) {
+  .map span { padding-inline:5px; }
+  .map span[data-state="California"] { --pin-x:85%; }
+}
 .figure .fine a {display:inline;text-decoration:underline;}
 .recap {font-size:var(--solution-type-body);margin-bottom:20px}
 .recap b {display:block;font-size:var(--solution-type-section);letter-spacing:var(--pv-heading-tracking);line-height:1.2;margin-bottom:8px}
-@media(max-width:480px) {
-  .status {grid-template-columns:1fr;gap:12px}
-  .status div {display:grid;grid-template-columns:31% 1fr;align-items:baseline}
-}
 .volumes { container-type:inline-size; font-size:var(--solution-type-interface); }
 .volumes [role="group"] { display:flex; gap:8px; margin:12px 0 28px; }
 .volumes [role="group"] button { flex:1; padding:12px 4px; background:transparent; color:inherit; border:1px solid #858993; }

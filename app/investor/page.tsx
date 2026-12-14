@@ -190,7 +190,7 @@ export default function InvestorPage() {
         </Chapter>
         <Chapter id="roadmap" label="Operations and expansion" heading={<>Starting in California.{" "}<br />Building a global network.</>}>
           <p><strong>In operation.</strong> We process retired panels at our commercial facility in Menifee under a California Department of Toxic Substances Control permit. Operators can test the quality of recovered materials against buyer specifications.</p>
-          <p><strong>Next market.</strong> We plan to introduce recycling and material upcycling services in Australia in 2027, subject to permits, local partnerships, and market conditions.</p>
+          <p><strong>Australia.</strong> Two Australian federal programs have recognized our technology. We’re working toward a joint venture with a university, a distribution partner and a manufacturer. We plan to launch recycling and material upcycling services in 2027, subject to permits, local partnerships and market conditions.</p>
           <p>In other markets, local partners can explore equipment purchases and <a href="#offtake">material offtake</a> independently of a company-operated plant.</p>
           <details>
             <summary>Our team and milestones</summary>
