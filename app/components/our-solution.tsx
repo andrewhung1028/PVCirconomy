@@ -143,17 +143,17 @@ function System({ data }: {data: OurSolutionView}) {
   const steps = [
     {
       title: "PV Circulator", image: "pv-circulator", target: "#first-principles",
-      description: "Local recyclers separate each layer without chemicals, heat or process water. The glass stays intact and the silver stays concentrated in the cell powder.",
-      detail: `≥${compactNumber(recovery)}% recovery, ${compactNumber(throughput)} panel/min throughput, ${energy<1?"<1":compactNumber(energy)} kWh/panel`,
+      description: `PV Circulator recovers at least ${compactNumber(recovery)}% of a panel by weight without generating wastewater or off-gas. Selling the recovered glass, aluminum and cell powder can improve recyclers’ profit margins.`,
+      detail: `${compactNumber(throughput)} panel/min throughput, ${energy<1?"<1":compactNumber(energy)} kWh/panel`,
     },
     {
       title: "Material Upcycling", image: "upcycling", target: "#materials",
-      description: "We work with industrial buyers to qualify materials for new uses, from glass in concrete to recycled EVA in footwear and recovered silicon for hydrogen production.",
+      description: "We work with industrial buyers to qualify materials for new uses, from glass pozzolan in concrete to recycled EVA in footwear and recovered silicon for hydrogen production.",
       detail: "Explore potential applications",
     },
     {
       title: "EasyCycle", image: "easycycle", target: "#evidence",
-      description: "A digital record follows the panel from pickup to processing. When materials from several sites travel together, the buyer can still trace each batch to its source.",
+      description: "EasyCycle connects panel owners and manufacturers. Owners can show where and how their panels were recycled. Manufacturers can trace materials back to those panels. That shared record helps both build a reputation for transparency.",
       detail: "See what the record can prove",
     },
   ];
@@ -164,7 +164,7 @@ function System({ data }: {data: OurSolutionView}) {
       <div className={`${platform.columns} ${s.system}`}>
         {steps.map(step => <a key={step.title} href={step.target}>
           <img src={`/images/system-${step.image}-hd.png`} alt="" loading="lazy" />
-          <h3>{step.title} <span aria-hidden="true">↓</span></h3>
+          <h3>{step.title}</h3>
           <p>{step.description}</p>
           <small>{step.detail}</small>
         </a>)}
