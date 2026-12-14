@@ -154,7 +154,6 @@ html:has(.brief) { scroll-behavior:auto; scroll-snap-type:y proximity; }
   text-wrap:pretty;
 }
 .brief article[id="competitive-advantage"] .callout { background:color-mix(in srgb, var(--pv-gray), var(--pv-ink) 4%); }
-.callout:lang(zh-TW) strong { word-break:keep-all; }
 .callout strong { display:block; color:var(--pv-ink); text-wrap:balance; }
 .brief .permitTime { grid-template-columns:1fr; margin-top:24px; }
 .brief .permitTime > div { padding:0; border:0; }

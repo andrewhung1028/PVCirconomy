@@ -95,7 +95,8 @@ async function checkInvestorPage() {
     assert.equal(await page.locator("#roadmap").getByText("See deployment status →").count(), 0);
     const advantage = page.locator("#competitive-advantage");
     const cycle = advantage.locator('[role="group"]');
-    const language = advantage.locator("small button");
+    assert.equal(await advantage.locator("small").innerText(), "COMPETITIVE ADVANTAGE");
+    assert.equal(await advantage.locator("small button").count(), 0);
     assert.deepEqual(await advantage.locator("p:not(:last-of-type) strong").allTextContents(), ["PV Circulator", "Material Upcycling", "EasyCycle"]);
     const closing = advantage.locator("p:last-of-type");
     assert.equal(await closing.locator("strong").textContent(), "A competitor can copy a machine. It cannot copy the network.");
@@ -182,13 +183,6 @@ async function checkInvestorPage() {
         assert.ok((await details.innerText()).replaceAll("\u00a0", " ").includes(evidence[i]));
         assert.equal(await stages.nth(i).getAttribute("aria-pressed"), "true");
       }
-      await language.click();
-      assert.equal(await closing.innerText(), "競爭者可以仿造一台機器，但複製不了一個網絡。");
-      assert.match(await details.innerText(), /06 回收業者報酬/);
-      await stages.nth(2).click();
-      assert.match(await details.innerText(), /銀濃度約為破碎法的 23 倍/);
-      await language.click();
-      assert.match(await details.innerText(), /03 Larger batches/);
       const markets = page.getByRole("group", { name: "Market opportunity" });
       await markets.getByText("Projected retirements").click();
       await page.locator('#opportunity [aria-label="Show or hide markets"]').waitFor();
