@@ -38,7 +38,7 @@ export default function InvestorPage() {
             <small>Investors</small>
             <h1>Retired solar panels can supply American industry.</h1>
             <p>We recycle panels in California and sell equipment to local recyclers. By pooling materials from multiple sites, we can fill larger orders for manufacturers.</p>
-            <div className={s.actions}>{request}<a href="#economics">Explore the economics ↓</a></div>
+            <div className={s.actions}>{request}</div>
             <details id="notice">
               <summary>Important information</summary>
               <h2>What’s operating today, and what’s modeled?</h2>
