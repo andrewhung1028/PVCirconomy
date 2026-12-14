@@ -99,8 +99,7 @@ export default function InvestorPage() {
               <section>
                 <img loading="lazy" src="/images/system-pv-circulator-hd.png" alt="PV Circulator modular panel recycling line" />
                 <h3>PV Circulator</h3>
-                <p>Modular recycling infrastructure</p>
-                <p>Separates panels layer by layer, close to where they retire.</p>
+                <p>Modular recycling infrastructure | Separates panels layer by layer, close to where they retire.</p>
                 <ul>
                   <li>No chemicals, heat, or process water</li>
                   <li>99.3% recovery by weight in SGS testing</li>
