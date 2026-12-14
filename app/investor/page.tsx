@@ -185,7 +185,7 @@ export default function InvestorPage() {
         </Chapter>
         <Chapter id="scale" label="Scale" heading="Why raise capital now?">
           <p className={s.funding}><strong>We’re raising US$10 million to expand our recycling network.</strong> We plan to deploy 10 PV Circulator lines, starting in the United States, Australia, and Japan. At 100 MW per line, the network could recycle 1 GW of retired panels a year.</p>
-          <p>PV Circulator lines already operate in California and Taiwan. With support from the Australian government, we plan to start recycling panels in Australia in 2027. We’ll use the funds to deploy new lines faster and build a material recovery network linking local recyclers with buyers.</p>
+          <p>PV Circulator lines already operate in California and Taiwan. With support from the Australian government, PV Circulator will start recycling panels in Australia in 2027. We’ll use the funds to deploy new lines faster and build a material recovery network linking local recyclers with buyers.</p>
           <ol className={s.growth}>
             <li><strong>More lines, shorter hauls.</strong> With more recyclers nearby, solar farm owners have more pickup options and pay less for transport.</li>
             <li><strong>More volume, bigger orders.</strong> We pool materials of the same grade across sites so recyclers can fill orders too large for any one site.</li>
