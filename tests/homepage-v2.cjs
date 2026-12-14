@@ -45,7 +45,8 @@ const base = process.env.PV_TEST_ORIGIN || "http://localhost:3000";
       assert.doesNotMatch(text, /TSGC|鴻躉|東建安|道易|valuation|\bIRR\b|Haris|Inox|SDG&E/i);
       assert.ok(text.includes("336,960"));
       assert.equal(await page.locator("#mission .hn-lede").innerText(),
-        "Our mission is to turn end-of-life solar panels into the resources for next generation, without environmental impact and with real economic incentive.");
+        "We recycle solar panels, supply PV Circulator equipment to local recyclers, and bring their recovered materials together to supply manufacturers.\n" +
+        "Every new PV Circulator can expand our material recovery network.");
       assert.equal(await page.locator("#technology .hn-metrics dt").count(), 4);
       assert.equal(await page.locator("#easycycle a:last-child").getAttribute("href"), "/easycycle/");
       assert.equal(await page.locator("#operating .hn-links a").count(), 1);

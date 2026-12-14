@@ -166,7 +166,9 @@ export function HomeNarrative() {
               We turn that wave into the next supply chain.
             </h1>
             <p className="hn-lede">
-              Our mission is to turn end-of-life solar panels into the resources for next generation, without environmental impact and with real economic incentive.
+              We recycle solar panels, supply PV Circulator equipment to local recyclers, and bring their recovered materials together to supply manufacturers.
+              <br />
+              Every new PV Circulator can expand our material recovery network.
             </p>
             <a className="hn-scroll" href="#technology">
               <span>Scroll</span>
