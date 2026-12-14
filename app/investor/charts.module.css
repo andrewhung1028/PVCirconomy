@@ -9,7 +9,7 @@
 }
 .figure img { width:100%; display:block; max-height:45svh; object-fit:cover; }
 .revenue { container-type:inline-size; font-size:var(--solution-type-interface); }
-.revenue strong { display:block; color:var(--pv-yellow); font-size:clamp(40px,9cqw,76px); line-height:1.15; letter-spacing:var(--pv-heading-tracking); }
+.revenue strong { display:block; font-size:clamp(40px,9cqw,76px); line-height:1.15; letter-spacing:var(--pv-heading-tracking); }
 .revenue>span { font-size:var(--solution-type-group); font-weight:700; }
 .revenue table { width:100%; border-collapse:collapse; margin:26px 0 16px; text-align:left; }
 .revenue :is(th,td) { padding:12px 0.9cqw; border-bottom:1px solid var(--rule); text-align:right; }
@@ -32,7 +32,7 @@
   .revenue tbody tr { display:grid; grid-template-columns:auto 1fr; gap:6px 10px; padding:14px 0; border-bottom:1px solid var(--rule); }
   .revenue tbody tr :is(th,td) { padding:0; border:0; }
   .revenue tbody th,.revenue td:last-child { font-size:16px; }
-  .revenue td:last-child { grid-area:1/2; color:var(--pv-yellow); }
+  .revenue td:last-child { grid-area:1/2; }
   .revenue tbody tr td:not(:last-child) { grid-column:1/-1; display:flex; justify-content:space-between; gap:8px; text-align:right; }
   .revenue td:not(:last-child)::before { content:attr(data-label); color:var(--chart-muted); }
 }

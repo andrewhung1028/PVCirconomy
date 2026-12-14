@@ -192,11 +192,23 @@ async function checkInvestorPage() {
       await page.locator('#opportunity [aria-label="Show or hide markets"]').waitFor();
       await markets.getByText("Installed material value").click();
       await page.locator('#opportunity [aria-label="Select a solar market"]').waitFor();
+      const background = element => getComputedStyle(element).backgroundColor;
+      const foreground = element => getComputedStyle(element).color;
+      const customer = page.locator("main > article#economics");
+      assert.equal(await customer.evaluate(background), "rgb(255, 255, 255)");
+      const ink = await customer.evaluate(foreground);
+      assert.equal(ink, "rgb(21, 23, 25)");
+      assert.equal(await customer.locator("#gross-revenue strong").evaluate(foreground), ink);
+      assert.equal(await customer.locator("#gross-revenue tbody td:last-child").first().evaluate(foreground), ink);
       await page.locator('#economics button[aria-controls="ebitda-by-fee"]').click();
       await page.locator("#ebitda-by-fee").waitFor();
+      assert.equal(await customer.locator('button[aria-pressed="true"]').evaluate(foreground), ink);
+      assert.equal(await customer.locator("#ebitda-by-fee strong:visible").first().evaluate(foreground), ink);
       await page.locator('#economics button[aria-controls="gross-revenue"]').click();
       await page.locator("#gross-revenue").waitFor();
       const company = page.locator("main > article#company-revenue");
+      assert.equal(await company.evaluate(background), "rgb(38, 42, 51)");
+      assert.equal(await company.evaluate(foreground), "rgb(255, 255, 255)");
       assert.equal(await company.locator(":scope > div:first-child > small").innerText(), "PV CIRCONOMY REVENUE");
       assert.equal(await company.locator("h2").innerText(), "How does each new line add to revenue?");
       const chapterLabels = await page.locator("main > article > div:first-child > small:first-child").evaluateAll(
