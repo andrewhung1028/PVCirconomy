@@ -91,8 +91,9 @@ async function checkInvestorPage() {
         heading.closest("details") === box && heading.textContent.trim() && heading.previousElementSibling.textContent.trim()
       )).map(box => box.querySelector("summary").textContent));
     assert.deepEqual(missingHeadings, [], "Every disclosure needs its own eyebrow and heading");
-    assert.equal(await page.locator('#competitive-advantage img[src="/images/pv-network-growth.svg"]').count(), 1);
-    const stages = page.locator("#competitive-advantage button");
+    assert.equal(await page.locator("#roadmap").getByText("See deployment status →").count(), 0);
+    const cycle = page.getByRole("group", {name: "Select a step in the cycle"});
+    const stages = cycle.locator("button");
     assert.equal(await stages.count(), 6);
     assert.match(await page.locator("#mission").innerText(), /Terry Ko/);
 
@@ -141,6 +142,16 @@ async function checkInvestorPage() {
       assert.ok(await fits(), "Shipment material comparison exceeds its column");
       await terms.click();
       await samples.waitFor({ state: "hidden" });
+      const distances = await cycle.evaluate(group => {
+        const box = group.getBoundingClientRect();
+        return Array.from(group.querySelectorAll("button"), step => {
+          const rect = step.getBoundingClientRect();
+          return Math.hypot(rect.x + rect.width / 2 - box.x - box.width / 2,
+            rect.y + rect.height / 2 - box.y - box.height / 2);
+        });
+      });
+      assert.ok(Math.min(...distances) > 0 && Math.max(...distances) - Math.min(...distances) < 1,
+        "All six network steps should lie on the same circle");
       for (let i = 0; i < 6; i++) {
         await stages.nth(i).click();
         assert.equal(await page.locator("#network-detail strong").textContent(), await stages.nth(i).locator("b").textContent());

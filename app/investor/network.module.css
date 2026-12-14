@@ -1,32 +1,68 @@
-.network { margin:auto; width:100%; max-width:780px; }
-.network li button {
-  display:block;
-  width:100%;
-  min-height:44px;
-  padding:0;
-  color:inherit;
-  background:transparent;
-  text-align:inherit;
-  font:inherit;
-  text-wrap:balance;
+.network { margin:auto; width:100%; max-width:780px; container-type:inline-size; }
+.ring {
+  position:relative;
+  width:min(47%, max(300px, 46svh));
+  aspect-ratio:1;
+  margin:clamp(90px,14cqw,110px) auto clamp(110px,17cqw,134px);
 }
-/* Let the point on the ribbon activate the same step as its label. */
-.network li button::after {
-  content:"";
+.ring img { position:absolute; width:36%; left:50%; top:50%; transform:translate(-50%,-50%); }
+/* The 48-unit band is centred 126 units from the centre of a 300-unit circle. */
+.network .ring button {
   position:absolute;
-  top:50%;
-  left:100%;
-  transform:translateY(-50%);
-  width:calc(var(--reach) + 22px);
-  height:44px;
+  left:calc(50% + 42% * sin(var(--angle)));
+  top:calc(50% - 42% * cos(var(--angle)));
+  transform:translate(-50%, -50%);
+  width:16%;
+  aspect-ratio:1;
+  padding:0;
+  background:transparent;
+  color:var(--pv-ink);
+  line-height:1.25;
+  text-decoration:none;
 }
-.network li:nth-child(even) button::after { left:auto; right:100%; }
-.network li button:is(:hover,:focus-visible,[aria-pressed="true"]) b {
+.ring svg {
+  position:absolute; inset:0; width:100%; height:100%; overflow:visible;
+  transform:rotate(var(--angle)); fill:var(--pv-yellow);
+}
+.ring path { pointer-events:visiblePainted; }
+.number {
+  position:relative;
+  font-size:clamp(12px, 2.8cqw, 22px);
+  font-weight:750;
+  font-variant-numeric:tabular-nums;
+}
+.label {
+  position:absolute; width:23cqw; text-wrap:balance;
+  font-size:clamp(13px,2cqw,16px); color:var(--chart-muted); line-height:1.4;
+}
+.label b {
+  display:block; color:var(--pv-ink); font-size:clamp(13px,2.7cqw,22px);
+  letter-spacing:var(--pv-heading-tracking); line-height:1.2;
+}
+.label span { display:block; margin-top:5px; }
+.ring button:is(:first-of-type,:nth-of-type(4)) .label {
+  width:53cqw; left:50%; transform:translateX(-50%); text-align:center;
+}
+.ring button:first-of-type .label { bottom:calc(100% + 1.8cqw); }
+.ring button:nth-of-type(4) .label { top:calc(100% + 1.8cqw); }
+.ring button:is(:nth-of-type(2),:nth-of-type(3)) .label {
+  left:calc(100% + 5.6cqw); top:50%; transform:translateY(-50%); text-align:left;
+}
+.ring button:is(:nth-of-type(5),:nth-of-type(6)) .label {
+  right:calc(100% + 5.6cqw); top:50%; transform:translateY(-50%); text-align:right;
+}
+.ring button[aria-pressed="true"] svg { fill:var(--pv-ink); }
+.ring button[aria-pressed="true"] .number { color:var(--pv-yellow); }
+.ring button:is(:hover,:focus-visible,[aria-pressed="true"]) b {
   text-decoration:underline var(--pv-yellow) 2px;
   text-underline-offset:4px;
 }
-.network li:has(button[aria-pressed="true"])::before {
-  box-shadow:0 0 0 4px var(--pv-yellow);
-}
-.network figcaption { margin-top:24px; padding-top:18px; border-top:1px solid var(--chart-line); min-height:9em; color:var(--chart-muted); text-wrap:pretty; }
+.ring button:focus-visible { outline:2px solid var(--pv-ink); outline-offset:3px; }
+.network figcaption { padding-top:18px; border-top:1px solid var(--chart-line); min-height:9em; color:var(--chart-muted); text-wrap:pretty; }
 .network strong { display:block; color:var(--pv-ink); font-size:var(--solution-type-group); line-height:1.25; margin-bottom:8px; }
+@container (max-width:510px) {
+  .ring { margin-block:40px 54px; }
+  .label span { display:none; }
+  .label b { font-size:clamp(13px,3.75cqw,17px); }
+  .ring button:is(:first-of-type,:nth-of-type(4)) .label { width:70cqw; }
+}

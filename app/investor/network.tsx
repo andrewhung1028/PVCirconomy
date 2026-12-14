@@ -1,7 +1,6 @@
 "use client";
 
-import { useState } from "react";
-import { NetworkGrowth } from "../components/material-network";
+import { useState, type CSSProperties } from "react";
 import s from "./network.module.css";
 
 const stages = [
@@ -25,16 +24,19 @@ export function NetworkEffect() {
     </div>
     <div>
       <figure className={s.network} aria-label="How a recycling network can grow">
-        <NetworkGrowth>
+        <div className={s.ring} role="group" aria-label="Select a step in the cycle">
+          <img src="/images/pv-infinity.svg" loading="lazy" alt="" />
           {stages.map(([name, caption], i) =>
-            <li key={name}>
-              <button type="button" aria-pressed={active === i} aria-controls="network-detail"
-                onClick={() => select(i)}>
-                <b>{name}</b>{caption}
-              </button>
-            </li>
+            <button type="button" key={name} aria-pressed={active === i} aria-controls="network-detail"
+              style={{ "--angle": `${60 * i}deg` } as CSSProperties} onClick={() => select(i)}>
+              <svg viewBox="-24 -24 48 48" aria-hidden="true">
+                <path d="M-81.7 .2 A150 150 0 0 1 61 -11 L64.9 18 41.5 32.8 A102 102 0 0 0 -55.6 40.5 L-55.2 12.8 Z" />
+              </svg>
+              <span className={s.number}>0{i+1}</span>
+              <span className={s.label}><b>{name}</b><span>{caption}</span></span>
+            </button>
           )}
-        </NetworkGrowth>
+        </div>
         <figcaption id="network-detail" aria-live="polite" aria-atomic="true">
           <strong>{stages[active][0]}</strong>{stages[active][2]}
         </figcaption>

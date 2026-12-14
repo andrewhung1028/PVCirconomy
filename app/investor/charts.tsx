@@ -114,7 +114,6 @@ function MarketMap() {
         </div>
       )}
     </dl>
-    <div className={s.fine}><a href="/solutions/#scale">See deployment status →</a></div>
   </div>;
 }
 

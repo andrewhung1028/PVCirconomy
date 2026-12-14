@@ -99,7 +99,6 @@
 .status dd { position:relative; grid-column:2; padding-left:22px; text-wrap:pretty; }
 .legend span::before, .status dd::before { left:0; top:calc(.725em - 6px); }
 .status b { color:var(--pv-ink); }
-.footprint .fine { margin-top:8px; }
 @container (max-width:580px) {
   .status > div { grid-template-columns:1fr; row-gap:5px; }
   .status dd { grid-column:1; }
