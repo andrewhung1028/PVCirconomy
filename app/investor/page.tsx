@@ -187,11 +187,11 @@ export default function InvestorPage() {
           <p>Each new PV Circulator makes the next panel easier to collect and the next line easier to sell.</p>
           <ol className={s.growth}>
             <li><strong>More lines, shorter hauls.</strong> With more recyclers nearby, solar farm owners have more pickup options and pay less for transport.</li>
-            <li><strong>More volume, bigger orders.</strong> We pool materials of the same grade across sites. In our model, 10 lines supply 212.5 metric tons of EVA a month, enough for two 100-ton orders that no single line could fill.</li>
+            <li><strong>More volume, bigger orders.</strong> We pool materials of the same grade across sites so recyclers can fill orders too large for any one site.</li>
             <li><strong>Steady offtake, lower fees.</strong> Busier lines spread fixed costs over more panels. With reliable buyers for recovered materials, recyclers can earn more per panel while charging owners less.</li>
             <li><strong>Lower fees, more panels.</strong> As more owners choose recycling, the steady flow of panels gives the next recycler a reason to invest.</li>
           </ol>
-          <p><strong>We’re raising US$10 million to deploy 10 PV Circulator lines across the United States and Europe.</strong> The goal is to put enough lines near solar farms to keep hauls short and fill orders every month.</p>
+          <p className={s.funding}><strong>Why $10 million.</strong> We’re raising US$10 million to deploy 10 PV Circulator lines across the United States and Europe. At 100 MW per line, the network could recycle 1 GW of retired panels a year.</p>
           {request}
         </Chapter>
         <Chapter id="roadmap" label="Operations and expansion" heading={<>Starting in California.{" "}<br />Building a global network.</>}>

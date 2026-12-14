@@ -150,4 +150,11 @@ html:has(.brief) { scroll-behavior:auto; scroll-snap-type:y proximity; }
 .brief .growth { list-style:none; padding:0; }
 .brief .growth li { line-height:1.5; }
 .brief .growth li+li { margin-top:14px; }
-.brief .growth+p { border-top:1px solid var(--chart-line); padding-top:18px; }
+.brief .funding {
+  padding:1em 1.25em;
+  border-left:5px solid var(--pv-yellow);
+  background:var(--pv-gray);
+  color:var(--chart-muted);
+  line-height:1.6;
+}
+.funding strong { color:var(--pv-ink); }

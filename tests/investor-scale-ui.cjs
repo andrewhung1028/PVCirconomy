@@ -10,27 +10,20 @@ async function checkInvestorPage() {
     await page.goto(url.href, { waitUntil: "domcontentloaded" });
     const section = page.locator("#scale");
     const chart = section.locator("figure");
-    const target = "US$10 million";
-    const rationale = await section.locator("p").last().innerText();
-    assert.ok(rationale.includes(target + " to deploy 10 PV Circulator lines across the United States and Europe"));
-    assert.equal(await chart.getByText(target, { exact: true }).count(), 1);
-    assert.equal(await chart.getByText("10 lines", { exact: true }).count(), 1);
+    const rationale = section.locator("p").last();
+    assert.equal(await rationale.locator("strong").innerText(), "Why $10 million.");
+    const copy = await rationale.innerText();
+    assert.ok(copy.includes("US$10 million to deploy 10 PV Circulator lines across the United States and Europe"));
+    assert.ok(copy.includes("100 MW per line") && copy.includes("1 GW of retired panels a year"));
+    assert.doesNotMatch(await section.textContent(), /\bEVA\b|Fundraising target|212\.5/);
+    assert.doesNotMatch(await chart.textContent(), /million|10 lines/);
+    assert.equal(await chart.locator("details, button").count(), 0);
+    assert.equal(await chart.locator("ol li").count(), 6);
     await chart.locator("img").evaluate(image => image.decode());
 
-    const example = chart.locator("summary").first();
-    const results = chart.locator("[aria-live]");
     for (const width of [1440, 390]) {
       await page.setViewportSize({ width, height: 900 });
-      await example.click();
-      await results.waitFor();
-      for (const [lines, supply, orders] of [["9", "191.25 t", "1"], ["10", "212.5 t", "2"]]) {
-        const choice = chart.getByRole("button", { name: lines, exact: true });
-        await choice.click();
-        await choice.and(chart.locator('[aria-pressed="true"]')).waitFor();
-        assert.deepEqual(await results.locator(":scope > div").first().locator("b").allTextContents(), [lines, supply, orders]);
-        assert.equal(await section.evaluate(s => s.scrollWidth > s.clientWidth + 1), false);
-      }
-      await example.click();
+      assert.equal(await section.evaluate(s => s.scrollWidth > s.clientWidth + 1), false);
     }
 
     const player = page.locator("#deployable video");
@@ -45,7 +38,7 @@ async function checkInvestorPage() {
     await section.getByRole("link", { name: /Request investor materials/ }).click();
     await page.waitForURL("**/investor/#inquiry", { waitUntil: "domcontentloaded" });
     await page.locator("#inquiry form").waitFor();
-    console.log("Investor page passed funding, order capacity, film duration and inquiry checks.");
+    console.log("Investor page passed funding, annual capacity, film duration and inquiry checks.");
   } finally {
     await browser.close();
   }
