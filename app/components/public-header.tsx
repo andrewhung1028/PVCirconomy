@@ -10,6 +10,7 @@ import { useEffect, useRef, useState } from "react";
 import { AssistantBar, PanelClose } from "./site-utilities";
 import "./review-home.css";
 
+type HeaderPanel = "account" | "region" | "navigation" | "equipment" | "company";
 type HomeSection = "recycling" | "pricing" | "delivery" | "traceability";
 
 const aboutTopic = {
@@ -131,12 +132,12 @@ export function PublicHeader({
     params.set("market", market);
     return `${localizedPublicPath(language, languagePath)}?${params}`;
   };
-  const [region, setRegion] = useState(false);
   const [account, setAccount] = useState<{ email: string; name: string; role: string } | null>(null);
   const [googleReady, setGoogleReady] = useState(false);
   const [accountStatus, setAccountStatus] = useState("");
-  const [menu, setMenu] = useState(false);
-  const [panel, setPanel] = useState<"equipment" | "company" | null>(null);
+  const [panel, setPanel] = useState<HeaderPanel | null>(null);
+  const navigationLabel = label("Site navigation", "サイトナビゲーション", "網站導覽");
+  const companyLabel = label("Company", "会社情報", "公司資訊");
   const [solutionTitle, ...solutionParagraphs] = equipmentCopy[locale].solution;
   const [businessCaseTitle, ...businessCaseParagraphs] = isChinese && languagePath === "/pv-circulator/"
     ? ["營運試算", "依營運地區比較回收費、材料收入、營運成本及年度 EBITDA。"]
@@ -161,7 +162,6 @@ export function PublicHeader({
   const [equipmentTopic, setEquipmentTopic] = useState<(typeof equipmentTopics)[number][0]>("circulator");
   const [equipmentTitle, ...equipmentParagraphs] = equipmentCopy[locale][equipmentTopic];
   const header = useRef<HTMLElement>(null);
-  const accountButton = useRef<HTMLButtonElement>(null);
   const panelOpener = useRef<HTMLButtonElement | null>(null);
 
   useEffect(() => {
@@ -175,26 +175,36 @@ export function PublicHeader({
   }, []);
 
   useEffect(() => {
-    const close = (event: PointerEvent) => {
-      if (!header.current?.contains(event.target as Node)) {
-        setMenu(false);
-        setRegion(false);
-        setPanel(null);
-      }
+    const closeOutside = (event: PointerEvent) => {
+      if (!header.current?.contains(event.target as Node)) setPanel(null);
     };
-    document.addEventListener("pointerdown", close);
-    return () => document.removeEventListener("pointerdown", close);
+    const mobile = window.matchMedia("(max-width: 760px)");
+    const closeNavigation = () => setPanel(value => {
+      if (mobile.matches && (value === "equipment" || value === "company")) return null;
+      if (!mobile.matches && value === "navigation") return null;
+      return value;
+    });
+    document.addEventListener("pointerdown", closeOutside);
+    mobile.addEventListener("change", closeNavigation);
+    return () => {
+      document.removeEventListener("pointerdown", closeOutside);
+      mobile.removeEventListener("change", closeNavigation);
+    };
   }, []);
 
+  function togglePanel(name: HeaderPanel, opener: HTMLButtonElement) {
+    panelOpener.current = opener;
+    if (name === "company") setCompanyIndex(0);
+    setPanel(value => value === name ? null : name);
+  }
+
   function closeAll() {
-    setRegion(false);
-    setMenu(false);
     setPanel(null);
   }
 
   function dismissPanel() {
     closeAll();
-    (panelOpener.current || accountButton.current)?.focus();
+    panelOpener.current?.focus();
   }
 
   function goHome(section: HomeSection) {
@@ -217,12 +227,13 @@ export function PublicHeader({
       ref={header}
       className={`pv-header${solid ? " pv-header-solid" : ""}`}
       onKeyDown={(event) => {
-        if (event.key === "Escape") dismissPanel();
+        if (panel && event.key === "Escape") dismissPanel();
       }}
     >
       <Link
         href={homeHref}
         className="pv-brand"
+        onClick={closeAll}
         aria-label={label("PV Circonomy home", "PV Circonomy 日本語サイト", "PV Circonomy 繁體中文")}
         onNavigate={() => {
           if (window.location.pathname === homeHref) window.scrollTo({ top: 0 });
@@ -252,12 +263,7 @@ export function PublicHeader({
             type="button"
             aria-expanded={panel === "equipment"}
             aria-controls="pv-company-panel"
-            onClick={(event) => {
-              panelOpener.current = event.currentTarget;
-              setMenu(false);
-              setRegion(false);
-              setPanel((value) => (value === "equipment" ? null : "equipment"));
-            }}
+            onClick={event => togglePanel("equipment", event.currentTarget)}
           >
             PV Circulator
           </button>
@@ -265,15 +271,9 @@ export function PublicHeader({
             type="button"
             aria-expanded={panel === "company"}
             aria-controls="pv-company-panel"
-            onClick={(event) => {
-              panelOpener.current = event.currentTarget;
-              setMenu(false);
-              setRegion(false);
-              setCompanyIndex(0);
-              setPanel((value) => (value === "company" ? null : "company"));
-            }}
+            onClick={event => togglePanel("company", event.currentTarget)}
           >
-            {label("Company", "会社情報", "公司資訊")}
+            {companyLabel}
           </button>
           <button type="button" className="pv-nav-disabled" disabled title={shopUnavailable}>{shopLabel}</button>
         </nav>
@@ -283,39 +283,73 @@ export function PublicHeader({
           <HeaderIcon kind="support" />
         </Link>
         <button type="button" className="pv-icon-button" title={label("Language and market", "言語と市場", "語言與市場")}
-          aria-label={label("Language and market", "言語と市場", "語言與市場")} aria-controls="pv-region-panel" aria-expanded={region}
-          onClick={event => {
-            panelOpener.current = event.currentTarget;
-            setMenu(false);
-            setPanel(null);
-            setRegion(value => !value);
-          }}>
+          aria-label={label("Language and market", "言語と市場", "語言與市場")} aria-controls="pv-region-panel" aria-expanded={panel === "region"}
+          onClick={event => togglePanel("region", event.currentTarget)}>
           <HeaderIcon kind="region" />
         </button>
         <button
-          ref={accountButton}
           className="pv-menu pv-icon-button"
           title={label("Account", "アカウント", "帳戶")}
           type="button"
-          aria-expanded={menu}
+          aria-expanded={panel === "account"}
           aria-controls="pv-account-menu"
-          onClick={(event) => {
-            panelOpener.current = event.currentTarget;
-            setPanel(null);
-            setRegion(false);
-            setMenu((value) => !value);
-          }}
+          onClick={event => togglePanel("account", event.currentTarget)}
         >
           <HeaderIcon kind="account" />
           <span className="pv-icon-label">
-            {menu ? label("Close account menu", "アカウントを閉じる", "關閉帳戶選單") : label("Open account menu", "アカウントを開く", "開啟帳戶選單")}
-            <span className="pv-mobile-nav-label">{label(" and navigation", "・サイトナビゲーション", "與網站導覽")}</span>
+            {panel === "account" ? label("Close account menu", "アカウントを閉じる", "關閉帳戶選單") : label("Open account menu", "アカウントを開く", "開啟帳戶選單")}
           </span>
+        </button>
+        <button
+          type="button"
+          className="pv-navigation-toggle"
+          aria-label={navigationLabel}
+          aria-expanded={panel === "navigation"}
+          aria-controls="pv-mobile-menu"
+          onClick={event => togglePanel("navigation", event.currentTarget)}
+        >
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+            <path d={panel === "navigation" ? "M5 5l14 14M19 5 5 19" : "M2 5h20M2 12h20M2 19h20"} />
+          </svg>
         </button>
         </div>
       </div>
 
-      {region && <div id="pv-region-panel" className="pv-header-panel pv-region-panel">
+      {panel === "navigation" && (
+        <>
+          <button
+            type="button"
+            className="pv-navigation-backdrop"
+            aria-label={label("Close navigation", "メニューを閉じる", "關閉網站導覽")}
+            tabIndex={-1}
+            onClick={dismissPanel}
+          />
+          <nav id="pv-mobile-menu" className="pv-header-panel pv-mobile-nav" aria-label={navigationLabel}>
+            {recyclingDisabled ? (
+              <button type="button" className="pv-nav-disabled" disabled>
+                {recyclingLabel} <small>{recyclingUnavailable}</small>
+              </button>
+            ) : (
+              <Link href="/recycling/" onClick={closeAll}>{recyclingLabel}</Link>
+            )}
+            <details>
+              <summary>PV Circulator</summary>
+              {equipmentTopics.map(([id, href]) => (
+                <Link key={id} href={href} onClick={closeAll}>{equipmentCopy[locale][id][0]}</Link>
+              ))}
+            </details>
+            <details>
+              <summary>{companyLabel}</summary>
+              {companyTopics.map(({ href, title }) => (
+                <Link key={href} href={href} onClick={closeAll}>{title}</Link>
+              ))}
+            </details>
+            <button type="button" className="pv-nav-disabled" disabled>{shopLabel} <small>{shopUnavailable}</small></button>
+          </nav>
+        </>
+      )}
+
+      {panel === "region" && <div id="pv-region-panel" className="pv-header-panel pv-region-panel">
         <PanelClose label={label("Close language and market menu", "言語と市場のメニューを閉じる", "關閉語言與市場選單")} onClose={dismissPanel} />
         <nav aria-label={label("Language", "言語", "語言")}>
           <h2>{label("Language", "言語", "語言")}</h2>
@@ -331,7 +365,7 @@ export function PublicHeader({
         </nav>
       </div>}
 
-      {panel && (
+      {(panel === "equipment" || panel === "company") && (
         <div id="pv-company-panel" className="pv-header-panel is-equipment">
           <PanelClose
             label={panel === "equipment"
@@ -390,31 +424,9 @@ export function PublicHeader({
         </div>
       )}
 
-      {menu && (
+      {panel === "account" && (
         <div id="pv-account-menu" className="pv-header-panel pv-account-panel">
           <PanelClose label={label("Close account panel", "アカウントパネルを閉じる", "關閉帳戶面板")} onClose={dismissPanel} />
-          <div className="pv-mobile-company">
-            {recyclingDisabled ? (
-              <button type="button" className="pv-nav-disabled" disabled>
-                {recyclingLabel} <small>{recyclingUnavailable}</small>
-              </button>
-            ) : (
-              <Link href="/recycling/" onClick={closeAll}>{recyclingLabel}</Link>
-            )}
-            <button type="button" onClick={() => {
-              setMenu(false);
-              setPanel("equipment");
-              requestAnimationFrame(() => header.current?.querySelector<HTMLAnchorElement>("#pv-company-panel .pv-company-topics a")?.focus());
-            }}>PV Circulator</button>
-            <button type="button" aria-expanded={panel === "company"} aria-controls="pv-company-panel" onClick={() => {
-              panelOpener.current = accountButton.current;
-              setMenu(false);
-              setCompanyIndex(0);
-              setPanel("company");
-              requestAnimationFrame(() => header.current?.querySelector<HTMLAnchorElement>("#pv-company-panel .pv-company-topics a")?.focus());
-            }}>{label("Company", "会社情報", "公司資訊")}</button>
-            <button type="button" className="pv-nav-disabled" disabled>{shopLabel} <small>{shopUnavailable}</small></button>
-          </div>
           <h2>{label("Account", "アカウント", "帳戶")}</h2>
           {account ? (
             <>

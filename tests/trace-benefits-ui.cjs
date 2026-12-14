@@ -26,13 +26,15 @@ const base = process.env.PV_TEST_BASE_URL || "http://localhost:3118";
       await page.goto(base + "/#traceability", {
         waitUntil: "domcontentloaded",
       });
-      if (width > 760) {
+      const mobile = width <= 760;
+      const toggle = page.locator('[aria-controls="pv-mobile-menu"]');
+      if (!mobile) {
         await page.locator(".pv-topnav").getByRole("button", { name: "Company" }).click();
       } else {
-        await page.getByRole("button", { name: "Open account menu" }).click();
-        await page.locator(".pv-mobile-company").getByRole("button", { name: "Company" }).click();
+        await toggle.click();
+        await page.locator("#pv-mobile-menu summary").filter({ hasText: "Company" }).click();
       }
-      const solutionTopics = page.locator("#pv-company-panel .pv-company-topics");
+      const solutionTopics = page.locator(mobile ? "#pv-mobile-menu details[open]" : "#pv-company-panel .pv-company-topics");
       await solutionTopics.waitFor();
       assert.deepEqual(await solutionTopics.getByRole("link").allTextContents(), [
         "About us",
@@ -48,9 +50,13 @@ const base = process.env.PV_TEST_BASE_URL || "http://localhost:3118";
         "About us should appear before Our Solution",
       );
       assert.equal(await solutionTopics.evaluate((e) => e.scrollWidth > e.clientWidth), false);
-      await solutionTopics.getByRole("link", { name: "Our Solution" }).hover();
-      await page.locator("#pv-company-panel").getByRole("heading", { name: "Our Solution" }).waitFor();
-      await page.locator("#pv-company-panel .pv-panel-close").click();
+      if (mobile) {
+        await toggle.click();
+      } else {
+        await solutionTopics.getByRole("link", { name: "Our Solution" }).hover();
+        await page.locator("#pv-company-panel").getByRole("heading", { name: "Our Solution" }).waitFor();
+        await page.locator("#pv-company-panel .pv-panel-close").click();
+      }
       const section = page.locator("#traceability");
       await section.scrollIntoViewIfNeeded();
       const cards = section.locator(".pv-trace-benefits li");

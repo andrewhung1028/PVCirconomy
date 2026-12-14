@@ -86,7 +86,17 @@ async function checkHeader(page, width) {
     ["Account", "Close account panel"],
   ]) {
     const nested = mobile && (name === "Company" || name === "PV Circulator");
-    if (nested) await account.click();
+    if (nested) {
+      const toggle = header.locator('[aria-controls="pv-mobile-menu"]');
+      await toggle.click();
+      const summary = header.locator("#pv-mobile-menu summary").filter({ hasText: name });
+      await summary.press("Enter");
+      await header.locator("#pv-mobile-menu details[open] a").first().waitFor();
+      await summary.press("Escape");
+      await summary.waitFor({ state: "hidden" });
+      assert.ok(await toggle.evaluate(node => document.activeElement === node));
+      continue;
+    }
     const trigger = name === "Account" ? account : header.getByRole("button", { name, exact: true });
     await trigger.click();
     const close = header.getByRole("button", { name: label, exact: true });
@@ -97,7 +107,7 @@ async function checkHeader(page, width) {
     if (mobile) await close.press("Enter");
     else await close.click();
     await close.waitFor({ state: "hidden" });
-    assert.ok(await (nested ? account : trigger).evaluate(node => document.activeElement === node));
+    assert.ok(await trigger.evaluate(node => document.activeElement === node));
   }
 }
 
