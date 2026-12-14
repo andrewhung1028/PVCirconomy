@@ -90,6 +90,8 @@ export async function OwnerBenefits() {
     </div>
     <details>
       <summary>Assumptions and sources</summary>
+      <small>Owner economics</small>
+      <h4>How we estimate costs and emissions</h4>
       <p><b>Inbound freight.</b> The <a href="/pv-circulator/?market=US#pvc2-distance-title">U.S. freight model</a> (Dec. 14, 2026) allows up to {panelsPerLoad} panels per trailer. We model {trips} trips at ${trailer.perMile.toFixed(2)} per mile one way, with a {dollars(trailer.minimum)} minimum per trip. On-site recycling eliminates those trips. The savings cover only the cost of hauling retired panels. They exclude moving the equipment and shipping recovered materials.</p>
       <p><b>Recycler earnings.</b> The <a href="#economics">{data.scenario.region} model</a> assumes the recycler sells cell powder directly to a refiner. EBITDA excludes freight. The $0 recycling fee illustrates how material sales can support the recycler. Actual fees vary by project.</p>
       <p><b>For comparison.</b> At ${feePerLb.toFixed(2)}/lb, the owner pays {dollars(processing)} to process 1 MW of panels at {scenarioPanelWeightKg(data)} kg each (about {rounded(weightLb)} lb in total). Including inbound freight, the cost rises to {dollars(processing + nearby)} at {nearbyMiles} miles or {dollars(processing + distant)} at {distantMiles} miles. These estimates exclude removal, packing, handling and taxes.</p>

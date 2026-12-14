@@ -20,6 +20,8 @@ export function BatchHistory() {
     </ul>
     <details>
       <summary>View a sample 1 MW batch record</summary>
+      <small>EasyCycle example</small>
+      <h4>Tracking one megawatt of retired panels</h4>
       <p>At pickup, about 3,333 panels rated at 300 W and weighing 20 kg each total 66.7 metric tons. At 99.3% recovery by weight, the model yields about 66.2 metric tons across all recovered materials.</p>
       <p>The recycler records the weight, batch IDs, and recipient of each shipment. For cell powder, the refiner links its silver assay to the shipment ID. For a potential footwear order, the sole manufacturer would record how much of each EVA lot it used in a production run.</p>
     </details>
@@ -29,9 +31,9 @@ export function BatchHistory() {
 export function FeederWaves() {
   return <div className={s.waves}>
     <div className={s.note}>One California feeder · Illustrative timeline</div>
-    <svg viewBox="0 -12 600 222" role="img" aria-label="One California feeder. The California Solar Initiative starts in 2007. With an assumed panel life of 15–20 years, farms could repower in 2027 and again in 2047.">
+    <svg viewBox="0 -18 600 232" role="img" aria-label="One California feeder. The California Solar Initiative starts in 2007. With an assumed panel life of 15–20 years, farms could repower in 2027 and again in 2047.">
       <path d="M300 19V7H317 M483 7H500V19 M1 167H596l-9 -7m9 7-9 7" fill="none" stroke="#727b82" strokeWidth="1.6" />
-      <text x="400" y="14">15–20 years</text>
+      <text x="400" y="7" dominantBaseline="central">15–20 years</text>
       <g>
         <text x="100" y="89">Build-out</text>
         <path d="M6 166C47 166 54 105 100 105S153 166 194 166" fill="#cbe8bb" stroke="#36811d" strokeWidth="2.5" />
@@ -61,6 +63,8 @@ export function Expansion() {
     </div>
     <details id="advantage">
       <summary>Compare equipment footprint, electricity use, and staffing</summary>
+      <small>Recycling methods</small>
+      <h3>What does each process require?</h3>
       <div className={s.squares}>
         {[[480,"Shredding"],[160,"Thermal processing"],[40,"PV Circulator"]].map(([area,name])=>
           <div key={area}><div><i style={{width:Math.sqrt(Number(area)/480)*100+"%"}} /></div>

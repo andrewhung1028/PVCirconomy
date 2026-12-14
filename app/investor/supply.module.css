@@ -1,5 +1,5 @@
 .visual { container-type:inline-size; font-size:var(--solution-type-interface); }
-.note { font-size:var(--solution-type-interface); color:#50585c; line-height:1.55; }
+.note { font-size:var(--solution-type-interface); color:var(--chart-muted); line-height:1.55; }
 .history { list-style:none; }
 .visual .history { padding:0; }
 .visual .history li { display:grid; grid-template-columns:31.25% minmax(0,1fr); gap:5%; align-items:center; margin:0; padding:clamp(14px,3cqw,24px) 0; line-height:1.45; }
@@ -28,10 +28,15 @@
 }
 
 .waves { container-type:inline-size; margin-top:24px; }
+.waves .note { font-size:var(--solution-type-caption); }
 .waves svg { display:block; width:100%; margin-top:10px; }
-.waves text { fill:currentColor; text-anchor:middle; font-size:22px; font-weight:700; }
+.waves text { fill:currentColor; text-anchor:middle; font-size:var(--solution-type-caption); font-weight:var(--solution-weight-bold); }
 @container (max-width:430px) {
-  .waves text { font-size:25px; }
+  .waves text { font-size:calc(2 * var(--solution-type-caption)); }
+}
+/* Keep captions at the site size as the 600-unit SVG scales with its column. */
+@supports (font-size:calc(12px * (600px / 400px))) {
+  .waves text { font-size:calc(var(--solution-type-caption) * (600px / 100cqw)); }
 }
 .film:not([controls]) { cursor:pointer; }
 .visual .film[controls]+.playback { display:none; }

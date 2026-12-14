@@ -364,7 +364,14 @@ export function Applications({ action, children }: { action: Actions["materials"
 export function Network({ children }: { children: ReactNode }) {
   return (
     <Chapter id="network" label="The recycling network" title="Every new line strengthens the network."
-      visual={<NetworkGrowth />} extras={children}>
+      visual={<NetworkGrowth>
+        <li><b>More lines</b>Local recyclers reach more sites.</li>
+        <li><b>Better service</b>Owners get more pickup options.</li>
+        <li><b>More panels</b>More owners choose local recycling.</li>
+        <li><b>Lower costs</b>Fixed costs spread over more panels.</li>
+        <li><b>Higher margins</b>Recyclers can earn more per panel.</li>
+        <li><b>Lower fees</b>More projects support the next line.</li>
+      </NetworkGrowth>} extras={children}>
       <p>When a new PV Circulator opens closer to a solar farm, the owner has another pickup option. Lower transport costs can bring more panels to local recyclers.</p>
       <p>As those recyclers process more panels, they spread their fixed costs across more units. Combining materials from several sites helps them fill orders they could not supply alone.</p>
       <p>Repeat orders give recyclers a reason to invest in more capacity. That can bring affordable recycling within reach of the next community.</p>

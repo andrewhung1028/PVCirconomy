@@ -16,7 +16,7 @@ async function checkInvestorPage() {
     assert.deepEqual(await page.locator("#overview dt").allTextContents(), ["California", "Taiwan", "Texas", "Australia"]);
     assert.match(await page.locator("#overview dt", { hasText: "Taiwan" }).locator("+ dd").innerText(), /Operating\s+PV Circulator \(HaaS\)/);
     assert.equal(await page.locator("#overview img").getAttribute("src"), "/images/easycycle-menifee.webp");
-    assert.equal(await page.locator("#overview small").innerText(), "INVESTMENT OVERVIEW");
+    assert.equal(await page.locator("#overview > div > small").innerText(), "INVESTMENT OVERVIEW");
     assert.equal(await page.locator('#overview a[href="#roadmap"]').innerText(), "CRC-P Round 17 · QUAD");
     assert.match(await page.locator("#overview").innerText(), /2027 rollout planned/);
     const australia = page.locator("#roadmap dl > div").filter({has: page.getByText("Australia", {exact: true})});
@@ -68,8 +68,10 @@ async function checkInvestorPage() {
     assert.ok(copy.includes("deploy 10 PV Circulator lines, starting in the United States, Australia, and Japan."));
     assert.ok(copy.includes("100 MW per line") && copy.includes("1 GW of retired panels a year"));
     const expansion = await section.locator(":scope > div").first().innerText();
-    assert.match(expansion, /6–12 months for approval/);
-    assert.match(expansion, /supply PV Circulator lines to selected recyclers and help them apply for local permits/);
+    const permitTime = section.getByText("6–12 months", { exact: true });
+    assert.equal(await permitTime.count(), 1);
+    assert.match(expansion, /permits most countries require to recycle solar panels/);
+    assert.match(expansion, /supply PV Circulator lines to selected recyclers and help them apply early/);
     assert.match(expansion, /Repeat orders .*attract more recyclers to PV Circulator/);
     assert.doesNotMatch(await section.textContent(), /\bEVA\b|Fundraising target|212\.5/);
     assert.doesNotMatch(await chart.textContent(), /Planned across|Recycled aluminum|88\.4 million/);
@@ -79,6 +81,12 @@ async function checkInvestorPage() {
     const summary = value.locator("summary");
     assert.match(await summary.innerText(), /Annual gross material value at full capacity\s*US\$67\.8 million/);
     assert.deepEqual(await chart.locator("dt").allTextContents(), ["12 months", "24 months", "36 months"]);
+    const missingHeadings = await page.locator("main details").evaluateAll(disclosures =>
+      disclosures.filter(box => !Array.from(box.querySelectorAll("small + :is(h2,h3,h4)")).some(heading =>
+        heading.closest("details") === box && heading.textContent.trim() && heading.previousElementSibling.textContent.trim()
+      )).map(box => box.querySelector("summary").textContent));
+    assert.deepEqual(missingHeadings, [], "Every disclosure needs its own eyebrow and heading");
+    assert.equal(await page.locator('#competitive-advantage img[src="/images/pv-network-growth.svg"]').count(), 1);
     const stages = page.locator("#competitive-advantage button");
     assert.equal(await stages.count(), 6);
     assert.match(await page.locator("#mission").innerText(), /Terry Ko/);
@@ -86,6 +94,15 @@ async function checkInvestorPage() {
     for (const width of [1440, 390]) {
       await page.setViewportSize({ width, height: 900 });
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
+      assert.equal(await permitTime.evaluate(element => getComputedStyle(element).display), "block");
+      const fontSize = element => getComputedStyle(element).fontSize;
+      assert.equal(await permitTime.evaluate(fontSize), await section.locator("h2").evaluate(fontSize));
+      const timing = page.locator("#regulatory-drivers > div:first-child > details");
+      await timing.locator("summary").click();
+      const sizes = await timing.locator("svg text").evaluateAll(labels =>
+        labels.map(label => Math.round(parseFloat(getComputedStyle(label).fontSize) * label.getScreenCTM().a)));
+      assert.deepEqual(sizes, Array(7).fill(12));
+      await timing.locator("summary").click();
       const activities = page.locator("#profile [role=tab]");
       await activities.nth(1).click();
       await page.locator("#activity-panel-1").waitFor({ state: "visible" });

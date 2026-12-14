@@ -41,6 +41,8 @@ export function TenLineValue() {
         Annual gross material value at full capacity
         <strong>US${(total / 1e6).toFixed(1)} million</strong>
       </summary>
+      <small>Ten-line scenario</small>
+      <h4>Annual material value by product</h4>
       <div>{lines} lines × {mwPerLine} MW per year × ${perMW.toLocaleString("en-US")} per MW</div>
       <table aria-label="Annual material offtake value after further processing">
         <thead><tr>
@@ -187,6 +189,8 @@ async function FeeComparison() {
     <div className={us.note}>Equipment buyer scenario · USD per MW. Excludes freight, capital spending, interest, taxes, depreciation, and amortization. Figures may differ by $1 due to rounding.</div>
     <details>
       <summary>Compare fees and review assumptions</summary>
+      <small>Processing fees</small>
+      <h3>How fees affect operating earnings</h3>
       <table>
         <caption>Modeled operator EBITDA per MW (USD)</caption>
         <thead><tr><th scope="col">Fee/lb</th>{labels.map(name => <th key={name} scope="col">{name}</th>)}</tr></thead>

@@ -8,9 +8,11 @@ const offtakeMaterials = [
   { name: "Glass", image: "glass", terms: "U.S. only" },
 ];
 
-export function OfftakeMaterials() {
+export function OfftakeMaterials({ eyebrow }: { eyebrow?: string }) {
+  const Title = eyebrow ? "h3" : "div";
   return <div id="aggregation" className={s.volumes}>
-    <div className={s.offerTitle}>Recyclers save on disposal and earn from cell powder.</div>
+    {eyebrow && <small>{eyebrow}</small>}
+    <Title className={s.offerTitle}>Recyclers save on disposal and earn from cell powder.</Title>
     <div>In supported markets, PV Circulator customers can arrange offtake for batches that meet agreed specifications and minimum quantities.</div>
     <div className={s.samples}>
       {offtakeMaterials.map(({ name, image, terms }) =>
@@ -27,19 +29,11 @@ export function OfftakeMaterials() {
   </div>;
 }
 
-export function NetworkGrowth({ children }: { children?: React.ReactNode }) {
+export function NetworkGrowth({ children }: { children: React.ReactNode }) {
   return <div className={s.volumes}>
     <div className={s.spiral}>
       <img src="/images/pv-network-growth.svg" alt="" loading="lazy" />
-      <ol>
-        <li><b>More lines</b>Local recyclers reach more sites.</li>
-        <li><b>Better service</b>Owners get more pickup options.</li>
-        <li><b>More panels</b>More owners choose local recycling.</li>
-        <li><b>Lower costs</b>Fixed costs spread over more panels.</li>
-        <li><b>Higher margins</b>Recyclers can earn more per panel.</li>
-        <li><b>Lower fees</b>More projects support the next line.</li>
-      </ol>
+      <ol>{children}</ol>
     </div>
-    {children}
   </div>;
 }

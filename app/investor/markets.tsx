@@ -51,7 +51,10 @@ export function Markets({world, markets}: {world:Market; markets:(Market & {x:nu
       </table>
     </div>
     <div className={s.note}><b>300 W = 20 kg</b> per reference panel. We value the full estimated mass of each material in installed panels at its benchmark price, before recovery losses and costs. This estimate does not forecast revenue.</div>
-    <details><summary>Sources and assumptions</summary>
+    <details>
+      <summary>Sources and assumptions</summary>
+      <small>Installed solar capacity</small>
+      <h3>How we estimate material value</h3>
       <div>PV Circonomy estimates capacity as of September 30, 2026 for all markets except the United States and Australia. We added nine months of installations at the 2025 monthly average to each year-end total. The <a href="https://iea-pvps.org/snapshot-reports/snapshot-2026/">IEA PVPS Snapshot 2026</a> gives the 2025 totals and additions.</div>
       <div>World · 2,973 GW + 75% of 698 GW</div>
       <div>European Union · 406 GW + 75% of 65.7 GW</div>

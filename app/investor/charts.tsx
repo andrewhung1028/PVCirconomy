@@ -133,11 +133,14 @@ const charts = {
     <a href="#roadmap">Operations and order status ↑</a>
     <a href="#offtake">Cell powder economics ↑</a>
     <a href="#scale">Use of funds and milestones ↑</a>
-    <details><summary>Other project inquiries</summary>
-    <a href="/business-case/">Model a recycling business →</a>
-    <a href="/solutions/inquiry/?topic=offtake">Discuss material offtake →</a>
-    <a href="/easycycle/">Explore EasyCycle →</a>
-    <a href="/recycling/">Recycle panels in California →</a>
+    <details>
+      <summary>Other project inquiries</summary>
+      <small>Project inquiries</small>
+      <h3>How can we help with your project?</h3>
+      <a href="/business-case/">Model a recycling business →</a>
+      <a href="/solutions/inquiry/?topic=offtake">Discuss material offtake →</a>
+      <a href="/easycycle/">Explore EasyCycle →</a>
+      <a href="/recycling/">Recycle panels in California →</a>
     </details>
   </div>],
 } satisfies Record<string,[string | null,ReactNode]>;

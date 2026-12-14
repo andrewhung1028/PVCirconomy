@@ -51,6 +51,7 @@ export default function InvestorPage() {
             <div className={s.actions}>{request}<a href="#offtake">How we earn ↓</a></div>
             <details id="notice">
               <summary>Important information</summary>
+              <small>Investor notice</small>
               <h2>What’s operating today, and what’s modeled?</h2>
               <p><strong>In operation.</strong> We process retired panels in Menifee, California. Our facility gives us a place to test how different panels run through the equipment and whether recovered materials meet buyer specifications.</p>
               <p><strong>Illustrative scenarios.</strong> The recycler examples describe potential outcomes for equipment buyers. The cell powder example explains how a material transaction could generate gross profit. The ten-line scenario illustrates equipment sales and the gross value of materials before costs. These examples do not forecast PV Circonomy’s revenue or earnings.</p>
@@ -81,9 +82,11 @@ export default function InvestorPage() {
 
         <BusinessModel />
 
-        <CompanyEconomics materials={<OfftakeMaterials />}>
+        <CompanyEconomics materials={<OfftakeMaterials eyebrow="Offtake by material" />}>
           <details>
             <summary>Offtake terms and eligible markets</summary>
+            <small>Material offtake</small>
+            <h3>Which projects qualify?</h3>
             <p>Local buyers often take aluminum frames, cables and junction boxes. We arrange offtake for qualifying EVA, backsheets and cell powder, plus glass in the U.S.</p>
             <p>Guaranteed offtake is available with a PV Circulator purchase or a trial-based purchase order. During project review, we confirm site availability and agree on specifications, minimum quantities, and pricing. Materials must meet those specifications without secondary treatment.</p>
             <p>We support qualifying projects in the United States, Australia, the European Union, the United Kingdom, Canada, and Japan. Glass offtake is available only in the United States.</p>
@@ -97,6 +100,8 @@ export default function InvestorPage() {
           <p>We expect the annual weight of retired panels to rise globally from <strong>0.67 kg per person in 2030 to 4.44 kg in 2050.</strong> Over the same period, the U.S. figure could rise ninefold, from 1.87 to 16.93 kg per person (about 4 to 37 pounds).</p>
           <details>
             <summary>How do retirements vary by market?</summary>
+            <small>2050 projections</small>
+            <h3>Retired panels per person</h3>
             <p>Australia leads the markets shown, with a projected 84.42 kg per person in 2050, nearly five times the U.S. estimate. We project 12.60 kg in Japan, 11.43 kg in Europe, 10.22 kg in China, and 9.06 kg in Taiwan.</p>
           </details>
         </Chapter>
@@ -104,6 +109,7 @@ export default function InvestorPage() {
         <Chapter id="regulatory-drivers" label="Why now" heading="What happens when whole solar farms retire?" extras={<>
           <Extra id="recycling-costs" title="How transport and disposal affect recycling costs">
             <div>
+              <small>Recycling economics</small>
               <h3>What drives recycling costs</h3>
               <p>A recycler pays for transportation and processing before a buyer pays for any material. Three problems can leave the operator dependent on processing fees.</p>
               <ul>
@@ -117,6 +123,7 @@ export default function InvestorPage() {
           </Extra>
           <Extra id="policies" title="Recycling requirements by market and the five-year outlook">
             <div>
+              <small>Regulatory outlook</small>
               <h3>How policy could change</h3>
               <p>These are possible changes in Europe and other markets. Timing and requirements depend on local rules.</p>
               <table className={s.policyShift} aria-label="Current practices and potential policy developments over the next five years">
@@ -134,6 +141,8 @@ export default function InvestorPage() {
           </Extra>
           <Extra id="feedstock" title="How local operators find panels to recycle">
             <div>
+              <small>Panel supply</small>
+              <h3>Why owners choose a local recycler</h3>
               <p>Recycling capacity is only as good as its pipeline. Lower costs and documented emissions reductions give owners a reason to choose us.</p>
               <ol className={s.referrals}>
                 <li><strong>Give owners the carbon result.</strong> Each panel’s EasyCycle passport shows how much less CO₂e the recycling process emits compared with other methods. Owners can share these estimates in ESG reports alongside their Scope 3 figures.</li>
@@ -150,6 +159,8 @@ export default function InvestorPage() {
           <p><strong>Buyers need evidence.</strong> A record of where each batch came from helps buyers verify its origin. Manufacturers can combine it with production records to support recycled content claims.</p>
           <details>
             <summary>When could the next retirement wave reach California?</summary>
+            <small>California solar farms</small>
+            <h3>Why panels retire in waves</h3>
               <p>The California Solar Initiative launched in 2007. Imagine several solar farms built around that time along one local power line, or distribution feeder. When owners replace their panels, thousands can retire at once.</p>
               <FeederWaves />
               <p><strong>What happens after the rush?</strong> In <a href="https://www.linkedin.com/feed/update/urn:li:activity:7536988144127168512/">our California example</a>, owners replace panels on the same feeder in 2027 and again in 2047. During that 20-year gap, a fixed plant could sit idle or pay to haul panels from farther away.</p>
@@ -202,6 +213,8 @@ export default function InvestorPage() {
               </Extra>
               <Extra id="process" title="What 1 MW of retired panels could become">
                 <div>
+                  <small>Material upcycling</small>
+                  <h3>What could buyers make with recovered materials?</h3>
                   <p>Recyclers can usually sell junction boxes, cables, and aluminum frames locally. Finding buyers for glass, cell powder, and plastics is harder. In eligible markets, PV Circonomy coordinates every step from collection and processing to the final sale.</p>
                   <p><strong>Each buyer has a different test.</strong> A concrete producer tests strength when glass replaces part of the cement. A footwear manufacturer tests how well recycled foam holds up. A refiner measures how much silver the cell powder contains.</p>
                   <p>These applications are in development. The examples show how far the recovered materials could go if they meet buyer specifications.</p>
@@ -211,6 +224,8 @@ export default function InvestorPage() {
               </Extra>
               <Extra id="easycycle" title="What an EasyCycle recycling record can prove">
                 <div>
+                  <small>EasyCycle</small>
+                  <h3>Trace each batch from pickup to sale</h3>
                   <p>EasyCycle links each pickup to the materials a recycler ships. When PV Circonomy combines batches from several recyclers to fill a larger order, buyers can still trace each batch back to its source.</p>
                   <p><strong>Why order again?</strong> A buyer can compare quality across deliveries. If a shipment falls short, the recycler can use the batch history to investigate and show what changed before the next order.</p>
                   <p>A receipt confirms delivery. To substantiate a recycled content claim, a brand also needs production records showing how much material went into the product. Using solar panel EVA in footwear is still in development.</p>
@@ -229,13 +244,15 @@ export default function InvestorPage() {
           <p>Both examples describe an equipment buyer’s project. Returns depend on finding buyers for the materials and securing enough panels to keep the line running. <a href="#offtake">What does PV Circonomy earn?</a></p>
           <details>
             <summary>How long could payback take?</summary>
+            <small>Equipment investment</small>
+            <h3>How throughput affects payback</h3>
             <p>A separate equipment buyer example estimates payback in under two years as a line ramps up to 94 MW annually by year five. The result depends on initial investment and cash flow during ramp-up. Use your site’s volume, costs, and fees to test it.</p>
           </details>
         </Chapter>
 
         <Chapter id="scale" label="Expansion and use of funds" heading="Why raise capital now?">
           <p className={s.funding}><strong>We’re raising US$10 million to expand our recycling network.</strong> We plan to deploy 10 PV Circulator lines, starting in the United States, Australia, and Japan. At 100 MW per line, the network could recycle 1 GW of retired panels a year.</p>
-          <p>Most countries require a permit to recycle solar panels. We typically allow <strong>6–12 months</strong> for approval. Through strategic partnerships, we plan to supply PV Circulator lines to selected recyclers and help them apply for local permits early.</p>
+          <p><strong className={s.permitTime}>6–12 months</strong> That’s how long we typically allow for the permits most countries require to recycle solar panels. Through strategic partnerships, we plan to supply PV Circulator lines to selected recyclers and help them apply early.</p>
           <ol className={s.growth}>
             <li><strong>Equipment.</strong> Build, ship and commission lines for our partners.</li>
             <li><strong>Material supply.</strong> Buy and test qualifying batches and cover freight before buyers pay us.</li>

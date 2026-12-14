@@ -45,6 +45,8 @@ export function RecyclingCosts() {
         <div className={s.explanation}>Collecting and transporting panels accounted for {costShare(collectionAndTransport)} of costs. Disposing of residues accounted for another {costShare(disposal)}. PV Circulator targets both by processing panels locally and separating more material for reuse.</div>
         <details className={s.note}>
           <summary>Cost breakdown and sources</summary>
+          <small>Recycling cost study</small>
+          <h4>Where the 50.9% comes from</h4>
           <div>We calculated these shares from <a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12032929.1/mmc1.pdf#page=8">Wang et al. (2025, Table S5)</a>. Of $1,050.20 per metric ton, collection cost $100.10, transportation $110.20, and disposal $324.20. The remaining 49.1% includes dismantling, processing, labor, depreciation, and other expenses.</div>
           <p><strong>PV Circulator’s goal is to cut total costs by more than 50%.</strong> Automating separation can also reduce processing costs. The study estimates the cost breakdown in China. It does not measure PV Circulator’s savings. Actual savings depend on local conditions.</p>
           <p><strong>U.S. projects.</strong> Facility location and hazardous waste classification can affect hauling and landfill fees. <a href="https://iea-pvps.org/wp-content/uploads/2022/09/Report-IEA-PVPS-T12-24_2022_Status-of-PV-Module-Recycling.pdf#page=42">IEA PVPS (2022, p. 40)</a></p>

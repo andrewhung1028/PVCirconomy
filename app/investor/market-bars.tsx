@@ -50,6 +50,8 @@ export function MarketBars({pressure}: {pressure: Record<string, Record<string, 
     <div className={s.note}>Select a market to hide or show it. The vertical scale adjusts to the visible markets.</div>
     <details>
       <summary>View annual estimates and sources</summary>
+      <small>Retirement forecast</small>
+      <h3>Annual panel waste per person</h3>
       <div className={s.scroll}>
         <table aria-label="Annual retired panel weight in kilograms per person">
           <thead><tr><th scope="col">Market</th>{years.map(y=><th scope="col" key={y}>{y}</th>)}</tr></thead>
