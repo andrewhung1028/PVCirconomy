@@ -2,7 +2,7 @@
 .note { font-size:var(--solution-type-interface); color:#50585c; line-height:1.55; }
 .history { list-style:none; }
 .visual .history { padding:0; }
-.visual .history li { display:grid; grid-template-columns:25% 1fr; gap:5%; align-items:center; margin:0; padding:clamp(14px,3cqw,24px) 0; line-height:1.45; }
+.visual .history li { display:grid; grid-template-columns:31.25% minmax(0,1fr); gap:5%; align-items:center; margin:0; padding:clamp(14px,3cqw,24px) 0; line-height:1.45; }
 .history li+li { border-top:1px solid var(--rule); }
 .history li img { aspect-ratio:1.44; object-fit:cover; }
 .history b { display:block; font-size:var(--solution-type-subsection); line-height:1.2; margin-bottom:6px; }

@@ -5,7 +5,7 @@ const stakeholders = [
   ["Solar farm owner", "easycycle-retired-panels.webp", "Owners can show auditors how many panels the recycler received from their site.", "Pickup date, panel count, and recycler’s receipt"],
   ["Local recycler", "easycycle-menifee.webp", "Recyclers can trace a quality complaint to specific batches and check how each one was processed.", "Batch IDs, weights, and processing history"],
   ["Refiner", "materials/05_high_purity_silver_recovery.png", "Refiners can match test results to a shipment and check whether the cell powder meets the agreed silver grade.", "Shipment ID, source batches, and silver assay"],
-  ["Footwear brand", "easycycle-footwear.webp", "A brand could trace the EVA in a running shoe’s midsole back to its source and check the recycled content.", "EVA lot ID, supplier receipt, and production records"],
+  ["Material user", "easycycle-footwear.webp", "Manufacturers can trace each batch to its source and show how much recycled material went into a product.", "Material lot ID, supplier receipt, and production records"],
 ];
 
 export function BatchHistory() {

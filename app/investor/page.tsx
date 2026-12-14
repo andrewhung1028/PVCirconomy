@@ -137,7 +137,7 @@ export default function InvestorPage() {
         </article>
         <article id="performance" aria-labelledby="technology-title"><Circulator investor><LineTour /></Circulator></article>
         <Chapter id="process" label="Material upcycling" heading="What could 1 MW of retired panels become?">
-          <p>About 3,333 panels rated at 300 watts each contain enough glass, EVA, and silver to supply very different industries.</p>
+          <p>Recyclers can usually sell junction boxes, cables, and aluminum frames locally. Finding buyers for glass, cell powder, and plastics is harder. In eligible markets, PV Circonomy coordinates every step from collection and processing to the final sale.</p>
           <p><strong>Each buyer has a different test.</strong> A concrete producer tests strength when glass replaces part of the cement. A footwear manufacturer tests how well recycled foam holds up. A refiner measures how much silver the cell powder contains.</p>
           <p>These applications are in development. The examples show how far the recovered materials could go if they meet buyer specifications.</p>
           <a href="/material-upcycling/">Explore Material Upcycling →</a>
