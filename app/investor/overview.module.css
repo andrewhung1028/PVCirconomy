@@ -159,6 +159,13 @@ html:has(.brief) { scroll-behavior:auto; scroll-snap-type:y proximity; }
 .brief .permitTime { grid-template-columns:1fr; margin-top:24px; }
 .brief .permitTime > div { padding:0; border:0; }
 .brief article[id="mission"] [id="people"] { margin-top:24px; scroll-margin-top:112px; }
+.leaders { display:grid; grid-template-columns:max-content 1fr; gap:12px 24px; }
+.leaders dt a { text-decoration:underline 1px; }
+.leaders dd { color:var(--chart-muted); text-wrap:balance; }
+@media(max-width:1280px) {
+  .leaders { grid-template-columns:1fr; gap:0; }
+  .leaders dd+dt { margin-top:12px; }
+}
 .brief article[id="economics"] p a { display:inline; }
 .brief article[id="scale"] .growth { margin-bottom:0; }
 @media(min-width:761px) {

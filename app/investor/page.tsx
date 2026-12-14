@@ -267,7 +267,18 @@ export default function InvestorPage() {
 
         <Chapter id="mission" label="Leadership team" heading="Who brings the technology to market?">
           <div id="people">
-            <p><strong>Terry Ko</strong><br />Chief Operating Officer, TSGC and PV Circonomy</p>
+            <dl className={s.leaders}>
+              <dt>
+                <a href="https://humeco.nutn.edu.tw/teacherfulltime_view.aspx?item=20261013163254647" hrefLang="zh-Hant">
+                  <strong>Dr. Yaw-Shyan Fu</strong> <span lang="zh-Hant">(傅耀賢)</span>
+                </a>
+              </dt>
+              <dd>Founder</dd>
+              <dt><strong>Andrew Hung</strong></dt>
+              <dd>Co-founder</dd>
+              <dt><strong>Terry Ko</strong></dt>
+              <dd>Chief Operating Officer, TSGC and PV Circonomy</dd>
+            </dl>
             <p><strong>Research and engineering in Taiwan.</strong> Researchers at National University of Tainan developed a way to separate bonded panel layers. In 2022 our parent company, TSGC, began turning that research into industrial equipment. PV Circulator received CES Innovation Awards recognition in 2024.</p>
             <p><strong>Operations in California.</strong> Our Menifee team measures how different panel designs affect throughput, glass purity and material quality. Operators share their results with engineers to guide the next equipment tests.</p>
             <p><strong>Commercial partnerships.</strong> We work with local operators on supply agreements and with refiners and manufacturers on the grades and quantities they need.</p>

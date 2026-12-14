@@ -105,7 +105,10 @@ async function checkInvestorPage() {
     const evidence = ["40 m²", "guaranteed offtake", "23×", "every source batch", "contained silver", "again at 01"];
     const stages = cycle.locator("button");
     assert.equal(await stages.count(), 6);
-    assert.match(await page.locator("#mission").innerText(), /Terry Ko/);
+    const leaders = page.locator("#mission #people dl");
+    assert.deepEqual(await leaders.locator("dt").allTextContents(), ["Dr. Yaw-Shyan Fu (傅耀賢)", "Andrew Hung", "Terry Ko"]);
+    assert.deepEqual(await leaders.locator("dd").allTextContents(), ["Founder", "Co-founder", "Chief Operating Officer, TSGC and PV Circonomy"]);
+    assert.equal(await leaders.locator("a").getAttribute("href"), "https://humeco.nutn.edu.tw/teacherfulltime_view.aspx?item=20261013163254647");
 
     for (const width of [1440, 390]) {
       await page.setViewportSize({ width, height: 900 });
