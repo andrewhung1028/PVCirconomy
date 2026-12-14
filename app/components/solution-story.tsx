@@ -134,9 +134,9 @@ export function Offtake({ actions, productHref, children }: { actions: Actions; 
   return (
     <Chapter id="offtake" label="For recyclers" title="Who buys the recovered materials?"
       visual={<OfftakeMaterials />} extras={children}>
-      <p>It can take one recycler months to accumulate enough material to fill a manufacturer’s order. In the meantime, unsold batches tie up cash and storage space.</p>
-      <p>Under material offtake agreements, PV Circonomy buys qualifying cell powder and arranges collection of EVA and backsheets. We combine batches of the same grade from multiple sites to fill larger orders.</p>
-      <p>Recyclers gain access to buyers. Manufacturers get a more dependable supply of recovered materials.</p>
+      <p>It can take one recycler months to accumulate enough material to fulfill a refiner’s request. In the meantime, unsold batches tie up cash and storage space.</p>
+      <p>Under material offtake agreements, PV Circonomy buys qualifying cell powder and arranges collection of EVA and backsheets. We pool batches of the same grade from multiple sites to reach the volumes needed for industrial-scale processing.</p>
+      <p>Recyclers gain access to buyers. Refiners and manufacturers get a more dependable supply of recovered materials.</p>
       <div className={s.links}>
         <StoryLink href={productHref + "#business-model"}>Review offtake terms</StoryLink>
         <StoryLink href={actions.offtake.href}>{actions.offtake.label}</StoryLink>
