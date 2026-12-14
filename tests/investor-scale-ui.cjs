@@ -15,7 +15,8 @@ async function checkInvestorPage() {
     ]);
     assert.deepEqual(await page.locator("#overview dt").allTextContents(), ["California", "Taiwan", "Texas", "Australia"]);
     assert.equal(await page.locator("#overview img").getAttribute("src"), "/images/easycycle-menifee.webp");
-    assert.equal(await page.locator('#overview a[href="#roadmap"]').innerText(), "CRC-P Round 17");
+    assert.equal(await page.locator("#overview small").innerText(), "INVESTMENT OVERVIEW");
+    assert.equal(await page.locator('#overview a[href="#roadmap"]').innerText(), "CRC-P Round 17 · QUAD");
     assert.match(await page.locator("#overview").innerText(), /2027 rollout planned/);
     assert.match(await page.locator("#roadmap").innerText(), /2027.*recycle solar panels.*reuse recovered materials.*manufacture PV Circulator/);
     const project = page.locator('#roadmap a[href^="https://business.gov.au/"][href$="#round-17"]');
@@ -25,7 +26,9 @@ async function checkInvestorPage() {
     assert.match(roadmap, /RMIT University and Rio Tinto are among the eight partners/);
     assert.ok(roadmap.includes("Australian Government awarded A$3 million to the A$7.6 million project"));
     assert.match(roadmap, /July 2025–June 2028/);
-    assert.doesNotMatch(await page.locator("main").textContent(), /CSCI|Quad Clean Energy/i);
+    const quad = page.locator('#roadmap a[href="https://business.gov.au/grants-and-programs/quad-clean-energy-supply-chain-diversification-program"]');
+    assert.equal(await quad.innerText(), "Quad Clean Energy Supply Chain Diversification Program");
+    assert.doesNotMatch(await page.locator("main").textContent(), /CSCI/i);
     assert.equal(await page.locator("#overview h1").innerText(), "One equipment sale can lead to years of material supply.");
     assert.match(await page.locator("#overview").innerText(), /raising US\$10 million/);
     assert.equal(await page.locator('#overview a[href="#inquiry"]').count(), 1);

@@ -44,7 +44,7 @@ export default function InvestorPage() {
       <main className={s.brief}>
         <article id="overview" className={s.hero}>
           <div>
-            <small>Investors</small>
+            <small>Investment overview</small>
             <h1>One equipment sale can lead to years of material supply.</h1>
             <p>We sell PV Circulator lines to solar panel recyclers. We can buy qualifying materials from several sites under offtake agreements and combine them to fill a refiner’s order.</p>
             <p><strong>We’re raising US$10 million</strong> to deploy more lines and qualify materials with buyers.</p>
@@ -64,7 +64,7 @@ export default function InvestorPage() {
                 <div><dt>California</dt><dd>Operating<br />Permitted facility</dd></div>
                 <div><dt>Taiwan</dt><dd>Operating<br />PV Circulator line</dd></div>
                 <div><dt>Texas</dt><dd>Order received<br />Expected to ship Q2 2027</dd></div>
-                <div><dt>Australia</dt><dd><a href="#roadmap">CRC-P Round 17</a><br />2027 rollout planned</dd></div>
+                <div><dt>Australia</dt><dd><a href="#roadmap">CRC-P Round 17 · QUAD</a><br />2027 rollout planned</dd></div>
               </dl>
             </figure>
           </div>
@@ -74,6 +74,7 @@ export default function InvestorPage() {
           <p><strong>California and Taiwan.</strong> PV Circulator operates in both markets. In Menifee, we process panels commercially under a California Department of Toxic Substances Control permit and test recovered materials against buyer specifications.</p>
           <p><strong>Texas.</strong> A customer has ordered a line for its own operation. We expect to ship it in Q2 2027. This lets us enter a new market without building another plant of our own.</p>
           <p><strong>Australia.</strong> Second Life Solar leads <a href="https://business.gov.au/grants-and-programs/cooperative-research-centres-projects-crcp-grants/crc-projects-selection-round-outcomes#round-17">From Panels to Products: Aluminium-Silicon Alloys from PV Waste</a>. The team is using cell powder recovered by PV Circulator to develop a process for turning silicon from retired panels into these alloys.</p>
+          <p>PV Circonomy also participates in a separate project under the Australian Government’s <a href="https://business.gov.au/grants-and-programs/quad-clean-energy-supply-chain-diversification-program">Quad Clean Energy Supply Chain Diversification Program</a>.</p>
           <p>In 2027, we plan to build the capacity to recycle solar panels, reuse recovered materials and manufacture PV Circulator equipment in Australia. These plans depend on permits and local partnerships.</p>
           <a href="/#operating">View projects by location →</a>
         </Chapter>
