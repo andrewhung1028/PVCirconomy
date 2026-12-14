@@ -6,7 +6,7 @@
 .visual .history li { display:grid; grid-template-columns:25% 1fr; gap:5%; align-items:center; margin:0; padding:clamp(14px,3cqw,24px) 0; line-height:1.45; }
 .history li+li { border-top:1px solid var(--rule); }
 .history li img { aspect-ratio:1.44; object-fit:cover; }
-.history b { display:block; font-size:var(--solution-type-group); line-height:1.2; margin-bottom:6px; }
+.history b { display:block; font-size:var(--solution-type-subsection); line-height:1.2; margin-bottom:6px; }
 .history span { display:block; margin-top:6px; font-weight:650; }
 .history span::before { content:""; display:inline-block; width:.55em; height:.55em; margin-right:.55em; border-radius:50%; background:#2db400; vertical-align:.1em; }
 .visual .machine { margin:24px 0 6px; aspect-ratio:2.2; object-fit:cover; }
