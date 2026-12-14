@@ -28,12 +28,14 @@
 }
 
 .waves { container-type:inline-size; margin-top:24px; }
-.waves svg { display:block; width:100%; }
-.waves text { fill:currentColor; text-anchor:middle; font-size:clamp(18px, 3.6cqw, 23px); font-weight:700; }
-.waves g path { transition:opacity .35s; }
-article:has(.film[data-stage="a"]) .waveB path, article:has(.film[data-stage="b"]) .waveA path { opacity:.56; }
+.waves svg { display:block; width:100%; margin-top:10px; }
+.waves text { fill:currentColor; text-anchor:middle; font-size:22px; font-weight:700; }
+.waves g path { transition:fill .35s; }
+article:has(.film[data-stage="build"]) .buildOut path:first-of-type { fill:#9bd276; }
+article:has(.film[data-stage="repower"]) .repower path { fill:#81c653; }
+article:has(.film[data-stage="gap"]) .nextWave path { fill:#f4c52652; }
 @container (max-width:430px) {
-  .waves text { font-size:24px; }
+  .waves text { font-size:25px; }
 }
 @media (prefers-reduced-motion:reduce) {
   .waves g path { transition:none; }

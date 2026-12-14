@@ -28,19 +28,26 @@ export function BatchHistory() {
 
 export function FeederWaves() {
   return <div className={s.waves}>
-    <svg viewBox="0 0 600 158" role="img" aria-label="Illustrative timeline. Feeder B has a retirement wave during the 15–20 years between two major waves on Feeder A.">
-      <path d="M74 34V17H218 M382 17H526V34 M1 151H596l-9 -7m9 7-9 6" fill="none" stroke="#727b82" strokeWidth="1.5" />
-      <text x="300" y="24">15–20 years</text>
-      <g className={s.waveA}>
-        <text x="74" y="64">Feeder A</text>
-        <path d="M2 150C45 150 45 78 74 78S103 150 146 150" fill="#a3d487" stroke="#36811d" strokeWidth="2.5" />
+    <div className={s.note}>One California feeder · Illustrative timeline</div>
+    <svg viewBox="0 -12 600 201" role="img" aria-label="One California feeder. The California Solar Initiative starts in 2007. With an assumed panel life of 15–20 years, farms could repower around 2025 and again around 2043.">
+      <path d="M300 19V7H324 M492 7H516V19 M1 146H596l-9 -7m9 7-9 7" fill="none" stroke="#727b82" strokeWidth="1.6" />
+      <text x="408" y="14">15–20 years</text>
+      <g className={s.buildOut}>
+        <text x="106" y="57">Build-out</text>
+        <path d="M6 145C71 145 68 79 106 79S144 145 194 145" fill="#cbe8bb" stroke="#36811d" strokeWidth="2.5" />
+        <path d="M84 68V151" fill="none" stroke="#50585c" strokeWidth="1.6" strokeDasharray="4 4" />
+        <text x="84" y="180">2007</text>
       </g>
-      <g className={s.waveB}>
-        <text x="240" y="64">Feeder B</text>
-        <path d="M168 150C211 150 211 78 240 78S269 150 312 150" fill="#f4c526" stroke="#bc8f00" strokeWidth="2.5" />
+      <g className={s.repower}>
+        <text x="300" y="57">Repowering</text>
+        <path d="M211 145C264 145 262 72 300 72S336 145 389 145" fill="#a3d487" stroke="#36811d" strokeWidth="2.5" />
+        <text x="300" y="180">~2025</text>
       </g>
-      <text x="526" y="64">Feeder A</text>
-      <path d="M454 150C497 150 497 78 526 78S555 150 598 150" fill="none" stroke="#36811d" strokeWidth="2.5" strokeDasharray="6 5" />
+      <g className={s.nextWave}>
+        <text x="516" y="57">Next wave</text>
+        <path d="M430 145C483 145 478 72 516 72S550 145 598 145" fill="#f4c52624" stroke="#ad7d00" strokeWidth="2.8" strokeDasharray="7 5" />
+        <text x="516" y="180">~2043</text>
+      </g>
     </svg>
   </div>;
 }

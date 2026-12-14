@@ -61,11 +61,11 @@ export function FeederTimeline() {
     <video
       ref={video}
       className={s.film}
-      data-stage={time < 5 ? "a" : time < 9 ? "move" : time < 13.5 ? "b" : "gap"}
+      data-stage={time < 4 ? "build" : time < 9 ? "repower" : "gap"}
       src="/videos/pv-circulator-feeders.mp4"
       poster="/images/pv-circulator-feeders.webp"
       muted={muted} playsInline controls preload="none"
-      aria-label="PV Circulator moves from Feeder A to Feeder B. In this example, major panel retirements on Feeder A are 15–20 years apart. A fixed plant may sit idle while the deployable line can keep working at other sites."
+      aria-label="California example. After a build-out beginning in 2007, panels on one feeder could retire around 2025 and again around 2043. A fixed plant may sit idle for 15–20 years while a deployable line can work at other sites."
       onClick={event => { if (!event.currentTarget.controls) toggle(); }}
       onTimeUpdate={event => setTime(event.currentTarget.currentTime)}
       onVolumeChange={event => setMuted(event.currentTarget.muted)}

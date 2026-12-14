@@ -168,9 +168,9 @@ export default function InvestorPage() {
           </details>
         </Chapter>
         <Chapter id="deployable" label="Deployable" heading="What if the next wave of retirements is miles away?">
-          <p>Solar farms often cluster along a local power line called a distribution feeder. When owners upgrade farms built around the same time, thousands of panels can come down in a single wave.</p>
+          <p>The California Solar Initiative launched in 2007. Imagine several solar farms built around that time along one local power line, or distribution feeder. When owners replace their panels, thousands can retire at once.</p>
           <FeederWaves />
-          <p><strong>The next wave may hit Feeder B.</strong> In <a href="https://www.linkedin.com/feed/update/urn:li:activity:7536988144127168512/">our example</a>, Feeder A may see no major replacements for another 15–20 years. A fixed plant could sit idle or pay to haul panels from farther away.</p>
+          <p><strong>What happens after the rush?</strong> In <a href="https://www.linkedin.com/feed/update/urn:li:activity:7536988144127168512/">our California example</a>, owners replace panels around 2025. The next wave on that feeder could be 15–20 years away, around 2043. A fixed plant could sit idle or pay to haul panels from farther away.</p>
           <p><strong>Move the line to the next project.</strong> Recyclers can set up PV Circulator at or near each site. That can shorten the trip for thousands of panels and keep one line working across several projects.</p>
           <a href="/business-case/?market=US">Model a local recycling project →</a>
         </Chapter>
