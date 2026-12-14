@@ -20,6 +20,30 @@ async function checkSupport() {
     // The old hero measured 625px at this viewport.
     assert.ok(Math.abs((await hero.boundingBox()).height / 625 - 0.7) < 0.01);
     assert.equal(await heading.getByRole("link").getAttribute("href"), await shortcuts.getByText("Online inquiry").getAttribute("href"));
+    const contact = page.locator("#support-results + #contact");
+    const form = contact.getByRole("form");
+    assert.equal(await contact.getByRole("link").getAttribute("href"), "mailto:business@pvcirconomy.com");
+    assert.equal(await form.locator('[name="subject"]').inputValue(), "");
+    assert.equal(await form.evaluate(el => el.checkValidity()), false);
+    // Inspect the draft without launching an external mail client.
+    await page.evaluate(() => {
+      window.navigation.addEventListener("navigate", event => {
+        if (event.destination.url.startsWith("mailto:")) {
+          event.preventDefault();
+          window.contactDraft = event.destination.url;
+        }
+      });
+    });
+    await form.getByLabel("Full name").fill("Sample User");
+    await form.getByLabel("Email").fill("buyer+test@example.invalid");
+    await form.getByLabel("Subject").fill("Silicon & EVA");
+    await form.getByLabel("Message").fill("Grade #2 + 冶金級矽");
+    await form.getByRole("button").click();
+    const draft = new URL(await page.evaluate(() => window.contactDraft));
+    assert.equal(draft.protocol, "mailto:");
+    assert.equal(draft.pathname, "business@pvcirconomy.com");
+    assert.equal(draft.searchParams.get("subject"), "Silicon & EVA");
+    assert.match(draft.searchParams.get("body"), /Grade #2 \+ 冶金級矽\s+Sample User\s+buyer\+test@example\.invalid\s+United States/);
     for (const width of [1684, 1024, 761, 760, 390, 320]) {
       await page.setViewportSize({ width, height: 900 });
       const left = await heading.boundingBox();

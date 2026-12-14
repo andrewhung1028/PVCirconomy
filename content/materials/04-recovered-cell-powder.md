@@ -74,6 +74,8 @@ Cell powder is a feedstock with two main value streams: silver and silicon. Two 
 
 **Why two routes.** Different markets reward different products. Acid processing favors silver and a silicon residue. Alkaline processing favors on-site hydrogen and silicate chemistry. Both depend on having low-impurity, glass-poor feedstock.
 
+<p id="silicon"><strong>Silicon for aluminum alloys.</strong> Aluminum producers can use recovered silicon as an alloying element. They first check the silicon left after silver recovery against the impurity limits for the alloy they plan to make.</p>
+
 **Buyers and partners:** silver refiners, silicon and metallurgical processors, chemical processors, and on-site energy users.
 
 ---

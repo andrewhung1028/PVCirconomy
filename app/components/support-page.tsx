@@ -1,13 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type MouseEvent } from "react";
-import { businessCaseHref, localizedPublicPath, type OurSolutionLocale, type PublicSolutionMarket } from "../../lib/our-solution/market";
+import { useSearchParams } from "next/navigation";
+import { useState, type FormEvent, type MouseEvent } from "react";
+import { businessCaseHref, localizedPublicPath, marketNames, type OurSolutionLocale, type PublicSolutionMarket } from "../../lib/our-solution/market";
 import { publicManualsEnabled, manualsHref, manualProducts, documentsForProduct } from "../../lib/equipment-manuals";
 import { PublicHeader } from "./public-header";
 import { Arrow } from "./marketing";
 
 type Copy = [string, string, string];
+const contactEmail = "business@pvcirconomy.com";
 
 const topics: { id: string; title: Copy; articles: { question: Copy; answer: Copy; action?: Copy; destination?: "specs" | "inquiry" | "case" | "contact" | "recycling" }[] }[] = [
   {
@@ -82,8 +84,18 @@ function openTopic(event: MouseEvent<HTMLAnchorElement>) {
 
 export function SupportPage({ locale, market }: { locale: OurSolutionLocale; market: PublicSolutionMarket }) {
   const [search, setSearch] = useState("");
+  const offtake = useSearchParams().get("topic") === "offtake";
   const index = locale === "zh-TW" ? 1 : locale === "ja-JP" ? 2 : 0;
   const t = (copy: Copy) => copy[index];
+  function composeEmail(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    const field = (name: string) => String(data.get(name) ?? "").trim();
+    const subject = field("subject");
+    const body = [field("message"), "", field("name"), field("email"), marketNames[locale][market]]
+      .join("\n").replace(/\r?\n/g, "\r\n");
+    window.location.assign(`mailto:${contactEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`);
+  }
   const product = `${localizedPublicPath(locale, "/pv-circulator/")}?market=${market}`;
   const links = { specs: `${product}#specification`, inquiry: `${product}&inquiry=1#specification`, case: businessCaseHref(locale, market), contact: `${product}&inquiry=1#specification`, recycling: "/recycling/?market=US#pricing" };
   const available = topics.filter(topic => market === "US" || topic.id !== "recycling");
@@ -152,6 +164,29 @@ export function SupportPage({ locale, market }: { locale: OurSolutionLocale; mar
             </details>
           ))}
         </div>
+      </section>
+      <section id="contact" className="pc-wrap pv-faq pv-support-body pv-support-contact" aria-labelledby="contact-title">
+        <div className="pv-faq-heading">
+          <h2 id="contact-title">{t(["Contact us", "聯絡我們", "お問い合わせ"])}</h2>
+          {offtake && <p>{t(["Tell us where you recycle panels, which materials you recover and how much you can supply each month.", "請提供回收據點、回收材料種類及每月可供應量。", "リサイクル拠点、回収する素材の種類、月間供給量をお知らせください。"])}</p>}
+          <a href={`mailto:${contactEmail}`}>{contactEmail}</a>
+        </div>
+        <form className="pc-form" aria-labelledby="contact-title" action={`mailto:${contactEmail}`} method="post" encType="text/plain" onSubmit={composeEmail}>
+          <div className="pc-form-pair">
+            <label>{t(["Full name", "姓名", "お名前"])}<input name="name" autoComplete="name" maxLength={120} required /></label>
+            <label>{t(["Email", "電子信箱", "メールアドレス"])}<input type="email" name="email" autoComplete="email" maxLength={254} required /></label>
+          </div>
+          <label>{t(["Subject", "主旨", "件名"])}
+            <input name="subject" required maxLength={160} defaultValue={offtake ? t(["Material offtake", "回收材料收購", "回収素材の引き取り"]) : ""} />
+          </label>
+          <label>{t(["Message", "訊息", "お問い合わせ内容"])}
+            <textarea name="message" rows={5} maxLength={1500} required />
+          </label>
+          <div className="pv-contact-actions">
+            <button className="pv-button" type="submit">{t(["Open email app", "開啟郵件程式", "メールアプリを開く"])}<Arrow /></button>
+            <span>{t(["Review and send your message in your email app.", "請在郵件程式中確認內容並寄出。", "メールアプリで内容を確認して送信してください。"])}</span>
+          </div>
+        </form>
       </section>
     </main>
   </div>;

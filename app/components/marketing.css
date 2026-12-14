@@ -1003,6 +1003,17 @@ html:has(.pc-paged-solutions), html:has(.pc-has-announcement .pc-paged-solutions
 .pv-support-body .pv-faq-heading > p { margin-bottom: 30px; }
 .pv-support-body .pv-details { scroll-margin-top: 100px; }
 .pv-support-body .pc-text-link, .pv-support-body [role="status"] { margin-bottom: 20px; }
+.pv-review .pv-faq.pv-support-contact {
+  border-top: 1px solid var(--pv-line);
+  min-height: calc(100svh - 216px);
+  scroll-margin-top: var(--pc-header-height);
+  align-items: center;
+}
+.pv-support-contact .pv-faq-heading a { text-decoration: underline; text-underline-offset: 4px; overflow-wrap: anywhere; }
+.pv-support-contact .pc-form { max-width: 70ch; gap: 20px; }
+.pv-support-contact .pc-form :is(input, textarea) { background: var(--pv-paper); border: 1px solid #737775; }
+.pv-contact-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 20px; font-size: var(--pv-type-interface); }
+.pv-contact-actions button { cursor: pointer; }
 .pv-review .pv-support-topic { display: grid; grid-template-columns: minmax(0, .65fr) minmax(0, 1.35fr); gap: clamp(16px, 3vw, 48px); padding-block: 24px; border-top: 1px solid var(--pv-line); scroll-margin-top: 94px; }
 .pv-support-topic h3 { font-size: var(--pv-type-subsection); line-height: 1.2; margin: 8px 0 0; }
 .pv-support-topic .pv-details summary { font-size: var(--pv-type-interface); }
@@ -1018,6 +1029,7 @@ html:has(.pc-paged-solutions), html:has(.pc-has-announcement .pc-paged-solutions
   .pv-support-hero img { justify-self: end; max-width: 280px; aspect-ratio: 3.4; }
   .pv-support-hero .pv-support-search { max-width: none; gap: 6px; }
   .pv-support-shortcuts { gap: 0 18px; margin-top: 10px; }
+  .pv-support-contact .pc-form-pair { grid-template-columns: minmax(0, 1fr); }
   .pv-review .pv-support-topic { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 540px) {

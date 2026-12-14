@@ -21,6 +21,7 @@ export const materials = [
     "title": "Recovered Cell Powder",
     "slug": "recovered-cell-powder",
     "image": "04_recovered_cell_powder.png",
+    "tileImage": "cell-powder-detail.webp",
     "source": "04-recovered-cell-powder.md"
   },
   {

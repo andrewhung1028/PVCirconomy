@@ -52,7 +52,7 @@ export function solutionActions(market: PublicSolutionMarket, calculatorHref: st
     recycler: { label: "Calculate your business case", href: calculatorHref },
     materials: { label: "Discuss material sourcing", href: inquiry("materials") },
     partner: { label: "Discuss local deployment", href: inquiry("deployment") },
-    offtake: { label: "Discuss material offtake", href: inquiry("offtake") },
+    offtake: { label: "Discuss material offtake", href: `/support/?market=${market}&topic=offtake#contact` },
     investor: { label: "Explore the investment opportunity", href: "/investor/" },
   } satisfies Record<Role, { label: string; href: string }>;
 }
@@ -147,6 +147,7 @@ export function Offtake({ actions, productHref, children }: { actions: Actions; 
 
 const applications = [
   ["Glass", "Glass pozzolan for concrete", "A concrete producer tests strength before replacing part of the cement with ground glass.", "glass-pozzolan", "materials/02_glass_pozzolan_application.png"],
+  ["Silicon", "Metallurgical-grade silicon for aluminum alloys", "Once silicon recovered from cell powder meets a producer’s purity requirements, it can be added to molten aluminum.", "recovered-cell-powder", "materials/04_recovered_cell_powder.png", "#silicon"],
   ["Cell powder", "Silver for refiners", "A refiner tests the silver content of each shipment to determine its value.", "recovered-cell-powder", "materials/05_high_purity_silver_recovery.png"],
   ["EVA", "Foam for footwear", "A footwear manufacturer tests how well recycled foam stands up to repeated use.", "de-crosslinked-eva-foam", "easycycle-footwear.webp"],
 ] as const;
@@ -155,8 +156,8 @@ export function Applications({ action, children }: { action: Actions["materials"
   return (
     <Chapter id="materials" label="For material users" title="Give recovered materials a second market." gray
       visual={<div className={s.applications}>
-        {applications.map(([material, title, description, slug, image]) => (
-          <Link key={slug} href={`/material-upcycling/${slug}/`}>
+        {applications.map(([material, title, description, slug, image, anchor = ""]) => (
+          <Link key={material} href={`/material-upcycling/${slug}/${anchor}`}>
             <img src={"/images/" + image} alt="" loading="lazy" />
             <div><small>{material}</small><h3>{title}</h3><p>{description}</p></div>
             <span aria-hidden="true">→</span>

@@ -10,6 +10,7 @@
 .mat-content { max-width:840px; margin:auto; padding:4vw 24px 80px; font-size:17px; line-height:1.65; overflow-wrap:anywhere; }
 .mat-content h2 { font-size:clamp(26px,2.4vw,38px);line-height:1.1;letter-spacing:-.035em; }
 .mat-content hr { margin:48px 0; border:none; border-top:1px solid #ddd; }
+.mat-content [id] { scroll-margin-top:110px; }
 .mat-content li { margin-bottom:10px; }
 .mat-content table { width:100%; border-collapse:collapse; font-size:15px; }
 .mat-content :is(td,th) { text-align:left;vertical-align:top;border:1px solid #ddd;padding:10px; }

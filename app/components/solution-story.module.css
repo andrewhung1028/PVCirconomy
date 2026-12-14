@@ -142,6 +142,7 @@
 .system a:hover small { border-color: var(--pv-yellow); }
 .applications a { display: grid; grid-template-columns: 24% 1fr auto; gap: clamp(12px, 1.6vw, 28px); }
 .applications img { aspect-ratio: 1.15; }
+.applications img[src$="easycycle-footwear.webp"] { object-fit: contain; background: white; }
 .applications h3, .rules h3 { margin: 4px 0 6px; font-size: var(--pv-type-group); line-height: 1.3; }
 .applications p, .chapter .rules p { margin: 0; font-size: var(--pv-type-interface); line-height: 1.5; }
 .applications small { text-transform: uppercase; font-size: var(--pv-type-caption); letter-spacing: .1em; }

@@ -14,6 +14,16 @@ export function Announcement({ settings }: { settings: SiteSettings }) {
   return <aside className="pc-announcement" aria-label="Website announcement"><span>{settings.announcementText}</span>{settings.announcementLinkText && <a href={siteHref(settings.announcementHref)}>{settings.announcementLinkText} <span aria-hidden="true">↗</span></a>}</aside>;
 }
 
+export function PanelClose({ label, onClose, className = "pv-panel-close" }: { label: string; onClose: () => void; className?: string }) {
+  return (
+    <button type="button" className={className} onClick={onClose} aria-label={label}>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M5 5l14 14M19 5 5 19" stroke="currentColor" strokeWidth="1.6" />
+      </svg>
+    </button>
+  );
+}
+
 type Message = { role: 'user' | 'assistant'; text: string; links?: GuideReply['links']; source?: 'guide' | 'ai' };
 const greeting: Message = { role: 'assistant', text: 'Have a question about panel recycling? I can help you understand the information to prepare, processing estimates and delivery options.', source: 'guide' };
 export function AssistantBar({ inlineLinks = false, technologyAnchor = '#technology', onOpen, actionLabel = 'AI assistant' }: { inlineLinks?: boolean; technologyAnchor?: string; onOpen?: () => void; actionLabel?: string } = {}) {
@@ -57,7 +67,7 @@ export function AssistantBar({ inlineLinks = false, technologyAnchor = '#technol
         <form onSubmit={submit} className="pc-chat-form"><label className="pc-visually-hidden" htmlFor="pv-chat-input">Your question</label><input ref={input} id="pv-chat-input" placeholder="Ask a recycling question…" value={draft} maxLength={1000} onChange={e => setDraft(e.target.value)} autoComplete="off"/><button disabled={!draft.trim() || busy} aria-label="Send question" type="submit"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6" stroke="currentColor" strokeWidth="1.5"/></svg></button></form>
         <p className="pc-chat-note">{ai ? 'Questions are sent to the AI provider. ' : 'Replies use website information. '}Do not enter personal, payment or confidential information. Answers do not confirm prices or bookings.</p>
       </div>
-      <button type="button" className="pc-chat-close" onClick={close} aria-label="Close assistant"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19" stroke="currentColor" strokeWidth="1.5"/></svg></button>
+      <PanelClose className="pc-chat-close" label="Close assistant" onClose={close} />
     </section>}
   </div>;
 }

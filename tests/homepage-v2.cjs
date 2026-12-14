@@ -66,6 +66,16 @@ const base = process.env.PV_TEST_ORIGIN || "http://localhost:3000";
       assert.match(await project.locator("p").innerText(), /Miaoli.*government build-operate-transfer \(BOT\) project.*late 2027/);
       const tiles = page.locator("#economics .hn-tiles a");
       assert.equal(await tiles.count(), 9);
+      assert.equal(await tiles.filter({ hasText: "Recovered Cell Powder" }).locator("img").getAttribute("src"),
+        "/images/materials/cell-powder-detail.webp");
+      for (const w of width === 390 ? [320, 390] : [width]) {
+        await page.setViewportSize({ width: w, height: page.viewportSize().height });
+        const gaps = await tiles.evaluateAll(items => {
+          const boxes = items.map(a => a.getBoundingClientRect());
+          return [boxes[1].left - boxes[0].right, boxes[3].top - boxes[0].bottom];
+        });
+        assert.deepEqual(gaps.map(Math.round), w <= 760 ? [2, 2] : [3, 3]);
+      }
       const links = await tiles.evaluateAll(nodes => nodes.map(node => node.pathname));
       assert.equal(new Set(links).size, 9);
       const detail = await browser.newPage({viewport:{width,height:900}});

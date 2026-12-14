@@ -14,6 +14,8 @@ async function layout(page, width, height) {
   const issues = await page.evaluate(() => {
     const rect = selector => document.querySelector(selector).getBoundingClientRect();
     const problems = [...document.querySelectorAll("main > section")].filter(s => s.scrollWidth > s.clientWidth + 1).map(s => s.id);
+    const intro = getComputedStyle(document.querySelector("#overview .os-legacy-line"));
+    if (intro.fontSize !== intro.getPropertyValue("--pv-type-body").trim()) problems.push("hero body size");
     if (rect(".pv-hero-copy").top - rect("#overview").top < rect(".pv-header").height) problems.push("hero heading");
     if (rect(".pv-hero-copy").bottom > rect(".pv-down").top) problems.push("hero link");
     if (rect(".pvc2-process-heading").bottom > rect(".pvc2-process-footer").top) problems.push("process");
@@ -21,6 +23,33 @@ async function layout(page, width, height) {
     return problems;
   });
   assert.deepEqual(issues, [], width + "px overflow or overlap");
+}
+
+async function checkHeader(page, width) {
+  await page.setViewportSize({ width, height: 844 });
+  const header = page.locator("header.pv-header");
+  const account = header.locator('button[aria-controls="pv-account-menu"]');
+  const mobile = !(await header.locator(".pv-topnav").isVisible());
+  for (const [name, label] of [
+    ["Company", "Close company information"],
+    ["PV Circulator", "Close PV Circulator information"],
+    ["Language and market", "Close language and market menu"],
+    ["Account", "Close account panel"],
+  ]) {
+    const nested = mobile && (name === "Company" || name === "PV Circulator");
+    if (nested) await account.click();
+    const trigger = name === "Account" ? account : header.getByRole("button", { name, exact: true });
+    await trigger.click();
+    const close = header.getByRole("button", { name: label, exact: true });
+    await close.locator('svg[aria-hidden="true"]').waitFor();
+    assert.equal(await close.innerText(), "");
+    const box = await close.boundingBox();
+    assert.ok(box.width >= 44 && box.height >= 44 && box.x + box.width <= width);
+    if (mobile) await close.press("Enter");
+    else await close.click();
+    await close.waitFor({ state: "hidden" });
+    assert.ok(await (nested ? account : trigger).evaluate(node => document.activeElement === node));
+  }
 }
 
 (async () => {
@@ -36,20 +65,21 @@ async function layout(page, width, height) {
     assert.equal(await page.locator("#os-title").innerText(), "Owners pay less.\nRecyclers earn more.\nMaterials stay in circulation.");
     assert.deepEqual(await page.locator("main > section").evaluateAll(items => items.map(item => item.id)), chapters);
     assert.deepEqual(await page.locator("#pathways nav a").evaluateAll(items => items.map(item => item.getAttribute("href"))), paths);
-    assert.equal(await page.locator('#offtake a[href="/solutions/inquiry/?topic=offtake&market=US"]').count(), 1);
-    assert.equal(await page.locator("#materials a[href^='/material-upcycling/']").count(), 3);
+    const offtake = page.locator('#offtake a[href="/support/?market=US&topic=offtake#contact"]');
+    assert.equal(await offtake.count(), 1);
+    const applications = page.locator("#materials a[href^='/material-upcycling/']");
+    assert.deepEqual(await applications.locator("small").allTextContents(), ["Glass", "Silicon", "Cell powder", "EVA"]);
+    assert.match(await applications.nth(1).innerText(), /Metallurgical-grade silicon for aluminum alloys/);
     const costs = page.locator("#owners .os-cost-benchmark");
     assert.deepEqual(await costs.locator(".os-cost-column span").allTextContents(), ["PV Circonomy", "Shredding", "Thermal processing"]);
     assert.doesNotMatch(await costs.textContent(), /landfill|NREL/i);
     assert.doesNotMatch(await costs.getByRole("img", { includeHidden: true }).getAttribute("aria-label"), /landfill/i);
     assert.match(await page.locator("#scale").innerText(), /government build-operate-transfer/);
-    for (const [width, height] of [[1684,1345], [1280,720], [820,1024], [390,844], [320,568]]) {
+    for (const [width, height] of [[1964,1345], [1684,1345], [1280,720], [820,1024], [390,844], [320,568]]) {
       await layout(page, width, height);
       console.log(width, "Our Solution layout passed");
     }
-    await page.locator('button[aria-controls="pv-account-menu"]').click();
-    await page.locator("#pv-account-menu").getByRole("button", { name: "PV Circulator" }).waitFor();
-    await page.locator('button[aria-controls="pv-account-menu"]').click();
+    for (const width of [1964, 390]) await checkHeader(page, width);
     for (const width of [390, 1440]) {
       await page.setViewportSize({ width, height: 900 });
       const roles = page.locator("#stakes button");
@@ -79,7 +109,16 @@ async function layout(page, width, height) {
       await page.locator("details[open] #" + id).waitFor();
       await page.locator("#" + id).evaluate(el => el.closest("details").open = false);
     }
-    await page.locator('#materials a[href*="recovered-cell-powder"]').click();
+    await offtake.click();
+    const contact = page.locator("#support-results + #contact form");
+    await contact.waitFor();
+    assert.equal(new URL(page.url()).hash, "#contact");
+    assert.equal(await contact.locator('input[name="subject"]').inputValue(), "Material offtake");
+    assert.equal(await contact.getAttribute("action"), "mailto:business@pvcirconomy.com");
+    await page.goto(url + "#materials", { waitUntil: "domcontentloaded" });
+    await applications.nth(1).click();
+    await page.locator("#silicon").waitFor();
+    assert.equal(new URL(page.url()).hash, "#silicon");
     await page.locator('main a[href*="material=recovered-cell-powder"]').first().click();
     await page.getByRole("heading", { name: "Discuss material sourcing" }).waitFor();
     assert.match(await page.locator('select[name="material"]').inputValue(), /cell powder/i);

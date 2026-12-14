@@ -7,7 +7,7 @@ const languageNames = { "en-US": "English", "ja-JP": "日本語", "zh-TW": "繁�
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { AssistantBar } from "./site-utilities";
+import { AssistantBar, PanelClose } from "./site-utilities";
 import "./review-home.css";
 
 type HomeSection = "recycling" | "pricing" | "delivery" | "traceability";
@@ -193,6 +193,11 @@ export function PublicHeader({
     setPanel(null);
   }
 
+  function dismissPanel() {
+    closeAll();
+    (panelOpener.current || accountButton.current)?.focus();
+  }
+
   function goHome(section: HomeSection) {
     closeAll();
     if (onHomeJump) onHomeJump(section);
@@ -213,10 +218,7 @@ export function PublicHeader({
       ref={header}
       className={`pv-header${solid ? " pv-header-solid" : ""}`}
       onKeyDown={(event) => {
-        if (event.key === "Escape") {
-          closeAll();
-          (panelOpener.current || accountButton.current)?.focus();
-        }
+        if (event.key === "Escape") dismissPanel();
       }}
     >
       <Link
@@ -315,6 +317,7 @@ export function PublicHeader({
       </div>
 
       {region && <div id="pv-region-panel" className="pv-header-panel pv-region-panel">
+        <PanelClose label={label("Close language and market menu", "言語と市場のメニューを閉じる", "關閉語言與市場選單")} onClose={dismissPanel} />
         <nav aria-label={label("Language", "言語", "語言")}>
           <h2>{label("Language", "言語", "語言")}</h2>
           {ourSolutionLocales.map(language => <Link key={language}
@@ -331,17 +334,12 @@ export function PublicHeader({
 
       {panel && (
         <div id="pv-company-panel" className="pv-header-panel is-equipment">
-          <button
-            className="pv-panel-close"
-            type="button"
-            aria-label={label("Close company information", "情報パネルを閉じる", "關閉資訊面板")}
-            onClick={() => {
-              setPanel(null);
-              panelOpener.current?.focus();
-            }}
-          >
-            {label("Close", "閉じる", "關閉")}
-          </button>
+          <PanelClose
+            label={panel === "equipment"
+              ? label("Close PV Circulator information", "PV Circulator の情報を閉じる", "關閉 PV Circulator 資訊")
+              : label("Close company information", "会社情報を閉じる", "關閉公司資訊")}
+            onClose={dismissPanel}
+          />
           {panel === "equipment" ? (
             <>
               <nav className="pv-company-topics" aria-label={label("PV Circulator information", "PV Circulator の関連情報", "PV Circulator 相關資訊")}>
@@ -395,6 +393,7 @@ export function PublicHeader({
 
       {menu && (
         <div id="pv-account-menu" className="pv-header-panel pv-account-panel">
+          <PanelClose label={label("Close account panel", "アカウントパネルを閉じる", "關閉帳戶面板")} onClose={dismissPanel} />
           <div className="pv-mobile-company">
             {recyclingDisabled ? (
               <button type="button" className="pv-nav-disabled" disabled>

@@ -82,9 +82,9 @@ export function Upcycling({ investor }: ChapterProps) {
       </div>
       <div className={investor ? undefined : "hn-visual"}>
         <div className="hn-tiles">
-          {materials.map(({ title, slug, image }) => (
+          {materials.map(({ title, slug, image, tileImage }) => (
             <Link key={slug} href={`/material-upcycling/${slug}/`}>
-              <img src={`/images/materials/${image}`} alt="" loading="lazy" />
+              <img src={`/images/materials/${tileImage ?? image}`} alt="" loading="lazy" />
               <span>{title}</span>
             </Link>
           ))}
