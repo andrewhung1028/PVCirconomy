@@ -30,7 +30,7 @@ function Tabs({ id, label, options, current, select }: {
 const activities = [
   {
     name: "Material sales",
-    copy: "We pay recyclers for cell powder that meets the agreed grade and quantity. We can combine batches from several sites to fulfill a refiner’s request. A buyer can order again if the material meets its needs.",
+    copy: "We pay recyclers for cell powder that meets the agreed grade and quantity. We can combine batches from several sites to fulfill a refiner’s request. Manufacturers can also buy refined recycled materials from us for use in their products.",
   },
   {
     name: "Equipment",
@@ -46,7 +46,8 @@ const transfers = [
   ["Panel owner", "Recycling fee in California", "An owner pays us to process retired panels.", 2],
   ["Local recycler", "Equipment purchase", "An operator pays us for a PV Circulator line.", 1],
   ["Local recycler", "Cell powder purchase", "We pay the operator for qualifying batches.", 0],
-  ["Refiner", "Material sale", "A refiner pays us for the combined shipment.", 0],
+  ["Refiner", "Cell powder sale", "A refiner pays us for the combined shipment of cell powder.", 0],
+  ["Manufacturer", "Refined material sale", "A manufacturer pays us for PCR EVA, other recycled plastics, silicon or silver.", 0],
 ] as const;
 
 export function BusinessModel() {
@@ -75,7 +76,7 @@ export function BusinessModel() {
             <div>{description}</div>
           </div>
         )}
-        <p className={s.note}>An offtake agreement sets terms for purchasing material. The refiner places a separate order.</p>
+        <p className={s.note}>Offtake agreements set the terms for buying materials from recyclers. Refiners and manufacturers place separate orders.</p>
       </figure>
     </div>
   </article>;

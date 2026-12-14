@@ -10,7 +10,7 @@
   line-height: 1.12;
 }
 .transfer {
-  padding: clamp(18px, 3.5cqw, 30px) 0;
+  padding: clamp(15px, min(3cqw, 2svh), 26px) 0;
   border-top: 1px solid var(--chart-line);
   color: var(--chart-muted);
   font-size: var(--solution-type-interface);
@@ -57,6 +57,10 @@
   .margin > div { display: block; }
   .margin dd { margin: 4px 0 0 34px; font-size: var(--solution-type-interface); }
   .flow { grid-template-columns: 28fr 38fr 28fr; }
+}
+@container (max-width: 380px) {
+  .flow { grid-template-columns: 31fr 32fr 31fr; }
+  .flow b { font-size: clamp(12px, 4cqw, 14px); }
 }
 .chart { margin:0 auto; max-width:820px; }
 .chart>img { width:100%; height:clamp(110px,15svh,190px); object-fit:cover; display:block; }

@@ -47,7 +47,10 @@ async function checkInvestorPage() {
     assert.equal(await page.locator('#profile a[href="#offtake"]').count(), 0);
     const directions = await page.locator("#profile figure i").evaluateAll(arrows =>
       arrows.map(arrow => new DOMMatrix(getComputedStyle(arrow).transform).a));
-    assert.deepEqual(directions, [1, 1, -1, 1]);
+    assert.deepEqual(directions, [1, 1, -1, 1, 1]);
+    const manufacturer = page.locator("#profile figure [data-active]").filter({ hasText: "Manufacturer" });
+    assert.deepEqual(await manufacturer.locator("b").allTextContents(), ["Manufacturer", "PV Circonomy"]);
+    assert.match(await manufacturer.innerText(), /PCR EVA, other recycled plastics, silicon or silver/);
     assert.match(await page.locator("#roadmap").innerText(), /California and Taiwan/);
     const taiwan = await page.locator("#roadmap dt", { hasText: "Taiwan" }).locator("+ dd").innerText();
     assert.match(taiwan, /PV Circulator operates under a hardware-as-a-service \(HaaS\) model/);
@@ -87,7 +90,9 @@ async function checkInvestorPage() {
       await page.keyboard.press("ArrowRight");
       assert.match(await page.locator("#profile [role=tabpanel]:visible").innerText(), /Menifee/);
       await page.keyboard.press("Home");
-      assert.equal(await page.locator('#profile [data-active="true"]').count(), 2);
+      assert.equal(await page.locator('#profile [data-active="true"]').count(), 3);
+      assert.equal(await manufacturer.getAttribute("data-active"), "true");
+      assert.match(await page.locator("#activity-panel-0").innerText(), /Manufacturers can also buy refined recycled materials/);
       await page.getByRole("tab", { name: "Per line per year" }).click();
       assert.match(await page.locator("#offtake h2").innerText(), /one line/);
       assert.match(await page.locator("#offtake [role=tabpanel]:visible").innerText(), /Annual cell powder gross profit/);
