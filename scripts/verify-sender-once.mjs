@@ -1,12 +1,9 @@
-// One authorized delivery check. Only a matching, unexpired, single-use production job can send.
-// No HTTP endpoint, no retries and no form or quotation records.
+// Read-only mailbox resolution for the single address approved in the production check.
 import { neon } from "@neondatabase/serverless";
-import { setTimeout as wait } from "node:timers/promises";
 
 const from = "business@pvcirconomy.com";
 const to = "andrew@pvcirconomy.com";
 const sha = process.env.VERCEL_GIT_COMMIT_SHA;
-const mailbox = "https://graph.microsoft.com/v1.0/users/" + encodeURIComponent(from);
 
 async function check() {
   if (process.env.VERCEL_ENV !== "production" || !sha || !process.env.DATABASE_URL) return;
@@ -34,34 +31,40 @@ async function check() {
   if (!tokenResponse.ok) return failure("auth_failed", tokenResponse);
   const token = await tokenResponse.json();
   const headers = { Authorization: "Bearer " + token.access_token, "Content-Type": "application/json" };
-  const subject = "PV Circonomy 網站寄件測試 · " + sha.slice(0, 8);
-  const message = {
-    subject,
-    body: {contentType: "Text", content: "Andrew 您好，\n\n這是您指定的網站寄件測試。請確認這封信的寄件人顯示為 business@pvcirconomy.com。\n\n本信僅供測試，無須回覆。\n\nPV Circonomy"},
-    toRecipients: [{emailAddress:{address:to}}],
-  };
-  await record("sending", "");
-  const sent = await fetch(mailbox + "/sendMail", {
-    method: "POST", headers, body: JSON.stringify({message, saveToSentItems:true}),
-    redirect: "error", signal: AbortSignal.timeout(15000),
-  });
-  if (!sent.ok) return failure("rejected", sent);
-  await record("accepted", String(sent.status));
-  // Inspect only the sender and recipient on this exact test's sent copy.
-  const query = new URLSearchParams({
-    "$filter": "subject eq '" + subject + "'", "$select": "from,toRecipients", "$top": "1",
-  });
-  for (const delay of [1500, 4000, 8000]) {
-    await wait(delay);
-    const result = await fetch(mailbox + "/mailFolders/sentitems/messages?" + query, {
-      method: "GET", headers, redirect: "error", signal: AbortSignal.timeout(10000),
-    });
-    if (!result.ok) return failure("accepted_read_unavailable", result);
-    const [copy] = (await result.json()).value;
-    if (!copy) continue;
-    const matches = copy.from?.emailAddress?.address?.toLowerCase() === from &&
-      copy.toRecipients?.length === 1 && copy.toRecipients[0].emailAddress.address.toLowerCase() === to;
-    return record(matches ? "verified" : "address_mismatch", String(sent.status));
+  // Only check exact matches. No new permissions, user lists, message content or email submissions.
+  const address = from.replaceAll("'", "''");
+  const base = "https://graph.microsoft.com/v1.0/";
+  async function lookup(path, select, filter) {
+    const query = new URLSearchParams({ "$select": select });
+    if (filter) {
+      query.set("$filter", filter);
+      query.set("$top", "2");
+      query.set("$count", "true");
+    }
+    try {
+      const res = await fetch(base + path + "?" + query, {
+        method:"GET", headers:{...headers, ConsistencyLevel:"eventual"}, redirect:"error",
+        signal:AbortSignal.timeout(10000),
+      });
+      const data = await res.json();
+      if (!res.ok) return {http:res.status,code:String(data.error?.code || "").slice(0,60)};
+      if (!filter) return {http:res.status};
+      const exact = data.value.find(item=>item.mail?.toLowerCase()===from);
+      const result = {matches:data.value.length,primary:!!exact};
+      if (path === "users" && exact) {
+        // Only a matching primary address can be a candidate. Keep its identifier in the private check.
+        result.id = exact.id;
+        result.mailbox = await lookup("users/" + encodeURIComponent(exact.id) + "/mailFolders/sentitems", "id");
+      }
+      return result;
+    } catch { return {http:"unavailable"}; }
   }
+  const checks = {
+    direct: await lookup("users/" + encodeURIComponent(from) + "/mailFolders/sentitems","id"),
+    primary: await lookup("users","id,mail","mail eq '" + address + "'"),
+    alias: await lookup("users","id,mail","proxyAddresses/any(p:p eq 'smtp:" + address + "')"),
+    group: await lookup("groups","mail","mail eq '" + address + "'"),
+  };
+  await record("checked", JSON.stringify(checks));
 }
-await check().catch(() => console.error("Sender check incomplete. Check the delivery record before taking any further action."));
+await check().catch(() => console.error("Address check incomplete."));
