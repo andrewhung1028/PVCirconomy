@@ -18,8 +18,10 @@ const base = process.env.PV_TEST_ORIGIN || "http://localhost:3000";
       assert.equal(await page.locator("#economics-title").innerText(), "One equipment sale can lead to years of material supply.");
       assert.equal(await page.locator("#easycycle-title").innerText(), "Connecting upstream liability with downstream benefit.");
       assert.equal(await page.locator("#operating-title").innerText(), "Every new line makes the network stronger.");
-      assert.deepEqual(await page.locator("#easycycle .hn-body strong").allTextContents(),
+      const roles = page.locator("#easycycle .hn-body strong");
+      assert.deepEqual(await roles.allTextContents(),
         ["Solar farm owners", "Recyclers", "Manufacturers"]);
+      assert.ok(await roles.evaluateAll(nodes => nodes.every(node => getComputedStyle(node).color === "rgb(0, 0, 0)")));
       await page.locator("#technology").evaluate(node => node.scrollIntoView({ behavior: "instant" }));
       assert.ok(await page.evaluate(() => window.scrollY > 0));
       await page.getByRole("link", { name: "PV Circonomy home", exact: true }).click();

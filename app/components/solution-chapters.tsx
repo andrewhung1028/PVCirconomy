@@ -105,9 +105,9 @@ export function EasyCycle({ investor }: ChapterProps) {
           <p className="hn-body">A solar farm owner needs proof of where retired panels went. A manufacturer needs to verify the origin and quality of the material it buys. EasyCycle links collection, processing, and delivery records so both parties can review the same batch history. These records can support audits, environmental reporting, and digital product passports.</p>
         ) : (
           <>
-            <p className="hn-body"><strong>Solar farm owners</strong> can use EasyCycle’s digital passport to show auditors where their panels went and report estimated recycling emissions.</p>
-            <p className="hn-body"><strong>Recyclers</strong> can show buyers how consistently their materials meet the agreed grade. That track record can help them win repeat orders.</p>
-            <p className="hn-body"><strong>Manufacturers</strong> can check each batch against their specifications, even in a shipment from several sites. If one batch falls short, they can trace it back to its source.</p>
+            <p className="hn-body"><strong>Solar farm owners</strong> can build public trust by showing what their recycling fees paid for. EasyCycle records where materials went and estimates emissions savings. If a carbon program verifies those savings and issues credits, owners could sell them to help cover recycling costs.</p>
+            <p className="hn-body"><strong>Recyclers</strong> can use EasyCycle’s batch records to show buyers consistent quality across deliveries and win repeat orders.</p>
+            <p className="hn-body"><strong>Manufacturers</strong> can give customers a reason to choose their brand. By combining EasyCycle’s material history with production records, they can show how much of a product came from retired solar panels.</p>
           </>
         )}
         <div className="hn-links">
