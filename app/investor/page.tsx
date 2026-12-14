@@ -148,9 +148,9 @@ export default function InvestorPage() {
           <a href="/easycycle/">Explore EasyCycle →</a>
         </Chapter>
         <Chapter id="economics" label="Economics" heading="What can a recycler earn per MW?">
-          <p>A California recycler can charge panel owners a processing fee and sell recovered materials to industrial buyers. In this example, the operator sells cell powder directly to a refiner.</p>
-          <p><strong>What if the fee falls to zero?</strong> Select $0.00 to see whether material sales alone can cover operating costs. All three methods use the same panel volume and metal prices.</p>
-          <p>The figures describe an equipment buyer’s project. Freight, equipment costs, and the time it takes to secure enough panels all affect payback.</p>
+          <p>At $10 per panel, a recycler collects about $33,333 in processing fees per MW. Selling finished products adds an estimated $88,373 at June 2026 prices, before costs. Silver alone accounts for about 44% of gross revenue.</p>
+          <p><strong>What if the fee falls to zero?</strong> Choose “EBITDA by fee” and select $0.00 to compare three recycling methods. In this separate California scenario, the operator sells cell powder directly to a refiner. All three methods use the same panel volume and metal prices.</p>
+          <p>Both examples model an equipment buyer’s project. Freight, equipment costs, and the time it takes to secure enough panels all affect payback.</p>
           <details>
             <summary>How long could payback take?</summary>
             <p>A separate equipment buyer example estimates payback in under two years as a line ramps up to 94 MW annually by year five. The result depends on initial investment and cash flow during ramp-up. Use your site’s volume, costs, and fees to test it.</p>

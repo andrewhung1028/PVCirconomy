@@ -1,6 +1,7 @@
 import { model } from "../../lib/our-solution/model";
 import { labels, parameter, scenarioPanelWeightLb, solutionCodes } from "../../lib/our-solution/parameters";
 import { loadSolutionOperatingData } from "../../server/our-solution/public-view";
+import { EconomicsViews } from "./economics-views";
 import s from "./charts.module.css";
 import us from "./us-fees.module.css";
 
@@ -18,7 +19,7 @@ function RevenuePerMW() {
   const total = revenuePerMW.reduce((sum, { amount }) => sum + amount, 0);
   return <div className={s.revenue}>
     <strong>${total.toLocaleString("en-US")}</strong>
-    <span>Gross revenue per MW from fees and finished products</span>
+    <span>Estimated gross revenue per MW from fees and finished products</span>
     <table>
       <thead><tr>
         <th scope="col">Source</th>
@@ -42,10 +43,14 @@ function RevenuePerMW() {
       })}</tbody>
     </table>
     <div>One MW represents about 3,333 panels at 300 W and 20 kg each. Unit prices are per metric ton (t). The 28.5 kg of 95% silver product contains about 27.1 kg of silver, valued at 85% of the June 2026 spot price. Product prices assume further processing. Gross revenue excludes processing costs and any additional premiums for upcycling or traceability.</div>
+    <a className={us.calculate} href="/business-case/?market=US">Calculate your business case →</a>
   </div>;
 }
 
-const dollars = (n: number) => (n < 0 ? "−$" : "$") + Math.round(Math.abs(n)).toLocaleString("en-US");
+function dollars(n: number) {
+  const amount = "$" + Math.round(Math.abs(n)).toLocaleString("en-US");
+  return n < 0 ? <span className={us.negative}>−{amount}</span> : amount;
+}
 const date = new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeZone: "UTC" });
 
 async function FeeComparison() {
@@ -75,7 +80,7 @@ async function FeeComparison() {
   const range = Math.max(0, ...values) - min || 1;
   const number = (n: number) => n.toLocaleString("en-US", { maximumFractionDigits: 1 });
 
-  return <div id="economic-advantage" className={us.comparison}>
+  return <div className={us.comparison}>
     <fieldset>
       <legend>{data.scenario.region} · {number(annualMW)} MW/year · Processing fee per pound</legend>
       <div className={us.choices} style={{ gridTemplateColumns: `repeat(${choices.size}, minmax(0, 1fr))` }}>
@@ -102,7 +107,7 @@ async function FeeComparison() {
                 <div key={labels[i]} className={us.route}>
                   <div><span>{labels[i]}</span><b>{dollars(value)}</b></div>
                   <div className={us.track} aria-hidden="true">
-                    <span style={{
+                    <span className={value < 0 ? us.negative : undefined} style={{
                       left: (Math.min(0, value) - min) * 100 / range + "%",
                       width: Math.abs(value) * 100 / range + "%",
                     }} />
@@ -135,12 +140,5 @@ async function FeeComparison() {
 }
 
 export function Economics() {
-  return <>
-    <FeeComparison />
-    <details className={us.alternate}>
-      <summary>Separate example · Finished product sales, June 2026</summary>
-      <p>This example assumes further processing with a $10 fee per panel. Fees contribute $33,333 and finished products contribute $88,373. Silver accounts for about 44% of gross revenue. This alternative uses June 2026 prices and replaces direct cell powder sales.</p>
-      <RevenuePerMW />
-    </details>
-  </>;
+  return <EconomicsViews revenue={<RevenuePerMW />} fees={<FeeComparison />} />;
 }

@@ -1,3 +1,11 @@
+.scenarios { scroll-margin-top:104px; font-size:var(--solution-type-interface); }
+.selector { display:flex; gap:clamp(16px,3vw,36px); border-bottom:1px solid var(--rule); margin-bottom:22px; }
+.scenarios .selector button {
+  background:transparent; color:var(--chart-muted); padding:12px 0; margin-bottom:-1px;
+  border-bottom:3px solid transparent; font-weight:700; font-size:clamp(14px,1.2vw,18px);
+}
+.scenarios .selector button[aria-pressed=true] { color:white; border-color:var(--pv-yellow); }
+.scenarios .selector button:focus-visible { outline:2px solid white; outline-offset:3px; }
 .comparison { container-type:inline-size; font-size:var(--solution-type-interface); }
 .comparison fieldset { min-width:0; padding:0; margin:0; border:0; }
 .comparison legend { font-weight:700; margin-bottom:10px; padding:0; }
@@ -23,6 +31,8 @@
 .track { position:relative; background:#40454e; height:12px; margin-top:6px; }
 .track span { position:absolute; height:100%; background:#b8bec6; }
 .route:last-of-type .track span { background:var(--pv-yellow); }
+.negative { color:#ff8585; }
+.comparison .track .negative { background:currentColor; }
 .track i { position:absolute; background:white; inset-block:-4px; width:1px; }
 .note { margin-top:14px; color:var(--chart-muted); font-size:var(--solution-type-caption); line-height:1.5; }
 .comparison table { width:100%; border-collapse:collapse; overflow-wrap:normal; text-align:right; font-size:clamp(11px,2.6cqw,15px); }
@@ -37,10 +47,8 @@
 .math { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; padding:22px 0 8px; }
 .math dt { color:var(--chart-muted); font-size:clamp(12px,2cqw,16px); }
 .math dd { font-size:clamp(16px,3.25cqw,27px); font-weight:700; }
-.comparison .calculate { margin-top:26px; background:var(--pv-yellow); color:var(--pv-ink); text-decoration:none; padding:14px 20px; }
-.comparison .calculate:hover { text-decoration:underline; }
-.alternate { font-size:var(--solution-type-interface); }
-.alternate p { padding-bottom:16px; }
+.scenarios .calculate { margin-top:26px; background:var(--pv-yellow); color:var(--pv-ink); text-decoration:none; padding:14px 20px; }
+.scenarios .calculate:hover { text-decoration:underline; }
 @container(max-width:485px) {
   .math { grid-template-columns:repeat(2,1fr); }
   .math dd { font-size:19px; }

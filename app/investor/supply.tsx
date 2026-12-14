@@ -1,8 +1,8 @@
 import s from "./supply.module.css";
 
 const history = [
-  ["Solar farm", "les-mees-solar-panels.webp", "The owner schedules collection.", "Site, panel count, and pickup date"],
-  ["Local recycler", "circulator-process.jpg", "PV Circulator separates the cells from the glass.", "Batch weight and processing history"],
+  ["Solar farm", "easycycle-retired-panels.webp", "The owner schedules collection.", "Site, panel count, and pickup date"],
+  ["Local recycler", "easycycle-menifee.webp", "PV Circulator separates the cells from the glass.", "Batch weight and processing history"],
   ["PV Circonomy", "pvc-material-cells.webp", "We combine cell powder of the same grade.", "Source batches and quality checks"],
   ["Refiner", "materials/05_high_purity_silver_recovery.png", "The buyer checks the shipment against the order.", "Delivery receipt and silver assay"],
 ];
