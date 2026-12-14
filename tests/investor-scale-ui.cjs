@@ -106,6 +106,10 @@ async function checkInvestorPage() {
     const evidence = ["40 m²", "guaranteed offtake", "23×", "every source batch", "contained silver", "again at 01"];
     const stages = cycle.locator("button");
     assert.equal(await stages.count(), 6);
+    const visitPhoto = page.locator("#mission figure a img");
+    assert.equal(await visitPhoto.getAttribute("src"), "/images/cfee-taiwan-visit.jpg");
+    assert.equal(await page.locator("#mission figure a").getAttribute("href"), await visitPhoto.getAttribute("src"));
+    assert.match(await visitPhoto.getAttribute("alt"), /CFEE.*Taiwan/);
     const leaders = page.locator("#mission #people dl");
     assert.deepEqual(await leaders.locator("dt").allTextContents(), ["Dr. Yaw-Shyan Fu", "Andrew Hung", "Terry Ko"]);
     assert.deepEqual(await leaders.locator("dd").allTextContents(), [
@@ -118,6 +122,7 @@ async function checkInvestorPage() {
     for (const width of [1440, 390]) {
       await page.setViewportSize({ width, height: 900 });
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
+      assert.equal(await visitPhoto.evaluate(el => getComputedStyle(el).objectFit), "contain");
       const typography = element => {
         const style = getComputedStyle(element);
         return [style.fontSize, style.fontWeight, style.lineHeight, style.letterSpacing];

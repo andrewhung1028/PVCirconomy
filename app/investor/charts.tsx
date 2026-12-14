@@ -3,7 +3,7 @@ import { BatchHistory, Expansion } from "./supply";
 import { OwnerBenefits } from "./panel-supply";
 import { Economics, TenLineValue } from "./economics";
 import { PolicyTable, RecyclingCosts, RetirementPressure } from "./opportunity";
-import { SolarCycle } from "./cycle";
+import { DelegationPhoto } from "./delegation-photo";
 import { globalMarket, regionalMarkets } from "./market-data";
 import { Markets, MarketViews } from "./markets";
 import type { ReactNode } from "react";
@@ -118,7 +118,7 @@ function MarketMap() {
 }
 
 const charts = {
-  mission: [null, <SolarCycle />],
+  mission: [null, <DelegationPhoto />],
   opportunity: ["Installed material value and projected panel retirements by market",
     <MarketViews fleet={<Markets world={globalMarket} markets={regionalMarkets} />} retirements={<RetirementPressure />} />],
   "recycling-costs": ["Modeled recycling costs in China and silver concentration by method", <RecyclingCosts />],
