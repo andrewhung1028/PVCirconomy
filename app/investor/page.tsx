@@ -59,12 +59,12 @@ export default function InvestorPage() {
         <Chapter id="mission" label="Our mission" heading="A clean beginning deserves a clean ending.">
           <p>When a solar farm retires, its owner needs to know where the panels went. The recycler needs buyers for the glass, metals, and polymers after separation.</p>
           <p>We design the recycling process to meet both needs. The owner gets a record of the work, and the recycler can separate materials to a buyer’s specifications.</p>
-          <p>That matters as the first large waves of U.S. solar installations approach retirement.</p>
+          <p>As solar farms around the world reach retirement, each region will need enough recycling capacity to handle its panels.</p>
         </Chapter>
-        <Chapter id="opportunity" label="The opportunity" heading="U.S. panel retirements could grow ninefold per person.">
-          <p>Our model projects that the annual weight of retired panels in the United States will rise from <strong>1.87 kg per person in 2030 to 16.93 kg in 2050</strong>. That’s about 4 to 37 pounds per person each year.</p>
-          <p>In 2050, we estimate 84.42 kg per person in Australia, 12.60 kg in Japan, 10.22 kg in China, and 9.06 kg in Taiwan. Europe averages 11.43 kg and the world averages 4.44 kg.</p>
-          <p><strong>442 million metric tons by 2050.</strong> That is our cumulative global estimate. For U.S. panel owners, the rules for handling those retirements vary by state.</p>
+        <Chapter id="opportunity" label="The opportunity" heading="The Inevitable Wave">
+          <p>Our model projects that retired solar panels will total <strong>442 million metric tons worldwide by 2050.</strong> Panels installed together often retire around the same time. Installation records can help recyclers plan where and when to add capacity.</p>
+          <p>We expect the annual weight of retired panels to rise globally from <strong>0.67 kg per person in 2030 to 4.44 kg in 2050.</strong> Over the same period, the U.S. figure could rise ninefold, from 1.87 to 16.93 kg per person (about 4 to 37 pounds).</p>
+          <p>Australia leads the markets shown, with a projected 84.42 kg per person in 2050, nearly five times the U.S. estimate. We project 12.60 kg in Japan, 11.43 kg in Europe, 10.22 kg in China, and 9.06 kg in Taiwan.</p>
         </Chapter>
         <Chapter id="regulatory-drivers" label="The opportunity" heading="Regulation is turning recycling into infrastructure.">
           <p>U.S. owners must determine how waste rules apply to their panels. California allows qualifying hazardous waste panels to be managed as universal waste. Requirements vary by state and by how the panels are handled.</p>
