@@ -146,3 +146,8 @@ html:has(.brief) { scroll-behavior:auto; scroll-snap-type:y proximity; }
   font-size:var(--solution-type-interface);
 }
 .referrals strong { display:block; color:white; margin-bottom:4px; }
+
+.brief .growth { list-style:none; padding:0; }
+.brief .growth li { line-height:1.5; }
+.brief .growth li+li { margin-top:14px; }
+.brief .growth+p { border-top:1px solid var(--chart-line); padding-top:18px; }

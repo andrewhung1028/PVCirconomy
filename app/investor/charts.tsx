@@ -113,7 +113,7 @@ const charts = {
   offtake: ["Offtake terms for EVA, backsheets, cell powder, and glass", <OfftakeMaterials />],
   deployable: ["How recyclers can relocate PV Circulator today and what we plan for the mobile model", <Expansion />],
   feedstock: ["Potential benefits for an owner retiring 1 MW of solar panels", <OwnerBenefits />],
-  scale: ["How pooled EVA can support larger orders and attract more recyclers", <NetworkEffect />],
+  scale: ["How a growing PV Circulator network can raise recycler margins and lower fees for owners", <NetworkEffect />],
   roadmap: ["Operations and expansion by market", <MarketMap />],
   inquiry: ["Project and partnership inquiries", <div className={s.contact}>
     <div className={s.recap}><b>Work with us.</b>Choose a starting point for your project.</div>

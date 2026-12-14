@@ -46,6 +46,31 @@ export function OfftakeMaterials() {
 }
 
 export function NetworkEffect() {
+  return <div className={s.volumes}>
+    <div className={s.deployment}>
+      <div><b>US$10 million</b>Fundraising target</div>
+      <svg viewBox="0 0 80 28" aria-hidden="true"><path d="M0 14H76M63 1l13 13-13 13" /></svg>
+      <div><b>10 lines</b>Planned across the U.S. and Europe</div>
+    </div>
+    <div className={s.spiral}>
+      <img src="/images/pv-network-growth.svg" alt="" loading="lazy" />
+      <ol>
+        <li><b>More lines</b>Local recyclers reach more sites.</li>
+        <li><b>Better service</b>Owners get more pickup options.</li>
+        <li><b>More panels</b>More owners choose local recycling.</li>
+        <li><b>Lower costs</b>Fixed costs spread over more panels.</li>
+        <li><b>Higher margins</b>Recyclers can earn more per panel.</li>
+        <li><b>Lower fees</b>More projects support the next line.</li>
+      </ol>
+    </div>
+    <details className={s.example}>
+      <summary>Compare monthly EVA supply with 9 and 10 lines</summary>
+      <OrderExample />
+    </details>
+  </div>;
+}
+
+function OrderExample() {
   const [lines, setLines] = useState(10);
   const mass = lines * tonsPerLine;
   const capacity = lines * annualMW;
@@ -56,30 +81,22 @@ export function NetworkEffect() {
   const nextOrder = (orders + 1) * orderTons;
   const extraLines = Math.ceil((nextOrder - usableEVA) / monthlyEVA);
 
-  return <div className={s.volumes}>
-    <div>Participating lines · Example based on monthly EVA orders of {orderTons} metric tons each</div>
+  return <div>
+    <div>Participating lines · Monthly EVA orders of {orderTons} metric tons each</div>
     <div role="group" className={s.lineChoices} aria-label="Number of recycling lines">
-      {[1, 10, 100, 1000].map(n => <button key={n} type="button" aria-pressed={n === lines}
+      {[1, 9, 10, 100, 1000].map(n => <button key={n} type="button" aria-pressed={n === lines}
         onClick={() => setLines(n)}>{fmt(n)}</button>)}
     </div>
     <div aria-live="polite" aria-atomic="true">
-      <div className={s.flywheel}>
-        <svg aria-hidden="true" viewBox="0 0 680 360" preserveAspectRatio="none">
-          <path d="M478 42 Q570 42 570 114 m-10 -12 10 12 10 -12" />
-          <path d="M570 246 Q570 318 478 318 m12 -10 -12 10 12 10" />
-          <path d="M202 318 Q110 318 110 246 m-10 12 10 -12 10 12" />
-          <path d="M110 114 Q110 42 202 42 m-12 -10 12 10 -12 10" />
-        </svg>
-        <div className={s.lines}><b>{fmt(lines)} {lines === 1 ? "line" : "lines"}</b>in the network</div>
-        <div className={s.pooled}><b>{fmt(usableEVA)} t</b>of EVA per month</div>
-        <div className={s.orders}><b>{fmt(orders)} {orders === 1 ? "order" : "orders"}</b>{orderTons} t {orders > 1 ? "each" : "minimum"}</div>
-        <div className={s.outlet}><b>Offtake</b>and referrals can attract new recyclers</div>
-        <img loading="lazy" src="/images/pv-infinity.svg" alt="" />
+      <div className={s.output}>
+        <div><b>{fmt(lines)}</b>{lines === 1 ? "line" : "lines"}</div>
+        <div><b>{fmt(usableEVA)} t</b>of EVA per month</div>
+        <div><b>{fmt(orders)}</b>full {orderTons} t {orders === 1 ? "order" : "orders"}</div>
       </div>
       <div className={s.threshold}>
         {gap > 0
           ? <>With {fmt(lines - 1)} lines, monthly supply falls {fmt(gap)} t short of {fmt(orders * orderTons)} t. <b>One more line adds {fmt(monthlyEVA)} t</b>, enough to fill {orders === 1 ? "the first" : "another"} monthly order.</>
-          : <>The network needs {fmt(nextOrder - usableEVA)} t more to reach {fmt(nextOrder)} t per month. <b>{extraLines === 1 ? "One more line" : fmt(extraLines) + " more lines"}</b> could close the gap.</>}
+          : <>With {fmt(lines)} {lines === 1 ? "line" : "lines"}, monthly supply falls {fmt(nextOrder - usableEVA)} t short of {fmt(nextOrder)} t. <b>{extraLines === 1 ? "One more line" : fmt(extraLines) + " more lines"}</b> could close the gap.</>}
       </div>
     </div>
     <div className={s.fine}>Each line processes {annualMW} MW per year in this example. Actual orders depend on buyer demand and material quality.</div>
