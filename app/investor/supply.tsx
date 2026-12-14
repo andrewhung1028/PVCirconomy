@@ -30,7 +30,7 @@ export function Expansion() {
     <img className={s.machine} loading="lazy" src="/images/pvc-deploy-onsite.webp" alt="Illustration of a PV Circulator line set up beside a solar farm" />
     <div className={s.note}>Illustrative on-site deployment</div>
     <div className={s.branch}>
-      <div><b>Deployable today</b>Crews can take down the modular line, transport it by trailer, and set it up at the next site.</div>
+      <div><b>Deployable today</b>PV Circulator is compact and modular. Installation and decommissioning each take one day, excluding transport between sites.</div>
       <div><b>Mobile model planned</b>We plan to house PV Circulator Basic in a container with fold-out sides to simplify setup between projects.</div>
     </div>
     <details id="advantage">
