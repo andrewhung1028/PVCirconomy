@@ -1,9 +1,7 @@
-import { Payments, MaterialMargin } from "./transactions";
 import { Impact } from "./impact";
 import { BatchHistory, Expansion } from "./supply";
 import { OwnerBenefits } from "./panel-supply";
-import { Economics } from "./economics";
-import { NetworkEffect, OfftakeMaterials } from "./material-volumes";
+import { Economics, TenLineValue } from "./economics";
 import { PolicyTable, RecyclingCosts, RetirementPressure } from "./opportunity";
 import { SolarCycle } from "./cycle";
 import { globalMarket, regionalMarkets } from "./market-data";
@@ -50,8 +48,8 @@ const expansionMarkets: { market: string; projects: ExpansionProject[] }[] = [
     market: "Australia",
     projects: [{
       x: 703, y: 300, above: false, deployed: false,
-      status: "Government-supported launch planned for 2027",
-      detail: "The proposed joint venture would build and sell PV Circulator locally and connect recyclers with processors and buyers of recovered materials.",
+      status: "QUAD CSCI participant",
+      detail: "Two federal programs have recognized our technology. We are working toward a joint venture with a university, a distributor and a manufacturer for the 2027 rollout.",
     }],
   },
   {
@@ -102,27 +100,41 @@ function MarketMap() {
 }
 
 const charts = {
-  overview: [null, <img src="/images/les-mees-solar-panels.webp" alt="Rows of solar panels at Les Mées" />],
-  profile: ["Payments to and from PV Circonomy", <Payments />],
   mission: [null, <SolarCycle />],
   opportunity: ["Installed material value and projected panel retirements by market",
     <MarketViews fleet={<Markets world={globalMarket} markets={regionalMarkets} />} retirements={<RetirementPressure />} />],
   "recycling-costs": ["Modeled recycling costs in China and silver concentration by method", <RecyclingCosts />],
-  "regulatory-drivers": [null, <PolicyTable />],
+  policies: [null, <PolicyTable />],
   process: ["Potential uses for the materials in one MW of retired panels", <Impact />],
   easycycle: ["How four stakeholders use EasyCycle recycling records", <BatchHistory />],
   economics: ["Equipment buyer economics per MW of retired panels", <Economics />],
-  offtake: ["Illustrative gross profit on a cell powder shipment", <MaterialMargin><OfftakeMaterials /></MaterialMargin>],
-  deployable: ["How recyclers can relocate PV Circulator today and what we plan for the mobile model", <Expansion />],
+  "regulatory-drivers": ["Deployable recycling and PV Circulator Mobile", <div id="deployable"><Expansion /></div>],
   feedstock: ["Potential benefits for an owner retiring 1 MW of solar panels", <OwnerBenefits />],
-  scale: ["How a growing PV Circulator network can raise recycler margins and lower fees for owners", <NetworkEffect />],
+  scale: ["Financing, sales assumptions and milestones", <div className={s.volumes}>
+    <h3 className={s.offerTitle}>What would ten lines represent?</h3>
+    <TenLineValue />
+    <section className={s.checkpoints}>
+      <h3>How to track progress after funding</h3>
+      <dl>
+        <div><dt>12 months</dt><dd>Compare orders, deliveries and lines in operation. Measure the time from order to commissioning.</dd></div>
+        <div><dt>24 months</dt><dd>Track material volumes sold, batches accepted and the number of qualified buyers.</dd></div>
+        <div><dt>36 months</dt><dd>Review repeat orders, gross profit per line and the cash tied up between purchase and payment.</dd></div>
+      </dl>
+      <div className={s.fine}>Suggested review points. Actual deployment depends on permits, partners and customer orders.</div>
+    </section>
+  </div>],
   roadmap: ["Operations and expansion by market", <MarketMap />],
-  inquiry: ["Project and partnership inquiries", <div className={s.contact}>
-    <div className={s.recap}><b>Work with us.</b>Choose a starting point for your project.</div>
-    <a href="/recycling/">Recycle panels in California →</a>
+  inquiry: ["Investor review topics", <div className={s.contact}>
+    <div className={s.recap}><b>What would you like to review?</b>Explore the assumptions behind the investment case before you request a briefing.</div>
+    <a href="#roadmap">Operations and order status ↑</a>
+    <a href="#offtake">Cell powder economics ↑</a>
+    <a href="#scale">Use of funds and milestones ↑</a>
+    <details><summary>Other project inquiries</summary>
     <a href="/business-case/">Model a recycling business →</a>
     <a href="/solutions/inquiry/?topic=offtake">Discuss material offtake →</a>
     <a href="/easycycle/">Explore EasyCycle →</a>
+    <a href="/recycling/">Recycle panels in California →</a>
+    </details>
   </div>],
 } satisfies Record<string,[string | null,ReactNode]>;
 

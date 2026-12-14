@@ -6,13 +6,13 @@ html:has(.brief) { scroll-behavior:auto; scroll-snap-type:y proximity; }
 .brief article>div:first-child { padding-inline:clamp(24px, 12vw - 96px, 64px) clamp(22px, 6vw - 38px, 48px); }
 .brief article>div+div { padding-left:4vw; align-self:center; }
 .brief article>div:first-child>h2+details { margin-top:24px; }
-/* The white cover is followed by repeating dark, white, and gray chapters. */
-.brief article:nth-of-type(3n+4) { background:var(--pv-gray); }
-.brief article:nth-of-type(3n+2):not([id="inquiry"]) { --chart-muted:#ced2d4; --chart-line:#53585b; background:#262a33; color:white; }
+/* Keep chart palettes tied to their content when chapters move. */
+.brief article:is([id="roadmap"], [id="offtake"], [id="competitive-advantage"], [id="mission"]) { background:var(--pv-gray); }
+.brief article:is([id="regulatory-drivers"],[id="economics"]) { --chart-muted:#ced2d4; --chart-line:#53585b; background:#262a33; color:white; }
 .brief small { display:block; text-transform:uppercase; font-size:var(--solution-type-caption); font-weight:var(--solution-weight-regular); letter-spacing:.06em; line-height:1.4; margin-bottom:16px; color:#555d60; }
 .brief small[id] { scroll-margin-top:112px; }
-.brief small::before { content:counter(chapter, decimal-leading-zero) " / 17"; border-right:2px solid var(--pv-yellow); padding-right:12px; margin-right:12px; font-variant-numeric:tabular-nums; }
-.brief article:nth-of-type(3n+2):not([id="inquiry"]) small { color:var(--pv-yellow); }
+.brief article>div:first-child>small::before { content:counter(chapter, decimal-leading-zero) " / 12"; border-right:2px solid var(--pv-yellow); padding-right:12px; margin-right:12px; font-variant-numeric:tabular-nums; }
+.brief article:is([id="regulatory-drivers"],[id="economics"]) small { color:var(--pv-yellow); }
 .brief :is(h1,h2,p,ul,ol,dl,dd) { margin:0; }
 .brief :is(h1,h2) { font-size:var(--solution-type-section); line-height:var(--pv-heading-leading); letter-spacing:var(--pv-heading-tracking); text-wrap:balance; }
 .brief h1 { font-size:var(--solution-type-display); line-height:var(--pv-display-leading); }
@@ -29,7 +29,7 @@ html:has(.brief) { scroll-behavior:auto; scroll-snap-type:y proximity; }
 .brief :is(p,li) { line-height:1.65; }
 .brief details p { margin-top:1em; max-width:90ch; }
 .brief details+details { border-top:1px solid var(--pv-line); }
-.brief summary { cursor:pointer; font-weight:600; padding:.7em 0; }
+.brief summary { cursor:pointer; font-weight:700; padding:.7em 0; }
 .brief form { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1.4em; }
 .brief form { font-size:var(--solution-type-body); gap:16px; }
 .brief label:has(textarea),.brief label:has([type=checkbox]),.brief form p { grid-column:1/-1; }
@@ -49,18 +49,30 @@ html:has(.brief) { scroll-behavior:auto; scroll-snap-type:y proximity; }
   .brief form { grid-template-columns:1fr; }
 }
 .brief .actions { display:flex; flex-wrap:wrap; align-items:center; gap:12px 20px; margin-top:clamp(20px,2.1svh,28px); }
-.brief .actions a { margin:0; font-size:var(--solution-type-interface); }
+.brief div.actions>a { margin:0; font-size:var(--solution-type-interface); }
 
 .brief .hero details { margin-top:10px; font-size:14px; scroll-margin-top:112px; }
 .brief .hero summary { color:#555d60; font-weight:var(--solution-weight-regular); }
 .brief .hero details h2 { margin-top:8px; font-size:16px; line-height:1.45; letter-spacing:normal; }
-.brief .hero>div+div { position:relative; align-self:stretch; padding:0; }
-.brief .hero figure { position:absolute; inset:0; max-width:none; }
-.brief .hero figure img { height:100%; max-height:none; object-fit:cover; }
+.brief .hero { grid-template-columns:46% 54%; }
+.brief .hero>div+div { padding-inline:2vw 4vw; }
+.progress { margin:0; container-type:inline-size; }
+.progress img { display:block; width:100%; aspect-ratio:1.62; max-height:50svh; object-fit:cover; }
+.progress dl { display:grid; grid-template-columns:1fr 1fr 1.2fr 1.25fr; gap:16px; margin-top:24px; }
+.progress dl div { border-top:1px solid var(--chart-line); padding-top:12px; }
+.progress dt { font-weight:800; font-size:clamp(17px,2.8cqw,23px); letter-spacing:-.025em; }
+.progress dd { color:var(--chart-muted); font-size:var(--solution-type-interface); line-height:1.5; }
+.progress dd a { display:inline; text-decoration:underline; text-underline-offset:3px; }
+@container (max-width:660px) { .progress dl { grid-template-columns:1fr 1fr; } }
 @media(max-width:760px){
-  .brief .hero>div+div { flex:1 0 auto; min-height:56.25vw; }
+  .brief .hero>div+div { padding-inline:22px; }
+  .progress { display:flex; flex-direction:column-reverse; gap:24px; }
+  .progress dl { margin:0; }
+  .brief .hero .actions { gap:10px 16px; }
+  .brief .hero .actions a { font-size:14px; }
+  .brief .hero .action { padding:13px 14px; }
+  .brief .hero>div:first-child { padding:32px 22px 18px; }
 }
-.brief article[id="mission"]>div+div {padding:0}
 
 .policyShift {
   width:100%;
@@ -146,7 +158,58 @@ html:has(.brief) { scroll-behavior:auto; scroll-snap-type:y proximity; }
 .funding strong { display:block; color:var(--pv-ink); text-wrap:balance; }
 .brief article[id="mission"] [id="people"] { margin-top:24px; scroll-margin-top:112px; }
 .brief article[id="economics"] p a { display:inline; }
-.brief article[id="scale"] .growth { margin-bottom:22px; }
+.brief article[id="scale"] .growth { margin-bottom:0; }
 @media(min-width:761px) {
   .brief article:is([id="opportunity"], [id="roadmap"], [id="scale"]) > div { padding-block:clamp(26px, 3.5vh, 62px); }
+}
+
+.brief .extras { grid-column:1/-1; width:100%; }
+.brief article>.extras { padding:0 5vw 44px; }
+.brief .extra { border-top:1px solid var(--chart-line); }
+.brief .extra>summary { display:flex; justify-content:space-between; gap:24px; padding:15px 0; list-style:none; }
+.extra>summary::-webkit-details-marker { display:none; }
+.extra>summary::after { content:"+"; font-size:1.35em; line-height:1.22; font-weight:400; }
+.extra[open]>summary::after { content:"−"; }
+.extraBody {
+  display:grid; grid-template-columns: minmax(0,43fr) minmax(0,57fr); gap:6vw; align-items:center;
+  padding:32px 0 48px; scroll-margin-top:150px;
+}
+.extraBody > :first-child > :first-child { margin-top:0; }
+.extraBody:is([id="recycling-costs"]) {
+  background:white; color:var(--pv-ink); --chart-muted:#50585c; --chart-line:#c7c9c9;
+  padding-inline:5vw; margin-inline:-5vw;
+}
+.extraBody :is(p,li) a { display:inline; }
+.brief article[id="regulatory-drivers"] { align-content:center; }
+.brief article[id="regulatory-drivers"]>div { padding-block:24px; }
+.brief article[id="platform"] .extraBody h2 { font-size:var(--solution-type-panel); }
+.brief .extraBody :global(.hn-copy) { padding:0; }
+.brief article:has(.extra[open]) { scroll-snap-align:none; }
+.brief article[id="mission"]>div+div {padding-inline:1vw 3vw}
+@media(max-width:760px) {
+  .extraBody { grid-template-columns:minmax(0,1fr); gap:30px; padding-block:24px 36px; }
+  .brief article>.extras { padding:0 22px 36px; }
+  .extraBody:is([id="recycling-costs"]) { padding-inline:22px; margin-inline:-22px; }
+  .brief article[id="mission"]>div+div { padding-inline:22px; }
+}
+
+.brief article[id="platform"] .solutions img { max-height:clamp(240px,33svh,520px); }
+.brief article[id="platform"] .extras { margin-top:20px; }
+.brief .actions a+a { margin-top:0; text-decoration:underline; }
+.brief .progress dt,.brief .extra>summary { font-weight:750 !important; }
+.brief .extraBody[id="policies"] { align-items:start; }
+.brief .extraBody[id="policies"] h3 { font-size:var(--solution-type-panel); line-height:1.2; }
+.brief [id="deployable"] { --pv-ink:white; }
+.brief [id="deployable"] button { color:white; }
+.brief [id="deployable"] summary { color:white; }
+@media(max-width:760px) {
+  .brief article[id="platform"] .solutions img { max-height:380px; }
+  .brief .hero .actions { margin-top:16px; }
+  .brief .hero .actions a,.brief article[id="offtake"] .actions a { font-size:13px; }
+  .brief article[id="offtake"] .actions { gap:12px; }
+  .brief .hero>div>p { margin-top:15px; }
+  .brief .hero>div:first-child { padding-top:24px; }
+  .brief .hero h1 { font-size:clamp(32px,9.7vw,48px); }
+  .progress dl { gap:12px; }
+  .progress dl div { padding-top:7px; }
 }

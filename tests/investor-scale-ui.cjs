@@ -9,10 +9,16 @@ async function checkInvestorPage() {
     const url = new URL("/investor/#scale", process.argv[2] || "http://localhost:3000");
     await page.goto(url.href, { waitUntil: "domcontentloaded" });
     const chapters = await page.locator("main > article").evaluateAll(sections => sections.map(section => section.id));
-    assert.equal(chapters.length, 17);
-    assert.deepEqual(chapters.slice(0, 4), ["overview", "profile", "roadmap", "opportunity"]);
-    assert.deepEqual(chapters.slice(10, 12), ["economics", "offtake"]);
-    assert.deepEqual(chapters.slice(14), ["scale", "mission", "inquiry"]);
+    assert.deepEqual(chapters, [
+      "overview", "roadmap", "profile", "offtake", "opportunity", "regulatory-drivers",
+      "platform", "competitive-advantage", "economics", "scale", "mission", "inquiry",
+    ]);
+    assert.deepEqual(await page.locator("#overview dt").allTextContents(), ["California", "Taiwan", "Texas", "Australia"]);
+    assert.equal(await page.locator("#overview img").getAttribute("src"), "/images/easycycle-menifee.webp");
+    assert.match(await page.locator("#overview").innerText(), /QUAD CSCI participant/);
+    assert.match(await page.locator("#overview").innerText(), /2027 rollout planned/);
+    assert.match(await page.locator("#roadmap").innerText(), /2027.*recycle solar panels.*reuse recovered materials.*manufacture PV Circulator/);
+    assert.equal(await page.locator('#roadmap a[href*="business.gov.au"]').count(), 1);
     assert.equal(await page.locator("#overview h1").innerText(), "One equipment sale can lead to years of material supply.");
     assert.match(await page.locator("#overview").innerText(), /raising US\$10 million/);
     assert.equal(await page.locator('#overview a[href="#inquiry"]').count(), 1);
@@ -23,7 +29,7 @@ async function checkInvestorPage() {
     assert.match(await page.locator("#roadmap").innerText(), /California and Taiwan/);
     assert.match(await page.locator("#roadmap").innerText(), /build-operate-transfer/);
     assert.match(await page.locator("#economics").innerText(), /equipment buyer’s project/);
-    assert.deepEqual(await page.locator("#offtake dt span").allTextContents(), ["+", "−", "−", "−", "="]);
+    assert.deepEqual(await page.locator("#offtake [role=tabpanel]:visible dt span").allTextContents(), ["+", "−", "−", "−", "="]);
     assert.match(await page.locator("#offtake figure").innerText(), /Gross profit per shipment/);
     assert.equal(await page.locator('#inquiry a[href="/solutions/inquiry/?topic=offtake"]').count(), 1);
     const section = page.locator("#scale");
@@ -36,16 +42,37 @@ async function checkInvestorPage() {
     assert.ok(copy.includes("100 MW per line") && copy.includes("1 GW of retired panels a year"));
     assert.doesNotMatch(await section.textContent(), /\bEVA\b|Fundraising target|212\.5/);
     assert.doesNotMatch(await chart.textContent(), /Planned across|Recycled aluminum|88\.4 million/);
+    assert.match(await chart.innerText(), /Capital sought for expansion\s*US\$10 million/);
     assert.match(await chart.innerText(), /Estimated one-time equipment sales for 10 lines\s*US\$10 million/);
     const value = chart.locator("details");
     const summary = value.locator("summary");
-    assert.match(await summary.innerText(), /Estimated annual material offtake value\s*US\$67\.8 million/);
-    assert.equal(await chart.locator("ol li").count(), 6);
-    await chart.locator("img").evaluate(image => image.decode());
+    assert.match(await summary.innerText(), /Annual gross material value at full capacity\s*US\$67\.8 million/);
+    assert.deepEqual(await chart.locator("dt").allTextContents(), ["12 months", "24 months", "36 months"]);
+    const stages = page.locator("#competitive-advantage button");
+    assert.equal(await stages.count(), 6);
+    assert.match(await page.locator("#mission").innerText(), /Terry Ko/);
 
     for (const width of [1440, 390]) {
       await page.setViewportSize({ width, height: 900 });
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
+      const activities = page.locator("#profile [role=tab]");
+      await activities.nth(1).click();
+      assert.match(await page.locator("#profile [role=tabpanel]:visible").innerText(), /buys a PV Circulator/);
+      assert.equal(await page.locator('#profile [data-active="true"]').count(), 1);
+      await page.keyboard.press("ArrowRight");
+      assert.match(await page.locator("#profile [role=tabpanel]:visible").innerText(), /Menifee/);
+      await page.keyboard.press("Home");
+      assert.equal(await page.locator('#profile [data-active="true"]').count(), 2);
+      await page.getByRole("tab", { name: "Per line per year" }).click();
+      assert.match(await page.locator("#offtake h2").innerText(), /one line/);
+      assert.match(await page.locator("#offtake [role=tabpanel]:visible").innerText(), /Annual cell powder gross profit/);
+      await page.keyboard.press("ArrowLeft");
+      assert.match(await page.locator("#offtake h2").innerText(), /shipment/);
+      for (let i = 0; i < 6; i++) {
+        await stages.nth(i).click();
+        assert.equal(await page.locator("#network-detail strong").textContent(), await stages.nth(i).locator("b").textContent());
+        assert.equal(await stages.nth(i).getAttribute("aria-pressed"), "true");
+      }
       const markets = page.getByRole("group", { name: "Market opportunity" });
       await markets.getByText("Projected retirements").click();
       await page.locator('#opportunity [aria-label="Show or hide markets"]').waitFor();
@@ -72,6 +99,14 @@ async function checkInvestorPage() {
       await summary.click();
     }
 
+    for (const id of ["performance", "process", "easycycle", "recycling-costs", "feedstock", "policies"]) {
+      await page.evaluate(id => { location.hash = id; }, id);
+      const content = page.locator("#" + id);
+      await content.waitFor({ state: "visible" });
+      assert.ok(await content.evaluate(node => node.parentElement.open));
+      await page.locator("details:has(> #" + id + ") > summary").click();
+      await content.waitFor({ state: "hidden" });
+    }
     const player = page.locator("#deployable video");
     const scrubber = page.getByRole("slider", { name: "Video position" });
     assert.equal(await scrubber.getAttribute("max"), "19");

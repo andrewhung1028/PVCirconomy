@@ -29,15 +29,16 @@ export function TenLineValue() {
   const annualMW = lines * mwPerLine;
   const perMW = offtakeProducts.reduce((sum, { amount }) => sum + amount, 0);
   const total = perMW * annualMW;
+  const silverShare = finishedProductsPerMW.find(p => p.source === "Silver")!.amount / perMW;
   return <div className={s.materialValue}>
-    <div className={s.fine}>The US$10 million raise would fund expansion. The sales estimate assumes customers buy all ten lines.</div>
+    <div className={s.equipmentSales}>Capital sought for expansion<strong>US$10 million</strong></div>
     <div className={s.equipmentSales}>
       Estimated one-time equipment sales for {lines} lines
       <strong>US$10 million</strong>
     </div>
     <details>
       <summary>
-        Estimated annual material offtake value
+        Annual gross material value at full capacity
         <strong>US${(total / 1e6).toFixed(1)} million</strong>
       </summary>
       <div>{lines} lines × {mwPerLine} MW per year × ${perMW.toLocaleString("en-US")} per MW</div>
@@ -59,7 +60,7 @@ export function TenLineValue() {
       </table>
       <div className={s.fine}>We used <a href="#economics">June 2026 prices</a> for finished products after further processing. This example assumes a buyer for the copper and <a href="#offtake">U.S. glass offtake</a> for all {lines} lines. Gross material value excludes recycling fees and is calculated before costs. It is not a forecast of PV Circonomy’s revenue.</div>
     </details>
-    <div className={s.fine}>Offtake value measures the gross value of finished materials at full capacity, before costs. PV Circonomy’s revenue depends on which materials we sell and the prices buyers pay.</div>
+    <div className={s.fine}>Equipment sales assume customers buy all ten lines. The annual figure represents finished materials at full capacity before costs. Silver accounts for about {Math.round(silverShare * 100)}% of that value at June 2026 prices. Actual revenue depends on what we sell and the prices buyers pay.</div>
   </div>;
 }
 

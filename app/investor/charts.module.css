@@ -208,3 +208,11 @@
   .samples { grid-template-columns:repeat(2,1fr); font-size:14px; }
 }
 .materialValue > .fine { margin-top:12px; line-height:1.5; font-size:var(--solution-type-interface); }
+.checkpoints { margin-top:36px; }
+.checkpoints h3 { font-size:var(--solution-type-group); letter-spacing:var(--pv-heading-tracking); line-height:1.25; margin:0 0 14px; }
+.checkpoints dl div { display:grid; grid-template-columns:23% 1fr; gap:12px; padding:14px 0; border-top:1px solid var(--chart-line); }
+.checkpoints dt { font-weight:750; }
+.checkpoints dd { color:var(--chart-muted); }
+.contact details { margin-top:18px; }
+.figure .contact details a { font-size:var(--solution-type-body); font-weight:500; padding:12px 0; }
+@container (max-width:410px) { .checkpoints dl div { grid-template-columns:1fr; gap:4px; } }

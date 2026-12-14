@@ -1,0 +1,32 @@
+.network { margin:auto; width:100%; max-width:780px; container-type:inline-size; }
+.ring { position:relative; margin:50px auto 68px; width:min(59%, 53svh); aspect-ratio:1; }
+.ring svg { position:absolute; width:100%; height:100%; inset:0; color:#868f8d; }
+.ring img { position:absolute; width:31%; left:50%; top:50%; transform:translate(-50%,-50%); }
+.network .ring button {
+  position:absolute; display:grid; place-items:center; border-radius:50%;
+  transform:translate(-50%, -50%); width:clamp(40px,7.2cqw,56px); aspect-ratio:1; padding:0;
+  background:white; border:1px solid #9ba19f; color:inherit;
+  font-size:clamp(13px,2.6cqw,19px); font-weight:700; line-height:1.25; font-variant-numeric:tabular-nums;
+}
+.ring button b {
+  position:absolute; width:max-content; max-width:20cqw; text-wrap:balance;
+  text-align:center; font-weight:inherit;
+}
+.network .ring button:is([aria-pressed=true],:hover) { background:var(--pv-yellow); border-color:var(--pv-yellow); }
+.ring button[aria-pressed=true] b { font-weight:800; }
+.ring button:nth-of-type(1) { left:50%; top:7.143%; }
+.ring button:nth-of-type(2) { left:87.115%; top:28.571%; }
+.ring button:nth-of-type(3) { left:87.115%; top:71.429%; }
+.ring button:nth-of-type(4) { left:50%; top:92.857%; }
+.ring button:nth-of-type(5) { left:12.885%; top:71.429%; }
+.ring button:nth-of-type(6) { left:12.885%; top:28.571%; }
+.ring button:first-of-type b { bottom:calc(100% + 8px); max-width:65cqw; }
+.ring button:nth-of-type(4) b { top:calc(100% + 8px); max-width:65cqw; }
+.ring button:is(:nth-of-type(2),:nth-of-type(3)) b { left:calc(100% + 9px); text-align:left; }
+.ring button:is(:nth-of-type(5),:nth-of-type(6)) b { right:calc(100% + 9px); text-align:right; }
+.network figcaption { padding-top:18px; border-top:1px solid var(--chart-line); min-height:9em; color:var(--chart-muted); text-wrap:pretty; }
+.network strong { display:block; color:var(--pv-ink); font-size:var(--solution-type-group); line-height:1.25; margin-bottom:8px; }
+@container(max-width:455px) {
+  .ring { width:50%; margin-block:48px 60px; }
+  .ring button b { max-width:21.5cqw; }
+}
