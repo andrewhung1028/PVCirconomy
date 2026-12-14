@@ -7,14 +7,50 @@ import s from "./charts.module.css";
 import us from "./us-fees.module.css";
 
 // Separate June 2026 finished product example, USD per MW of retired modules processed.
-const revenuePerMW = [
-  { source: "Recycling fees", product: "Panel processing ($10/panel)", unitPrice: 500, amount: 33333 },
+const finishedProductsPerMW = [
   { source: "Silver", product: "95% silver", unitPrice: 1872916, amount: 53378 },
   { source: "Aluminum", product: "Recycled aluminum", unitPrice: 1796, amount: 20594 },
   { source: "Copper", product: "99% copper", unitPrice: 11727, amount: 7019 },
   { source: "Glass", product: "Glass pozzolan", unitPrice: 100, amount: 4389 },
   { source: "Silicon", product: "Metallurgical silicon", unitPrice: 1500, amount: 2993 },
 ] as const;
+
+const revenuePerMW = [
+  { source: "Recycling fees", product: "Panel processing ($10/panel)", unitPrice: 500, amount: 33333 },
+  ...finishedProductsPerMW,
+] as const;
+
+export function AnnualMaterialValue() {
+  const lines = 10;
+  const mwPerLine = 100;
+  const annualMW = lines * mwPerLine;
+  const perMW = finishedProductsPerMW.reduce((sum, { amount }) => sum + amount, 0);
+  const total = perMW * annualMW;
+  return <details className={s.materialValue}>
+    <summary>
+      Estimated annual value of materials recovered by {lines} lines
+      <strong>US${(total / 1e6).toFixed(1)} million</strong>
+    </summary>
+    <div>{lines} lines × {mwPerLine} MW per year × ${perMW.toLocaleString("en-US")} per MW</div>
+    <table aria-label="Annual value of recovered materials after further processing">
+      <thead><tr>
+        <th scope="col">Finished product</th>
+        <th scope="col">Metric tons/year</th>
+        <th scope="col">Annual value (USD)</th>
+      </tr></thead>
+      <tbody>{finishedProductsPerMW.map(({ source, product, amount, unitPrice }) => {
+        const value = amount * annualMW;
+        return <tr key={source}>
+          <th scope="row">{product}</th>
+          <td>{(value / unitPrice).toLocaleString("en-US", { maximumFractionDigits: 1 })}</td>
+          <td>${value.toLocaleString("en-US")}</td>
+        </tr>;
+      })}</tbody>
+      <tfoot><tr><th scope="row" colSpan={2}>Gross material value</th><td>${total.toLocaleString("en-US")}</td></tr></tfoot>
+    </table>
+    <div className={s.fine}>We used <a href="#economics">June 2026 prices</a> for finished products after further processing. The total excludes recycling fees and does not deduct costs. It is not a forecast of PV Circonomy’s revenue.</div>
+  </details>;
+}
 
 function RevenuePerMW() {
   const total = revenuePerMW.reduce((sum, { amount }) => sum + amount, 0);

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import s from "./supply.module.css";
 
-const duration = 20;
+const duration = 19;
 const clock = (seconds: number) => "0:" + String(Math.floor(seconds)).padStart(2, "0");
 
 export function MobileFilm() {

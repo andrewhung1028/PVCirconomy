@@ -1,3 +1,4 @@
+import { AnnualMaterialValue } from "./economics";
 import s from "./charts.module.css";
 
 // Terms match the public PV Circulator equipment offer in pv-business-model.tsx.
@@ -40,5 +41,6 @@ export function NetworkEffect() {
         <li><b>Lower fees</b>More projects support the next line.</li>
       </ol>
     </div>
+    <AnnualMaterialValue />
   </div>;
 }

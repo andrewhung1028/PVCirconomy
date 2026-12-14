@@ -16,23 +16,33 @@ async function checkInvestorPage() {
     assert.ok(copy.includes("US$10 million to deploy 10 PV Circulator lines across the United States and Europe"));
     assert.ok(copy.includes("100 MW per line") && copy.includes("1 GW of retired panels a year"));
     assert.doesNotMatch(await section.textContent(), /\bEVA\b|Fundraising target|212\.5/);
-    assert.doesNotMatch(await chart.textContent(), /million|10 lines/);
-    assert.equal(await chart.locator("details, button").count(), 0);
+    assert.doesNotMatch(await chart.textContent(), /US\$10 million|Planned across/);
+    const value = chart.locator("details");
+    const summary = value.locator("summary");
+    assert.match(await summary.innerText(), /10 lines\s*US\$88\.4 million/);
     assert.equal(await chart.locator("ol li").count(), 6);
     await chart.locator("img").evaluate(image => image.decode());
 
     for (const width of [1440, 390]) {
       await page.setViewportSize({ width, height: 900 });
+      await summary.focus();
+      await page.keyboard.press("Enter");
+      await value.locator("table").waitFor();
+      const rows = await value.locator("tbody td:last-child").allTextContents();
+      assert.deepEqual(rows, ["$53,378,000", "$20,594,000", "$7,019,000", "$4,389,000", "$2,993,000"]);
+      assert.equal(await value.locator("tfoot td").innerText(), "$88,373,000");
+      assert.equal(await value.locator("a").getAttribute("href"), "#economics");
       assert.equal(await section.evaluate(s => s.scrollWidth > s.clientWidth + 1), false);
+      await summary.click();
     }
 
     const player = page.locator("#deployable video");
     const scrubber = page.getByRole("slider", { name: "Video position" });
-    assert.equal(await scrubber.getAttribute("max"), "20");
+    assert.equal(await scrubber.getAttribute("max"), "19");
     if (await player.evaluate(v => v.canPlayType('video/mp4; codecs="avc1.640028"'))) {
       await player.evaluate(v => { v.preload = "metadata"; });
       await page.waitForFunction(() => document.querySelector("#deployable video").readyState >= 1);
-      assert.equal(await player.evaluate(v => v.duration), 20);
+      assert.equal(await player.evaluate(v => v.duration), 19);
     }
 
     await section.getByRole("link", { name: /Request investor materials/ }).click();
