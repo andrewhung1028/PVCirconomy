@@ -48,16 +48,10 @@ export async function OwnerBenefits() {
       <div className={s.twoReturns}>Two returns to the owner</div>
 
       <div className={s.cost}>
-        <div className={s.label}>Estimated owner cost</div>
-        <strong>{dollars(processing + nearby)}</strong>
-        <dl>
-          <div><dt>Processing at ${feePerLb.toFixed(2)}/lb</dt><dd>{dollars(processing)}</dd></div>
-          <div><dt>Freight · {nearbyMiles} mi</dt><dd>{dollars(nearby)}</dd></div>
-        </dl>
-        <div className={s.savings}>
-          <b>{dollars(distant - nearby)} saved on freight</b>
-          <div>At {distantMiles} miles, freight for the same {trips} loads would cost {dollars(distant)}.</div>
-        </div>
+        <div className={s.label}>Lower retirement cost</div>
+        <strong>Lower fee, or none</strong>
+        <div>On-site recycling cuts inbound freight to $0. The owner saves <b>{dollars(nearby)}</b> compared with a {nearbyMiles}-mile haul or <b>{dollars(distant)}</b> compared with {distantMiles} miles.</div>
+        <div>At a $0 recycling fee, our {data.scenario.region} model estimates <b>{dollars(circulator.perMw.ebitda)} in EBITDA per MW</b> for a recycler processing {rounded(annualMW)} MW a year.</div>
       </div>
 
       <div className={s.carbon}>
@@ -96,9 +90,9 @@ export async function OwnerBenefits() {
     </div>
     <details>
       <summary>Assumptions and sources</summary>
-      <p><b>Owner costs.</b> This U.S. example assumes {scenarioPanelWeightKg(data)} kg per panel, or about {rounded(weightLb)} lb per MW. We apply ${feePerLb.toFixed(2)}/lb to panel weight alone. The estimate covers processing and inbound freight. It excludes removal, packing, handling and taxes. Actual quotes vary by site.</p>
-      <p><b>Freight.</b> The <a href="/pv-circulator/?market=US#pvc2-distance-title">U.S. freight model</a> (Dec. 14, 2026) allows up to {panelsPerLoad} panels per trailer. We model {trips} trips at ${trailer.perMile.toFixed(2)} per mile one way, with a {dollars(trailer.minimum)} minimum per trip. At the same processing rate, the owner pays {dollars(processing + distant)} for the {distantMiles}-mile route or {dollars(processing + nearby)} for the {nearbyMiles}-mile route.</p>
-      <p><b>Recycler earnings.</b> At the same fee, the <a href="#economics">{data.scenario.region} model</a> estimates {dollars(circulator.perMw.ebitda + processing)} in EBITDA per MW before freight for a recycler processing {rounded(annualMW)} MW a year.</p>
+      <p><b>Inbound freight.</b> The <a href="/pv-circulator/?market=US#pvc2-distance-title">U.S. freight model</a> (Dec. 14, 2026) allows up to {panelsPerLoad} panels per trailer. We model {trips} trips at ${trailer.perMile.toFixed(2)} per mile one way, with a {dollars(trailer.minimum)} minimum per trip. On-site recycling eliminates those trips. The savings cover only the cost of hauling retired panels. They exclude moving the equipment and shipping recovered materials.</p>
+      <p><b>Recycler earnings.</b> The <a href="#economics">{data.scenario.region} model</a> assumes the recycler sells cell powder directly to a refiner. EBITDA excludes freight. The $0 recycling fee illustrates how material sales can support the recycler. Actual fees vary by project.</p>
+      <p><b>For comparison.</b> At ${feePerLb.toFixed(2)}/lb, the owner pays {dollars(processing)} to process 1 MW of panels at {scenarioPanelWeightKg(data)} kg each (about {rounded(weightLb)} lb in total). Including inbound freight, the cost rises to {dollars(processing + nearby)} at {nearbyMiles} miles or {dollars(processing + distant)} at {distantMiles} miles. These estimates exclude removal, packing, handling and taxes.</p>
       <p><b>Processing.</b> Our <a href="/solutions/?market=US#regulation">U.S. model</a> uses {shredding.kwh}, {thermal.kwh} and {circulator.kwh} kWh per panel for shredding, thermal processing and PV Circulator, respectively. We apply the <a href="https://www.epa.gov/egrid/summary-data">EPA eGRID</a> average of {websiteNumber(assumptions, "impact.grid_kg_co2e_per_kwh")} kg CO₂e/kWh. This excludes transport and downstream processing.</p>
     </details>
   </div>;
