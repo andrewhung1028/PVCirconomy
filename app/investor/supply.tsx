@@ -1,3 +1,4 @@
+import { FeederTimeline } from "./feeder-timeline";
 import s from "./supply.module.css";
 
 const stakeholders = [
@@ -25,10 +26,28 @@ export function BatchHistory() {
   </div>;
 }
 
+export function FeederWaves() {
+  return <div className={s.waves}>
+    <svg viewBox="0 0 600 158" role="img" aria-label="Illustrative timeline. Feeder B has a retirement wave during the 15–20 years between two major waves on Feeder A.">
+      <path d="M74 34V17H218 M382 17H526V34 M1 151H596l-9 -7m9 7-9 6" fill="none" stroke="#727b82" strokeWidth="1.5" />
+      <text x="300" y="24">15–20 years</text>
+      <g className={s.waveA}>
+        <text x="74" y="64">Feeder A</text>
+        <path d="M2 150C45 150 45 78 74 78S103 150 146 150" fill="#a3d487" stroke="#36811d" strokeWidth="2.5" />
+      </g>
+      <g className={s.waveB}>
+        <text x="240" y="64">Feeder B</text>
+        <path d="M168 150C211 150 211 78 240 78S269 150 312 150" fill="#f4c526" stroke="#bc8f00" strokeWidth="2.5" />
+      </g>
+      <text x="526" y="64">Feeder A</text>
+      <path d="M454 150C497 150 497 78 526 78S555 150 598 150" fill="none" stroke="#36811d" strokeWidth="2.5" strokeDasharray="6 5" />
+    </svg>
+  </div>;
+}
+
 export function Expansion() {
   return <div className={s.visual}>
-    <img className={s.machine} loading="lazy" src="/images/pvc-deploy-onsite.webp" alt="Illustration of a PV Circulator line set up beside a solar farm" />
-    <div className={s.note}>Illustrative on-site deployment</div>
+    <FeederTimeline />
     <div className={s.branch}>
       <div><b>Deployable today</b>PV Circulator is compact and modular. Installation and decommissioning each take one day, excluding transport between sites.</div>
       <div><b>Mobile model planned</b>We plan to house PV Circulator Basic in a container with fold-out sides to simplify setup between projects.</div>
@@ -48,16 +67,5 @@ export function Expansion() {
       <div className={s.note}>The 40 m² comparison allowance is one-twelfth the area of the shredding equipment. The Basic machine body occupies 32.65 m². A working site also needs clearance and storage.</div>
       <a href="/solutions/">Compare methods and sources →</a>
     </details>
-  </div>;
-}
-
-export function Milestones() {
-  return <div className={s.visual}>
-    <img className={s.line} loading="lazy" src="/images/home-circulator.webp" alt="The mechanical separation line inside PV Circulator" />
-    <div className={s.timeline}>
-      <div><b>2022</b>TSGC, PV Circonomy’s parent company, began turning the research into industrial equipment.</div>
-      <div><b>2024</b>PV Circulator received CES Innovation Awards recognition.</div>
-      <div><b>Today</b>PV Circonomy operates a commercial recycling facility in Menifee, California.</div>
-    </div>
   </div>;
 }

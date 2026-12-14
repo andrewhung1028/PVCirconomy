@@ -4,6 +4,7 @@ import "../components/review-home.css";
 import { Chart, type ChartId } from "./charts";
 import { OperatorEarnings } from "./economics";
 import { LineTour } from "./line-tour";
+import { FeederWaves } from "./supply";
 import { Inquiry } from "./inquiry";
 import { Circulator } from "../components/solution-chapters";
 import s from "./overview.module.css";
@@ -168,31 +169,35 @@ export default function InvestorPage() {
         </Chapter>
         <Chapter id="deployable" label="Deployable" heading="What if the next wave of retirements is miles away?">
           <p>Solar farms often cluster along a local power line called a distribution feeder. When owners upgrade farms built around the same time, thousands of panels can come down in a single wave.</p>
-          <p><strong>The next wave may hit another feeder.</strong> In <a href="https://www.linkedin.com/feed/update/urn:li:activity:7536988144127168512/">our example</a>, the first feeder may see no major replacements for another 15–20 years. A fixed plant could sit idle or pay to haul panels from farther away.</p>
+          <FeederWaves />
+          <p><strong>The next wave may hit Feeder B.</strong> In <a href="https://www.linkedin.com/feed/update/urn:li:activity:7536988144127168512/">our example</a>, Feeder A may see no major replacements for another 15–20 years. A fixed plant could sit idle or pay to haul panels from farther away.</p>
           <p><strong>Move the line to the next project.</strong> Recyclers can set up PV Circulator at or near each site. That can shorten the trip for thousands of panels and keep one line working across several projects.</p>
           <a href="/business-case/?market=US">Model a local recycling project →</a>
         </Chapter>
         <Chapter id="feedstock" label="Feedstock" heading="How do we keep panels coming in?">
-          <p><strong>Quote the job early.</strong> We work with solar farm owners and contractors while they plan upgrades. In California, we can quote recycling based on the site, panel count, and panel condition before removal starts.</p>
-          <p><strong>Put confirmed volumes on the calendar.</strong> Once we agree on quantities and pickup or delivery dates, the recycler can plan the work and see how many more panels it needs to secure.</p>
-          <p><strong>Earn repeat business.</strong> An EasyCycle recycling passport shows what happened to each batch. Owners and contractors can use it to close out one job and ask us to quote the next site using the same reporting process.</p>
-          <a href="/recycling/#delivery">See how delivery scheduling works →</a>
+          <p><strong>Less paperwork for owners.</strong> Contractors can hand over an EasyCycle recycling passport at project closeout. Solar farm owners can use the same record of material destinations, recovery rates, electricity use, and estimated emissions for audits and environmental reports.</p>
+          <p><strong>Credibility with investors.</strong> At the same recycling fee, owners can show investors how they cut electricity use and related emissions compared with shredding. PV Circulator uses under 1 kWh per panel. At the U.S. grid average, that electricity accounts for less than 1 kg of CO₂e per panel.</p>
+          <p><strong>From referral to scheduled work.</strong> When owners want the same record for their next site, PV Circonomy refers them to a local recycler who bought PV Circulator. The recycler quotes the job and confirms the volume only when both parties agree on quantities and dates.</p>
+          <a href="/solutions/?market=US#regulation">Compare processing emissions →</a>
         </Chapter>
         <Chapter id="scale" label="Scale" heading="How can one equipment sale lead to the next?">
-          <p><strong>Each line adds supply.</strong> Each recycler that joins our offtake network can supply qualifying materials. That lets us grow without building a plant in every market.</p>
-          <p><strong>Manufacturers can place larger orders.</strong> We combine batches of the same grade from several sites. A manufacturer can then place one recurring order with us, even when no single recycler could fill it.</p>
-          <p><strong>Repeat orders can attract the next recycler.</strong> A recycler considering PV Circulator wants to know who will take its output. With buyers placing repeat orders, we can offer that outlet before the recycler invests in a line.</p>
+          <p><strong>More lines bring recycling closer to owners.</strong> Each recycler who joins gives us another local partner for project referrals. Owners can shorten the haul and get consistent recycling records across sites.</p>
+          <p><strong>More projects support larger orders.</strong> We pool materials of the same grade across sites. Together, recyclers can supply a manufacturer every month, even when no single site produces enough.</p>
+          <p><strong>Repeat orders can help sell the next line.</strong> A recycler considering PV Circulator wants to know where panels will come from and who will take the recovered materials. Referrals and offtake address both questions. Each new partner brings more owners within reach.</p>
         </Chapter>
-        <Chapter id="roadmap" label="Operations and expansion" heading="Operating in California. Planning for Australia.">
+        <Chapter id="roadmap" label="Operations and expansion" heading={<>Starting in California.{" "}<br />Building a global network.</>}>
           <p><strong>In operation.</strong> We process retired panels at our commercial facility in Menifee under a California Department of Toxic Substances Control permit. Operators can test the quality of recovered materials against buyer specifications.</p>
           <p><strong>Next market.</strong> We plan to introduce recycling and material upcycling services in Australia in 2027, subject to permits, local partnerships, and market conditions.</p>
           <p>In other markets, local partners can explore equipment purchases and <a href="#offtake">material offtake</a> independently of a company-operated plant.</p>
+          <details>
+            <summary>Our team and milestones</summary>
+            <div id="people">
+              <p>Researchers at National University of Tainan in Taiwan developed a way to separate bonded panel layers. In 2022, our parent company, TSGC, began turning that research into industrial equipment. PV Circulator received CES Innovation Awards recognition in 2024.</p>
+              <p>Today, operators in Menifee test how new panel designs affect line speed, glass purity, and material quality. Their findings guide our engineers’ next tests.</p>
+              <div className={s.actions}>{request}<a href="/about-us/">Meet PV Circonomy →</a></div>
+            </div>
+          </details>
           <a href="/#operating">View projects by location →</a>
-        </Chapter>
-        <Chapter id="people" label="Team" heading="From university research to the recycling floor.">
-          <p>Researchers at National University of Tainan in Taiwan set out to separate panel layers designed to stay bonded for decades. Their work led to PV Circulator.</p>
-          <p><strong>Engineering meets operations in Menifee.</strong> When operators encounter a new panel design, they can check how it affects line speed, glass purity, and the quality of the material a buyer receives. Those results guide the engineering team’s next tests.</p>
-          <div className={s.actions}>{request}<a href="/about-us/">Meet PV Circonomy →</a></div>
         </Chapter>
         <Chapter id="inquiry" label="Investor relations" heading="Request investor materials">
           <p>Tell us what you want to evaluate about our U.S. operations, equipment deployment, or material supply. We review each request and may ask for a confidentiality agreement before sharing additional information.</p>

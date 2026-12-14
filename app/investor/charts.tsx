@@ -1,5 +1,5 @@
 import { Impact } from "./impact";
-import { BatchHistory, Expansion, Milestones } from "./supply";
+import { BatchHistory, Expansion } from "./supply";
 import { PanelSupply } from "./panel-supply";
 import { Economics } from "./economics";
 import { NetworkEffect, OfftakeMaterials } from "./material-volumes";
@@ -36,7 +36,6 @@ const charts = {
     </div>
     <div className={s.fine}>The three markets above represent development work and plans. <a href="/solutions/">See deployment status →</a></div>
   </>],
-  people: ["From university research to commercial recycling", <Milestones />],
   inquiry: ["Project and partnership inquiries", <div className={s.contact}>
     <div className={s.recap}><b>Work with us.</b>Choose a starting point for your project.</div>
     <a href="/recycling/">Recycle panels in California →</a>

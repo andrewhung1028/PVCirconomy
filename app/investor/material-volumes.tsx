@@ -73,7 +73,7 @@ export function NetworkEffect() {
         <div className={s.lines}><b>{fmt(lines)} {lines === 1 ? "line" : "lines"}</b>in the network</div>
         <div className={s.pooled}><b>{fmt(usableEVA)} t</b>of EVA per month</div>
         <div className={s.orders}><b>{fmt(orders)} {orders === 1 ? "order" : "orders"}</b>{orderTons} t {orders > 1 ? "each" : "minimum"}</div>
-        <div className={s.outlet}><b>Offtake</b>can attract new recyclers</div>
+        <div className={s.outlet}><b>Offtake</b>and referrals can attract new recyclers</div>
         <img loading="lazy" src="/images/pv-infinity.svg" alt="" />
       </div>
       <div className={s.threshold}>

@@ -8,11 +8,11 @@ html:has(.brief) { scroll-behavior:auto; scroll-snap-type:y proximity; }
 .brief article>div:first-child>h2+details { margin-top:24px; }
 /* The white cover is followed by repeating dark, white, and gray chapters. */
 .brief article:nth-of-type(3n+4) { background:var(--pv-gray); }
-.brief article:nth-of-type(3n+2) { --chart-muted:#ced2d4; --chart-line:#53585b; background:#262a33; color:white; }
+.brief article:nth-of-type(3n+2):not([id="inquiry"]) { --chart-muted:#ced2d4; --chart-line:#53585b; background:#262a33; color:white; }
 .brief small { display:block; text-transform:uppercase; font-size:var(--solution-type-caption); font-weight:var(--solution-weight-regular); letter-spacing:.06em; line-height:1.4; margin-bottom:16px; color:#555d60; }
 .brief small[id] { scroll-margin-top:112px; }
-.brief small::before { content:counter(chapter, decimal-leading-zero) " / 18"; border-right:2px solid var(--pv-yellow); padding-right:12px; margin-right:12px; font-variant-numeric:tabular-nums; }
-.brief article:nth-of-type(3n+2) small { color:var(--pv-yellow); }
+.brief small::before { content:counter(chapter, decimal-leading-zero) " / 17"; border-right:2px solid var(--pv-yellow); padding-right:12px; margin-right:12px; font-variant-numeric:tabular-nums; }
+.brief article:nth-of-type(3n+2):not([id="inquiry"]) small { color:var(--pv-yellow); }
 .brief :is(h1,h2,p,ul,ol,dl,dd) { margin:0; }
 .brief :is(h1,h2) { font-size:var(--solution-type-section); line-height:var(--pv-heading-leading); letter-spacing:var(--pv-heading-tracking); text-wrap:balance; }
 .brief h1 { font-size:var(--solution-type-display); line-height:var(--pv-display-leading); }
@@ -118,5 +118,6 @@ html:has(.brief) { scroll-behavior:auto; scroll-snap-type:y proximity; }
 .brief article div>p:global(.hn-assumptions)+p { margin-top:6px; }
 .brief article div:global(.hn-links)>a { display:inline-flex; margin:0; }
 .brief article[id="roadmap"] p a { display:inline; }
+.brief article[id="roadmap"] [id="people"] { scroll-margin-top:184px; }
 .brief :is(figure,details) [id] { scroll-margin-top:112px; }
 .brief article[id="inquiry"] label a { display:inline; }
