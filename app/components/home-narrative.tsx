@@ -192,8 +192,10 @@ export function HomeNarrative() {
         <section id="operating" className="pv-screen hn-chapter hn-operating" aria-labelledby="operating-title" data-tone="dark">
           <div className="hn-copy">
             <p className="hn-eyebrow">GLOBAL FOOTPRINT & BUSINESS MODEL</p>
-            <h2 id="operating-title">Three connected businesses. One scalable circular loop.</h2>
-            <p className="hn-body">Local recyclers process solar panels and earn both recycling fees and income from the materials they recover. PV Circonomy supplies PV Circulator equipment and, through our offtake network, pools the EVA, backsheets and solar cell powder that no single recycler produces in large enough volumes to recycle profitably. Pooling brings these materials to scale, which lowers costs and raises efficiency, and panel owners in turn pay lower recycling fees. The result is an economic system in which all three parties win: lower fees and steady recycling economics keep every material in circulation.</p>
+            <h2 id="operating-title">Every new line makes the network stronger.</h2>
+            <p className="hn-body">More PV Circulator installations bring recycling closer to solar panel owners, reducing transportation costs and improving access to local services.</p>
+            <p className="hn-body">More panels mean greater material volumes. Greater volumes help secure repeat orders, lower unit costs and improve recycler profitability.</p>
+            <p className="hn-body">As recycling becomes more affordable, more owners participate, creating demand for the next PV Circulator.</p>
             <div className="hn-links">
               <Link href="/investor/">For Investors <Arrow /></Link>
             </div>

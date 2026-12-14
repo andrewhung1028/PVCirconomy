@@ -17,6 +17,7 @@ const base = process.env.PV_TEST_ORIGIN || "http://localhost:3000";
       assert.equal(await page.locator("#technology-title").innerText(), "Built for material quality and throughput.");
       assert.equal(await page.locator("#economics-title").innerText(), "One equipment sale can lead to years of material supply.");
       assert.equal(await page.locator("#easycycle-title").innerText(), "Connecting upstream liability with downstream benefit.");
+      assert.equal(await page.locator("#operating-title").innerText(), "Every new line makes the network stronger.");
       assert.deepEqual(await page.locator("#easycycle .hn-body strong").allTextContents(),
         ["Solar farm owners", "Recyclers", "Manufacturers"]);
       await page.locator("#technology").evaluate(node => node.scrollIntoView({ behavior: "instant" }));
