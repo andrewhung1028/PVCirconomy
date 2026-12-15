@@ -99,9 +99,10 @@ try {
     ...p.defaultPickupDetails,
     removed: true,
     properlyPacked: true,
-    palletized: true,
-    wrapped: true,
+    dock: true,
     forklift: true,
+    customerLoads: true,
+    grossWeightLb: 5000, palletCount: 4, lengthIn: 72, widthIn: 40, heightIn: 48,
   };
   assert.equal(p.validPickup(ready), true);
   assert.equal(p.validPickup({ ...ready, workers: 1.5 }), false);
@@ -130,10 +131,55 @@ try {
       .items.find((x) => x.key === "handling").amount,
     null,
   );
-  assert.ok(
-    p.pickupCharges({ ...ready, forklift: false }, p.defaultPickupFees).pending
-      .length,
-  );
+  assert.equal(p.validPickup(p.defaultPickupDetails), false);
+  assert.deepEqual(p.pickupCharges(p.defaultPickupDetails, p.defaultPickupFees).items, []);
+  for (const key of ["customerLoads", "grossWeightLb", "palletCount", "lengthIn", "widthIn", "heightIn"]) {
+    assert.equal(p.validPickup({ ...ready, [key]: null }), false);
+  }
+  const automatic = p.applyPickupRules({ ...unpacked, dock: false, forklift: false });
+  assert.ok(p.validPickup(automatic));
+  assert.ok(automatic.packingHelp && automatic.liftgate && !automatic.carryingHelp);
+  assert.equal(p.validPickup({ ...automatic, packingHelp: false }), false);
+  assert.equal(p.validPickup({ ...automatic, liftgate: false }), false);
+  assert.equal(p.validPickup({ ...automatic, workers: null }), false);
+  assert.equal(p.validPickup({ ...automatic, laborHours: null }), false);
+  assert.equal(p.validPickup({ ...ready, customerLoads: false }), false);
+  assert.equal(p.validPickup({ ...ready, residential: true }), false);
+  for (const dock of [false, true]) {
+    for (const forklift of [false, true]) {
+      const d = { ...ready, dock, forklift };
+      const needsHelp = !dock && !forklift;
+      const quote = p.pickupCharges(d, { ...p.defaultPickupFees, liftgate: 75 });
+      assert.deepEqual(quote.items.map(i => i.key), needsHelp ? ["handling", "liftgate"] : []);
+      assert.equal(quote.knownTotal, needsHelp ? 75 : 0);
+      assert.equal(quote.pending.some(text => text.includes("Liftgate")), needsHelp);
+      assert.equal(p.applyPickupRules(d).liftgate, needsHelp);
+    }
+  }
+  const load = { ...ready, customerLoads: false, palletCount: 10 };
+  const time = d => p.suggestPickupLabor(d, 300, 10)?.laborHours;
+  assert.equal(time(ready), undefined);
+  assert.equal(time({ ...ready, properlyPacked: false }), 5);
+  assert.equal(time({ ...ready, residential: true }), 5);
+  assert.equal(time(load), 0.84);
+  assert.equal(time({ ...load, liftgate: true }), 1.67);
+  assert.equal(time({ ...load, palletCount: 12 }), 1);
+  assert.equal(time({ ...load, dock: false, forklift: false }), 1.67);
+  assert.equal(time({ ...load, dock: false, forklift: false, customerLoads: true }), 1.67);
+  assert.equal(time({ ...load, dock: false, forklift: false, residential: true, properlyPacked: false }), 11.67);
+  for (const [wrapped, strapped] of [[true, false], [false, true], [true, true], [false, false]]) {
+    for (const palletized of [true, false]) {
+      const legacy = p.applyPickupRules({ ...ready, palletized, wrapped, strapped });
+      assert.equal(legacy.properlyPacked, palletized && (wrapped || strapped));
+      assert.equal(legacy.packingHelp, !legacy.properlyPacked);
+    }
+  }
+  const home = p.applyPickupRules({ ...ready, residential: true, workers: 2, laborHours: 1 });
+  assert.ok(home.carryingHelp && p.validPickup(home));
+  const services = input => p.pickupCharges(input, p.defaultPickupFees).items.map(i => i.key);
+  assert.deepEqual(services(home), ["handling", "residential"]);
+  assert.deepEqual(services({ ...unpacked, residential: true, dock: false, forklift: false }),
+    ["packing", "materials", "handling", "liftgate", "residential"]);
   console.log(
     "Passed: trailer eligibility, 400 W pallet planning, floor layout, gross-weight loading, packing/labor and liftgate review.",
   );

@@ -1,5 +1,8 @@
 "use client";
 import {
+  applyPickupRules,
+  suggestPickupLabor,
+  type PickupDetails,
   defaultPickupDetails,
   capacityFits,
   requiredVehicles,
@@ -35,7 +38,9 @@ export function DeliveryPlanner({
   onBookingOpenChange?: (open: boolean) => void;
   onProgressChange?: (step: number) => void;
 }) {
-  const [pickup, setPickup] = useState({ ...defaultPickupDetails });
+  const [pickupChoices, setPickupChoices] = useState(defaultPickupDetails);
+  const [laborOverride, setLaborOverride] = useState<Pick<PickupDetails, "workers" | "laborHours"> | null>(null);
+  const services = applyPickupRules(pickupChoices);
   const [config, setConfig] = useState<
     (DeliverySnapshot & { mapsConfigured: boolean }) | null
   >(null);
@@ -155,7 +160,8 @@ export function DeliveryPlanner({
   }, []);
   useEffect(() => {
     setBusy(false);
-    setPickup({ ...defaultPickupDetails });
+    setPickupChoices(defaultPickupDetails);
+    setLaborOverride(null);
     setReceipt(null);
     setBookingOpen(false);
     setActiveBatch(0);
@@ -241,10 +247,16 @@ export function DeliveryPlanner({
     ? cargoTotals(
         quotation.lines,
         quotation.pricing.rules,
-        pickup,
+        services,
         config?.settings.transport,
       )
     : null;
+  const suggestion = cargo && suggestPickupLabor(services, cargo.quantity, cargo.estimatedPalletCount);
+  const pickup = suggestion ? {
+    ...services,
+    workers: laborOverride ? laborOverride.workers : suggestion.workers,
+    laborHours: laborOverride ? laborOverride.laborHours : suggestion.laborHours,
+  } : services;
   const loadFits =
     !!cargo &&
     !!config &&
@@ -262,9 +274,13 @@ export function DeliveryPlanner({
     bookings.every((b) =>
       Object.values(config.settings.rates[b.vehicle]).every((v) => v !== null),
     );
+  const pickupReady = validPickup(pickup);
+  const serviceEstimate = method === "pickup" && pickup.removed && !freight && config && bookingOpen
+    ? pickupCharges(pickup, config.settings.pickupFees)
+    : null;
   const freightReady = !!config?.mapsConfigured && selectedRates;
   async function getFreight() {
-    if (!quotation) return;
+    if (!quotation || !pickupReady) return;
     const serial = ++freightSerial.current;
     setBusy(true);
     setStatus("Calculating road distance and pickup pricing…");
@@ -308,7 +324,7 @@ export function DeliveryPlanner({
       !freightReady ||
       !slotsValid ||
       !validOrigin(origin) ||
-      !validPickup(pickup)
+      !pickupReady
     )
       return;
     const timer = setTimeout(() => {
@@ -328,7 +344,7 @@ export function DeliveryPlanner({
   ]);
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (!quotation) return;
+    if (!quotation || (method === "pickup" && !pickupReady)) return;
     setBusy(true);
     setStatus("Submitting your recycling order request…");
     try {
@@ -740,9 +756,23 @@ export function DeliveryPlanner({
                       <>
                         <PickupFields
                           value={pickup}
-                          onChange={(next) => {
+                          suggestion={suggestion}
+                          laborAdjusted={laborOverride !== null}
+                          onLaborChange={(override) => {
                             invalidate();
-                            setPickup(next);
+                            setLaborOverride(override);
+                          }}
+                          onChange={(change) => {
+                            invalidate();
+                            const next = { ...pickupChoices, ...change };
+                            const nextPlan = cargo && suggestPickupLabor(
+                              applyPickupRules(next), cargo.quantity, cargo.estimatedPalletCount,
+                            );
+                            if (nextPlan?.personMinutes !== suggestion?.personMinutes ||
+                                nextPlan?.work.join() !== suggestion?.work.join()) {
+                              setLaborOverride(null);
+                            }
+                            setPickupChoices(next);
                           }}
                           estimatedWeightLb={cargo?.estimatedWeightLb ?? null}
                           estimatedGrossWeightLb={
@@ -927,7 +957,7 @@ export function DeliveryPlanner({
                       disabled={
                         busy ||
                         !slotsValid ||
-                        (method === "pickup" && freightReady && !freight)
+                        (method === "pickup" && (!pickupReady || (freightReady && !freight)))
                       }
                     >
                       {busy ? "Submitting…" : "Submit recycling order request"}
@@ -937,19 +967,17 @@ export function DeliveryPlanner({
               )}
             </>
           )}
-          {method === "pickup" && !freight && config && bookingOpen && (
+          {serviceEstimate && (
             <FreightDetails
               processing={quotation.processingTotal}
               breakdown={{
                 baseAmount: null,
-                services: pickupCharges(pickup, config.settings.pickupFees)
-                  .items,
+                services: serviceEstimate.items,
                 pending: [
                   "Base pickup transportation requires pricing",
-                  ...pickupCharges(pickup, config.settings.pickupFees).pending,
+                  ...serviceEstimate.pending,
                 ],
-                knownSubtotal: pickupCharges(pickup, config.settings.pickupFees)
-                  .knownTotal,
+                knownSubtotal: serviceEstimate.knownTotal,
               }}
             />
           )}

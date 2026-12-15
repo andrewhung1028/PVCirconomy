@@ -128,6 +128,9 @@ const request = (route, body) =>
               wrapped: true,
               strapped: true,
               forklift: true,
+              dock: true,
+              customerLoads: true,
+              grossWeightLb: 13412, palletCount: 10, lengthIn: 70, widthIn: 40, heightIn: 48,
             },
           }
         : route === "api/quotations/"
@@ -446,6 +449,7 @@ const request = (route, body) =>
     const beforePricing = await load("server/pricing/store").activePricing();
     const noted = await pricingAdmin.POST(
       request("api/admin/pricing/", {
+        market: "US",
         rules: beforePricing.rules,
         expectedVersion: beforePricing.version,
         note: "測試價格備註\n保留既有係數",
@@ -467,6 +471,7 @@ const request = (route, body) =>
       (
         await pricingAdmin.POST(
           request("api/admin/pricing/", {
+            market: "US",
             rules: beforePricing.rules,
             expectedVersion: beforePricing.version,
             note: "stale",
@@ -479,6 +484,7 @@ const request = (route, body) =>
       (
         await pricingAdmin.POST(
           request("api/admin/pricing/", {
+            market: "US",
             rules: beforePricing.rules,
             expectedVersion: notedData.active.version,
             note: "x".repeat(2001),
@@ -660,9 +666,8 @@ const request = (route, body) =>
       ...load("lib/pickup").defaultPickupDetails,
       removed: true,
       properlyPacked: true,
-      palletized: true,
-      wrapped: true,
-      strapped: true,
+      dock: true,
+      customerLoads: true,
       forklift: true,
       carryingHelp: true,
       palletCount: 17,
@@ -696,6 +701,32 @@ const request = (route, body) =>
         ),
         { headers: { "Content-Type": "application/json" } },
       );
+    const freightRequest = {
+      quotationId: bigTrailer.recordId,
+      accessToken: bigTrailer.accessToken,
+      origin,
+      bookings: pickupBooking,
+    };
+    const withServices = load("lib/pickup").applyPickupRules({
+      ...pickupDetails, properlyPacked: false, dock: false, forklift: false, customerLoads: false, residential: true, carryingHelp: false,
+    });
+    const pricedServices = await freightApi.POST(request("api/delivery/freight/", {
+      ...freightRequest, pickup: withServices,
+    })).then(r => r.json());
+    assert.deepEqual(pricedServices.breakdown.services.map(service => service.key),
+      ["packing", "materials", "handling", "liftgate", "residential"]);
+    for (const change of [
+      { removed: false }, { carryingHelp: false }, { packingHelp: false }, { liftgate: false },
+      { customerLoads: null }, { grossWeightLb: null }, { lengthIn: null }, { laborHours: null },
+    ]) {
+      const invalid = { ...freightRequest, pickup: { ...withServices, ...change } };
+      assert.equal((await freightApi.POST(request("api/delivery/freight/", invalid))).status, 400);
+      const rejectedOrder = await orders.POST(request("api/recycling-orders/", {
+        ...base, ...invalid, method: "pickup", idempotencyKey: crypto.randomUUID(),
+      }));
+      assert.equal(rejectedOrder.status, 400);
+      assert.equal((await rejectedOrder.json()).error, "invalid_pickup_details");
+    }
     const pickupFreight = await freightApi
       .POST(
         request("api/delivery/freight/", {
@@ -739,7 +770,7 @@ const request = (route, body) =>
         await orders.POST(
           request("api/recycling-orders/", {
             ...pickupOrder,
-            pickup: { ...pickupDetails, carryingHelp: false },
+            pickup: { ...pickupDetails, carryingHelp: false, workers: null, laborHours: null },
           }),
         )
       ).status,

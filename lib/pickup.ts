@@ -3,12 +3,129 @@ export type TransportLimits={residentialMaxPanels:number;residentialSurchargePct
 export const defaultTransportLimits:TransportLimits={residentialMaxPanels:29,residentialSurchargePct:50,trailerMinimumPanels:null,truckMaxWeightLb:null,trailerMaxWeightLb:null,truckInteriorLengthIn:312,truckInteriorWidthIn:96,trailerInteriorLengthIn:630,trailerInteriorWidthIn:99,maxPanelsPerPallet:30,panelThicknessMm:35,palletTareLb:68};
 export type PickupFees={handlingMinimum:number|null;laborPerPersonHour:number|null;packingPerPallet:number|null;materialsPerPallet:number|null;liftgate:number|null;residential:number|null;limitedAccess:number|null;appointment:number|null};
 export const defaultPickupFees:PickupFees={handlingMinimum:null,laborPerPersonHour:null,packingPerPallet:null,materialsPerPallet:null,liftgate:null,residential:null,limitedAccess:null,appointment:null};
-export type PickupDetails={removed:boolean;properlyPacked:boolean;palletized:boolean;wrapped:boolean;strapped:boolean;packingHelp:boolean;carryingHelp:boolean;forklift:boolean;dock:boolean;liftgate:boolean;residential:boolean;limitedAccess:boolean;appointment:boolean;palletCount:number|null;lengthIn:number|null;widthIn:number|null;heightIn:number|null;grossWeightLb:number|null;workers:number|null;laborHours:number|null;notes:string};
-export const defaultPickupDetails:PickupDetails={removed:false,properlyPacked:false,palletized:false,wrapped:false,strapped:false,packingHelp:false,carryingHelp:false,forklift:false,dock:false,liftgate:false,residential:false,limitedAccess:false,appointment:false,palletCount:null,lengthIn:null,widthIn:null,heightIn:null,grossWeightLb:null,workers:null,laborHours:null,notes:''};
+export type PickupDetails = {
+  removed: boolean;
+  properlyPacked: boolean;
+  // Older orders recorded the packing steps separately.
+  palletized?: boolean;
+  wrapped?: boolean;
+  strapped?: boolean;
+  packingHelp: boolean;
+  carryingHelp: boolean;
+  forklift: boolean;
+  dock: boolean;
+  liftgate: boolean;
+  residential: boolean;
+  customerLoads: boolean | null;
+  limitedAccess: boolean;
+  appointment: boolean;
+  palletCount: number | null;
+  lengthIn: number | null;
+  widthIn: number | null;
+  heightIn: number | null;
+  grossWeightLb: number | null;
+  workers: number | null;
+  laborHours: number | null;
+  notes: string;
+};
+
+export const defaultPickupDetails: PickupDetails = {
+  removed: false, properlyPacked: false, packingHelp: false, carryingHelp: false,
+  forklift: false, dock: false, liftgate: false, residential: false,
+  customerLoads: null, limitedAccess: false, appointment: false, palletCount: null, lengthIn: null,
+  widthIn: null, heightIn: null, grossWeightLb: null, workers: null,
+  laborHours: null, notes: "",
+};
+
+export function needsLiftgate(d: PickupDetails) {
+  return !d.dock && !d.forklift;
+}
+
+export function pickupWork(d: PickupDetails) {
+  const tasks: ("packing" | "carrying" | "loading")[] = [];
+  if (!d.removed) return tasks;
+  if (!d.properlyPacked) tasks.push("packing");
+  if (d.carryingHelp || d.residential) tasks.push("carrying");
+  if (needsLiftgate(d) || d.customerLoads === false) tasks.push("loading");
+  return tasks;
+}
+
+// Editable planning assumptions for a two-person crew, not measured service times.
+// These do not replace the admin's hourly rate or minimum dispatch charge.
+export const handlingAssumptions = {
+  workers: 2,
+  packingMinutesPerPanel: 1,
+  carryingMinutesPerPanel: 1,
+  loadingMinutesPerPallet: 5,
+  liftgateMinutesPerPallet: 10,
+};
+
+export function suggestPickupLabor(d: PickupDetails, quantity: number, estimatedPallets: number) {
+  const work = pickupWork(d);
+  if (!work.length) return null;
+  const a = handlingAssumptions;
+  const pallets = d.palletCount ?? estimatedPallets;
+  const loadingMinutes = d.liftgate || needsLiftgate(d)
+    ? a.liftgateMinutesPerPallet : a.loadingMinutesPerPallet;
+  const minutes = {
+    packing: quantity * a.packingMinutesPerPanel,
+    carrying: quantity * a.carryingMinutesPerPanel,
+    loading: pallets * loadingMinutes,
+  };
+  const crewMinutes = work.reduce((sum, task) => sum + minutes[task], 0);
+  return {
+    work, loadingMinutes, pallets, workers: a.workers,
+    laborHours: Math.ceil(crewMinutes * 100 / 60) / 100,
+    personMinutes: crewMinutes * a.workers,
+  };
+}
+
+// Keep manual choices separate so removing a requirement restores the customer's selection.
+export function applyPickupRules(details: PickupDetails): PickupDetails {
+  if (!details.removed) return defaultPickupDetails;
+  const separateSteps = details.palletized !== undefined || details.wrapped !== undefined || details.strapped !== undefined;
+  const properlyPacked = details.properlyPacked && (!separateSteps ||
+    (details.palletized === true && (details.wrapped === true || details.strapped === true)));
+  const services = {
+    ...details,
+    properlyPacked,
+    packingHelp: !properlyPacked,
+    liftgate: needsLiftgate(details) || details.liftgate,
+    carryingHelp: details.residential || details.carryingHelp,
+  };
+  if (!pickupWork(services).length) {
+    services.workers = null;
+    services.laborHours = null;
+  }
+  return services;
+}
+
 export function normalizeTransportLimits(v:unknown):TransportLimits{const r=v&&typeof v==='object'?v as Record<string,unknown>:{};const number=(key:keyof TransportLimits,fallback:number|null)=>typeof r[key]==='number'&&Number.isFinite(r[key])?Number(r[key]):fallback;return {residentialMaxPanels:number('residentialMaxPanels',defaultTransportLimits.residentialMaxPanels)!,residentialSurchargePct:number('residentialSurchargePct',defaultTransportLimits.residentialSurchargePct)!,trailerMinimumPanels:number('trailerMinimumPanels',null),truckMaxWeightLb:number('truckMaxWeightLb',null),trailerMaxWeightLb:number('trailerMaxWeightLb',null),truckInteriorLengthIn:number('truckInteriorLengthIn',defaultTransportLimits.truckInteriorLengthIn)!,truckInteriorWidthIn:number('truckInteriorWidthIn',defaultTransportLimits.truckInteriorWidthIn)!,trailerInteriorLengthIn:number('trailerInteriorLengthIn',defaultTransportLimits.trailerInteriorLengthIn)!,trailerInteriorWidthIn:number('trailerInteriorWidthIn',defaultTransportLimits.trailerInteriorWidthIn)!,maxPanelsPerPallet:number('maxPanelsPerPallet',defaultTransportLimits.maxPanelsPerPallet)!,panelThicknessMm:number('panelThicknessMm',defaultTransportLimits.panelThicknessMm)!,palletTareLb:number('palletTareLb',defaultTransportLimits.palletTareLb)!}}
 export function validLimits(v:unknown):v is TransportLimits{if(!v||typeof v!=='object')return false;const r=v as Record<string,unknown>;return Object.keys(defaultTransportLimits).every(k=>{const n=r[k];if(k==='residentialMaxPanels')return typeof n==='number'&&Number.isInteger(n)&&n>=1;if(k==='residentialSurchargePct')return typeof n==='number'&&Number.isFinite(n)&&n>=0;if(k==='trailerMinimumPanels'||k==='truckMaxWeightLb'||k==='trailerMaxWeightLb')return n===null||typeof n==='number'&&Number.isFinite(n)&&n>0&&n<=1000000&&(!k.endsWith('Panels')||Number.isInteger(n));return typeof n==='number'&&Number.isFinite(n)&&n>0&&n<=1000000&&(k!=='maxPanelsPerPallet'||Number.isInteger(n))})}
 export function validPickupFees(v:unknown):v is PickupFees{if(!v||typeof v!=='object')return false;const r=v as Record<string,unknown>;return Object.keys(defaultPickupFees).every(k=>r[k]===null||typeof r[k]==='number'&&Number.isFinite(r[k])&&Number(r[k])>=0&&Number(r[k])<=100000)}
-export function validPickup(v:unknown):v is PickupDetails{if(!v||typeof v!=='object'||Array.isArray(v))return false;const r=v as Record<string,unknown>;return Object.entries(defaultPickupDetails).every(([k,d])=>typeof d==='boolean'?typeof r[k]==='boolean':k==='notes'?typeof r[k]==='string'&&r[k].length<=1000&&!r[k].includes('\0'):r[k]===null||typeof r[k]==='number'&&Number.isFinite(r[k])&&Number(r[k])>0&&Number(r[k])<=1000000&&(!['workers','palletCount'].includes(k)||Number.isInteger(r[k])))}
+export function validPickup(v: unknown): v is PickupDetails {
+  if (!v || typeof v !== "object" || Array.isArray(v)) return false;
+  const r = v as Record<string, unknown>;
+  if (r.removed !== true || typeof r.customerLoads !== "boolean") return false;
+  for (const key of ["palletized", "wrapped", "strapped"]) {
+    if (key in r && typeof r[key] !== "boolean") return false;
+  }
+  const validFields = Object.entries(defaultPickupDetails).every(([key, initial]) => {
+    const value = r[key];
+    if (key === "customerLoads" || typeof initial === "boolean") return typeof value === "boolean";
+    if (key === "notes") return typeof value === "string" && value.length <= 1000 && !value.includes("\0");
+    if (value === null) return key === "workers" || key === "laborHours";
+    return typeof value === "number" && Number.isFinite(value) &&
+      value >= 0.01 && value <= 1000000 && (!["workers", "palletCount"].includes(key) || Number.isInteger(value));
+  });
+  if (!validFields) return false;
+  // Both pricing and order requests must include the services the customer saw.
+  const required = applyPickupRules(v as PickupDetails);
+  if (pickupWork(required).length && (required.workers === null || required.laborHours === null)) return false;
+  return r.workers === required.workers && r.laborHours === required.laborHours &&
+    r.properlyPacked === required.properlyPacked && r.packingHelp === required.packingHelp &&
+    r.liftgate === required.liftgate && r.carryingHelp === required.carryingHelp;
+}
 export function trailerThreshold(limits?:TransportLimits){return limits?.trailerMinimumPanels??null}
 export type CargoPallet={lengthIn:number;widthIn:number;heightIn:number;weightLb:number|null;panels:number};
 export type CargoLoad={quantity:number;weightLb:number|null;pallets:CargoPallet[]|null};
@@ -19,7 +136,39 @@ function fitsPallets(pallets:CargoPallet[],vehicles:('truck'|'trailer')[],l:Tran
 export function loadingNeedsReview(cargo:CargoLoad,bookings:{vehicle:'truck'|'trailer';count:number}[],l:TransportLimits){return cargo.pallets===null||cargo.weightLb===null||bookings.some(b=>b.vehicle==='truck'?l.truckMaxWeightLb===null:l.trailerMaxWeightLb===null)}
 export function requiredVehicles(cargo:CargoLoad,vehicle:'truck'|'trailer',l:TransportLimits){const maxWeight=vehicle==='truck'?l.truckMaxWeightLb:l.trailerMaxWeightLb;const byWeight=maxWeight&&cargo.weightLb?Math.ceil(cargo.weightLb/maxWeight):1;if(cargo.pallets===null)return {count:Math.max(1,byWeight),needsReview:true};for(let count=Math.max(1,byWeight);count<=100;count++)if(fitsPallets(cargo.pallets,Array(count).fill(vehicle),l))return {count,needsReview:loadingNeedsReview(cargo,[{vehicle,count}],l)};return {count:100,needsReview:true}}
 export function capacityFits(cargo:CargoLoad,bookings:{vehicle:'truck'|'trailer';count:number}[],l:TransportLimits){const vehicles=bookings.flatMap(b=>Array(Math.max(0,b.count)).fill(b.vehicle) as ('truck'|'trailer')[]);if(!vehicles.length)return false;if(cargo.pallets!==null)return fitsPallets(cargo.pallets,vehicles,l);const weightCapacity=vehicles.reduce((sum,v)=>{const cap=v==='truck'?l.truckMaxWeightLb:l.trailerMaxWeightLb;return sum===null||cap===null?null:sum+cap},0 as number|null);return weightCapacity===null||cargo.weightLb===null||cargo.weightLb<=weightCapacity}
-export function pickupCharges(d:PickupDetails,f:PickupFees){const items:{key:string;label:string;amount:number|null}[]=[];const pending:string[]=[];const add=(key:string,label:string,amount:number|null)=>{items.push({key,label,amount});if(amount===null)pending.push(label)};if(!d.removed)pending.push('Panels must be removed and consolidated before pickup; service review required');const packing=!d.properlyPacked||!d.palletized||(!d.wrapped&&!d.strapped)||d.packingHelp;if(packing){add('packing','Palletizing / packing',d.palletCount!==null&&f.packingPerPallet!==null?d.palletCount*f.packingPerPallet:null);add('materials','Packing materials',d.palletCount!==null&&f.materialsPerPallet!==null?d.palletCount*f.materialsPerPallet:null)}if(d.carryingHelp||packing)add('handling','Manual handling',f.handlingMinimum!==null&&f.laborPerPersonHour!==null&&d.workers!==null&&d.laborHours!==null?Math.max(f.handlingMinimum,d.workers*d.laborHours*f.laborPerPersonHour):null);const needsLiftgate=d.liftgate||(!d.dock&&!d.forklift);for(const [key,needed,label] of [['liftgate',needsLiftgate,'Liftgate'],['residential',d.residential,'Residential pickup'],['limitedAccess',d.limitedAccess,'Limited access'],['appointment',d.appointment,'Appointment / notice']] as const)if(needed)add(key,label,f[key]);if(needsLiftgate)pending.push('Liftgate platform dimensions and load capacity require confirmation');return {items,knownTotal:Math.round(items.reduce((n,i)=>n+(i.amount??0),0)*100)/100,pending}}
+export function pickupCharges(details: PickupDetails, fees: PickupFees) {
+  const items: { key: string; label: string; amount: number | null }[] = [];
+  const pending: string[] = [];
+  const add = (key: string, label: string, amount: number | null) => {
+    items.push({ key, label, amount });
+    if (amount === null) pending.push(label);
+  };
+  const d = applyPickupRules(details);
+  if (!d.removed) {
+    return { items, knownTotal: 0, pending: ["Confirm the panels are removed and consolidated for pickup."] };
+  }
+  if (d.packingHelp) {
+    add("packing", "Palletizing / packing", d.palletCount !== null && fees.packingPerPallet !== null
+      ? d.palletCount * fees.packingPerPallet : null);
+    add("materials", "Packing materials", d.palletCount !== null && fees.materialsPerPallet !== null
+      ? d.palletCount * fees.materialsPerPallet : null);
+  }
+  if (pickupWork(d).length) {
+    add("handling", "Manual handling", fees.handlingMinimum !== null && fees.laborPerPersonHour !== null &&
+      d.workers !== null && d.laborHours !== null
+      ? Math.max(fees.handlingMinimum, d.workers * d.laborHours * fees.laborPerPersonHour) : null);
+  }
+  for (const [key, label] of [
+    ["liftgate", "Liftgate"],
+    ["residential", "Residential pickup"],
+    ["limitedAccess", "Limited access"],
+    ["appointment", "Appointment / notice"],
+  ] as const) {
+    if (d[key]) add(key, label, fees[key]);
+  }
+  if (d.liftgate) pending.push("Liftgate platform dimensions and load capacity require confirmation");
+  return { items, knownTotal: Math.round(items.reduce((n, i) => n + (i.amount ?? 0), 0) * 100) / 100, pending };
+}
 
 export function residentialPolicy(limits?:TransportLimits){return {maxPanels:limits?.residentialMaxPanels??defaultTransportLimits.residentialMaxPanels,surchargePct:limits?.residentialSurchargePct??defaultTransportLimits.residentialSurchargePct}}
 export function residentialCopy(limits?:TransportLimits,batchPricing?:BatchPricingPolicy){if(batchPricing)return `Minimum recycling processing charge: US$${batchPricing.minimumProcessingUsd} per delivery batch. Transport and pickup fees are separate.`;const p=residentialPolicy(limits);if(p.maxPanels===0)return "Processing is priced per panel or by weight. Transport and pickup fees are separate.";return `Residential (under ${p.maxPanels+1} panels): Truck rate +${p.surchargePct}%. Processing only; transport and pickup fees are separate.`}

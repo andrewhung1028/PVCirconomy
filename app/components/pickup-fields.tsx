@@ -1,5 +1,188 @@
-'use client';
-import type {PickupDetails} from '../../lib/pickup';import {money} from '../../lib/batch-quote';
+"use client";
+
+import { handlingAssumptions, needsLiftgate, type suggestPickupLabor, type PickupDetails } from "../../lib/pickup";
+import { money } from "../../lib/batch-quote";
+
+type PickupFieldsProps = {
+  value: PickupDetails;
+  onChange: (change: Partial<PickupDetails>) => void;
+  suggestion: ReturnType<typeof suggestPickupLabor>;
+  laborAdjusted: boolean;
+  onLaborChange: (override: Pick<PickupDetails, "workers" | "laborHours"> | null) => void;
+  estimatedWeightLb: number | null;
+  estimatedGrossWeightLb: number | null;
+  estimatedPalletCount: number;
+  quantity: number;
+};
+
+const measurements = [
+  ["grossWeightLb", "Actual total gross weight (lb)"],
+  ["palletCount", "Actual pallet count"],
+  ["lengthIn", "Pallet outside length (in)"],
+  ["widthIn", "Pallet outside width (in)"],
+  ["heightIn", "Pallet outside height (in)"],
+] as const;
+
+export function PickupFields({
+  value, onChange, suggestion, laborAdjusted, onLaborChange, estimatedWeightLb, estimatedGrossWeightLb, estimatedPalletCount, quantity,
+}: PickupFieldsProps) {
+  const a = handlingAssumptions;
+  const minutes = suggestion ? suggestion.personMinutes / suggestion.workers : 0;
+  const duration = [
+    minutes >= 60 && `${Math.floor(minutes / 60)} hr`,
+    minutes % 60 !== 0 && `${minutes % 60} min`,
+  ].filter(Boolean).join(" ");
+  const automaticLiftgate = needsLiftgate(value);
+  function check(
+    key: "removed" | "properlyPacked" | "packingHelp" | "carryingHelp" | "residential" |
+      "dock" | "forklift" | "liftgate" | "limitedAccess" | "appointment",
+    label: string,
+    hint?: string,
+    automatic = false,
+  ) {
+    return (
+      <div className="pv-pickup-choice">
+        <label className="pv-pickup-check">
+          <input
+            type="checkbox"
+            checked={value[key]}
+            required={key === "removed"}
+            disabled={automatic}
+            aria-describedby={hint ? `pickup-${key}-hint` : undefined}
+            onChange={event => onChange({ [key]: event.target.checked })}
+          />
+          {label}
+        </label>
+        {hint && <small id={`pickup-${key}-hint`}>{hint}</small>}
+      </div>
+    );
+  }
+
+  return (
+    <fieldset className="pv-pickup-fields">
+      <legend>Pickup preparation &amp; services</legend>
+      <p>
+        {quantity.toLocaleString()} panels · {estimatedPalletCount.toLocaleString()} estimated pallets ·{" "}
+        {estimatedWeightLb !== null
+          ? `${estimatedWeightLb.toLocaleString(undefined, { maximumFractionDigits: 1 })} lb panel weight`
+          : "Panel weight requires confirmation"}
+        {estimatedGrossWeightLb !== null && ` · ${estimatedGrossWeightLb.toLocaleString(undefined, { maximumFractionDigits: 1 })} lb estimated gross weight`}.
+        {" "}Panel specifications and condition are carried from your quotation.
+      </p>
+      {check("removed", "Panels are removed from their installation and consolidated for pickup",
+        !value.removed ? "Confirm this first to select pickup services." : undefined)}
+      <fieldset className="pv-pickup-group" disabled={!value.removed}>
+        <legend>Packaging</legend>
+        {check("properlyPacked", "Panels are properly packed",
+          "Panels must be stacked securely on pallets and held in place with stretch wrap or packing straps.")}
+        {check("packingHelp", "I need palletizing or repacking assistance",
+          value.packingHelp ? "Included until you confirm packing." : undefined, true)}
+      </fieldset>
+      <fieldset className="pv-pickup-group" disabled={!value.removed}>
+        <legend>On-site transport</legend>
+        {check("carryingHelp", "I need manual carrying to the loading point",
+          value.residential ? "Required for residential pickup." : undefined, value.residential)}
+        {check("residential", "Residential pickup address")}
+        {check("dock", "A suitable loading dock is available")}
+        {check("forklift", "A suitable forklift is available")}
+        {check("liftgate", "Liftgate service is required",
+          value.removed && automaticLiftgate ? "Required when neither a dock nor a forklift is available." : undefined,
+          automaticLiftgate)}
+        <fieldset className="pv-pickup-loading">
+          <legend>Will your team load the truck? (required)</legend>
+          {[true, false].map(loads => (
+            <label key={String(loads)} className="pv-pickup-check">
+              <input type="radio" name="customerLoads" required checked={value.customerLoads === loads}
+                onChange={() => onChange({ customerLoads: loads })} />
+              {loads ? "Yes, we will load the truck" : "No, we need loading assistance"}
+            </label>
+          ))}
+        </fieldset>
+        {check("limitedAccess", "Site has limited vehicle access")}
+        {check("appointment", "Advance notice or a site appointment is required")}
+      </fieldset>
+      {value.removed && (
+        <>
+          <fieldset className="pv-pickup-group pv-pickup-measurements">
+            <legend>Actual shipment measurements (required)</legend>
+            <p>
+              Include pallets and packaging in the total weight. Enter the outside dimensions of a loaded pallet.
+              {!value.properlyPacked && " If packing is pending, enter the planned packed measurements."}
+            </p>
+            <div className="pv-pickup-dimensions">
+              {measurements.map(([key, label]) => (
+                <label key={key}>
+                  {label}
+                  <input
+                    type="number" required
+                    min={key === "palletCount" ? 1 : 0.01}
+                    max="1000000"
+                    step={key === "palletCount" ? "1" : "any"}
+                    value={value[key] ?? ""}
+                    placeholder={key === "grossWeightLb" && estimatedGrossWeightLb !== null
+                      ? estimatedGrossWeightLb.toFixed(1) + " estimated"
+                      : key === "palletCount" && estimatedPalletCount ? String(estimatedPalletCount) + " estimated" : ""}
+                    onChange={event => onChange({ [key]: event.target.value === "" ? null : Number(event.target.value) })}
+                  />
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          {suggestion && (
+            <fieldset className="pv-pickup-group pv-pickup-measurements">
+              <legend>Handling estimate (required)</legend>
+              <p aria-live="polite">
+                <strong>Suggested crew of {suggestion.workers} · {duration} per person</strong>
+                <br />Includes {new Intl.ListFormat("en-US").format(suggestion.work)}.
+                {automaticLiftgate && " The crew assists with loading because the site has neither a dock nor a forklift."}
+              </p>
+              <details className="pv-details">
+                <summary>How we estimate labor</summary>
+                <p>These planning assumptions apply to a crew of {a.workers}.</p>
+                <ul>
+                  {suggestion.work.includes("packing") &&
+                    <li>Packing · {quantity.toLocaleString()} panels × {a.packingMinutesPerPanel} min per panel</li>}
+                  {suggestion.work.includes("carrying") &&
+                    <li>Short-distance carrying · {quantity.toLocaleString()} panels × {a.carryingMinutesPerPanel} min per panel</li>}
+                  {suggestion.work.includes("loading") &&
+                    <li>{value.liftgate ? "Liftgate loading" : "Loading"} · {suggestion.pallets} pallets × {suggestion.loadingMinutes} min per pallet</li>}
+                </ul>
+                {suggestion.work.includes("loading") && (
+                  <p>We count loading once and use the estimated pallet count until you enter the actual count.</p>
+                )}
+              </details>
+              <div className="pv-fieldpair">
+                <label>Estimated handling workers
+                  <input type="number" required min="1" max="1000000" step="1" value={value.workers ?? ""}
+                    onChange={event => {
+                      const workers = event.target.value === "" ? null : Number(event.target.value);
+                      const laborHours = workers && workers > 0
+                        ? Math.ceil(suggestion.personMinutes * 100 / (workers * 60)) / 100 : null;
+                      onLaborChange({ workers, laborHours });
+                    }} />
+                </label>
+                <label>Estimated hours per worker
+                  <input type="number" required min="0.01" max="1000000" step="any" value={value.laborHours ?? ""}
+                    onChange={event => onLaborChange({
+                      workers: value.workers,
+                      laborHours: event.target.value === "" ? null : Number(event.target.value),
+                    })} />
+                </label>
+              </div>
+              {laborAdjusted && <button type="button" className="pv-text-button" onClick={() => onLaborChange(null)}>Use suggested estimate</button>}
+              <p>Adjust the estimate for site conditions. Changes to the workload reset it.</p>
+            </fieldset>
+          )}
+          <label>
+            Pickup instructions (optional)
+            <textarea maxLength={1000} value={value.notes} onChange={event => onChange({ notes: event.target.value })} />
+          </label>
+          <p>Packaging, manual handling and special services may add charges. We confirm rates and staffing before pickup.{value.liftgate && " We also check liftgate compatibility."}</p>
+        </>
+      )}
+    </fieldset>
+  );
+}
+
 export type FreightBreakdown={baseAmount:number|null;services:{key:string;label:string;amount:number|null}[];pending:string[];knownSubtotal:number};
-export function PickupFields({value,onChange,estimatedWeightLb,estimatedGrossWeightLb,estimatedPalletCount,quantity}:{value:PickupDetails;onChange:(value:PickupDetails)=>void;estimatedWeightLb:number|null;estimatedGrossWeightLb:number|null;estimatedPalletCount:number;quantity:number}){return <fieldset className="pv-pickup-fields"><legend>Pickup preparation &amp; services</legend><p>{quantity.toLocaleString()} panels · {estimatedPalletCount.toLocaleString()} estimated pallets · {estimatedWeightLb!==null?`${estimatedWeightLb.toLocaleString(undefined,{maximumFractionDigits:1})} lb panel weight`:'Panel weight requires confirmation'}{estimatedGrossWeightLb!==null?` · ${estimatedGrossWeightLb.toLocaleString(undefined,{maximumFractionDigits:1})} lb estimated gross weight`:''}. Panel specifications and condition are carried from your quotation.</p>{([['removed','Panels are removed from their installation and consolidated for pickup'],['properlyPacked','Panels are properly packed'],['palletized','Panels are securely stacked on pallets'],['wrapped','Stretch wrap is applied'],['strapped','Packing straps are applied'],['packingHelp','I need palletizing or repacking assistance'],['carryingHelp','I need manual carrying to the loading point'],['dock','A suitable loading dock is available'],['forklift','A suitable forklift is available'],['liftgate','Liftgate service is required'],['residential','Residential pickup address'],['limitedAccess','Site has limited vehicle access'],['appointment','Advance notice or a site appointment is required']] as const).map(([key,label])=><label className="pv-pickup-check" key={key}><input type="checkbox" checked={value[key]} onChange={e=>onChange({...value,[key]:e.target.checked})}/>{label}</label>)}<details className="pv-details"><summary>Actual shipment measurements (optional)</summary><p>Leave blank to use the calculated pallet layout and gross weight. Actual gross weight includes pallets and packaging. External pallet dimensions are for the packed shipment, not individual panels. Original estimates remain available.</p>{([['grossWeightLb','Actual total gross weight (lb)'],['palletCount','Actual pallet count'],['lengthIn','Pallet outside length (in)'],['widthIn','Pallet outside width (in)'],['heightIn','Pallet outside height (in)'],['workers','Estimated handling workers'],['laborHours','Estimated handling hours']] as const).map(([key,label])=><label key={key}>{label}<input type="number" min={key==='workers'||key==='palletCount'?1:0.01} max="1000000" step={key==='workers'||key==='palletCount'?'1':'any'} value={value[key]??''} placeholder={key==='grossWeightLb'&&estimatedGrossWeightLb!==null?estimatedGrossWeightLb.toFixed(1)+' estimated':key==='palletCount'&&estimatedPalletCount?String(estimatedPalletCount)+' estimated':''} onChange={e=>onChange({...value,[key]:e.target.value===''?null:Number(e.target.value)})}/></label>)}</details><label>Pickup instructions (optional)<textarea maxLength={1000} value={value.notes} onChange={e=>onChange({...value,notes:e.target.value})}/></label><p>Missing packaging, manual handling and special services can add charges. Unknown rates or work requirements are listed as pending review. A forklift can replace a loading dock; liftgate compatibility requires confirmation.</p></fieldset>}
 export function FreightDetails({breakdown,processing}:{breakdown:FreightBreakdown;processing:number|null}){return <div className="pv-freight-breakdown"><h3>Quotation details</h3><dl><div><dt>Recycling processing</dt><dd>{processing!==null?money(processing):'Pending review'}</dd></div><div><dt>Base pickup transportation</dt><dd>{breakdown.baseAmount===null?'Pending review':money(breakdown.baseAmount)}</dd></div>{breakdown.services.map(item=><div key={item.key}><dt>{item.label}</dt><dd>{item.amount===null?'Pending review':money(item.amount)}</dd></div>)}<div><dt>{breakdown.pending.length||processing===null?'Known charges subtotal':'Total before applicable taxes'}</dt><dd>{money(breakdown.knownSubtotal+(processing??0))}</dd></div></dl>{breakdown.pending.length>0&&<><p>Not a complete total. The following require confirmation:</p><ul>{breakdown.pending.map(item=><li key={item}>{item}</li>)}</ul></>}<p>Applicable taxes are separate. Changed shipment measurements or service needs require revised pricing.</p></div>}

@@ -74,7 +74,75 @@ html.pv-section-scroll{scroll-snap-type:y mandatory;scroll-behavior:smooth}
 
 .pv-month-calendar button:focus-visible{outline:2px solid var(--pv-ink);outline-offset:2px}
 .pv-quotation-actions{display:flex;flex-wrap:wrap;gap:20px}.pv-quotation-contact{border-block:1px solid #d8d9d7;padding:20px 0;margin:20px 0}.pv-quotation-contact fieldset{border:0;padding:0;margin:0}.pv-quotation-contact label{display:block;margin:12px 0}.pv-quotation-contact input{width:100%;min-height:44px;border:1px solid #929693;border-radius:0;padding:10px;font:inherit}.pv-quotation-contact .pv-text-button{margin-left:16px}.pv-account-panel>.pv-text-button{display:block;margin-top:20px}
-.pv-pickup-fields .pv-pickup-check{display:flex;align-items:flex-start;gap:10px;margin:12px 0}.pv-pickup-fields .pv-pickup-check input{width:18px;min-height:18px;flex:0 0 18px;margin:3px 0 0}.pv-pickup-fields textarea{width:100%;min-height:90px;font:inherit;border:1px solid #929693;border-radius:0;padding:10px}.pv-freight-breakdown dl>div{display:flex;justify-content:space-between;gap:16px;border-bottom:1px solid #d8d9d7;padding:12px 0}.pv-freight-breakdown dd{margin:0;text-align:right}
+.pv-pickup-fields { min-width: 0; margin: 0; padding: 0; border: 0; }
+.pv-pickup-fields > legend { padding: 0; font-size: var(--pv-type-group); }
+.pv-pickup-group { min-width: 0; margin: 18px 0 0; padding: 0; border: 0; }
+.pv-pickup-group > legend {
+  width: 100%;
+  padding: 16px 0 6px;
+  border-top: 1px solid var(--pv-line);
+  font-size: var(--pv-type-body);
+  font-weight: var(--pv-weight-bold) !important;
+}
+.pv-pickup-group:disabled { color: #63676a; }
+.pv-pickup-fields .pv-pickup-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0;
+  min-height: 44px;
+  padding: 10px 0;
+  font-size: var(--pv-type-interface);
+  line-height: 1.45;
+  cursor: pointer;
+}
+.pv-pickup-fields .pv-pickup-check:has(:disabled) { cursor: default; }
+.pv-pickup-fields .pv-pickup-check input {
+  width: 18px;
+  min-height: 18px;
+  flex: 0 0 18px;
+  margin: 2px 0 0;
+  accent-color: var(--pv-yellow);
+}
+.pv-pickup-choice small {
+  display: block;
+  margin: -4px 0 6px 28px;
+  font-size: var(--pv-type-caption);
+  line-height: 1.5;
+  color: #555d60;
+}
+@media (forced-colors: none) {
+  .pv-pickup-fields .pv-pickup-check input:disabled:checked {
+    appearance: none;
+    background: var(--pv-ink);
+    border: 0;
+    padding: 0;
+    height: 18px;
+    opacity: 1;
+  }
+  .pv-pickup-fields .pv-pickup-check input:disabled:checked::after {
+    content: "";
+    display: block;
+    width: 5px;
+    height: 10px;
+    margin: 2px 0 0 6px;
+    transform: rotate(45deg);
+    border: solid var(--pv-paper);
+    border-width: 0 2px 2px 0;
+  }
+}
+.pv-pickup-loading { padding: 0; border: 0; margin: 14px 0; min-width: 0; }
+.pv-pickup-loading legend { padding: 0; font-size: var(--pv-type-interface); }
+.pv-pickup-fields .pv-pickup-loading input { border-radius: 50%; }
+.pv-pickup-measurements { margin-block-end: 18px; }
+.pv-pickup-measurements :is(input, label) { min-width: 0; }
+.pv-pickup-measurements label { display: flex; flex-direction: column; justify-content: end; }
+.pv-pickup-measurements .pv-fieldpair { align-items: stretch; }
+.pv-pickup-dimensions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 16px; }
+.pv-pickup-dimensions label:last-child { grid-column: 1 / -1; }
+.pv-pickup-fields .pv-details { margin-block: 10px 16px; }
+.pv-pickup-fields .pv-details ul { padding-left: 1.25em; font-size: var(--pv-type-interface); line-height: 1.6; }
+.pv-pickup-fields textarea{width:100%;min-height:90px;font:inherit;border:1px solid #929693;border-radius:0;padding:10px}.pv-freight-breakdown dl>div{display:flex;justify-content:space-between;gap:16px;border-bottom:1px solid #d8d9d7;padding:12px 0}.pv-freight-breakdown dd{margin:0;text-align:right}
 .pv-review .pv-order-submit{background:var(--pv-yellow);color:var(--pv-ink);border-color:var(--pv-yellow)}.pv-review .pv-order-submit:hover:not(:disabled){background:var(--pv-ink);border-color:var(--pv-ink);color:var(--pv-paper)}.pv-review .pv-payment:disabled{opacity:.45;cursor:not-allowed;pointer-events:none}
 .pv-delivery-steps li.is-reached::before{background:var(--pv-yellow);border-color:var(--pv-yellow);color:#fff}
 .pv-tech-media{overflow:hidden}.pv-tech-poster{width:100%;height:100%;display:block;object-fit:cover}.pv-tech-embed{position:absolute;inset:0;overflow:hidden;container-type:size;pointer-events:none}.pv-tech-embed iframe{position:absolute;top:50%;left:50%;width:100%;height:100%;min-width:177.78cqh;min-height:56.25cqw;transform:translate(-50%,-50%);border:0;pointer-events:none}
@@ -413,6 +481,25 @@ html.pv-section-scroll{scroll-snap-type:y mandatory;scroll-behavior:smooth}
 /* Split screens retain their full-bleed 64/36 or 43/57 geometry while the
    content within each pane stops stretching on cinema-width displays. */
 .pv-review .pv-panel>*{width:min(100%,620px);margin-inline:auto}
+/* In booking mode the form and calendar share the entire panel. */
+.pv-review.pv-booking-mode > .pv-header { background: var(--pv-paper); }
+.pv-booking-expanded :is(input, select, textarea, button, summary) { scroll-margin-top: 108px; }
+.pv-review .pv-booking-expanded > .pv-panel > * { width: min(100%, 1440px); margin-inline: 0 auto; }
+@media (min-width: 961px) {
+  .pv-booking-expanded .pv-booking-layout.is-open {
+    grid-template-columns: minmax(0, 1fr) minmax(380px, 1fr);
+    gap: clamp(32px, 5vw, 88px);
+  }
+  .pv-booking-expanded .pv-booking-form { max-width: none; }
+}
+@media (min-width: 1230px) {
+  .pv-pickup-dimensions { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .pv-pickup-dimensions label:nth-child(-n+2) { grid-column: span 3; }
+  .pv-pickup-dimensions label:nth-child(n+3) { grid-column: span 2; }
+}
+@media (max-width: 359px) {
+  .pv-pickup-dimensions { grid-template-columns: minmax(0, 1fr); }
+}
 .pvc2-split-copy>div{width:100%;max-width:720px;margin-inline:auto}
 .pvc2-function>div,.pvc2-image-card>div{max-width:720px;margin-inline:auto}
 .pvc2-config-comparison{max-width:1000px;margin-inline:auto}

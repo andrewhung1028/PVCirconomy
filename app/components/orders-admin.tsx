@@ -32,11 +32,14 @@ function PickupTable({ details }: { details: PickupDetails }) {
   const rows = [
     ["Panels removed", yesNo(details.removed)],
     ["Properly packed", yesNo(details.properlyPacked)],
-    ["Palletized", yesNo(details.palletized)],
-    ["Wrapped / strapped", `${yesNo(details.wrapped)} / ${yesNo(details.strapped)}`],
+    ...(details.palletized !== undefined ? [
+      ["Palletized", yesNo(details.palletized)],
+      ["Wrapped / strapped", `${yesNo(!!details.wrapped)} / ${yesNo(!!details.strapped)}`],
+    ] : []),
     ["Packing / carrying help", `${yesNo(details.packingHelp)} / ${yesNo(details.carryingHelp)}`],
     ["Forklift / dock", `${yesNo(details.forklift)} / ${yesNo(details.dock)}`],
     ["Liftgate", yesNo(details.liftgate)],
+    ["Customer loads the truck", typeof details.customerLoads === "boolean" ? yesNo(details.customerLoads) : "—"],
     ["Residential / limited access", `${yesNo(details.residential)} / ${yesNo(details.limitedAccess)}`],
     ["Appointment required", yesNo(details.appointment)],
     ["Pallets", details.palletCount ?? "—"],
