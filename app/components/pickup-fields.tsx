@@ -23,14 +23,20 @@ const measurements = [
   ["heightIn", "Pallet outside height (in)"],
 ] as const;
 
+function personMinutes(value: number) {
+  return value.toLocaleString() + (value === 1 ? " person-minute" : " person-minutes");
+}
+
 export function PickupFields({
   value, onChange, suggestion, laborAdjusted, onLaborChange, estimatedWeightLb, estimatedGrossWeightLb, estimatedPalletCount, quantity,
 }: PickupFieldsProps) {
   const a = handlingAssumptions;
-  const minutes = suggestion ? suggestion.personMinutes / suggestion.workers : 0;
+  const seconds = suggestion ? Math.round(60 * suggestion.personMinutes / suggestion.workers) : 0;
+  const minutes = Math.floor(seconds / 60);
   const duration = [
     minutes >= 60 && `${Math.floor(minutes / 60)} hr`,
     minutes % 60 !== 0 && `${minutes % 60} min`,
+    seconds % 60 !== 0 && `${seconds % 60} sec`,
   ].filter(Boolean).join(" ");
   const automaticLiftgate = needsLiftgate(value);
   const palletCount = suggestion && `${suggestion.pallets.toLocaleString()} ${suggestion.pallets === 1 ? "pallet" : "pallets"}`;
@@ -140,17 +146,17 @@ export function PickupFields({
               </p>
               <details className="pv-details">
                 <summary>How we estimate labor</summary>
-                <p>We add up the work of the whole crew. Two people working for one minute contribute two person-minutes.</p>
+                <p>We add up the work of the whole crew. Two people working for 30 seconds each contribute one person-minute.</p>
                 <ul>
                   {suggestion.work.includes("packing") &&
-                    <li>Packing · {quantity.toLocaleString()} {quantity === 1 ? "panel" : "panels"} × {a.packingPersonMinutesPerPanel} person-minutes per panel</li>}
+                    <li>Packing · {quantity.toLocaleString()} {quantity === 1 ? "panel" : "panels"} × {personMinutes(a.packingPersonMinutesPerPanel)} per panel</li>}
                   {suggestion.work.includes("carrying") &&
-                    <li>Moving pallets to the loading point · {palletCount} × {a.carryingPersonMinutesPerPallet} person-minutes per pallet</li>}
+                    <li>Moving pallets to the loading point · {palletCount} × {personMinutes(a.carryingPersonMinutesPerPallet)} per pallet</li>}
                   {suggestion.work.includes("loading") &&
-                    <li>{value.liftgate ? "Liftgate loading" : "Loading"} · {palletCount} × {suggestion.loadingPersonMinutesPerPallet} person-minutes per pallet</li>}
+                    <li>{value.liftgate ? "Liftgate loading" : "Loading"} · {palletCount} × {personMinutes(suggestion.loadingPersonMinutesPerPallet)} per pallet</li>}
                 </ul>
                 <p>
-                  <strong>{suggestion.personMinutes.toLocaleString()} person-minutes in total.</strong>{" "}
+                  <strong>{personMinutes(suggestion.personMinutes)} in total.</strong>{" "}
                   We divide this total by the number of workers to estimate time per person.
                 </p>
                 {(suggestion.work.includes("carrying") || suggestion.work.includes("loading")) && (

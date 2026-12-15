@@ -54,8 +54,8 @@ export function pickupWork(d: PickupDetails) {
 // affects how that work is divided among the workers.
 export const handlingAssumptions = {
   workers: 2,
-  packingPersonMinutesPerPanel: 2,
-  carryingPersonMinutesPerPallet: 20,
+  packingPersonMinutesPerPanel: 1,
+  carryingPersonMinutesPerPallet: 10,
   loadingPersonMinutesPerPallet: 10,
   liftgatePersonMinutesPerPallet: 10,
 };
