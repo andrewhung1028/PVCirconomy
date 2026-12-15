@@ -159,7 +159,7 @@ try {
   const load = { ...ready, customerLoads: false, palletCount: 10 };
   const time = d => p.suggestPickupLabor(d, 300, 10)?.laborHours;
   assert.equal(time(ready), undefined);
-  assert.equal(time({ ...ready, properlyPacked: false }), 10);
+  assert.equal(time({ ...ready, properlyPacked: false }), 5);
   // Moving pallets uses the actual count when supplied, regardless of panel quantity.
   const move = { ...ready, carryingHelp: true, palletCount: null };
   assert.equal(time(move), 1.67);
@@ -169,15 +169,15 @@ try {
   assert.equal(time({ ...ready, residential: true }), 0.67);
   assert.equal(time({ ...ready, carryingHelp: true, residential: true }), 0.67);
   assert.equal(time(load), 0.84);
-  assert.equal(time({ ...load, liftgate: true }), 1.67);
+  assert.equal(time({ ...load, liftgate: true }), 0.84);
   assert.equal(time({ ...load, palletCount: 12 }), 1);
-  assert.equal(time({ ...load, dock: false, forklift: false }), 1.67);
-  assert.equal(time({ ...load, dock: false, forklift: false, customerLoads: true }), 1.67);
-  assert.equal(time({ ...load, dock: false, forklift: false, residential: true, properlyPacked: false }), 13.34);
+  assert.equal(time({ ...load, dock: false, forklift: false }), 0.84);
+  assert.equal(time({ ...load, dock: false, forklift: false, customerLoads: true }), 0.84);
+  assert.equal(time({ ...load, dock: false, forklift: false, residential: true, properlyPacked: false }), 7.5);
   const site = p.applyPickupRules({ ...load, dock: false, forklift: false, palletCount: 13 });
   const rates = { ...p.defaultPickupFees, handlingMinimum: 1000, laborPerPersonHour: 50 };
   for (const [packed, carry, expectedHours, expectedFee] of [
-    [true, false, 2.17, 1000], [false, false, 15.17, 1517], [false, true, 17.34, 1734],
+    [true, false, 1.09, 1000], [false, false, 7.59, 1000], [false, true, 9.75, 1000],
   ]) {
     const job = p.applyPickupRules({ ...site, properlyPacked: packed, carryingHelp: carry });
     const { workers, laborHours } = p.suggestPickupLabor(job, 390, 13);
@@ -185,6 +185,11 @@ try {
     const charges = p.pickupCharges({ ...job, workers, laborHours }, rates).items;
     assert.equal(charges.find(item => item.key === "handling").amount, expectedFee);
   }
+  const largerJob = p.applyPickupRules({ ...site, properlyPacked: false, carryingHelp: true, palletCount: 14 });
+  const crew = p.suggestPickupLabor(largerJob, 420, 14);
+  assert.equal(crew.laborHours, 10.5);
+  const largerQuote = p.pickupCharges({ ...largerJob, workers: crew.workers, laborHours: crew.laborHours }, rates);
+  assert.equal(largerQuote.items.find(item => item.key === "handling").amount, 1050);
   for (const [wrapped, strapped] of [[true, false], [false, true], [true, true], [false, false]]) {
     for (const palletized of [true, false]) {
       const legacy = p.applyPickupRules({ ...ready, palletized, wrapped, strapped });

@@ -54,10 +54,10 @@ export function pickupWork(d: PickupDetails) {
 // These do not replace the admin's hourly rate or minimum dispatch charge.
 export const handlingAssumptions = {
   workers: 2,
-  packingMinutesPerPanel: 2,
+  packingMinutesPerPanel: 1,
   carryingMinutesPerPallet: 10,
   loadingMinutesPerPallet: 5,
-  liftgateMinutesPerPallet: 10,
+  liftgateMinutesPerPallet: 5,
 };
 
 export function suggestPickupLabor(d: PickupDetails, quantity: number, estimatedPallets: number) {
