@@ -55,7 +55,7 @@ export function pickupWork(d: PickupDetails) {
 export const handlingAssumptions = {
   workers: 2,
   packingMinutesPerPanel: 2,
-  carryingMinutesPerPanel: 2,
+  carryingMinutesPerPallet: 10,
   loadingMinutesPerPallet: 5,
   liftgateMinutesPerPallet: 10,
 };
@@ -69,7 +69,7 @@ export function suggestPickupLabor(d: PickupDetails, quantity: number, estimated
     ? a.liftgateMinutesPerPallet : a.loadingMinutesPerPallet;
   const minutes = {
     packing: quantity * a.packingMinutesPerPanel,
-    carrying: quantity * a.carryingMinutesPerPanel,
+    carrying: pallets * a.carryingMinutesPerPallet,
     loading: pallets * loadingMinutes,
   };
   const crewMinutes = work.reduce((sum, task) => sum + minutes[task], 0);

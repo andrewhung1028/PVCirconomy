@@ -33,6 +33,8 @@ export function PickupFields({
     minutes % 60 !== 0 && `${minutes % 60} min`,
   ].filter(Boolean).join(" ");
   const automaticLiftgate = needsLiftgate(value);
+  const palletCount = suggestion && `${suggestion.pallets.toLocaleString()} ${suggestion.pallets === 1 ? "pallet" : "pallets"}`;
+  const tasks = (suggestion?.work ?? []).map(task => task === "carrying" ? "moving pallets" : task);
   function check(
     key: "removed" | "properlyPacked" | "packingHelp" | "carryingHelp" | "residential" |
       "dock" | "forklift" | "liftgate" | "limitedAccess" | "appointment",
@@ -81,7 +83,7 @@ export function PickupFields({
       <fieldset className="pv-pickup-group" disabled={!value.removed}>
         <legend>On-site handling</legend>
         {check("residential", "Residential pickup address")}
-        {check("carryingHelp", "I need manual carrying to the loading point",
+        {check("carryingHelp", "I need help moving pallets to the loading point",
           value.residential ? "Required for residential pickup." : undefined, value.residential)}
         {check("dock", "A suitable loading dock is available")}
         {check("forklift", "A suitable forklift is available")}
@@ -133,7 +135,7 @@ export function PickupFields({
               <legend>Handling estimate (required)</legend>
               <p aria-live="polite">
                 <strong>Suggested crew of {suggestion.workers} · {duration} per person</strong>
-                <br />Includes {new Intl.ListFormat("en-US").format(suggestion.work)}.
+                <br />Includes {new Intl.ListFormat("en-US").format(tasks)}.
                 {automaticLiftgate && " The crew assists with loading because the site has neither a dock nor a forklift."}
               </p>
               <details className="pv-details">
@@ -143,12 +145,16 @@ export function PickupFields({
                   {suggestion.work.includes("packing") &&
                     <li>Packing · {quantity.toLocaleString()} panels × {a.packingMinutesPerPanel} min per panel</li>}
                   {suggestion.work.includes("carrying") &&
-                    <li>Short-distance carrying · {quantity.toLocaleString()} panels × {a.carryingMinutesPerPanel} min per panel</li>}
+                    <li>Moving pallets to the loading point · {palletCount} × {a.carryingMinutesPerPallet} min per pallet</li>}
                   {suggestion.work.includes("loading") &&
-                    <li>{value.liftgate ? "Liftgate loading" : "Loading"} · {suggestion.pallets} pallets × {suggestion.loadingMinutes} min per pallet</li>}
+                    <li>{value.liftgate ? "Liftgate loading" : "Loading"} · {palletCount} × {suggestion.loadingMinutes} min per pallet</li>}
                 </ul>
-                {suggestion.work.includes("loading") && (
-                  <p>We count loading once and use the estimated pallet count until you enter the actual count.</p>
+                {(suggestion.work.includes("carrying") || suggestion.work.includes("loading")) && (
+                  <p>
+                    {suggestion.work.includes("loading") && "We count loading once. "}
+                    {value.palletCount === null ? "We use the estimated pallet count until you enter the actual count."
+                      : "We use the pallet count you entered."}
+                  </p>
                 )}
               </details>
               <div className="pv-fieldpair">
