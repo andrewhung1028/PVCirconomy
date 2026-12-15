@@ -1,3 +1,4 @@
+import { pickupEquipmentNote } from "./pickup";
 import type { QuoteLine } from "./batch-quote";
 import {
   formatDocumentDate,
@@ -8,7 +9,7 @@ import {
 } from "./quotation-document";
 import { pricingProfiles, type PricingSnapshot } from "./pricing-rules";
 
-type Charge = { label: string; amount: number | null };
+type Charge = { key?: string; label: string; amount: number | null };
 type FreightBreakdown = {
   baseAmount?: number | null;
   knownSubtotal?: number;
@@ -89,6 +90,7 @@ export function quotationEmail(input: Input) {
   const bookings = order?.bookings?.length ? `<h2 style="margin:30px 0 10px;font-size:18px;">Requested delivery windows</h2><table width="100%" cellspacing="0" cellpadding="0" style="border-collapse:collapse;font-size:13px;"><thead><tr style="background:#151719;color:#fff;"><th align="left" style="padding:9px 10px;">Date</th><th align="left" style="padding:9px 10px;">Period</th><th align="left" style="padding:9px 10px;">Vehicle</th><th align="right" style="padding:9px 10px;">Count</th></tr></thead><tbody>${order.bookings.map((booking) => `<tr>${td(booking.date)}${td(booking.period === "am" ? "Morning" : "Afternoon")}${td(booking.vehicle)}${td(booking.count, "text-align:right;")}</tr>`).join("")}</tbody></table>` : "";
 
   const breakdown = order?.freightBreakdown ?? pickup?.breakdown;
+  const equipmentNote = pickupEquipmentNote(breakdown?.services);
   const transportRows: Charge[] = breakdown
     ? [{ label: "Base pickup transportation", amount: breakdown.baseAmount ?? null }, ...(breakdown.services ?? [])]
     : order
@@ -110,6 +112,7 @@ export function quotationEmail(input: Input) {
       ${transportRows.map((charge) => `<tr>${td(charge.label)}${td(order?.deliveryMethod === "self" && charge.label === "Transportation" ? "Customer arranged" : currency(charge.amount), "text-align:right;font-weight:700;")}</tr>`).join("")}
       ${transportTotal}
     </tbody></table>
+    ${equipmentNote ? `<p style="margin:12px 0;font-size:14px;">${escapeHtml(equipmentNote)}</p>` : ""}
     ${breakdown?.pending?.length ? `<div style="margin:12px 0;padding:12px 14px;background:#fff8dc;border:1px solid #e8cf6a;"><strong>Pending confirmation</strong><ul style="margin:7px 0 0;padding-left:20px;">${breakdown.pending.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul></div>` : ""}` : "";
 
   const address = order?.originAddress

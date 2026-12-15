@@ -1,6 +1,6 @@
 "use client";
 
-import { handlingAssumptions, needsLiftgate, type suggestPickupLabor, type PickupDetails } from "../../lib/pickup";
+import { handlingAssumptions, needsLiftgate, pickupEquipmentNote, type suggestPickupLabor, type PickupDetails } from "../../lib/pickup";
 import { money } from "../../lib/batch-quote";
 
 type PickupFieldsProps = {
@@ -45,7 +45,7 @@ export function PickupFields({
         <label className="pv-pickup-check">
           <input
             type="checkbox"
-            checked={value[key]}
+            checked={value.removed && value[key]}
             required={key === "removed"}
             disabled={automatic}
             aria-describedby={hint ? `pickup-${key}-hint` : undefined}
@@ -79,10 +79,10 @@ export function PickupFields({
           value.packingHelp ? "Included until you confirm packing." : undefined, true)}
       </fieldset>
       <fieldset className="pv-pickup-group" disabled={!value.removed}>
-        <legend>On-site transport</legend>
+        <legend>On-site handling</legend>
+        {check("residential", "Residential pickup address")}
         {check("carryingHelp", "I need manual carrying to the loading point",
           value.residential ? "Required for residential pickup." : undefined, value.residential)}
-        {check("residential", "Residential pickup address")}
         {check("dock", "A suitable loading dock is available")}
         {check("forklift", "A suitable forklift is available")}
         {check("liftgate", "Liftgate service is required",
@@ -185,4 +185,33 @@ export function PickupFields({
 }
 
 export type FreightBreakdown={baseAmount:number|null;services:{key:string;label:string;amount:number|null}[];pending:string[];knownSubtotal:number};
-export function FreightDetails({breakdown,processing}:{breakdown:FreightBreakdown;processing:number|null}){return <div className="pv-freight-breakdown"><h3>Quotation details</h3><dl><div><dt>Recycling processing</dt><dd>{processing!==null?money(processing):'Pending review'}</dd></div><div><dt>Base pickup transportation</dt><dd>{breakdown.baseAmount===null?'Pending review':money(breakdown.baseAmount)}</dd></div>{breakdown.services.map(item=><div key={item.key}><dt>{item.label}</dt><dd>{item.amount===null?'Pending review':money(item.amount)}</dd></div>)}<div><dt>{breakdown.pending.length||processing===null?'Known charges subtotal':'Total before applicable taxes'}</dt><dd>{money(breakdown.knownSubtotal+(processing??0))}</dd></div></dl>{breakdown.pending.length>0&&<><p>Not a complete total. The following require confirmation:</p><ul>{breakdown.pending.map(item=><li key={item}>{item}</li>)}</ul></>}<p>Applicable taxes are separate. Changed shipment measurements or service needs require revised pricing.</p></div>}
+export function FreightDetails({ breakdown, processing }: { breakdown: FreightBreakdown; processing: number | null }) {
+  const equipmentNote = pickupEquipmentNote(breakdown.services);
+  return (
+    <div className="pv-freight-breakdown">
+      <h3>Quotation details</h3>
+      <dl>
+        <div><dt>Recycling processing</dt><dd>{processing !== null ? money(processing) : "Pending review"}</dd></div>
+        <div><dt>Base pickup transportation</dt><dd>{breakdown.baseAmount === null ? "Pending review" : money(breakdown.baseAmount)}</dd></div>
+        {breakdown.services.map(item => (
+          <div key={item.key}>
+            <dt>{item.label}</dt>
+            <dd>{item.amount === null ? "Pending review" : money(item.amount)}</dd>
+          </div>
+        ))}
+        <div>
+          <dt>{breakdown.pending.length || processing === null ? "Known charges subtotal" : "Total before applicable taxes"}</dt>
+          <dd>{money(breakdown.knownSubtotal + (processing ?? 0))}</dd>
+        </div>
+      </dl>
+      {equipmentNote && <p>{equipmentNote}</p>}
+      {breakdown.pending.length > 0 && (
+        <>
+          <p>Not a complete total. The following require confirmation:</p>
+          <ul>{breakdown.pending.map(item => <li key={item}>{item}</li>)}</ul>
+        </>
+      )}
+      <p>Applicable taxes are separate. Changed shipment measurements or service needs require revised pricing.</p>
+    </div>
+  );
+}

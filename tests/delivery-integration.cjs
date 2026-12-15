@@ -923,6 +923,7 @@ const request = (route, body) =>
     );
     assert.match(orderEmailText, /Recycling order request/);
     assert.match(orderEmailText, /Manual handling/);
+    assert.match(orderEmailText, /PV Circonomy will bring a pallet jack/);
     assert.match(orderEmailText, /\$100.00/);
     global.fetch = originalFetch;
     delete process.env.MICROSOFT_MAIL_ENABLED;

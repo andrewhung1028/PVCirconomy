@@ -30,7 +30,7 @@ export type PickupDetails = {
 };
 
 export const defaultPickupDetails: PickupDetails = {
-  removed: false, properlyPacked: false, packingHelp: false, carryingHelp: false,
+  removed: false, properlyPacked: true, packingHelp: false, carryingHelp: false,
   forklift: false, dock: false, liftgate: false, residential: false,
   customerLoads: null, limitedAccess: false, appointment: false, palletCount: null, lengthIn: null,
   widthIn: null, heightIn: null, grossWeightLb: null, workers: null,
@@ -54,8 +54,8 @@ export function pickupWork(d: PickupDetails) {
 // These do not replace the admin's hourly rate or minimum dispatch charge.
 export const handlingAssumptions = {
   workers: 2,
-  packingMinutesPerPanel: 1,
-  carryingMinutesPerPanel: 1,
+  packingMinutesPerPanel: 2,
+  carryingMinutesPerPanel: 2,
   loadingMinutesPerPallet: 5,
   liftgateMinutesPerPallet: 10,
 };
@@ -136,6 +136,14 @@ function fitsPallets(pallets:CargoPallet[],vehicles:('truck'|'trailer')[],l:Tran
 export function loadingNeedsReview(cargo:CargoLoad,bookings:{vehicle:'truck'|'trailer';count:number}[],l:TransportLimits){return cargo.pallets===null||cargo.weightLb===null||bookings.some(b=>b.vehicle==='truck'?l.truckMaxWeightLb===null:l.trailerMaxWeightLb===null)}
 export function requiredVehicles(cargo:CargoLoad,vehicle:'truck'|'trailer',l:TransportLimits){const maxWeight=vehicle==='truck'?l.truckMaxWeightLb:l.trailerMaxWeightLb;const byWeight=maxWeight&&cargo.weightLb?Math.ceil(cargo.weightLb/maxWeight):1;if(cargo.pallets===null)return {count:Math.max(1,byWeight),needsReview:true};for(let count=Math.max(1,byWeight);count<=100;count++)if(fitsPallets(cargo.pallets,Array(count).fill(vehicle),l))return {count,needsReview:loadingNeedsReview(cargo,[{vehicle,count}],l)};return {count:100,needsReview:true}}
 export function capacityFits(cargo:CargoLoad,bookings:{vehicle:'truck'|'trailer';count:number}[],l:TransportLimits){const vehicles=bookings.flatMap(b=>Array(Math.max(0,b.count)).fill(b.vehicle) as ('truck'|'trailer')[]);if(!vehicles.length)return false;if(cargo.pallets!==null)return fitsPallets(cargo.pallets,vehicles,l);const weightCapacity=vehicles.reduce((sum,v)=>{const cap=v==='truck'?l.truckMaxWeightLb:l.trailerMaxWeightLb;return sum===null||cap===null?null:sum+cap},0 as number|null);return weightCapacity===null||cargo.weightLb===null||cargo.weightLb<=weightCapacity}
+// Use the quoted services, even when the labor rate is still pending.
+export function pickupEquipmentNote(services?: { key?: string; label: string }[]) {
+  const handling = services?.some(service =>
+    service.key === "handling" || (service.key === undefined && service.label === "Manual handling")
+  );
+  return handling ? "PV Circonomy will bring a pallet jack for this pickup." : null;
+}
+
 export function pickupCharges(details: PickupDetails, fees: PickupFees) {
   const items: { key: string; label: string; amount: number | null }[] = [];
   const pending: string[] = [];

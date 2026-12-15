@@ -13,6 +13,7 @@ type Props = {
   lines: QuoteLine[];
   pricing: PricingSnapshot;
   processingTotal: number | null;
+  equipmentNote?: string | null;
   contact?: QuotationContactView | null;
 };
 
@@ -30,6 +31,7 @@ export function QuotationDocument({
   lines,
   pricing,
   processingTotal,
+  equipmentNote,
   contact,
 }: Props) {
   const data = quotationLineViews(lines, pricing);
@@ -77,6 +79,7 @@ export function QuotationDocument({
       </div>
       <div className="pa-document-terms">
         <h4>Terms</h4>
+        {equipmentNote && <p>{equipmentNote}</p>}
         <p>Processing charges only. Transportation and applicable taxes are separate. Final charges are subject to receiving verification of panel model, quantity and condition.</p>
         <p>This quotation is valid until the date shown above. It does not reserve delivery, submit an order request, take payment or confirm acceptance.</p>
       </div>

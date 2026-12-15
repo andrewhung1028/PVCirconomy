@@ -47,7 +47,7 @@ const line = {
   dimensionUnit: "mm",
   construction: "glass-backsheet",
 };
-const message = quotationEmail({
+const base = {
   document: {
     id: "PVC-TEST",
     issued: "2026-11-18T12:00:00.000Z",
@@ -58,6 +58,9 @@ const message = quotationEmail({
   pricing: { version: "test", createdAt: "2026-11-18T00:00:00.000Z", rules: initialRules },
   processingTotal: 3375,
   recipient: "jane@example.com",
+};
+const message = quotationEmail({
+  ...base,
   order: {
     id: "ORD-TEST",
     deliveryMethod: "pickup",
@@ -77,6 +80,17 @@ assert.match(message.subject, /recycling order request ORD-TEST/i);
 assert.match(message.html, /<table/);
 assert.match(message.html, /350 W solar panel/);
 assert.match(message.html, /Manual handling/);
+assert.match(message.html, /PV Circonomy will bring a pallet jack/);
+assert.doesNotMatch(quotationEmail(base).html, /pallet jack/i);
+const pickupEmail = services => quotationEmail({
+  ...base, pickup: { id: "pickup", distanceMiles: 12, breakdown: { services } },
+}).html;
+const liftgate = { key: "liftgate", label: "Liftgate", amount: 90 };
+assert.doesNotMatch(pickupEmail([liftgate]), /pallet jack/i);
+for (const amount of [null, 0, 100]) {
+  const html = pickupEmail([liftgate, { key: "handling", label: "Manual handling", amount }]);
+  assert.equal(html.match(/pallet jack/gi)?.length, 1);
+}
 assert.match(message.html, /Known charges subtotal/);
 assert.match(message.html, /\$4,100\.00/);
 assert.match(message.html, /Pending confirmation/);
