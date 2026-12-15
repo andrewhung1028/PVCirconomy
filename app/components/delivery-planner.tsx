@@ -441,6 +441,11 @@ export function DeliveryPlanner({
         }),
       });
       const data = await response.json();
+      if (data.error === "invalid_freight_quote") {
+        setFreight(null);
+        setStatus("Recalculate pickup pricing before emailing this quotation.");
+        return;
+      }
       setStatus(
         response.ok
           ? "Quotation sent to " + email + "."
@@ -756,6 +761,7 @@ export function DeliveryPlanner({
                       <>
                         <PickupFields
                           value={pickup}
+                          fees={config?.settings.pickupFees}
                           suggestion={suggestion}
                           laborAdjusted={laborOverride !== null}
                           onLaborChange={(override) => {
@@ -986,7 +992,7 @@ export function DeliveryPlanner({
               {status}
             </p>
           )}
-          {status.startsWith("Pickup pricing is unavailable") &&
+          {(status.startsWith("Pickup pricing is unavailable") || status.startsWith("Recalculate pickup pricing")) &&
             freightReady &&
             slotsValid && (
               <button

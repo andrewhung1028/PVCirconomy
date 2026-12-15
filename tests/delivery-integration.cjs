@@ -620,6 +620,9 @@ const request = (route, body) =>
               transport: policy,
               pickupFees: {
                 ...latestDelivery.settings.pickupFees,
+                liftgate: 207,
+                packingPerPallet: 100,
+                materialsPerPallet: 100,
                 handlingMinimum: 100,
                 laborPerPersonHour: 50,
               },
@@ -707,6 +710,14 @@ const request = (route, body) =>
       origin,
       bookings: pickupBooking,
     };
+    const selfLoaded = load("lib/pickup").applyPickupRules({
+      ...pickupDetails, dock: false, forklift: false, carryingHelp: false, customerLoads: true,
+    });
+    const liftgateOnly = await freightApi.POST(request("api/delivery/freight/", {
+      ...freightRequest, pickup: selfLoaded,
+    })).then(r => r.json());
+    assert.deepEqual(liftgateOnly.breakdown.services.map(item => item.key), ["liftgate"]);
+    assert.equal(liftgateOnly.amount, 150 + 207);
     const withServices = load("lib/pickup").applyPickupRules({
       ...pickupDetails, properlyPacked: false, dock: false, forklift: false, customerLoads: false, residential: true, carryingHelp: false,
     });
@@ -714,7 +725,20 @@ const request = (route, body) =>
       ...freightRequest, pickup: withServices,
     })).then(r => r.json());
     assert.deepEqual(pricedServices.breakdown.services.map(service => service.key),
-      ["packing", "materials", "handling", "liftgate", "residential"]);
+      ["packing", "handling", "liftgate", "residential"]);
+    assert.equal(pricedServices.breakdown.knownSubtotal, 150 + 1700 + 100 + 207);
+    assert.equal(pricedServices.amount, pricedServices.breakdown.knownSubtotal);
+    // A still-valid estimate from the previous fee schedule must not add a second charge to a new order.
+    await pool.query(
+      "UPDATE pv_freight_quotes SET breakdown = jsonb_set(breakdown, '{services}', (breakdown->'services') || $1::jsonb) WHERE id=$2",
+      [JSON.stringify([{ key: "materials", label: "Packing materials", amount: 1700 }]), pricedServices.id],
+    );
+    const outdated = await orders.POST(request("api/recycling-orders/", {
+      ...base, ...freightRequest, method: "pickup", pickup: withServices,
+      freightQuoteId: pricedServices.id, idempotencyKey: crypto.randomUUID(),
+    }));
+    assert.equal(outdated.status, 409);
+    assert.equal((await outdated.json()).error, "freight_quote_changed_or_expired");
     for (const change of [
       { removed: false }, { carryingHelp: false }, { packingHelp: false }, { liftgate: false },
       { customerLoads: null }, { grossWeightLb: null }, { lengthIn: null }, { laborHours: null },

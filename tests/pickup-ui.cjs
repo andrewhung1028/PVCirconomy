@@ -57,6 +57,10 @@ const pricing = {
 };
 const settings = {
   ...defaultDeliverySettings,
+  pickupFees: {
+    ...defaultDeliverySettings.pickupFees, handlingMinimum: 1000, laborPerPersonHour: 50,
+    packingPerPallet: 100, materialsPerPallet: 100, liftgate: 207,
+  },
   transport: limits,
   rates: {
     truck: { base: 50, perMile: 2, minimum: 100 },
@@ -147,7 +151,7 @@ const date = new Date(Date.now() + 3 * 86400000).toISOString().slice(0, 10);
           return r.fulfill({
             json: {
               id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
-              amount: 150,
+              amount: 150 + service.knownTotal,
               distanceMiles: 10,
               expiresAt: new Date(Date.now() + 86400000).toISOString(),
               breakdown: {
@@ -175,9 +179,11 @@ const date = new Date(Date.now() + 3 * 86400000).toISOString().slice(0, 10);
         }
         return r.fulfill({ status: 404, json: { error: "not_mocked" } });
       });
+      const pricingLoaded = page.waitForResponse(r => r.url().includes("/api/pricing/"));
       await page.goto(base + "/recycling/", {
         waitUntil: "domcontentloaded",
       });
+      await pricingLoaded;
       const pricingPanel = page.locator("#pricing"),
         delivery = page.locator("#delivery");
       await pricingPanel.getByLabel("Panel count", { exact: true }).fill("100");
@@ -250,6 +256,7 @@ const date = new Date(Date.now() + 3 * 86400000).toISOString().slice(0, 10);
       const workers = pickup.getByLabel("Estimated handling workers");
       const hours = pickup.getByLabel("Estimated hours per worker");
       const equipmentNote = delivery.locator(".pv-freight-breakdown").getByText("PV Circonomy will bring a pallet jack for this pickup.", {exact: true});
+      const details = delivery.locator(".pv-freight-breakdown");
       await removed.waitFor();
       const handling = pickup.getByRole("group", {name: "On-site handling", exact: true});
       assert.equal(await handling.getByRole("checkbox").first().isChecked(), false);
@@ -267,15 +274,33 @@ const date = new Date(Date.now() + 3 * 86400000).toISOString().slice(0, 10);
       assert.ok(await packed.isChecked() && await packed.isEnabled());
       assert.ok(!await packingHelp.isChecked());
       assert.equal(await equipmentNote.count(), 1);
+      assert.equal(await pickup.locator("input[type=radio]:required:checked").count(), 0);
+      await customerLoads.check();
+      assert.ok(await liftgate.isChecked() && await liftgate.isDisabled());
+      assert.equal(await workers.count(), 0);
+      assert.equal(await equipmentNote.count(), 0);
+      assert.equal(await details.getByText("Manual handling").count(), 0);
+      assert.ok(await details.getByText("$207.00", { exact: true }).isVisible());
+      await carrying.check();
+      await pickup.getByLabel("Actual pallet count").fill("24");
+      assert.equal(await hours.inputValue(), "4");
+      assert.ok(await pickup.getByText(/Labor comes to \$400.00/).isVisible());
+      assert.ok(await pickup.getByText("$1,000.00 minimum").isVisible());
+      await crewLoads.check();
+      assert.equal(await hours.inputValue(), "8");
+      assert.ok(await pickup.getByText(/Labor comes to \$800.00/).isVisible());
+      assert.ok(await pickup.getByText("$1,000.00 minimum").isVisible());
+      await carrying.uncheck();
+      await pickup.getByLabel("Actual pallet count").clear();
       await packed.uncheck();
       assert.ok(await packingHelp.isChecked() && await packingHelp.isDisabled());
       assert.ok(await liftgate.isChecked() && await liftgate.isDisabled());
       assert.ok(!await carrying.isChecked());
       assert.equal(await pickup.locator(".pv-pickup-dimensions input:required").count(), 5);
-      assert.equal(await pickup.locator("input[type=radio]:required:checked").count(), 0);
-      await customerLoads.check();
       assert.equal(await workers.inputValue(), "2");
-      assert.equal(await hours.inputValue(), "1.17");
+      assert.equal(await hours.inputValue(), "1.5");
+      await customerLoads.check();
+      assert.equal(await hours.inputValue(), "0.84");
       await forklift.check();
       assert.ok(!await liftgate.isChecked() && await liftgate.isEnabled());
       assert.equal(await hours.inputValue(), "0.84");
@@ -291,24 +316,30 @@ const date = new Date(Date.now() + 3 * 86400000).toISOString().slice(0, 10);
       await residential.check();
       assert.ok(await carrying.isChecked() && await carrying.isDisabled());
       assert.equal(await hours.inputValue(), "1.5");
+      await crewLoads.check();
+      assert.equal(await hours.inputValue(), "2.17");
       await pickup.getByText("How we estimate labor", {exact:true}).click();
       assert.ok(await pickup.getByText(/Packing · 100 panels × 1 person-minute per panel/).isVisible());
-      assert.ok(await pickup.getByText(/Liftgate loading · 4 pallets × 10 person-minutes per pallet/).isVisible());
-      assert.ok(await pickup.getByText(/Moving pallets to the loading point · 4 pallets × 10 person-minutes per pallet/).isVisible());
-      assert.ok(await pickup.getByText(/180 person-minutes in total/).isVisible());
+      assert.ok(await pickup.getByText(/Liftgate loading · 4 pallets × 20 person-minutes per pallet/).isVisible());
+      assert.ok(await pickup.getByText(/Moving pallets to the loading point · 4 pallets × 20 person-minutes per pallet/).isVisible());
+      assert.ok(await pickup.getByText(/260 person-minutes in total/).isVisible());
       const pallets = pickup.getByLabel("Actual pallet count");
       await pallets.fill("5");
-      assert.ok(await pickup.getByText(/Moving pallets to the loading point · 5 pallets × 10 person-minutes per pallet/).isVisible());
-      assert.equal(await hours.inputValue(), "1.67");
+      assert.ok(await pickup.getByText(/Moving pallets to the loading point · 5 pallets × 20 person-minutes per pallet/).isVisible());
+      assert.equal(await hours.inputValue(), "2.5");
+      assert.equal(await details.getByText("Packing materials").count(), 0);
+      assert.equal(await details.getByText("Palletizing / packing").count(), 1);
+      assert.ok(await details.getByText("$500.00", { exact: true }).isVisible());
+      assert.ok(await details.getByText("$2,832.00", { exact: true }).isVisible());
       await pallets.clear();
-      assert.equal(await hours.inputValue(), "1.5");
+      assert.equal(await hours.inputValue(), "2.17");
       await pickup.getByText("How we estimate labor", {exact:true}).click();
       await workers.fill("4");
-      assert.equal(await hours.inputValue(), "0.75");
+      assert.equal(await hours.inputValue(), "1.09");
       await hours.fill("3.5");
       assert.equal(await hours.inputValue(), "3.5");
       await pickup.getByRole("button", { name: "Use suggested estimate" }).click();
-      assert.equal(await hours.inputValue(), "1.5");
+      assert.equal(await hours.inputValue(), "2.17");
       await residential.uncheck();
       assert.ok(!await carrying.isChecked() && await carrying.isEnabled());
       await carrying.check();
@@ -327,6 +358,7 @@ const date = new Date(Date.now() + 3 * 86400000).toISOString().slice(0, 10);
       await dock.check();
       assert.ok(await liftgate.isChecked());
       await liftgate.uncheck();
+      await customerLoads.check();
       await packed.check();
       await removed.uncheck();
       assert.equal(await pickup.locator("input:enabled").count(), 1);
@@ -369,8 +401,10 @@ const date = new Date(Date.now() + 3 * 86400000).toISOString().slice(0, 10);
       await delivery.getByText("Pickup pricing calculated.", { exact: true }).waitFor();
       assert.equal(freightBody.pickup.customerLoads, false);
       assert.equal(await equipmentNote.count(), 1);
-      assert.equal(freightBody.pickup.laborHours, 1.5);
+      assert.equal(freightBody.pickup.laborHours, 2.17);
       assert.equal(freightBody.pickup.workers, 2);
+      assert.equal(await details.getByText("Packing materials").count(), 0);
+      assert.ok(await details.getByText("$2,882.00", { exact: true }).isVisible());
       assert.ok(freightBody.pickup.packingHelp && freightBody.pickup.liftgate && freightBody.pickup.carryingHelp);
       assert.equal(freightBody.bookings[0].vehicle, "trailer");
       assert.equal(bundle.processingTotal, 1125);

@@ -1,4 +1,4 @@
-import { validPickup, capacityFits, pickupCharges } from "../../../lib/pickup";
+import { validPickup, capacityFits, pickupCharges, hasRetiredPackingFee } from "../../../lib/pickup";
 import { cargoTotals } from "../../../lib/pickup-cargo";
 import { createHash } from "node:crypto";
 import { database } from "../../../server/db/client";
@@ -119,7 +119,8 @@ export async function POST(request: Request) {
       if (
         !f ||
         f.request_hash !== freightFingerprint(b.origin, bookings, b.pickup) ||
-        f.settings_version !== snapshot.version
+        f.settings_version !== snapshot.version ||
+        hasRetiredPackingFee(f.breakdown)
       )
         return reply({ error: "freight_quote_changed_or_expired" }, 409);
       freight = f.breakdown?.pending?.length ? null : Number(f.amount);

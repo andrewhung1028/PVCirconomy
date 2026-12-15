@@ -1,8 +1,23 @@
 import type { BatchPricingPolicy } from './pricing-rules';
 export type TransportLimits={residentialMaxPanels:number;residentialSurchargePct:number;trailerMinimumPanels:number|null;truckMaxWeightLb:number|null;trailerMaxWeightLb:number|null;truckInteriorLengthIn:number;truckInteriorWidthIn:number;trailerInteriorLengthIn:number;trailerInteriorWidthIn:number;maxPanelsPerPallet:number;panelThicknessMm:number;palletTareLb:number};
 export const defaultTransportLimits:TransportLimits={residentialMaxPanels:29,residentialSurchargePct:50,trailerMinimumPanels:null,truckMaxWeightLb:null,trailerMaxWeightLb:null,truckInteriorLengthIn:312,truckInteriorWidthIn:96,trailerInteriorLengthIn:630,trailerInteriorWidthIn:99,maxPanelsPerPallet:30,panelThicknessMm:35,palletTareLb:68};
-export type PickupFees={handlingMinimum:number|null;laborPerPersonHour:number|null;packingPerPallet:number|null;materialsPerPallet:number|null;liftgate:number|null;residential:number|null;limitedAccess:number|null;appointment:number|null};
-export const defaultPickupFees:PickupFees={handlingMinimum:null,laborPerPersonHour:null,packingPerPallet:null,materialsPerPallet:null,liftgate:null,residential:null,limitedAccess:null,appointment:null};
+export type PickupFees={handlingMinimum:number|null;laborPerPersonHour:number|null;packingPerPallet:number|null;liftgate:number|null;residential:number|null;limitedAccess:number|null;appointment:number|null};
+export const defaultPickupFees:PickupFees={handlingMinimum:null,laborPerPersonHour:null,packingPerPallet:null,liftgate:null,residential:null,limitedAccess:null,appointment:null};
+
+// Read only current fee fields, even when the stored settings predate a rate change.
+export function normalizePickupFees(stored?: Partial<PickupFees>): PickupFees {
+  const fees = { ...defaultPickupFees };
+  for (const key of Object.keys(fees) as (keyof PickupFees)[]) {
+    fees[key] = stored?.[key] ?? null;
+  }
+  return fees;
+}
+
+// Unsubmitted quotes with a separate materials charge need fresh pricing.
+export function hasRetiredPackingFee(breakdown?: { services?: { key: string }[] }) {
+  return breakdown?.services?.some(item => item.key === "materials") ?? false;
+}
+
 export type PickupDetails = {
   removed: boolean;
   properlyPacked: boolean;
@@ -46,7 +61,8 @@ export function pickupWork(d: PickupDetails) {
   if (!d.removed) return tasks;
   if (!d.properlyPacked) tasks.push("packing");
   if (d.carryingHelp || d.residential) tasks.push("carrying");
-  if (needsLiftgate(d) || d.customerLoads === false) tasks.push("loading");
+  // Allow for assisted loading at an unequipped site until the customer confirms who loads.
+  if (d.customerLoads === false || (d.customerLoads === null && needsLiftgate(d))) tasks.push("loading");
   return tasks;
 }
 
@@ -55,9 +71,9 @@ export function pickupWork(d: PickupDetails) {
 export const handlingAssumptions = {
   workers: 2,
   packingPersonMinutesPerPanel: 1,
-  carryingPersonMinutesPerPallet: 10,
+  carryingPersonMinutesPerPallet: 20,
   loadingPersonMinutesPerPallet: 10,
-  liftgatePersonMinutesPerPallet: 10,
+  liftgatePersonMinutesPerPallet: 20,
 };
 
 export function pickupHoursPerWorker(personMinutes: number, workers: number) {
@@ -147,6 +163,13 @@ export function pickupEquipmentNote(services?: { key?: string; label: string }[]
   return handling ? "PV Circonomy will bring a pallet jack for this pickup." : null;
 }
 
+export function handlingCost(d: PickupDetails, fees: PickupFees) {
+  if (fees.handlingMinimum === null || fees.laborPerPersonHour === null ||
+      d.workers === null || d.laborHours === null) return null;
+  const hourlyCost = d.workers * d.laborHours * fees.laborPerPersonHour;
+  return { hourlyCost, amount: Math.max(fees.handlingMinimum, hourlyCost) };
+}
+
 export function pickupCharges(details: PickupDetails, fees: PickupFees) {
   const items: { key: string; label: string; amount: number | null }[] = [];
   const pending: string[] = [];
@@ -161,13 +184,9 @@ export function pickupCharges(details: PickupDetails, fees: PickupFees) {
   if (d.packingHelp) {
     add("packing", "Palletizing / packing", d.palletCount !== null && fees.packingPerPallet !== null
       ? d.palletCount * fees.packingPerPallet : null);
-    add("materials", "Packing materials", d.palletCount !== null && fees.materialsPerPallet !== null
-      ? d.palletCount * fees.materialsPerPallet : null);
   }
   if (pickupWork(d).length) {
-    add("handling", "Manual handling", fees.handlingMinimum !== null && fees.laborPerPersonHour !== null &&
-      d.workers !== null && d.laborHours !== null
-      ? Math.max(fees.handlingMinimum, d.workers * d.laborHours * fees.laborPerPersonHour) : null);
+    add("handling", "Manual handling", handlingCost(d, fees)?.amount ?? null);
   }
   for (const [key, label] of [
     ["liftgate", "Liftgate"],

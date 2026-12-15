@@ -1,3 +1,4 @@
+import { hasRetiredPackingFee } from "../../../../lib/pickup";
 import { database } from "../../../../server/db/client";
 import { validUuid, readQuotation } from "../../../../server/delivery/quotations";
 import { jsonBody, reply, sameOrigin } from "../../../../server/delivery/http";
@@ -62,7 +63,8 @@ export async function POST(request: Request) {
           AND quotation_id=${quote.recordId}::uuid
           AND expires_at>now()
       `;
-      if (!row?.breakdown) return reply({ error: "invalid_freight_quote" }, 400);
+      if (!row?.breakdown || hasRetiredPackingFee(row.breakdown))
+        return reply({ error: "invalid_freight_quote" }, 400);
       mailKey = row.id;
       pickup = {
         id: row.id,

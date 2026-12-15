@@ -123,7 +123,11 @@ try {
     handlingMinimum: 100,
     laborPerPersonHour: 50,
   });
-  assert.equal(costs.knownTotal, 330);
+  assert.equal(costs.knownTotal, 320);
+  assert.deepEqual(costs.items.map(i => i.key), ["packing", "handling"]);
+  assert.deepEqual(p.normalizePickupFees({ packingPerPallet: 10, materialsPerPallet: 5 }),
+    { ...p.defaultPickupFees, packingPerPallet: 10 });
+  assert.deepEqual(p.pickupCharges(unpacked, p.defaultPickupFees).pending, ["Palletizing / packing", "Manual handling"]);
   assert.equal(costs.pending.length, 0);
   assert.equal(
     p
@@ -150,7 +154,7 @@ try {
       const d = { ...ready, dock, forklift };
       const needsHelp = !dock && !forklift;
       const quote = p.pickupCharges(d, { ...p.defaultPickupFees, liftgate: 75 });
-      assert.deepEqual(quote.items.map(i => i.key), needsHelp ? ["handling", "liftgate"] : []);
+      assert.deepEqual(quote.items.map(i => i.key), needsHelp ? ["liftgate"] : []);
       assert.equal(quote.knownTotal, needsHelp ? 75 : 0);
       assert.equal(quote.pending.some(text => text.includes("Liftgate")), needsHelp);
       assert.equal(p.applyPickupRules(d).liftgate, needsHelp);
@@ -169,35 +173,54 @@ try {
   }
   // Moving pallets uses the actual count when supplied, regardless of panel quantity.
   const move = { ...ready, carryingHelp: true, palletCount: null };
-  assert.equal(time(move), 0.84);
-  assert.equal(time({ ...move, palletCount: 12 }), 1);
-  assert.equal(p.suggestPickupLabor(move, 390, 13).personMinutes, 130);
-  assert.equal(p.suggestPickupLabor({ ...move, palletCount: 12 }, 390, 13).laborHours, 1);
-  assert.equal(time({ ...ready, residential: true }), 0.34);
-  assert.equal(time({ ...ready, carryingHelp: true, residential: true }), 0.34);
+  assert.equal(time(move), 1.67);
+  assert.equal(time({ ...move, palletCount: 12 }), 2);
+  assert.equal(p.suggestPickupLabor(move, 390, 13).personMinutes, 260);
+  assert.equal(p.suggestPickupLabor({ ...move, palletCount: 12 }, 390, 13).laborHours, 2);
+  assert.equal(time({ ...ready, residential: true }), 0.67);
+  assert.equal(time({ ...ready, carryingHelp: true, residential: true }), 0.67);
   assert.equal(time(load), 0.84);
-  assert.equal(time({ ...load, liftgate: true }), 0.84);
+  assert.equal(time({ ...load, liftgate: true }), 1.67);
   assert.equal(time({ ...load, palletCount: 12 }), 1);
-  assert.equal(time({ ...load, dock: false, forklift: false }), 0.84);
-  assert.equal(time({ ...load, dock: false, forklift: false, customerLoads: true }), 0.84);
-  assert.equal(time({ ...load, dock: false, forklift: false, residential: true, properlyPacked: false }), 4.17);
+  assert.equal(time({ ...load, dock: false, forklift: false }), 1.67);
+  assert.equal(time({ ...load, dock: false, forklift: false, customerLoads: true }), undefined);
+  assert.equal(time({ ...load, dock: false, forklift: false, customerLoads: null }), 1.67);
+  assert.equal(time({ ...load, dock: false, forklift: false, residential: true, properlyPacked: false }), 5.84);
   const site = p.applyPickupRules({ ...load, dock: false, forklift: false, palletCount: 13 });
   const rates = { ...p.defaultPickupFees, handlingMinimum: 1000, laborPerPersonHour: 50 };
   for (const [packed, carry, expectedHours, expectedFee] of [
-    [true, false, 1.09, 1000], [false, false, 4.34, 1000], [false, true, 5.42, 1000],
+    [true, false, 2.17, 1000], [false, false, 5.42, 1000], [false, true, 7.59, 1000],
   ]) {
     const job = p.applyPickupRules({ ...site, properlyPacked: packed, carryingHelp: carry });
     const { workers, laborHours, personMinutes } = p.suggestPickupLabor(job, 390, 13);
-    assert.equal(personMinutes, (packed ? 0 : 390) + (carry ? 130 : 0) + 130);
+    assert.equal(personMinutes, (packed ? 0 : 390) + (carry ? 260 : 0) + 260);
     assert.equal(laborHours, expectedHours);
     const charges = p.pickupCharges({ ...job, workers, laborHours }, rates).items;
     assert.equal(charges.find(item => item.key === "handling").amount, expectedFee);
   }
+  const equipmentRates = { ...rates, liftgate: 207, packingPerPallet: 100 };
+  const selfLoaded = p.applyPickupRules({ ...site, customerLoads: true, workers: 2, laborHours: 4, palletCount: 24 });
+  assert.ok(p.validPickup(selfLoaded));
+  assert.equal(selfLoaded.workers, null);
+  assert.equal(selfLoaded.laborHours, null);
+  const equipmentOnly = p.pickupCharges(selfLoaded, equipmentRates);
+  assert.deepEqual(equipmentOnly.items.map(item => item.key), ["liftgate"]);
+  assert.equal(equipmentOnly.knownTotal, 207);
+  assert.equal(p.pickupEquipmentNote(equipmentOnly.items), null);
+  for (const customerLoads of [true, false]) {
+    const job = { ...selfLoaded, customerLoads, carryingHelp: true };
+    const { workers, laborHours, work } = p.suggestPickupLabor(job, 390, 13);
+    assert.deepEqual(work, customerLoads ? ["carrying"] : ["carrying", "loading"]);
+    assert.equal(laborHours, customerLoads ? 4 : 8);
+    const pickup = { ...job, workers, laborHours };
+    assert.equal(p.handlingCost(pickup, equipmentRates).hourlyCost, customerLoads ? 400 : 800);
+    assert.equal(p.pickupCharges(pickup, equipmentRates).knownTotal, 1207);
+  }
   const largerJob = p.applyPickupRules({ ...site, properlyPacked: false, carryingHelp: true, palletCount: 28 });
   const crew = p.suggestPickupLabor(largerJob, 840, 28);
-  assert.equal(crew.laborHours, 11.67);
+  assert.equal(crew.laborHours, 16.34);
   const largerQuote = p.pickupCharges({ ...largerJob, workers: crew.workers, laborHours: crew.laborHours }, rates);
-  assert.equal(largerQuote.items.find(item => item.key === "handling").amount, 1167);
+  assert.equal(largerQuote.items.find(item => item.key === "handling").amount, 1634);
   for (const [wrapped, strapped] of [[true, false], [false, true], [true, true], [false, false]]) {
     for (const palletized of [true, false]) {
       const legacy = p.applyPickupRules({ ...ready, palletized, wrapped, strapped });
@@ -210,7 +233,7 @@ try {
   const services = input => p.pickupCharges(input, p.defaultPickupFees).items.map(i => i.key);
   assert.deepEqual(services(home), ["handling", "residential"]);
   assert.deepEqual(services({ ...unpacked, residential: true, dock: false, forklift: false }),
-    ["packing", "materials", "handling", "liftgate", "residential"]);
+    ["packing", "handling", "liftgate", "residential"]);
   console.log(
     "Passed: trailer eligibility, 400 W pallet planning, floor layout, gross-weight loading, packing/labor and liftgate review.",
   );

@@ -1,4 +1,4 @@
-import {defaultTransportLimits,defaultPickupFees,normalizeTransportLimits,validLimits,validPickupFees,type TransportLimits,type PickupFees} from './pickup';
+import {defaultTransportLimits,defaultPickupFees,normalizePickupFees,normalizeTransportLimits,validLimits,validPickupFees,type TransportLimits,type PickupFees} from './pickup';
 import {isUsTimezone} from './us-timezones';
 export type Vehicle='truck'|'trailer';export type Period='am'|'pm';export type DeliveryMethod='self'|'pickup';
 export type Booking={date:string;period:Period;vehicle:Vehicle;count:number};
@@ -6,7 +6,7 @@ export type FreightRate={base:number|null;perMile:number|null;minimum:number|nul
 export type DeliverySettings={transport:TransportLimits;pickupFees:PickupFees;address:string;timezone:string;openDays:number[];blockedDates:string[];truckCapacity:number;trailerCapacity:number;leadDays:number;horizonDays:number;morningLabel:string;afternoonLabel:string;rates:{truck:FreightRate;trailer:FreightRate}};
 export type DeliverySnapshot={version:string;settings:DeliverySettings};
 export const defaultDeliverySettings:DeliverySettings={transport:defaultTransportLimits,pickupFees:defaultPickupFees,address:'33380 Zeiders Road, Suite 103, Menifee, CA 92584, USA',timezone:'America/Los_Angeles',openDays:[0,1,2,3,4,5,6],blockedDates:[],truckCapacity:2,trailerCapacity:1,leadDays:1,horizonDays:60,morningLabel:'Morning',afternoonLabel:'Afternoon',rates:{truck:{base:null,perMile:null,minimum:null},trailer:{base:null,perMile:null,minimum:null}}};
-export function normalizeDeliverySettings(v:unknown):DeliverySettings{const s=v&&typeof v==='object'?v as DeliverySettings:defaultDeliverySettings;return {...defaultDeliverySettings,...s,transport:normalizeTransportLimits(s.transport),pickupFees:{...defaultPickupFees,...s.pickupFees},rates:{truck:{...defaultDeliverySettings.rates.truck,...s.rates?.truck},trailer:{...defaultDeliverySettings.rates.trailer,...s.rates?.trailer}}}}
+export function normalizeDeliverySettings(v:unknown):DeliverySettings{const s=v&&typeof v==='object'?v as DeliverySettings:defaultDeliverySettings;return {...defaultDeliverySettings,...s,transport:normalizeTransportLimits(s.transport),pickupFees:normalizePickupFees(s.pickupFees),rates:{truck:{...defaultDeliverySettings.rates.truck,...s.rates?.truck},trailer:{...defaultDeliverySettings.rates.trailer,...s.rates?.trailer}}}}
 export function validDate(s:string){return /^\d{4}-\d{2}-\d{2}$/.test(s)&&!Number.isNaN(Date.parse(s))&&new Date(s+'T12:00:00Z').toISOString().slice(0,10)===s}
 export function dayInZone(timezone:string,now=new Date()){return new Intl.DateTimeFormat('en-CA',{timeZone:timezone,year:'numeric',month:'2-digit',day:'2-digit'}).format(now)}
 export function addDays(date:string,days:number){const d=new Date(date+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+days);return d.toISOString().slice(0,10)}

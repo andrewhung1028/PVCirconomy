@@ -1,10 +1,11 @@
 "use client";
 
-import { handlingAssumptions, needsLiftgate, pickupEquipmentNote, pickupHoursPerWorker, type suggestPickupLabor, type PickupDetails } from "../../lib/pickup";
+import { handlingAssumptions, handlingCost, type PickupFees, needsLiftgate, pickupEquipmentNote, pickupHoursPerWorker, type suggestPickupLabor, type PickupDetails } from "../../lib/pickup";
 import { money } from "../../lib/batch-quote";
 
 type PickupFieldsProps = {
   value: PickupDetails;
+  fees?: PickupFees;
   onChange: (change: Partial<PickupDetails>) => void;
   suggestion: ReturnType<typeof suggestPickupLabor>;
   laborAdjusted: boolean;
@@ -28,9 +29,10 @@ function personMinutes(value: number) {
 }
 
 export function PickupFields({
-  value, onChange, suggestion, laborAdjusted, onLaborChange, estimatedWeightLb, estimatedGrossWeightLb, estimatedPalletCount, quantity,
+  value, fees, onChange, suggestion, laborAdjusted, onLaborChange, estimatedWeightLb, estimatedGrossWeightLb, estimatedPalletCount, quantity,
 }: PickupFieldsProps) {
   const a = handlingAssumptions;
+  const labor = suggestion && fees ? handlingCost(value, fees) : null;
   const seconds = suggestion ? Math.round(60 * suggestion.personMinutes / suggestion.workers) : 0;
   const minutes = Math.floor(seconds / 60);
   const duration = [
@@ -105,6 +107,14 @@ export function PickupFields({
               {loads ? "Yes, we will load the truck" : "No, we need loading assistance"}
             </label>
           ))}
+          {value.removed && value.customerLoads !== null && (
+            <p aria-live="polite">
+              {value.customerLoads
+                ? "Your team will load the truck. We exclude loading labor from the estimate."
+                : "Our crew will load the truck. The estimate includes loading labor."}
+              {value.liftgate && " The liftgate fee applies either way."}
+            </p>
+          )}
         </fieldset>
         {check("limitedAccess", "Site has limited vehicle access")}
         {check("appointment", "Advance notice or a site appointment is required")}
@@ -142,7 +152,7 @@ export function PickupFields({
               <p aria-live="polite">
                 <strong>Suggested crew of {suggestion.workers} · {duration} per person</strong>
                 <br />Includes {new Intl.ListFormat("en-US").format(tasks)}.
-                {automaticLiftgate && " The crew assists with loading because the site has neither a dock nor a forklift."}
+                {automaticLiftgate && value.customerLoads === null && " We include loading until you confirm who will load the truck."}
               </p>
               <details className="pv-details">
                 <summary>How we estimate labor</summary>
@@ -186,6 +196,13 @@ export function PickupFields({
                 </label>
               </div>
               {laborAdjusted && <button type="button" className="pv-text-button" onClick={() => onLaborChange(null)}>Use suggested estimate</button>}
+              {labor && (
+                <p aria-live="polite">
+                  {labor.hourlyCost < labor.amount
+                    ? <>Labor comes to {money(labor.hourlyCost)} at the hourly rate. The <strong>{money(labor.amount)} minimum</strong> applies.</>
+                    : <>Estimated labor charge <strong>{money(labor.amount)}</strong></>}
+                </p>
+              )}
               <p>Adjust the estimate for site conditions. Changes to the workload reset it.</p>
             </fieldset>
           )}
