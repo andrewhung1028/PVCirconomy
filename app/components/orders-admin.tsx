@@ -1,5 +1,5 @@
 "use client";
-import { pickupEquipmentNote, type PickupDetails } from "../../lib/pickup";
+import { formatPickupDistance, pickupEquipmentNote, type PickupDetails } from "../../lib/pickup";
 import type { QuoteLine } from "../../lib/batch-quote";
 import type { PricingSnapshot } from "../../lib/pricing-rules";
 import { useEffect, useState } from "react";
@@ -21,6 +21,7 @@ type Order = {
   bookings: { date: string; period: string; vehicle: string; count: number }[];
   processing_total: number | null;
   freight_total: number | null;
+  distance_miles: number | null;
   quotation: { id: string; issued?: string; expires?: string; text: string };
   lines: QuoteLine[];
   pricing_snapshot: PricingSnapshot;
@@ -44,7 +45,7 @@ function PickupTable({ details }: { details: PickupDetails }) {
     ["Residential / limited access", `${yesNo(details.residential)} / ${yesNo(details.limitedAccess)}`],
     ["Appointment required", yesNo(details.appointment)],
     ["Pallets", details.palletCount ?? "—"],
-    ["Pallet dimensions", details.lengthIn && details.widthIn && details.heightIn ? `${details.lengthIn} × ${details.widthIn} × ${details.heightIn} in` : "—"],
+    ["Pallet dimensions", details.lengthIn || details.widthIn || details.heightIn ? `${details.lengthIn ?? "—"} × ${details.widthIn ?? "—"} × ${details.heightIn ?? "—"} in` : "—"],
     ["Gross weight", details.grossWeightLb ? `${details.grossWeightLb.toLocaleString()} lb` : "—"],
     ["Labor", details.workers && details.laborHours ? `${details.workers} workers × ${details.laborHours} hours` : "—"],
     ["Notes", details.notes || "—"],
@@ -115,7 +116,9 @@ export function OrdersAdmin() {
           <dl className="pa-order-summary">
             <div><dt>客戶</dt><dd><strong>{order.contact.name || "—"}</strong>{order.contact.company && <><br />{order.contact.company}</>}<br />{order.contact.email || "—"}{order.contact.phone && <><br />{order.contact.phone}</>}</dd></div>
             <div><dt>費用</dt><dd>處理費 <strong>{money(order.processing_total)}</strong><br />運費 <strong>{order.delivery_method === "self" ? "自行安排" : money(order.freight_total)}</strong></dd></div>
-            <div><dt>取貨地址</dt><dd>{order.origin_address ? Object.values(order.origin_address).filter(Boolean).join(", ") : "不適用"}</dd></div>
+            <div><dt>取貨地址</dt><dd>{order.origin_address ? Object.values(order.origin_address).filter(Boolean).join(", ") : "不適用"}
+              {order.delivery_method === "pickup" && <><br />每車單程距離 {order.distance_miles == null ? "待確認" : formatPickupDistance(order.distance_miles)}</>}
+            </dd></div>
           </dl>
           <div className="pa-document-table-wrap"><table className="pa-booking-table"><thead><tr><th>日期</th><th>時段</th><th>車型</th><th>數量</th></tr></thead><tbody>{order.bookings.map((booking, index) => <tr key={index}><td>{booking.date}</td><td>{booking.period === "am" ? "上午" : "下午"}</td><td>{booking.vehicle}</td><td>{booking.count}</td></tr>)}</tbody></table></div>
           {order.pickup_details && <details><summary>取貨包裝與搬運資料</summary><PickupTable details={order.pickup_details} /></details>}
@@ -124,7 +127,7 @@ export function OrdersAdmin() {
             document: order.quotation, lines: order.lines, pricing: order.pricing_snapshot,
             processingTotal: order.processing_total, contact: order.contact,
             delivery: {method: order.delivery_method, address: order.origin_address, bookings: order.bookings,
-              freightTotal: order.freight_total, breakdown: order.freight_breakdown},
+              freightTotal: order.freight_total, distanceMiles: order.distance_miles, breakdown: order.freight_breakdown},
           }} />
           <details><summary>查看表格報價單</summary><QuotationDocument document={order.quotation} lines={order.lines} pricing={order.pricing_snapshot} processingTotal={order.processing_total} equipmentNote={pickupEquipmentNote(order.freight_breakdown?.services)} contact={{ name: order.contact.name || "—", email: order.contact.email || "—", company: order.contact.company, phone: order.contact.phone }} /></details>
           {canEdit && order.status === "pending" && <div className="pa-actions"><button className="pa-primary" disabled={busy} onClick={() => review(order.id, "confirmed")}>確認訂單</button><button disabled={busy} onClick={() => review(order.id, "rejected")}>拒絕並釋放容量</button></div>}

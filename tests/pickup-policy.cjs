@@ -137,8 +137,35 @@ try {
   );
   assert.equal(p.validPickup(p.defaultPickupDetails), false);
   assert.deepEqual(p.pickupCharges(p.defaultPickupDetails, p.defaultPickupFees).items, []);
-  for (const key of ["customerLoads", "grossWeightLb", "palletCount", "lengthIn", "widthIn", "heightIn"]) {
+  for (const key of ["customerLoads", "palletCount"]) {
     assert.equal(p.validPickup({ ...ready, [key]: null }), false);
+  }
+  const optional = ["grossWeightLb", "lengthIn", "widthIn", "heightIn"];
+  for (const key of optional) {
+    for (const value of [0, -5, NaN, Infinity, 1000001, "10"])
+      assert.equal(p.validPickup({ ...ready, [key]: value }), false);
+    assert.ok(p.validPickup({ ...ready, [key]: undefined }));
+  }
+  const shipment = [{ ...line, mode:"dimensions", length:"1680", width:"837", dimensionUnit:"mm", quantity:"390" }];
+  for (let mask = 0; mask < 16; mask++) {
+    const details = { ...ready, palletCount:13, grossWeightLb:15000, lengthIn:68, widthIn:35, heightIn:47 };
+    optional.forEach((key, bit) => { if (mask & (1 << bit)) details[key] = null; });
+    assert.ok(p.validPickup(details));
+    const load = cargoTotals(shipment, initialRules, details, limits);
+    assert.equal(load.pallets.length,13);
+    assert.equal(load.pallets[0].lengthIn,details.lengthIn ?? 1680/25.4);
+    assert.equal(load.pallets[0].widthIn,details.widthIn ?? 837/25.4);
+    assert.equal(load.pallets[0].heightIn,details.heightIn ?? 30*35/25.4);
+    assert.equal(load.weightLb,details.grossWeightLb ?? load.estimatedWeightLb + 13*limits.palletTareLb);
+    assert.ok(p.capacityFits(load,[{vehicle:"trailer",count:1}],limits));
+  }
+  const noMeasurements = { ...ready, palletCount:15, lengthIn:null, widthIn:null, heightIn:null, grossWeightLb:null };
+  const morePallets = cargoTotals(shipment, initialRules, noMeasurements, limits);
+  assert.equal(morePallets.pallets.length,15);
+  assert.equal(morePallets.weightLb,morePallets.estimatedWeightLb + 15*limits.palletTareLb);
+  for (const override of [{grossWeightLb:43001}, {lengthIn:700}, {widthIn:700}]) {
+    const over = cargoTotals(shipment, initialRules, { ...noMeasurements,...override }, limits);
+    assert.equal(p.capacityFits(over,[{vehicle:"trailer",count:1}],limits),false);
   }
   const automatic = p.applyPickupRules({ ...unpacked, dock: false, forklift: false });
   assert.ok(p.validPickup(automatic));

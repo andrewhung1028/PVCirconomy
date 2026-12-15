@@ -35,10 +35,10 @@ export type PickupDetails = {
   limitedAccess: boolean;
   appointment: boolean;
   palletCount: number | null;
-  lengthIn: number | null;
-  widthIn: number | null;
-  heightIn: number | null;
-  grossWeightLb: number | null;
+  lengthIn?: number | null;
+  widthIn?: number | null;
+  heightIn?: number | null;
+  grossWeightLb?: number | null;
   workers: number | null;
   laborHours: number | null;
   notes: string;
@@ -126,7 +126,7 @@ export function validPickup(v: unknown): v is PickupDetails {
   return validPickupFields(v, false);
 }
 
-// An indicative staff quote may have missing measurements. Never accept it as a booking.
+// A draft may also lack a pallet count or loading decision. Bookings still require both.
 export function validPickupFields(v: unknown, draft: boolean): v is PickupDetails {
   if (!v || typeof v !== "object" || Array.isArray(v)) return false;
   const r = v as Record<string, unknown>;
@@ -139,6 +139,7 @@ export function validPickupFields(v: unknown, draft: boolean): v is PickupDetail
     if (key === "customerLoads") return true;
     if (typeof initial === "boolean") return typeof value === "boolean";
     if (key === "notes") return typeof value === "string" && value.length <= 1000 && !value.includes("\0");
+    if (value == null && ["grossWeightLb", "lengthIn", "widthIn", "heightIn"].includes(key)) return true;
     if (value === null) return draft || key === "workers" || key === "laborHours";
     return typeof value === "number" && Number.isFinite(value) &&
       value >= 0.01 && value <= 1000000 && (!["workers", "palletCount"].includes(key) || Number.isInteger(value));
@@ -161,6 +162,13 @@ function fitsPallets(pallets:CargoPallet[],vehicles:('truck'|'trailer')[],l:Tran
 export function loadingNeedsReview(cargo:CargoLoad,bookings:{vehicle:'truck'|'trailer';count:number}[],l:TransportLimits){return cargo.pallets===null||cargo.weightLb===null||bookings.some(b=>b.vehicle==='truck'?l.truckMaxWeightLb===null:l.trailerMaxWeightLb===null)}
 export function requiredVehicles(cargo:CargoLoad,vehicle:'truck'|'trailer',l:TransportLimits){const maxWeight=vehicle==='truck'?l.truckMaxWeightLb:l.trailerMaxWeightLb;const byWeight=maxWeight&&cargo.weightLb?Math.ceil(cargo.weightLb/maxWeight):1;if(cargo.pallets===null)return {count:Math.max(1,byWeight),needsReview:true};for(let count=Math.max(1,byWeight);count<=100;count++)if(fitsPallets(cargo.pallets,Array(count).fill(vehicle),l))return {count,needsReview:loadingNeedsReview(cargo,[{vehicle,count}],l)};return {count:100,needsReview:true}}
 export function capacityFits(cargo:CargoLoad,bookings:{vehicle:'truck'|'trailer';count:number}[],l:TransportLimits){const vehicles=bookings.flatMap(b=>Array(Math.max(0,b.count)).fill(b.vehicle) as ('truck'|'trailer')[]);if(!vehicles.length)return false;if(cargo.pallets!==null)return fitsPallets(cargo.pallets,vehicles,l);const weightCapacity=vehicles.reduce((sum,v)=>{const cap=v==='truck'?l.truckMaxWeightLb:l.trailerMaxWeightLb;return sum===null||cap===null?null:sum+cap},0 as number|null);return weightCapacity===null||cargo.weightLb===null||cargo.weightLb<=weightCapacity}
+export const pickupDistanceLabel = "One-way road distance per vehicle";
+export function formatPickupDistance(miles?: number | null) {
+  return miles != null && Number.isFinite(miles) && miles >= 0
+    ? miles.toLocaleString("en-US", { maximumFractionDigits: 3 }) + " mi"
+    : "Pending review";
+}
+
 // Use the quoted services, even when the labor rate is still pending.
 export function pickupEquipmentNote(services?: { key?: string; label: string }[]) {
   const handling = services?.some(service =>

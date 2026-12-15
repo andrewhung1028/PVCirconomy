@@ -107,7 +107,7 @@ async function checkQuotationExports() {
   const source = {
     ...base, accessToken: "DO-NOT-EXPORT",
     delivery: {
-      method: "pickup", bookings: [{date:"2027-01-15",vehicle:"trailer",period:"am",count:1}],
+      method: "pickup", distanceMiles: 437.67, bookings: [{date:"2027-01-15",vehicle:"trailer",period:"am",count:1}],
       address: {street:"10 Example Rd",city:"Fresno",state:"CA",zip:"93721"},
       breakdown: {
         baseAmount: 600, knownSubtotal: 690,
@@ -123,12 +123,16 @@ async function checkQuotationExports() {
   for (const output of [copy, email.html]) {
     assert.match(output, /Recycling quotation/);
     assert.match(output, /Proposed delivery windows/);
+    assert.match(output, /One-way road distance per vehicle.*437\.67 mi/);
     assert.match(output, /Pickup from 10 Example Rd/);
     assert.match(output, /Known charges subtotal/);
     assert.match(output, /\$4,065\.00/);
     assert.match(output, /bring a pallet jack/);
     assert.doesNotMatch(output, /Packing materials|order request|DO-NOT-EXPORT/i);
   }
+  assert.match(pickupEmail([]), /One-way road distance per vehicle.*12 mi/);
+  assert.match(quotationText(quotationSummary({...base,delivery:{method:"pickup"}})),/One-way road distance per vehicle.*Pending review/);
+  assert.doesNotMatch(quotationText(quotationSummary({...base,delivery:{method:"self"}})),/road distance/);
   const historical = structuredClone(source);
   historical.delivery.breakdown.services[1].amount = 120;
   historical.delivery.breakdown.knownSubtotal += 120;

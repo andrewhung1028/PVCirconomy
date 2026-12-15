@@ -1,6 +1,6 @@
 "use client";
 
-import { handlingAssumptions, handlingCost, type PickupFees, needsLiftgate, pickupEquipmentNote, pickupHoursPerWorker, type suggestPickupLabor, type PickupDetails } from "../../lib/pickup";
+import { formatPickupDistance, pickupDistanceLabel, handlingAssumptions, handlingCost, type PickupFees, needsLiftgate, pickupEquipmentNote, pickupHoursPerWorker, type suggestPickupLabor, type PickupDetails } from "../../lib/pickup";
 import { money } from "../../lib/batch-quote";
 
 type PickupFieldsProps = {
@@ -17,8 +17,8 @@ type PickupFieldsProps = {
 };
 
 const measurements = [
-  ["grossWeightLb", "Actual total gross weight (lb)"],
   ["palletCount", "Actual pallet count"],
+  ["grossWeightLb", "Actual total gross weight (lb)"],
   ["lengthIn", "Pallet outside length (in)"],
   ["widthIn", "Pallet outside width (in)"],
   ["heightIn", "Pallet outside height (in)"],
@@ -72,7 +72,7 @@ export function PickupFields({
     <fieldset className="pv-pickup-fields">
       <legend>Pickup preparation &amp; services</legend>
       <p>
-        {quantity.toLocaleString()} panels · {estimatedPalletCount.toLocaleString()} estimated pallets ·{" "}
+        {quantity.toLocaleString()} panels · {value.palletCount == null ? estimatedPalletCount.toLocaleString() + " estimated" : value.palletCount.toLocaleString()} pallets ·{" "}
         {estimatedWeightLb !== null
           ? `${estimatedWeightLb.toLocaleString(undefined, { maximumFractionDigits: 1 })} lb panel weight`
           : "Panel weight requires confirmation"}
@@ -122,17 +122,17 @@ export function PickupFields({
       {value.removed && (
         <>
           <fieldset className="pv-pickup-group pv-pickup-measurements">
-            <legend>Actual shipment measurements (required)</legend>
+            <legend>Shipment measurements</legend>
             <p>
-              Include pallets and packaging in the total weight. Enter the outside dimensions of a loaded pallet.
-              {!value.properlyPacked && " If packing is pending, enter the planned packed measurements."}
+              Enter the pallet count. We estimate missing weight and dimensions from your panel details.
+              If available, include pallets and packaging in the total weight and measure the outside of a loaded pallet.
             </p>
             <div className="pv-pickup-dimensions">
               {measurements.map(([key, label]) => (
                 <label key={key}>
-                  {label}
+                  <span>{label} <small aria-hidden="true">{key === "palletCount" ? "(required)" : "(optional)"}</small></span>
                   <input
-                    type="number" required
+                    type="number" required={key === "palletCount"}
                     min={key === "palletCount" ? 1 : 0.01}
                     max="1000000"
                     step={key === "palletCount" ? "1" : "any"}
@@ -218,13 +218,14 @@ export function PickupFields({
 }
 
 export type FreightBreakdown={baseAmount:number|null;services:{key:string;label:string;amount:number|null}[];pending:string[];knownSubtotal:number};
-export function FreightDetails({ breakdown, processing }: { breakdown: FreightBreakdown; processing: number | null }) {
+export function FreightDetails({ breakdown, processing, distanceMiles }: { breakdown: FreightBreakdown; processing: number | null; distanceMiles?: number }) {
   const equipmentNote = pickupEquipmentNote(breakdown.services);
   return (
     <div className="pv-freight-breakdown">
       <h3>Quotation details</h3>
       <dl>
         <div><dt>Recycling processing</dt><dd>{processing !== null ? money(processing) : "Pending review"}</dd></div>
+        <div><dt>{pickupDistanceLabel}</dt><dd>{formatPickupDistance(distanceMiles)}</dd></div>
         <div><dt>Base pickup transportation</dt><dd>{breakdown.baseAmount === null ? "Pending review" : money(breakdown.baseAmount)}</dd></div>
         {breakdown.services.map(item => (
           <div key={item.key}>

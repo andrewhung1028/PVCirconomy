@@ -1,5 +1,5 @@
 import type { QuotationSummary } from "./quotation-export";
-import { pickupEquipmentNote } from "./pickup";
+import { formatPickupDistance, pickupDistanceLabel, pickupEquipmentNote } from "./pickup";
 import type { QuoteLine } from "./batch-quote";
 import {
   formatDocumentDate,
@@ -22,6 +22,7 @@ export type OrderEmailDetails = {
   deliveryMethod: "self" | "pickup";
   bookings: { date: string; period: string; vehicle: string; count: number }[];
   freightTotal: number | null;
+  distanceMiles?: number | null;
   freightBreakdown?: FreightBreakdown | null;
   contact?: QuotationContactView | null;
   originAddress?: Record<string, string> | null;
@@ -110,7 +111,7 @@ export function quotationEmail(input: Input) {
   const transport = order || pickup ? `<h2 style="margin:30px 0 10px;font-size:18px;">${order ? "Delivery & transportation" : "Pickup transportation"}</h2>
     <table width="100%" cellspacing="0" cellpadding="0" style="border-collapse:collapse;font-size:13px;"><tbody>
       ${order ? `<tr>${td("Delivery method")}${td(order.deliveryMethod === "self" ? "Customer-arranged delivery" : "PV Circonomy pickup", "text-align:right;font-weight:700;")}</tr>` : ""}
-      ${pickup ? `<tr>${td("Road miles per vehicle")}${td(pickup.distanceMiles.toLocaleString("en-US"), "text-align:right;font-weight:700;")}</tr>` : ""}
+      ${pickup || order?.deliveryMethod === "pickup" ? `<tr>${td(pickupDistanceLabel)}${td(formatPickupDistance(pickup?.distanceMiles ?? order?.distanceMiles), "text-align:right;font-weight:700;")}</tr>` : ""}
       ${transportRows.map((charge) => `<tr>${td(charge.label)}${td(order?.deliveryMethod === "self" && charge.label === "Transportation" ? "Customer arranged" : currency(charge.amount), "text-align:right;font-weight:700;")}</tr>`).join("")}
       ${transportTotal}
     </tbody></table>

@@ -1,6 +1,7 @@
 "use client";
 import {
   applyPickupRules,
+  formatPickupDistance,
   suggestPickupLabor,
   type PickupDetails,
   defaultPickupDetails,
@@ -31,6 +32,15 @@ import type {
   DeliverySnapshot,
   OriginAddress,
 } from "../../lib/delivery";
+
+function missingPickupDetails(pickup: PickupDetails) {
+  if (!pickup.removed) return "Confirm that the panels are removed and ready for pickup to calculate transportation.";
+  if (pickup.customerLoads === null) return "Select who will load the truck to calculate transportation.";
+  if (!pickup.palletCount || !Number.isInteger(pickup.palletCount) || pickup.palletCount < 1)
+    return "Enter the actual pallet count to calculate transportation.";
+  return "Check the shipment measurements and handling estimate for invalid values.";
+}
+
 export function DeliveryPlanner({
   quotation,
   onBookingOpenChange,
@@ -283,9 +293,11 @@ export function DeliveryPlanner({
     ? provisionalPickup(pickup, config.settings.pickupFees)
     : null;
   const preparingPickup = bookingOpen && method === "pickup";
-  const quoteDisabled = busy || (method === "pickup" && (!bookingOpen || !pickup.removed || !config));
   const pickupAddress = preparingPickup && validOrigin(origin) ? origin : undefined;
   const freightReady = !!config?.mapsConfigured && selectedRates;
+  const canPricePickup = !!pickupAddress && freightReady && slotsValid && pickupReady;
+  const quoteDisabled = busy || (method === "pickup" && (!bookingOpen || !pickup.removed || !config))
+    || (canPricePickup && !freight && !status);
   async function getFreight() {
     if (!quotation || !pickupReady) return;
     const serial = ++freightSerial.current;
@@ -325,24 +337,13 @@ export function DeliveryPlanner({
     }
   }
   useEffect(() => {
-    if (
-      !bookingOpen ||
-      method !== "pickup" ||
-      !freightReady ||
-      !slotsValid ||
-      !validOrigin(origin) ||
-      !pickupReady
-    )
-      return;
+    if (!canPricePickup) return;
     const timer = setTimeout(() => {
       void getFreight();
     }, 900);
     return () => clearTimeout(timer);
   }, [
-    bookingOpen,
-    method,
-    freightReady,
-    slotsValid,
+    canPricePickup,
     JSON.stringify(origin),
     JSON.stringify(bookings),
     JSON.stringify(pickup),
@@ -858,10 +859,10 @@ export function DeliveryPlanner({
                             </label>
                           ),
                         )}
-                        <p>
-                          Pickup pricing updates automatically after your
-                          address, schedule and preparation details are
-                          complete.
+                        <p aria-live="polite">
+                          {pickupAddress && freightReady && !pickupReady
+                            ? missingPickupDetails(pickup)
+                            : "Pickup pricing updates automatically after your address, schedule and required pickup details are complete."}
                         </p>
                         {!freightReady && (
                           <p className="pv-note">
@@ -871,17 +872,14 @@ export function DeliveryPlanner({
                         )}
                         {freight && (
                           <>
-                            <p>
-                              {freight.distanceMiles.toFixed(1)} road miles per
-                              vehicle
-                            </p>
                             {freight.breakdown ? (
                               <FreightDetails
                                 breakdown={freight.breakdown}
+                                distanceMiles={freight.distanceMiles}
                                 processing={quotation.processingTotal}
                               />
                             ) : (
-                              <p>Pickup: {money(freight.amount)}</p>
+                              <p>Pickup: {money(freight.amount)} · {formatPickupDistance(freight.distanceMiles)} one way per vehicle</p>
                             )}
                           </>
                         )}
@@ -993,7 +991,7 @@ export function DeliveryPlanner({
                   delivery: bookingOpen ? {
                     method, address: pickupAddress, bookings: slotsValid ? bookings : [],
                     breakdown: freight?.breakdown ?? estimatedBreakdown,
-                    freightTotal: freight?.amount,
+                    freightTotal: freight?.amount, distanceMiles: freight?.distanceMiles,
                   } : undefined,
                 }}
               />

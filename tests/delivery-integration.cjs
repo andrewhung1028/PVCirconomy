@@ -759,7 +759,7 @@ const request = (route, body) =>
     assert.equal((await outdated.json()).error, "freight_quote_changed_or_expired");
     for (const change of [
       { removed: false }, { carryingHelp: false }, { packingHelp: false }, { liftgate: false },
-      { customerLoads: null }, { grossWeightLb: null }, { lengthIn: null }, { laborHours: null },
+      { customerLoads: null }, { palletCount: null }, { grossWeightLb: -1 }, { lengthIn: 0 }, { laborHours: null },
     ]) {
       const invalid = { ...freightRequest, pickup: { ...withServices, ...change } };
       assert.equal((await freightApi.POST(request("api/delivery/freight/", invalid))).status, 400);
@@ -769,6 +769,14 @@ const request = (route, body) =>
       assert.equal(rejectedOrder.status, 400);
       assert.equal((await rejectedOrder.json()).error, "invalid_pickup_details");
     }
+    const optionalPickup = { ...pickupDetails, lengthIn: null, widthIn: null, heightIn: null, grossWeightLb: null };
+    const estimate = await freightApi.POST(request("api/delivery/freight/", {
+      ...freightRequest, pickup: optionalPickup,
+    }));
+    assert.equal(estimate.status, 200);
+    const estimatedFreight = await estimate.json();
+    assert.equal(estimatedFreight.breakdown.baseAmount, 150);
+    assert.equal(estimatedFreight.amount, 250);
     const pickupFreight = await freightApi
       .POST(
         request("api/delivery/freight/", {
@@ -793,9 +801,14 @@ const request = (route, body) =>
       method: "pickup",
       origin,
       bookings: pickupBooking,
-      pickup: pickupDetails,
-      freightQuoteId: pickupFreight.id,
+      pickup: optionalPickup,
+      freightQuoteId: estimatedFreight.id,
     };
+    const staleMeasurement = await orders.POST(request("api/recycling-orders/", {
+      ...pickupOrder, pickup: { ...optionalPickup, grossWeightLb: 20000 },
+    }));
+    assert.equal(staleMeasurement.status,409);
+    assert.equal((await staleMeasurement.json()).error,"freight_quote_changed_or_expired");
     assert.equal(
       (
         await orders.POST(
@@ -829,7 +842,11 @@ const request = (route, body) =>
         [acceptedPickupId],
       )
     ).rows[0];
-    assert.equal(pickupRow.pickup_details.grossWeightLb, 20000);
+    assert.equal(pickupRow.pickup_details.grossWeightLb, null);
+    assert.equal(pickupRow.pickup_details.palletCount, 17);
+    assert.equal(pickupRow.pickup_details.lengthIn, null);
+    const history = await load("server/delivery/order-management").listOrders({query:acceptedPickupId});
+    assert.equal(history.orders[0].distance_miles,10);
     assert.equal(Number(pickupRow.freight_total), 250);
     assert.equal(
       pickupRow.freight_breakdown.services[0].label,
@@ -971,6 +988,7 @@ const request = (route, body) =>
     );
     assert.match(orderEmailText, /Recycling order request/);
     assert.match(orderEmailText, /Manual handling/);
+    assert.match(orderEmailText, /One-way road distance per vehicle.*10 mi/);
     assert.match(orderEmailText, /PV Circonomy will bring a pallet jack/);
     assert.match(orderEmailText, /\$100.00/);
     // Staff sender choices are private, recipient-bound and independent of the site sender.
@@ -1009,7 +1027,7 @@ const request = (route, body) =>
     assert.equal((await sendStaff(staffMail)).status,503);
     rejectSender = false;
     const draft = { ...staffMail, method:"pickup", bookings:pickupBooking, origin,
-      pickup:{...selfLoaded, lengthIn:null}, settingsVersion:(await load("server/delivery/store").deliverySettings()).version };
+      pickup:{...selfLoaded, palletCount:null}, settingsVersion:(await load("server/delivery/store").deliverySettings()).version };
     assert.equal((await sendStaff(draft)).status,200);
     assert.equal((await sendStaff(draft)).status,409);
     assert.equal((await sendStaff({...draft,sender:terry})).status,409);
@@ -1032,6 +1050,7 @@ const request = (route, body) =>
     const priced={...draft,sender:terry,pickup:pickupDetails,freightQuoteId:savedFreightId};
     assert.equal((await sendStaff({...priced,origin:{...origin,street:"456 Changed Road"}})).status,400);
     assert.equal((await sendStaff(priced)).status,200);
+    assert.match(staffSends[1].message.body.content,/One-way road distance per vehicle.*10 mi/);
     assert.ok(staffSends[1].url.endsWith("/terry.ko%40pvcirconomy.com/sendMail"));
     assert.match(staffSends[1].message.body.content,/PV Circonomy will bring a pallet jack/);
     assert.equal((await emailApi.GET().then(r=>r.json())).preferred,terry);

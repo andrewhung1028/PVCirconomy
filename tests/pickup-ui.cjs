@@ -296,7 +296,7 @@ const date = new Date(Date.now() + 3 * 86400000).toISOString().slice(0, 10);
       assert.ok(await packingHelp.isChecked() && await packingHelp.isDisabled());
       assert.ok(await liftgate.isChecked() && await liftgate.isDisabled());
       assert.ok(!await carrying.isChecked());
-      assert.equal(await pickup.locator(".pv-pickup-dimensions input:required").count(), 5);
+      assert.equal(await pickup.locator(".pv-pickup-dimensions input").count(), 5);
       assert.equal(await workers.inputValue(), "2");
       assert.equal(await hours.inputValue(), "1.5");
       await customerLoads.check();
@@ -374,16 +374,23 @@ const date = new Date(Date.now() + 3 * 86400000).toISOString().slice(0, 10);
       await customerLoads.check();
       assert.equal(await workers.count(), 0);
       for (const [label, value] of [
+        ["Street address", "123 Test St"], ["City", "Menifee"], ["ZIP code", "92584"],
+      ]) await delivery.getByLabel(label, { exact: true }).fill(value);
+      assert.ok(await delivery.getByText("Enter the actual pallet count to calculate transportation.").isVisible());
+      assert.equal(await pickup.locator(".pv-pickup-dimensions input:required").count(), 1);
+      assert.equal(await pickup.locator(".pv-pickup-dimensions input:optional").count(), 4);
+      await pallets.fill("4");
+      await delivery.getByText("Pickup pricing calculated.", { exact: true }).waitFor({timeout:15000});
+      assert.equal(freightBody.pickup.palletCount, 4);
+      assert.ok(await details.getByText("10 mi", {exact:true}).isVisible());
+      for (const field of ["grossWeightLb", "lengthIn", "widthIn", "heightIn"])
+        assert.equal(freightBody.pickup[field], null);
+      for (const [label, value] of [
         ["Actual total gross weight (lb)", "5000"],
-        ["Actual pallet count", "4"],
         ["Pallet outside length (in)", "90"],
         ["Pallet outside width (in)", "48"],
         ["Pallet outside height (in)", "40"],
-        ["Street address", "123 Test St"],
-        ["City", "Menifee"],
-        ["ZIP code", "92584"],
-      ])
-        await delivery.getByLabel(label, { exact: true }).fill(value);
+      ]) await delivery.getByLabel(label).fill(value);
       await delivery
         .getByText("Pickup pricing calculated.", { exact: true })
         .waitFor({ timeout: 15000 });

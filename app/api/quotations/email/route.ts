@@ -86,10 +86,11 @@ export async function POST(request: Request) {
     if (body.orderId) {
       if (!validUuid(body.orderId)) return reply({ error: "invalid_order" }, 400);
       const [row] = await sql`
-        SELECT id, delivery_method, bookings, freight_total, freight_breakdown,
-               contact, origin_address
-        FROM pv_recycling_order_requests
-        WHERE id=${body.orderId}::uuid AND quotation_id=${quote.recordId}::uuid
+        SELECT o.id, o.delivery_method, o.bookings, o.freight_total, o.freight_breakdown,
+               o.contact, o.origin_address, f.distance_miles::float8 AS distance_miles
+        FROM pv_recycling_order_requests o
+        LEFT JOIN pv_freight_quotes f ON f.id=o.freight_quote_id AND f.quotation_id=o.quotation_id
+        WHERE o.id=${body.orderId}::uuid AND o.quotation_id=${quote.recordId}::uuid
       `;
       if (!row) return reply({ error: "invalid_order" }, 400);
       mailKey = row.id;
@@ -99,6 +100,7 @@ export async function POST(request: Request) {
         bookings: row.bookings,
         freightTotal: row.freight_total === null ? null : Number(row.freight_total),
         freightBreakdown: row.freight_breakdown,
+        distanceMiles: row.distance_miles,
         contact: row.contact,
         originAddress: row.origin_address,
       };
@@ -117,7 +119,10 @@ export async function POST(request: Request) {
       if (staff && (!validOrigin(body.origin) || !delivery?.bookings?.length ||
           row.request_hash !== freightFingerprint(body.origin, body.bookings, body.pickup)))
         return reply({ error: "invalid_freight_quote" }, 400);
-      if (delivery) delivery.breakdown = row.breakdown;
+      if (delivery) {
+        delivery.breakdown = row.breakdown;
+        delivery.distanceMiles = Number(row.distance_miles);
+      }
       mailKey = row.id;
       pickup = {
         id: row.id,

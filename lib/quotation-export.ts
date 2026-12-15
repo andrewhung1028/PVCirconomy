@@ -1,5 +1,5 @@
 import { money, type QuoteLine } from "./batch-quote";
-import { pickupEquipmentNote } from "./pickup";
+import { formatPickupDistance, pickupDistanceLabel, pickupEquipmentNote } from "./pickup";
 import type { PricingSnapshot } from "./pricing-rules";
 import { formatDocumentDate, quotationContactFromText, quotationLineViews, type QuotationContactView, type QuotationDocumentLike } from "./quotation-document";
 
@@ -23,6 +23,7 @@ export type QuotationSource = {
     bookings?: { date: string; period: string; vehicle: string; count: number }[];
     breakdown?: ExportPickup | null;
     freightTotal?: number | null;
+    distanceMiles?: number | null;
   };
 };
 
@@ -50,6 +51,7 @@ export function quotationSummary({document, lines, pricing, processingTotal, con
   const freight = breakdown?.knownSubtotal ?? charges.reduce((sum, c) => sum + (c.amount ?? 0), 0);
   const transport = !delivery ? [] : [
     ["Delivery method", pickup ? "PV Circonomy pickup" : "Customer-arranged delivery"],
+    ...(pickup ? [[pickupDistanceLabel, formatPickupDistance(delivery.distanceMiles)]] : []),
     ...charges.map(c => [c.label, amount(c.amount)]),
     ...(pickup ? [[partial ? "Known charges subtotal" : "Total before applicable taxes", amount((processingTotal ?? data.subtotal) + freight)]] : []),
   ];
