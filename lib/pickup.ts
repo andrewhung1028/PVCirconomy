@@ -50,33 +50,36 @@ export function pickupWork(d: PickupDetails) {
   return tasks;
 }
 
-// Editable planning assumptions for a two-person crew, not measured service times.
-// These do not replace the admin's hourly rate or minimum dispatch charge.
+// All time allowances are person-minutes for the entire crew. Crew size only
+// affects how that work is divided among the workers.
 export const handlingAssumptions = {
   workers: 2,
-  packingMinutesPerPanel: 1,
-  carryingMinutesPerPallet: 10,
-  loadingMinutesPerPallet: 5,
-  liftgateMinutesPerPallet: 5,
+  packingPersonMinutesPerPanel: 2,
+  carryingPersonMinutesPerPallet: 20,
+  loadingPersonMinutesPerPallet: 10,
+  liftgatePersonMinutesPerPallet: 10,
 };
+
+export function pickupHoursPerWorker(personMinutes: number, workers: number) {
+  return Math.ceil(personMinutes * 100 / (workers * 60)) / 100;
+}
 
 export function suggestPickupLabor(d: PickupDetails, quantity: number, estimatedPallets: number) {
   const work = pickupWork(d);
   if (!work.length) return null;
   const a = handlingAssumptions;
   const pallets = d.palletCount ?? estimatedPallets;
-  const loadingMinutes = d.liftgate || needsLiftgate(d)
-    ? a.liftgateMinutesPerPallet : a.loadingMinutesPerPallet;
-  const minutes = {
-    packing: quantity * a.packingMinutesPerPanel,
-    carrying: pallets * a.carryingMinutesPerPallet,
-    loading: pallets * loadingMinutes,
+  const loadingPersonMinutesPerPallet = d.liftgate || needsLiftgate(d)
+    ? a.liftgatePersonMinutesPerPallet : a.loadingPersonMinutesPerPallet;
+  const taskPersonMinutes = {
+    packing: quantity * a.packingPersonMinutesPerPanel,
+    carrying: pallets * a.carryingPersonMinutesPerPallet,
+    loading: pallets * loadingPersonMinutesPerPallet,
   };
-  const crewMinutes = work.reduce((sum, task) => sum + minutes[task], 0);
+  const personMinutes = work.reduce((sum, task) => sum + taskPersonMinutes[task], 0);
   return {
-    work, loadingMinutes, pallets, workers: a.workers,
-    laborHours: Math.ceil(crewMinutes * 100 / 60) / 100,
-    personMinutes: crewMinutes * a.workers,
+    work, loadingPersonMinutesPerPallet, pallets, workers: a.workers, personMinutes,
+    laborHours: pickupHoursPerWorker(personMinutes, a.workers),
   };
 }
 

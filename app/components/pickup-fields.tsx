@@ -1,6 +1,6 @@
 "use client";
 
-import { handlingAssumptions, needsLiftgate, pickupEquipmentNote, type suggestPickupLabor, type PickupDetails } from "../../lib/pickup";
+import { handlingAssumptions, needsLiftgate, pickupEquipmentNote, pickupHoursPerWorker, type suggestPickupLabor, type PickupDetails } from "../../lib/pickup";
 import { money } from "../../lib/batch-quote";
 
 type PickupFieldsProps = {
@@ -140,15 +140,19 @@ export function PickupFields({
               </p>
               <details className="pv-details">
                 <summary>How we estimate labor</summary>
-                <p>These planning assumptions apply to a crew of {a.workers}.</p>
+                <p>We add up the work of the whole crew. Two people working for one minute contribute two person-minutes.</p>
                 <ul>
                   {suggestion.work.includes("packing") &&
-                    <li>Packing · {quantity.toLocaleString()} panels × {a.packingMinutesPerPanel} min per panel</li>}
+                    <li>Packing · {quantity.toLocaleString()} {quantity === 1 ? "panel" : "panels"} × {a.packingPersonMinutesPerPanel} person-minutes per panel</li>}
                   {suggestion.work.includes("carrying") &&
-                    <li>Moving pallets to the loading point · {palletCount} × {a.carryingMinutesPerPallet} min per pallet</li>}
+                    <li>Moving pallets to the loading point · {palletCount} × {a.carryingPersonMinutesPerPallet} person-minutes per pallet</li>}
                   {suggestion.work.includes("loading") &&
-                    <li>{value.liftgate ? "Liftgate loading" : "Loading"} · {palletCount} × {suggestion.loadingMinutes} min per pallet</li>}
+                    <li>{value.liftgate ? "Liftgate loading" : "Loading"} · {palletCount} × {suggestion.loadingPersonMinutesPerPallet} person-minutes per pallet</li>}
                 </ul>
+                <p>
+                  <strong>{suggestion.personMinutes.toLocaleString()} person-minutes in total.</strong>{" "}
+                  We divide this total by the number of workers to estimate time per person.
+                </p>
                 {(suggestion.work.includes("carrying") || suggestion.work.includes("loading")) && (
                   <p>
                     {suggestion.work.includes("loading") && "We count loading once. "}
@@ -163,7 +167,7 @@ export function PickupFields({
                     onChange={event => {
                       const workers = event.target.value === "" ? null : Number(event.target.value);
                       const laborHours = workers && workers > 0
-                        ? Math.ceil(suggestion.personMinutes * 100 / (workers * 60)) / 100 : null;
+                        ? pickupHoursPerWorker(suggestion.personMinutes, workers) : null;
                       onLaborChange({ workers, laborHours });
                     }} />
                 </label>
