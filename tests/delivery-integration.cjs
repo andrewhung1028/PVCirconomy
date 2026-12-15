@@ -61,6 +61,7 @@ const files = [
   "lib/quotation-contact",
   "lib/quotation-document",
   "lib/quotation-email",
+  "lib/quotation-export",
   "lib/us-timezones",
   "server/delivery/order-management",
   "app/api/admin/orders/route",
@@ -253,6 +254,23 @@ const request = (route, body) =>
       },
       acceptedTerms: true,
     };
+    // Staff can prepare a PDF without a customer email. The reference cannot be used to send or book.
+    const blank = { name: "", email: "", company: "Test Buyer", phone: "" };
+    const staffBody = { contact: blank, lines: [line], staffPrepared: true };
+    assert.equal((await quotes.POST(request("api/quotations/", { contact: blank, lines: [line] }))).status, 400);
+    assert.equal((await quotes.POST(request("api/quotations/", staffBody))).status, 403);
+    global.__staff = { adminRole: "denied" };
+    assert.equal((await quotes.POST(request("api/quotations/", staffBody))).status, 403);
+    global.__staff = { adminRole: "viewer" };
+    const forCustomer = await quotes.POST(request("api/quotations/", staffBody)).then(r => r.json());
+    assert.equal(forCustomer.document.staffPrepared, true);
+    assert.equal(forCustomer.processingTotal, q.processingTotal);
+    assert.match(forCustomer.document.text, /Company: Test Buyer/);
+    const blockedOrder = await orders.POST(request("api/recycling-orders/", {
+      ...base, quotationId: forCustomer.recordId, accessToken: forCustomer.accessToken,
+    }));
+    assert.equal((await blockedOrder.json()).error, "quotation_only");
+    global.__staff = null;
     response = await orders.POST(request("api/recycling-orders/", base));
     assert.equal(response.status, 201);
     const first = await response.json();
@@ -879,6 +897,12 @@ const request = (route, body) =>
       secret: "test-only-secret",
     };
     process.env.MICROSOFT_MAIL_ENABLED = "true";
+    const internalEmailRequest = request("api/quotations/email/", {
+      quotationId: forCustomer.recordId, accessToken: forCustomer.accessToken, email: contact.email,
+    });
+    internalEmailRequest.headers.set("x-forwarded-for", "127.0.0.2");
+    const blockedMail = await emailApi.POST(internalEmailRequest);
+    assert.equal((await blockedMail.json()).error, "quotation_only");
     let mailSends = 0;
     global.fetch = async (url, options) => {
       if (String(url).includes("/oauth2/v2.0/token"))
@@ -949,6 +973,71 @@ const request = (route, body) =>
     assert.match(orderEmailText, /Manual handling/);
     assert.match(orderEmailText, /PV Circonomy will bring a pallet jack/);
     assert.match(orderEmailText, /\$100.00/);
+    // Staff sender choices are private, recipient-bound and independent of the site sender.
+    const terry = "terry.ko@pvcirconomy.com", emily = "emily.cheng@pvcirconomy.com";
+    const employee = { email: emily, adminRole: "viewer", oid: "viewer" };
+    const sendStaff = body => emailApi.POST(request("api/quotations/email/", body));
+    const mailer = global.__staff;
+    global.__staff = null;
+    assert.equal((await emailApi.GET()).status, 403);
+    assert.equal((await sendStaff({ ...emailBody, sender: emily })).status, 403);
+    global.__staff = { ...employee, adminRole: "denied" };
+    assert.equal((await emailApi.GET()).status, 403);
+    assert.equal((await sendStaff({ ...emailBody, sender: emily })).status, 403);
+    global.__staff = employee;
+    const choices = await emailApi.GET().then(r => r.json());
+    assert.deepEqual(choices, { senders: [terry, emily], preferred: terry });
+    assert.equal((await sendStaff({ ...emailBody, sender: emily })).status, 400);
+    const staffQuote = await quotes.POST(request("api/quotations/", { ...staffBody, contact })).then(r => r.json());
+    const staffMail = {
+      quotationId: staffQuote.recordId, accessToken: staffQuote.accessToken,
+      sender: emily, email: contact.email,
+    };
+    for (const invalid of [{sender:"nobody@pvcirconomy.com"}, {email:"wrong@example.invalid"},
+      {orderId:acceptedPickupId}, {method:"pickup",pickup:{}}, {freightQuoteId:pickupFreight.id}]) {
+      assert.equal((await sendStaff({...staffMail,...invalid})).status,400);
+    }
+    assert.equal((await sendStaff({ ...staffMail, quotationId: forCustomer.recordId, accessToken: forCustomer.accessToken })).status,400);
+    const staffSends = [];
+    let rejectSender = true;
+    global.fetch = async (url, options) => {
+      if (String(url).includes("/oauth2/v2.0/token")) return Response.json({access_token:"mock-token"});
+      if (rejectSender) return new Response(null, {status:403});
+      staffSends.push({url:String(url), message:JSON.parse(options.body).message});
+      return new Response(null, {status:202});
+    };
+    assert.equal((await sendStaff(staffMail)).status,503);
+    rejectSender = false;
+    const draft = { ...staffMail, method:"pickup", bookings:pickupBooking, origin,
+      pickup:{...selfLoaded, lengthIn:null}, settingsVersion:(await load("server/delivery/store").deliverySettings()).version };
+    assert.equal((await sendStaff(draft)).status,200);
+    assert.equal((await sendStaff(draft)).status,409);
+    assert.equal((await sendStaff({...draft,sender:terry})).status,409);
+    assert.equal(staffSends.length,1);
+    const {message:sent,url:senderUrl}=staffSends[0];
+    assert.ok(senderUrl.endsWith("/emily.cheng%40pvcirconomy.com/sendMail"));
+    assert.equal(sent.toRecipients[0].emailAddress.address,contact.email);
+    assert.match(sent.body.content,/Recycling quotation/);
+    assert.match(sent.body.content,/Proposed delivery windows/);
+    assert.match(sent.body.content,/Base pickup transportation requires pricing/);
+    assert.match(sent.body.content,/Liftgate/);
+    assert.doesNotMatch(sent.body.content,/order request|pallet jack/i);
+    const audit = await pool.query("SELECT sender,actor_email FROM pv_quotation_mail WHERE quotation_id=$1",[staffMail.quotationId]);
+    assert.deepEqual(audit.rows,[{sender:emily,actor_email:employee.email}]);
+    const savedFreightId=crypto.randomUUID();
+    const fingerprint=load("server/delivery/freight").freightFingerprint(origin,pickupBooking,pickupDetails);
+    await pool.query(`INSERT INTO pv_freight_quotes(id,quotation_id,request_hash,settings_version,distance_miles,amount,expires_at,breakdown)
+      SELECT $1,$2,$3,settings_version,distance_miles,amount,expires_at,breakdown FROM pv_freight_quotes WHERE id=$4`,
+      [savedFreightId,staffMail.quotationId,fingerprint,pickupFreight.id]);
+    const priced={...draft,sender:terry,pickup:pickupDetails,freightQuoteId:savedFreightId};
+    assert.equal((await sendStaff({...priced,origin:{...origin,street:"456 Changed Road"}})).status,400);
+    assert.equal((await sendStaff(priced)).status,200);
+    assert.ok(staffSends[1].url.endsWith("/terry.ko%40pvcirconomy.com/sendMail"));
+    assert.match(staffSends[1].message.body.content,/PV Circonomy will bring a pallet jack/);
+    assert.equal((await emailApi.GET().then(r=>r.json())).preferred,terry);
+    global.__staff = mailer;
+    console.log("Staff sender authorization, delivery preview, verified freight, audit, rejection and deduplication passed (mock only).");
+
     global.fetch = originalFetch;
     delete process.env.MICROSOFT_MAIL_ENABLED;
     global.__mailAuth = null;

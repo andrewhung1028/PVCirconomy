@@ -123,24 +123,30 @@ export function normalizeTransportLimits(v:unknown):TransportLimits{const r=v&&t
 export function validLimits(v:unknown):v is TransportLimits{if(!v||typeof v!=='object')return false;const r=v as Record<string,unknown>;return Object.keys(defaultTransportLimits).every(k=>{const n=r[k];if(k==='residentialMaxPanels')return typeof n==='number'&&Number.isInteger(n)&&n>=1;if(k==='residentialSurchargePct')return typeof n==='number'&&Number.isFinite(n)&&n>=0;if(k==='trailerMinimumPanels'||k==='truckMaxWeightLb'||k==='trailerMaxWeightLb')return n===null||typeof n==='number'&&Number.isFinite(n)&&n>0&&n<=1000000&&(!k.endsWith('Panels')||Number.isInteger(n));return typeof n==='number'&&Number.isFinite(n)&&n>0&&n<=1000000&&(k!=='maxPanelsPerPallet'||Number.isInteger(n))})}
 export function validPickupFees(v:unknown):v is PickupFees{if(!v||typeof v!=='object')return false;const r=v as Record<string,unknown>;return Object.keys(defaultPickupFees).every(k=>r[k]===null||typeof r[k]==='number'&&Number.isFinite(r[k])&&Number(r[k])>=0&&Number(r[k])<=100000)}
 export function validPickup(v: unknown): v is PickupDetails {
+  return validPickupFields(v, false);
+}
+
+// An indicative staff quote may have missing measurements. Never accept it as a booking.
+export function validPickupFields(v: unknown, draft: boolean): v is PickupDetails {
   if (!v || typeof v !== "object" || Array.isArray(v)) return false;
   const r = v as Record<string, unknown>;
-  if (r.removed !== true || typeof r.customerLoads !== "boolean") return false;
+  if (r.removed !== true || (typeof r.customerLoads !== "boolean" && !(draft && r.customerLoads === null))) return false;
   for (const key of ["palletized", "wrapped", "strapped"]) {
     if (key in r && typeof r[key] !== "boolean") return false;
   }
   const validFields = Object.entries(defaultPickupDetails).every(([key, initial]) => {
     const value = r[key];
-    if (key === "customerLoads" || typeof initial === "boolean") return typeof value === "boolean";
+    if (key === "customerLoads") return true;
+    if (typeof initial === "boolean") return typeof value === "boolean";
     if (key === "notes") return typeof value === "string" && value.length <= 1000 && !value.includes("\0");
-    if (value === null) return key === "workers" || key === "laborHours";
+    if (value === null) return draft || key === "workers" || key === "laborHours";
     return typeof value === "number" && Number.isFinite(value) &&
       value >= 0.01 && value <= 1000000 && (!["workers", "palletCount"].includes(key) || Number.isInteger(value));
   });
   if (!validFields) return false;
   // Both pricing and order requests must include the services the customer saw.
   const required = applyPickupRules(v as PickupDetails);
-  if (pickupWork(required).length && (required.workers === null || required.laborHours === null)) return false;
+  if (!draft && pickupWork(required).length && (required.workers === null || required.laborHours === null)) return false;
   return r.workers === required.workers && r.laborHours === required.laborHours &&
     r.properlyPacked === required.properlyPacked && r.packingHelp === required.packingHelp &&
     r.liftgate === required.liftgate && r.carryingHelp === required.carryingHelp;
@@ -198,6 +204,20 @@ export function pickupCharges(details: PickupDetails, fees: PickupFees) {
   }
   if (d.liftgate) pending.push("Liftgate platform dimensions and load capacity require confirmation");
   return { items, knownTotal: Math.round(items.reduce((n, i) => n + (i.amount ?? 0), 0) * 100) / 100, pending };
+}
+
+export function provisionalPickup(details: PickupDetails, fees: PickupFees) {
+  const service = pickupCharges(details, fees);
+  return {
+    baseAmount: null,
+    services: service.items,
+    pending: [
+      "Base pickup transportation requires pricing",
+      ...service.pending,
+      ...(!validPickup(details) ? ["Shipment details and handling requirements need confirmation"] : []),
+    ],
+    knownSubtotal: service.knownTotal,
+  };
 }
 
 export function residentialPolicy(limits?:TransportLimits){return {maxPanels:limits?.residentialMaxPanels??defaultTransportLimits.residentialMaxPanels,surchargePct:limits?.residentialSurchargePct??defaultTransportLimits.residentialSurchargePct}}

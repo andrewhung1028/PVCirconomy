@@ -41,6 +41,7 @@ export async function POST(request: Request) {
       return reply({ error: "invalid_contact" }, 400);
     const quote = await readQuotation(b.quotationId, b.accessToken);
     if (!quote) return reply({ error: "quotation_expired_or_invalid" }, 401);
+    if (quote.document.staffPrepared) return reply({ error: "quotation_only" }, 400);
     const snapshot = await deliverySettings();
     if (
       !validBookings(b.bookings, snapshot.settings) ||

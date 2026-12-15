@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import type { QuoteLine } from "../../lib/batch-quote";
 import type { PricingSnapshot } from "../../lib/pricing-rules";
 import { AdminNavigation } from "./admin-navigation";
+import { QuotationExport } from "./quotation-export";
 import { QuotationDocument } from "./quotation-document";
 import "./pricing-admin.css";
 
@@ -83,7 +84,7 @@ export function QuotationsAdmin() {
       <AdminNavigation active="quotations" />
       <div className="pa-heading">
         <h1>報價管理</h1>
-        <p>只顯示尚未產生訂單的報價。客戶送出訂單後，該筆資料會改由「訂單管理」追蹤。</p>
+        <p>這裡可下載尚未下單的回收處理費報價。含取件費用的版本請在「代客報價」完成試算後下載或寄送。已下單的報價請至「訂單管理」下載。</p>
       </div>
       {!ready ? <p>載入中…</p> : !user ? (
         <section className="pa-login">
@@ -91,6 +92,7 @@ export function QuotationsAdmin() {
           {configured ? <a className="pa-primary" href="/api/auth/microsoft/login/">Log in with Microsoft</a> : <p>Microsoft 登入尚未設定完成。</p>}
         </section>
       ) : <>
+        <div className="pa-actions"><a className="pa-primary" href="/admin/quotations/new/">代客報價</a></div>
         <form className="pa-order-filters" onSubmit={(event) => { event.preventDefault(); setPage(1); setSearch(query); setRevision((value) => value + 1); }}>
           <label>報價狀態<select value={filter} disabled={busy} onChange={(event) => { setFilter(event.target.value); setPage(1); }}>{Object.entries(statuses).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
           <label>搜尋報價<input value={query} maxLength={160} onChange={(event) => setQuery(event.target.value)} placeholder="報價編號或內部 ID" /></label>
@@ -106,6 +108,7 @@ export function QuotationsAdmin() {
               <h2>{quotation.document.id}</h2>
               <p>內部 ID {quotation.id}<br />{expired ? "已逾期" : "有效"} · 建立 {new Date(quotation.created_at).toLocaleString("zh-TW")} · 到期 {new Date(quotation.expires_at).toLocaleString("zh-TW")}</p>
               <p>處理費 {money(quotation.processing_total)} · {quotation.lines.length} 個項目</p>
+              <QuotationExport source={{document: quotation.document, lines: quotation.lines, pricing: quotation.pricing_snapshot, processingTotal: quotation.processing_total}} />
               <details><summary>查看表格報價單</summary><QuotationDocument document={quotation.document} lines={quotation.lines} pricing={quotation.pricing_snapshot} processingTotal={quotation.processing_total} /></details>
             </article>;
           })}

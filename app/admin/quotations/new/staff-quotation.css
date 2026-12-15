@@ -1,0 +1,27 @@
+.staff-quotation { max-width:1510px; margin:auto; }
+.staff-quotation .pa-heading { margin:32px auto; max-width:780px; }
+.staff-quotation .pa-heading a { display:inline-block; font-size:14px; margin-bottom:16px; }
+.staff-quote-step { max-width:780px; margin:auto; padding:28px 0 40px; border-top:2px solid #f4c526; scroll-margin-top:20px; }
+.staff-quote-step:has(.pv-booking-layout.is-open) { max-width:none; }
+.staff-quotation .pv-review { overflow:visible; }
+.staff-quotation .pv-review .staff-quote-step h2 { font-size:24px; margin:0 0 16px; }
+.staff-quotation .staff-recipient { margin-top:24px; border-top:1px solid #c6cbcd; }
+.staff-quotation .staff-recipient legend { padding:0 15px 0 0; font-size:18px; margin:0; }
+.staff-quotation .staff-recipient input { display:block; width:100%; min-height:44px; margin-top:6px; border:1px solid #929693; padding:10px; }
+.staff-quotation .pv-review .pv-fieldpair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+.staff-quotation .pv-review .pv-pickup-check { display:flex; align-items:center; }
+.staff-quotation .pv-review .pv-method label { display:flex; align-items:center; gap:8px; margin-block:12px; }
+.staff-quotation .pv-review input:is([type=radio],[type=checkbox]) { min-height:0; margin:0; padding:0; width:18px; height:18px; flex:none; }
+.staff-quotation .pv-review .pv-pickup-group { margin-block:20px; }
+.staff-quotation .pv-review .pv-pickup-group > legend { margin-bottom:4px; font-size:16px; }
+.staff-quotation .pv-quote-export { padding-top:18px; border-top:1px solid #c6cbcd; }
+.staff-quote-links { display:flex; flex-wrap:wrap; gap:22px; margin-top:24px; font-size:14px; }
+@media (max-width:520px) {
+  .staff-quotation .pv-review .pv-fieldpair {grid-template-columns:minmax(0,1fr);}
+}
+.staff-quote-mail { margin-top:24px; border-top:1px solid #c6cbcd; padding-top:18px; overflow-wrap:anywhere; }
+.staff-quotation .pv-review .staff-quote-mail h3 { font-size:18px; margin:0 0 10px; }
+.staff-quotation .pv-review .staff-quote-mail p { margin:8px 0 14px; font-size:14px; }
+.staff-quote-mail a { text-decoration:underline; text-underline-offset:3px; }
+.staff-quote-mail label { display:block; font-size:14px; }
+.staff-quote-mail select { display:block; margin-top:6px; width:100%; max-width:360px; height:44px; border:1px solid #929693; padding:0 10px; background:white; color:#151719; font:inherit; font-size:16px; }

@@ -1,0 +1,8 @@
+.pv-quote-export { display:flex; align-items:center; flex-wrap:wrap; gap:10px 16px; margin:20px 0; }
+.pv-quote-export button { cursor:pointer; background:white; padding:10px 16px; border:1px solid #8b9295; min-height:44px; font:inherit; font-size:14px; color:#151719; }
+.pv-quote-export button:first-child { background:#f4c526; border-color:#f4c526; }
+.pv-quote-export button:hover { color:white; background:#151719; border-color:#151719; }
+.pv-quote-export button:disabled { opacity:.5; cursor:default; }
+.pv-quote-export span { font-size:13px; }
+.pv-quote-export textarea { flex-basis:100%; min-height:240px; font:inherit; }
+@media print { .pv-quote-export { display:none; } }

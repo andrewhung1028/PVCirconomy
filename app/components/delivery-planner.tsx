@@ -6,9 +6,11 @@ import {
   defaultPickupDetails,
   capacityFits,
   requiredVehicles,
-  pickupCharges,
+  provisionalPickup,
   validPickup,
 } from "../../lib/pickup";
+import { StaffQuotationMail } from "./staff-quotation-mail";
+import { QuotationExport } from "./quotation-export";
 import { cargoTotals } from "../../lib/pickup-cargo";
 import { validOrigin } from "../../lib/delivery";
 import {
@@ -38,6 +40,7 @@ export function DeliveryPlanner({
   onBookingOpenChange?: (open: boolean) => void;
   onProgressChange?: (step: number) => void;
 }) {
+  const quoteOnly = quotation?.document.staffPrepared === true;
   const [pickupChoices, setPickupChoices] = useState(defaultPickupDetails);
   const [laborOverride, setLaborOverride] = useState<Pick<PickupDetails, "workers" | "laborHours"> | null>(null);
   const services = applyPickupRules(pickupChoices);
@@ -83,12 +86,13 @@ export function DeliveryPlanner({
     onProgressChange?.(!quotation ? 0 : receipt ? 3 : bookingOpen ? 2 : 1);
   }, [quotation?.recordId, receipt, bookingOpen, onProgressChange]);
   useEffect(() => {
+    if (quoteOnly) return;
     if (quotation?.contact) setContact((c) => ({ ...c, ...quotation.contact }));
     else
       fetch("/api/auth/session/", { cache: "no-store" })
         .then((r) => r.json())
         .then((d) => {
-          if (d.user)
+          if (d.user && d.user.role !== "staff")
             setContact((c) => ({
               ...c,
               name: c.name || d.user.name || "",
@@ -174,7 +178,7 @@ export function DeliveryPlanner({
     calendarSerial.current++;
   }, [quotation?.recordId]);
   useEffect(() => {
-    if (!quotation) return;
+    if (!quotation || quoteOnly) return;
     let current = true;
     fetch("/api/recycling-orders/status/", {
       method: "POST",
@@ -275,9 +279,12 @@ export function DeliveryPlanner({
       Object.values(config.settings.rates[b.vehicle]).every((v) => v !== null),
     );
   const pickupReady = validPickup(pickup);
-  const serviceEstimate = method === "pickup" && pickup.removed && !freight && config && bookingOpen
-    ? pickupCharges(pickup, config.settings.pickupFees)
+  const estimatedBreakdown = method === "pickup" && pickup.removed && !freight && config && bookingOpen
+    ? provisionalPickup(pickup, config.settings.pickupFees)
     : null;
+  const preparingPickup = bookingOpen && method === "pickup";
+  const quoteDisabled = busy || (method === "pickup" && (!bookingOpen || !pickup.removed || !config));
+  const pickupAddress = preparingPickup && validOrigin(origin) ? origin : undefined;
   const freightReady = !!config?.mapsConfigured && selectedRates;
   async function getFreight() {
     if (!quotation || !pickupReady) return;
@@ -344,7 +351,7 @@ export function DeliveryPlanner({
   ]);
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (!quotation || (method === "pickup" && !pickupReady)) return;
+    if (quoteOnly || !quotation || (method === "pickup" && !pickupReady)) return;
     setBusy(true);
     setStatus("Submitting your recycling order request…");
     try {
@@ -417,7 +424,7 @@ export function DeliveryPlanner({
     }
   }
   async function emailQuotation() {
-    if (!quotation) return;
+    if (!quotation || quoteOnly) return;
     const email =
       quotation.contact?.email ||
       quotation.document.text.match(/^Email: (.+)$/m)?.[1];
@@ -493,13 +500,11 @@ export function DeliveryPlanner({
               Valid until {new Date(quotation.expiresAt).toLocaleString()} · USD
               processing charges
             </p>
-            <button
-              className="pv-text-button"
-              disabled={busy}
-              onClick={emailQuotation}
-            >
-              Email quotation
-            </button>
+            {!quoteOnly && (
+              <button className="pv-text-button" disabled={busy} onClick={emailQuotation}>
+                Email quotation
+              </button>
+            )}
           </div>
           {receipt ? (
             <div role="status">
@@ -565,7 +570,7 @@ export function DeliveryPlanner({
                   disabled={busy || !config}
                   onClick={() => toggleBooking(true)}
                 >
-                  Place recycling order
+                  {quoteOnly ? "加入運輸試算" : "Place recycling order"}
                 </button>
               ) : (
                 <button
@@ -882,6 +887,7 @@ export function DeliveryPlanner({
                         )}
                       </>
                     )}
+                    {!quoteOnly && <>
                     <h3>Contact details</h3>
                     {(["name", "email", "phone", "company"] as const).map(
                       (field) => (
@@ -968,24 +974,43 @@ export function DeliveryPlanner({
                     >
                       {busy ? "Submitting…" : "Submit recycling order request"}
                     </button>
+                    </>}
                   </fieldset>
                 </form>
               )}
             </>
           )}
-          {serviceEstimate && (
-            <FreightDetails
-              processing={quotation.processingTotal}
-              breakdown={{
-                baseAmount: null,
-                services: serviceEstimate.items,
-                pending: [
-                  "Base pickup transportation requires pricing",
-                  ...serviceEstimate.pending,
-                ],
-                knownSubtotal: serviceEstimate.knownTotal,
-              }}
-            />
+          {estimatedBreakdown && (
+            <FreightDetails processing={quotation.processingTotal} breakdown={estimatedBreakdown} />
+          )}
+          {quoteOnly && (
+            <>
+              <QuotationExport
+                key={JSON.stringify([method, bookingOpen, freight?.id, estimatedBreakdown, bookings, origin])}
+                disabled={quoteDisabled}
+                source={{
+                  ...quotation,
+                  delivery: bookingOpen ? {
+                    method, address: pickupAddress, bookings: slotsValid ? bookings : [],
+                    breakdown: freight?.breakdown ?? estimatedBreakdown,
+                    freightTotal: freight?.amount,
+                  } : undefined,
+                }}
+              />
+              <p className="pv-note" lang="zh-TW">
+                {!bookingOpen ? "目前只列回收處理費。如需列入取件服務，請先加入運輸試算。"
+                  : preparingPickup && !pickup.removed ? "請先確認面板已拆卸並集中，再產生取件報價。"
+                  : "時段僅供估價，不會預約。待確認的費用不計入小計。"}
+              </p>
+              <StaffQuotationMail
+                quotation={quotation} disabled={quoteDisabled}
+                proposal={bookingOpen ? {
+                  method, bookings: slotsValid ? bookings : [],
+                  origin: pickupAddress, pickup: preparingPickup ? pickup : undefined,
+                  freightQuoteId: preparingPickup ? freight?.id : undefined, settingsVersion: config?.version,
+                } : undefined}
+              />
+            </>
           )}
           {status && (
             <p className="pv-note" role="status">

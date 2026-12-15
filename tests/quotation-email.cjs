@@ -7,6 +7,8 @@ const ts = require("typescript");
 const temp = fs.mkdtempSync(path.join(os.tmpdir(), "pv-quotation-email-"));
 for (const file of [
   "lib/quotation-email",
+  "lib/quotation-export",
+  "lib/quotation-pdf",
   "lib/quotation-document",
   "lib/batch-quote",
   "lib/pricing-rules",
@@ -96,3 +98,49 @@ assert.match(message.html, /\$4,100\.00/);
 assert.match(message.html, /Pending confirmation/);
 assert.doesNotMatch(message.html, /<pre/);
 console.log("Passed: structured quotation and order email tables, totals and pending terms.");
+
+async function checkQuotationExports() {
+  fs.symlinkSync(path.resolve(__dirname, "../node_modules"), path.join(temp, "node_modules"), "dir");
+  const { quotationSummary, quotationText } = require(path.join(temp, "lib/quotation-export.js"));
+  const { quotationPdf } = require(path.join(temp, "lib/quotation-pdf.js"));
+  const { PDFDocument } = require("pdf-lib");
+  const source = {
+    ...base, accessToken: "DO-NOT-EXPORT",
+    delivery: {
+      method: "pickup", bookings: [{date:"2027-01-15",vehicle:"trailer",period:"am",count:1}],
+      address: {street:"10 Example Rd",city:"Fresno",state:"CA",zip:"93721"},
+      breakdown: {
+        baseAmount: 600, knownSubtotal: 690,
+        services: [liftgate, {key:"materials",label:"Packing materials",amount:null},
+          {key:"handling",label:"Manual handling",amount:null}],
+        pending: ["Packing materials", "Manual handling"],
+      },
+    },
+  };
+  const summary = quotationSummary(source);
+  const copy = quotationText(summary);
+  const email = quotationEmail({...base, proposal:summary});
+  for (const output of [copy, email.html]) {
+    assert.match(output, /Recycling quotation/);
+    assert.match(output, /Proposed delivery windows/);
+    assert.match(output, /Pickup from 10 Example Rd/);
+    assert.match(output, /Known charges subtotal/);
+    assert.match(output, /\$4,065\.00/);
+    assert.match(output, /bring a pallet jack/);
+    assert.doesNotMatch(output, /Packing materials|order request|DO-NOT-EXPORT/i);
+  }
+  const historical = structuredClone(source);
+  historical.delivery.breakdown.services[1].amount = 120;
+  historical.delivery.breakdown.knownSubtotal += 120;
+  assert.match(quotationText(quotationSummary(historical)),/Packing materials.*120\.00/);
+  assert.doesNotMatch(quotationText(quotationSummary(base)), /pallet jack|delivery windows/i);
+  const doc = await PDFDocument.load(await quotationPdf(summary));
+  assert.equal(doc.getTitle(), "Recycling quotation | PVC-TEST");
+  assert.deepEqual(doc.getPage(0).getSize(), {width:612,height:792});
+  assert.equal(doc.getPageCount(),1);
+  const batch = quotationSummary({...source, lines: Array(50).fill(line)});
+  const multi = await PDFDocument.load(await quotationPdf(batch));
+  assert.ok(multi.getPageCount() > 1);
+  console.log("Passed: staff email, copy, pending fees, historic fees and single/multipage quotation PDF.");
+}
+checkQuotationExports().catch(error => {console.error(error); process.exitCode = 1;});

@@ -5,12 +5,13 @@ import type { PricingSnapshot } from "../../lib/pricing-rules";
 import { useEffect, useState } from "react";
 import { CommunicationSettings } from "./communication-settings";
 import { AdminNavigation } from "./admin-navigation";
+import { QuotationExport } from "./quotation-export";
 import { QuotationDocument } from "./quotation-document";
 import "./pricing-admin.css";
 
 type Order = {
   pickup_details?: PickupDetails;
-  freight_breakdown?: { baseAmount?: number; services?: { key?: string; label: string; amount: number | null }[]; pending?: string[] };
+  freight_breakdown?: { baseAmount?: number | null; knownSubtotal?: number; services?: { key?: string; label: string; amount: number | null }[]; pending?: string[] };
   id: string;
   status: string;
   delivery_method: string;
@@ -119,6 +120,12 @@ export function OrdersAdmin() {
           <div className="pa-document-table-wrap"><table className="pa-booking-table"><thead><tr><th>日期</th><th>時段</th><th>車型</th><th>數量</th></tr></thead><tbody>{order.bookings.map((booking, index) => <tr key={index}><td>{booking.date}</td><td>{booking.period === "am" ? "上午" : "下午"}</td><td>{booking.vehicle}</td><td>{booking.count}</td></tr>)}</tbody></table></div>
           {order.pickup_details && <details><summary>取貨包裝與搬運資料</summary><PickupTable details={order.pickup_details} /></details>}
           {order.freight_breakdown && <details><summary>運費與附加服務明細</summary><div className="pa-document-table-wrap"><table className="pa-key-table"><tbody><tr><th scope="row">基本運費</th><td>{money(order.freight_breakdown.baseAmount ?? null)}</td></tr>{order.freight_breakdown.services?.map((item) => <tr key={item.label}><th scope="row">{item.label}</th><td>{money(item.amount)}</td></tr>)}</tbody></table></div>{order.freight_breakdown.pending?.length ? <div className="pa-pending"><strong>待確認</strong><ul>{order.freight_breakdown.pending.map((item) => <li key={item}>{item}</li>)}</ul></div> : null}</details>}
+          <QuotationExport source={{
+            document: order.quotation, lines: order.lines, pricing: order.pricing_snapshot,
+            processingTotal: order.processing_total, contact: order.contact,
+            delivery: {method: order.delivery_method, address: order.origin_address, bookings: order.bookings,
+              freightTotal: order.freight_total, breakdown: order.freight_breakdown},
+          }} />
           <details><summary>查看表格報價單</summary><QuotationDocument document={order.quotation} lines={order.lines} pricing={order.pricing_snapshot} processingTotal={order.processing_total} equipmentNote={pickupEquipmentNote(order.freight_breakdown?.services)} contact={{ name: order.contact.name || "—", email: order.contact.email || "—", company: order.contact.company, phone: order.contact.phone }} /></details>
           {canEdit && order.status === "pending" && <div className="pa-actions"><button className="pa-primary" disabled={busy} onClick={() => review(order.id, "confirmed")}>確認訂單</button><button disabled={busy} onClick={() => review(order.id, "rejected")}>拒絕並釋放容量</button></div>}
         </article>)}

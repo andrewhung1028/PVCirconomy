@@ -18,6 +18,7 @@ export type QuotationDocumentLike = {
   issued?: string;
   expires?: string;
   text: string;
+  staffPrepared?: boolean;
 };
 
 export type QuotationContactView = {
@@ -46,7 +47,7 @@ export function quotationContactFromText(text: string): QuotationContactView | n
       .trim() || "";
   const name = value("Prepared for");
   const email = value("Email");
-  if (!name || !email) return null;
+  if (!name && !email && !value("Company") && !value("Phone")) return null;
   return {
     name,
     email,
