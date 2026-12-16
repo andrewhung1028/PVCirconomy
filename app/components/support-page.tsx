@@ -6,6 +6,8 @@ import { useState, type FormEvent, type MouseEvent } from "react";
 import { businessCaseHref, localizedPublicPath, marketNames, type OurSolutionLocale, type PublicSolutionMarket } from "../../lib/our-solution/market";
 import { publicManualsEnabled, manualsHref, manualProducts, documentsForProduct } from "../../lib/equipment-manuals";
 import { PublicHeader } from "./public-header";
+import { processGuide } from "../../lib/process-guide";
+import { GuideEntry } from "./process-entry";
 import { Arrow } from "./marketing";
 
 type Copy = [string, string, string];
@@ -117,7 +119,10 @@ export function SupportPage({ locale, market }: { locale: OurSolutionLocale; mar
       return [{ doc, href: href + "#" + doc.id, label: [product.name, version, model].filter(Boolean).join(" · ") }];
     }))
   );
-  const resultCount = (terms.length ? documents.length : 0) + matches.reduce((count, topic) => count + topic.articles.length, 0);
+  const guide = processGuide(locale, market);
+  const searchText = [guide.title, guide.summary, guide.keywords, guide.read, guide.download].join(" ").toLocaleLowerCase(locale);
+  const showGuide = terms.every(term => searchText.includes(term));
+  const resultCount = (showGuide ? 1 : 0) + (terms.length ? documents.length : 0) + matches.reduce((count, topic) => count + topic.articles.length, 0);
 
   return <div className="pc-site pv-review pv-shell pv-support-page" lang={locale}>
     <a className="pv-skip" href="#support-content">{t(["Skip to support content", "跳至支援內容", "サポート内容へ移動"])}</a>
@@ -144,6 +149,7 @@ export function SupportPage({ locale, market }: { locale: OurSolutionLocale; mar
           {market === "US" && <a href="#recycling" onClick={openTopic}>{t(["Recycling services", "回收服務", "リサイクルサービス"])}<Arrow /></a>}
         </nav>}
       </section>
+      {!terms.length && <div className="pc-wrap"><GuideEntry guide={guide} /></div>}
       <section id="support-results" className="pc-wrap pv-faq pv-support-body" aria-labelledby="support-results-title">
         <div className="pv-faq-heading">
           <h2 id="support-results-title">{terms.length ? t(["Search results", "搜尋結果", "検索結果"]) : t(["Frequently asked questions", "常見問題", "よくある質問"])}</h2>
@@ -152,6 +158,7 @@ export function SupportPage({ locale, market }: { locale: OurSolutionLocale; mar
         </div>
         <div className="pv-faq-answers">
           {terms.length > 0 && <p role="status">{resultCount ? t([`${resultCount} results`, `找到 ${resultCount} 筆結果`, `${resultCount} 件`]) : t(["No results. Try a different search or open an equipment inquiry.", "找不到符合的內容。請換個關鍵字，或填寫設備詢價。", "該当する結果がありません。別のキーワードで検索するか、設備についてお問い合わせください。"])}</p>}
+          {terms.length > 0 && showGuide && <GuideEntry guide={guide} />}
           {terms.length > 0 && documents.map(({doc, href, label}) => <div className="pv-manual-hit" key={href}>
             <Link className="pc-text-link" href={href}>{doc.title[index]}<Arrow /></Link>
             <span>{label}</span>

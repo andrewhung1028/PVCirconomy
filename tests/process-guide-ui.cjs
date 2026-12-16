@@ -1,0 +1,70 @@
+// Run against the local build with node tests/process-guide-ui.cjs [origin].
+const assert = require("node:assert/strict");
+const { readFile } = require("node:fs/promises");
+const { PDFDocument } = require("pdf-lib");
+const { chromium } = require("playwright");
+
+async function checkGuide() {
+  const browser = await chromium.launch({ executablePath: process.env.PV_TEST_BROWSER_PATH });
+  const baseURL = process.argv[2] || "http://localhost:3000";
+  try {
+    for (const [prefix, locale, term, market] of [
+      ["/zh", "zh-TW", "製程", "EU"], ["/ja", "ja-JP", "工程", "JP"], ["", "en-US", "process flow", "US"],
+    ]) {
+      const page = await browser.newPage({ baseURL, locale, reducedMotion: "reduce" });
+      const errors = [];
+      page.on("pageerror", e => errors.push(e.message));
+      const support = prefix + "/support/";
+      const reader = support + "pv-circulator-process/?market=" + market;
+      const file = "PV-Circulator-Process-" + locale + ".pdf";
+      const pdf = "/documents/" + file;
+      await page.goto(support + "?market=" + market);
+      const link = page.locator('main a[download]');
+      assert.equal(await link.getAttribute("href"), pdf);
+      const [download] = await Promise.all([page.waitForEvent("download"), link.click()]);
+      assert.equal(download.suggestedFilename(), file);
+      const bytes = await readFile(await download.path());
+      assert.ok(bytes.equals(await readFile("public" + pdf)));
+      assert.equal((await PDFDocument.load(bytes)).getPageCount(), 2);
+      const search = page.getByRole("searchbox");
+      await search.fill("unrelated-query");
+      await link.waitFor({ state: "detached" });
+      await search.fill(term);
+      await page.locator('#support-results a[download]').waitFor();
+      await page.locator('#support-results a[href="' + reader + '"]').last().click();
+      await page.waitForURL(reader);
+      await page.locator("#standard").waitFor({ state: "attached" });
+      assert.equal(await page.locator("article tbody tr").count(), 3);
+      assert.deepEqual(await page.locator("article tbody a").evaluateAll(links => links.map(a => a.hash)), ["#standard", "#plus", "#plus"]);
+      assert.deepEqual(await link.evaluateAll(links => links.map(a => a.pathname)), [pdf, pdf]);
+      assert.equal(await page.locator('main nav a').first().getAttribute('href'), support + "?market=" + market);
+      await page.locator('[aria-controls="pv-region-panel"]').click();
+      const languages = page.locator("#pv-region-panel a[hreflang]");
+      assert.equal(await languages.count(), 3);
+      for (const url of await languages.evaluateAll(links => links.map(a => a.href))) {
+        assert.ok(new URL(url).pathname.endsWith("/support/pv-circulator-process/"));
+        assert.equal(new URL(url).searchParams.get("market"), market);
+      }
+      await page.keyboard.press("Escape");
+      await page.evaluate(() => document.fonts.ready);
+      for (const width of [1440, 768, 390, 320]) {
+        await page.setViewportSize({ width, height: 860 });
+        const overflow = await page.evaluate(() => [...document.querySelectorAll("main article, main table, main tr, main td, main th, main nav")]
+          .filter(el => el.getBoundingClientRect().right > innerWidth + 1 || el.scrollWidth > el.clientWidth + 1)
+          .map(el => el.tagName));
+        assert.deepEqual(overflow, [], locale + " " + width + " " + overflow);
+        assert.ok(await page.locator("article svg text").evaluateAll(labels => labels.every(el => el.getBBox().x + el.getBBox().width <= 620)));
+      }
+      await page.locator('tbody a[href="#plus"]').first().click();
+      await page.waitForURL(reader + "#plus");
+      await page.waitForFunction(() => document.querySelector("#plus").getBoundingClientRect().top < innerHeight);
+      assert.deepEqual(errors, []);
+      await page.close();
+      console.log(locale, "Support, reading, route links and PDF passed");
+    }
+  } finally {
+    await browser.close();
+  }
+}
+
+checkGuide().catch(error => { console.error(error); process.exitCode = 1; });
