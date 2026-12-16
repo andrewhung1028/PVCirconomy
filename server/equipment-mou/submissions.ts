@@ -31,7 +31,8 @@ async function inquiryStore() {
       form_complete boolean NOT NULL,
       fields jsonb NOT NULL
     )`;
-    await sql`ALTER TABLE pv_equipment_inquiry_submissions ADD COLUMN IF NOT EXISTS verified_contact jsonb, ADD COLUMN IF NOT EXISTS mou_id uuid`;
+    await sql`ALTER TABLE pv_equipment_inquiry_submissions ADD COLUMN IF NOT EXISTS verified_contact jsonb, ADD COLUMN IF NOT EXISTS mou_id uuid,
+      ADD COLUMN IF NOT EXISTS spam_marked_at timestamptz, ADD COLUMN IF NOT EXISTS spam_reason text`;
   })().catch(error => {
     storeReady = undefined;
     throw error;
@@ -84,7 +85,7 @@ export async function listInquirySubmissions(before: unknown, mouId: string | nu
   const sql = await inquiryStore();
   const rows = await sql`SELECT id::text AS id, mou_id::text, submitted_at, form_complete, fields, verified_contact
     FROM pv_equipment_inquiry_submissions
-    WHERE (${cursor}::bigint IS NULL OR id < ${cursor}::bigint)
+    WHERE spam_marked_at IS NULL AND (${cursor}::bigint IS NULL OR id < ${cursor}::bigint)
       AND (${mouId}::uuid IS NULL OR mou_id = ${mouId}::uuid)
     ORDER BY pv_equipment_inquiry_submissions.id DESC
     LIMIT ${pageSize + 1}` as InquirySubmission[];

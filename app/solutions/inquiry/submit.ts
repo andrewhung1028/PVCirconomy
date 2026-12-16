@@ -1,5 +1,7 @@
 "use server";
 
+import { headers } from "next/headers";
+import { allowInquiry, validInquiryEmail } from "@/server/inquiry-guard";
 import { sendBusinessCaseMessage } from "@/server/delivery/communications";
 import { isTopic, topics } from "./topics";
 
@@ -10,10 +12,11 @@ export async function sendProjectInquiry(data: FormData) {
   const [name, email, organization, location, , message] = values;
   if (!isTopic(topic) || !name || !organization || !location || !message ||
       data.get("consent") !== "on" || data.get("website") ||
-      !/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(email) ||
+      !validInquiryEmail(email) ||
       values.some((value, i) => value.length > [120, 254, 160, 160, 160, 2000][i] ||
         (i < 5 && /[\r\n]/.test(value)))) return "invalid";
   try {
+    if (!await allowInquiry(await headers(), email)) return "limited";
     await sendBusinessCaseMessage({
       subject: topics[topic].title,
       body: {

@@ -10,9 +10,14 @@ const { outputText } = ts.transpileModule(
 
 // Keep this isolated from the live email service, including when run with production credentials.
 const sent = [];
-let fail = false;
+let fail = false, limited = false;
 const action = {};
 new Function("require", "exports", outputText)(id => {
+  if (id === "next/headers") return { headers: async () => new Headers() };
+  if (id === "@/server/inquiry-guard") return {
+    validInquiryEmail: require("../server/inquiry-guard.ts").validInquiryEmail,
+    allowInquiry: async () => !limited,
+  };
   if (id === "./topics") return require("../app/solutions/inquiry/topics.ts");
   assert.equal(id, "@/server/delivery/communications");
   return { sendBusinessCaseMessage: async message => {
@@ -37,6 +42,9 @@ const request = (overrides) => {
     { organization: "" }, { message: "a".repeat(2001) }, { location: "" }]) {
     assert.equal(await request(invalid), "invalid");
   }
+  limited = true;
+  assert.equal(await request(), "limited");
+  limited = false;
   assert.equal(sent.length, 0);
   for (const [topic, { title }] of Object.entries(topics)) {
     assert.equal(await request({ topic, material: topic === "materials" ? "Cell powder" : "" }), "sent");

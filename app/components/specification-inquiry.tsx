@@ -3,6 +3,8 @@
 import type { EquipmentMarketDefaults, SitePowerOptions } from "../../lib/equipment-quantitative";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { createPortal } from "react-dom";
+import { InquiryTrap } from "./inquiry-trap";
+import { SalesContact } from "./sales-contact";
 import { useTransferredVolume } from "./use-transferred-volume";
 import { equipmentSalesNextStep, equipmentCaseLabel, equipmentCaseNumber } from "../../lib/equipment-sales-case";
 import { fillTransferredContact } from "../../lib/business-case/equipment-contact";
@@ -114,7 +116,7 @@ export function SpecificationInquiry({ configuration, configurations, onConfigur
     const form = event.currentTarget;
     const data = new FormData(form);
     const submission = Array.from(data.entries());
-    const complete = form.reportValidity();
+    if (pending || !form.reportValidity()) return;
     const value = (name: string) => String(data.get(name) ?? "").trim();
     const numeric = (name: string) => value(name) ? Number(value(name)) : null;
     const floorArea = numeric("floorSpace");
@@ -173,7 +175,7 @@ export function SpecificationInquiry({ configuration, configurations, onConfigur
         ? { intent: "verify", id: activeChallenge.id, code }
         : { intent: "send" }
       : undefined;
-    if (complete && msrp?.intent === "verify" && !/^\d{6}$/.test(code)) {
+    if (msrp?.intent === "verify" && !/^\d{6}$/.test(code)) {
       setError(t("Enter the six-digit verification code."));
       codeField.current?.focus();
       return;
@@ -184,9 +186,10 @@ export function SpecificationInquiry({ configuration, configurations, onConfigur
     try {
       const response = await fetch("/api/equipment-mou/", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(complete
-          ? { action: "review", input, contact, msrp, submission: action === "resend" ? undefined : submission }
-          : { action: "record-incomplete", submission }),
+        body: JSON.stringify({
+          action: "review", input, contact, msrp, website: data.get("website"),
+          submission: action === "resend" ? undefined : submission,
+        }),
       });
       const result = await response.json();
       if (typeof result.error === "string" && Object.hasOwn(msrpErrors, result.error)) {
@@ -203,7 +206,6 @@ export function SpecificationInquiry({ configuration, configurations, onConfigur
           : "The MOU preview could not be prepared. Please try again."));
         return;
       }
-      if (!complete) return;
       if (response.status === 202 && result.challenge) {
         setCode("");
         if (inquiryIdentity(new FormData(form)) === identity)
@@ -234,6 +236,7 @@ export function SpecificationInquiry({ configuration, configurations, onConfigur
     <p className="pv-note">{t(noMsrp
       ? "Review your configuration and draft MOU. After you sign, your local sales agent will contact you about the formal quotation."
       : "Check the suggested retail price (MSRP) for your selected equipment, then review and sign the MOU. The equipment team uses that configuration to prepare your formal quotation.")}</p>
+    {!review && <SalesContact topic="equipment" locale={locale} market={installationMarket} />}
     <form ref={formRef} className="pc-form" onSubmit={preview} noValidate hidden={Boolean(review)}
       onChange={event => {
         const target = event.target;
@@ -243,6 +246,7 @@ export function SpecificationInquiry({ configuration, configurations, onConfigur
           setError("");
         }
       }}>
+      <InquiryTrap />
       <fieldset className="pc-booking-fieldset">
         <legend>{t("Equipment configuration")}</legend>
         <label>{t("Purchase option")}

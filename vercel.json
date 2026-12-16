@@ -1,6 +1,10 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "nextjs",
+  "redirects": [
+    { "source": "/about", "destination": "/about-us/", "statusCode": 301 },
+    { "source": "/about/", "destination": "/about-us/", "statusCode": 301 }
+  ],
   "crons": [
     {
       "path": "/api/cron/metal-prices/",

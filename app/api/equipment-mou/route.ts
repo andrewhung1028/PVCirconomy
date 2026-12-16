@@ -10,6 +10,7 @@ import { equipmentMouGoverningLaw } from "../../../lib/equipment-mou-articles";
 import { inquiryText } from "../../../lib/equipment-mou-copy";
 import { mailConfigured, sendDocumentEmail } from "../../../server/delivery/communications";
 import { jsonBody, reply, sameOrigin } from "../../../server/delivery/http";
+import { allowInquiry, validInquiryEmail } from "../../../server/inquiry-guard";
 import { limit } from "../../../server/delivery/limits";
 import { loadSolutionOperatingData } from "../../../server/our-solution/public-view";
 
@@ -114,7 +115,6 @@ function validMonth(value: unknown) {
   return typeof value === "string" && /^\d{4}-(0[1-9]|1[0-2])$/.test(value);
 }
 
-const emailPattern = /^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/;
 const uuidPattern = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 const consentVersion = 15;
 
@@ -124,7 +124,7 @@ function validContact(contact: EquipmentMouContact | undefined): contact is Equi
     && (contact.address === undefined || validContactField(contact.address, 240))
     && (contact.phone === undefined || validContactField(contact.phone, 80))
     && validContactField(contact.jobTitle, 120)
-    && validContactField(contact.email, 254) && emailPattern.test(contact.email));
+    && validContactField(contact.email, 254) && validInquiryEmail(contact.email));
 }
 
 function signature(review: Omit<EquipmentMouReview, "token">, id: string, expires: number) {
@@ -169,42 +169,45 @@ export async function POST(request: Request) {
   try { body = await jsonBody(request, 32768); }
   catch { return reply({ error: "invalid_request" }, 400); }
   try {
-    const incomplete = body?.action === "record-incomplete";
-    let submissionId: string | undefined;
-    if (incomplete || (body?.action === "review" && body.submission !== undefined)) {
-      const submission = parseInquirySubmission(body.submission);
-      if (!submission) return reply({ error: "invalid_request" }, 400);
-      if (!(await limit(request, "equipment-inquiry-submission", 30, 3600))) {
-        return reply({ error: "too_many_requests" }, 429);
-      }
-      const formComplete = !incomplete && validInput(body.input) && validContact(body.contact);
-      submissionId = await recordInquirySubmission(submission, formComplete);
-      if (incomplete) return reply({ recorded: true }, 201);
-    }
+    // Older clients may still report failed validation. Never treat that as a lead.
+    if (body?.action === "record-incomplete") return reply({ error: "incomplete" }, 422);
     if (body?.action === "review") {
       if (!validInput(body.input) || !validContact(body.contact)) return reply({ error: "invalid_request" }, 400);
+      const submission = body.submission === undefined ? undefined : parseInquirySubmission(body.submission);
+      if (body.website || submission === null || body.submission?.some(([key, value]: string[]) =>
+        (key === "website" && value) || (key === "email" && value.trim() !== body.contact.email)))
+        return reply({ error: "invalid_request" }, 400);
       const input: EquipmentMouInput = body.input;
       const contact: EquipmentMouContact = body.contact;
       const intent = body.msrp?.intent;
       if (body.msrp !== undefined && intent !== "send" && intent !== "verify")
         return reply({ error: "invalid_request" }, 400);
-      if (intent && !(await limit(request, "equipment-msrp-" + intent, intent === "send" ? 10 : 30, 3600)))
+      // Entering the code is a continuation, not a new submission.
+      const allowed = intent === "verify"
+        ? await limit(request, "equipment-msrp-verify", 30, 3600)
+        : await allowInquiry(request.headers, contact.email);
+      if (!allowed)
         return reply({ error: "too_many_requests" }, 429);
       const marketData = await equipmentMouMarket(input);
       if (!marketData) return reply({ error: "invalid_site_power" }, 400);
       const { terms } = marketData;
       let msrpPerLine: number | null = null;
-      if (intent && input.installationMarket !== "JP" && !equipmentMouHasSalesAgent(terms)) {
+      let submissionId: string | undefined;
+      const canVerify = input.installationMarket !== "JP" && !equipmentMouHasSalesAgent(terms);
+      if (intent === "verify" && !canVerify) return reply({ error: "invalid_request" }, 400);
+      if (intent && canVerify) {
         if (!completeMsrpDetails(input)) return reply({ error: "msrp_details_required" }, 422);
         if (!isWorkEmail(contact.email)) return reply({ error: "work_email_required" }, 422);
         if (marketData.msrpPerLine === null) return reply({ error: "msrp_not_published" }, 422);
         if (intent === "send") {
           const id = await sendMsrpCode(contact, input.locale);
           if (!id) return reply({ error: "msrp_email_cooldown" }, 429);
+          if (submission) await recordInquirySubmission(submission, true);
           return reply({ challenge: { id, email: contact.email } }, 202);
         }
         if (!(await consumeMsrpCode(contact, body.msrp.id, body.msrp.code)))
           return reply({ error: "msrp_code_invalid" }, 422);
+        if (submission) submissionId = await recordInquirySubmission(submission, true);
         await recordVerifiedInquiryContact(submissionId, contact, [
           ["installationCountry", input.installationMarket],
           ["installationSite", input.installationSite ?? ""],
@@ -217,6 +220,7 @@ export async function POST(request: Request) {
         msrpPerLine = marketData.msrpPerLine;
       }
       const review = createReview({ input, contact, mou: await estimate(input, msrpPerLine), terms });
+      if (submission && !submissionId) submissionId = await recordInquirySubmission(submission, true);
       if (submissionId && review.token) await linkInquiryMou(submissionId, review.token.id);
       return reply({ review });
     }

@@ -1,5 +1,6 @@
 "use client";
 
+import { InquiryTrap } from "@/app/components/inquiry-trap";
 import { useState, type FormEvent } from "react";
 import { materials } from "../../material-upcycling/materials";
 import { sendProjectInquiry } from "./submit";
@@ -29,7 +30,7 @@ export function InquiryForm({ topic, material, region }: { topic: Topic; materia
   return (
     <form className={s.form} onSubmit={submit}>
       <input type="hidden" name="topic" value={topic} />
-      <input type="text" name="website" hidden tabIndex={-1} autoComplete="off" />
+      <InquiryTrap />
       <label>Full name *<input name="name" autoComplete="name" required maxLength={120} /></label>
       <label>Work email *<input name="email" type="email" autoComplete="email" required maxLength={254} /></label>
       <label>Organization *<input name="organization" autoComplete="organization" required maxLength={160} /></label>
@@ -43,6 +44,7 @@ export function InquiryForm({ topic, material, region }: { topic: Topic; materia
       <label className={s.full}>{topics[topic].prompt} *<textarea name="message" required rows={5} maxLength={2000} /></label>
       <label className={s.full}><input name="consent" type="checkbox" required /> I agree that PV Circonomy may use these details to respond to my inquiry under its <a href="/privacy-policy/" target="_blank" rel="noopener">Privacy Policy</a>. *</label>
       <button type="submit" disabled={status === "pending"}>{status === "pending" ? "Sending…" : "Send inquiry"}</button>
+      {status === "limited" && <p className={s.full} role="alert">Too many inquiries. Please try again in an hour or email <a href="mailto:sales@pvcirconomy.com">sales@pvcirconomy.com</a>.</p>}
       {status === "invalid" && <p className={s.full} role="alert">Please check your email and complete all required fields.</p>}
       {status === "failed" && <p className={s.full} role="alert">We couldn’t send your inquiry. Please try again or email <a href="mailto:sales@pvcirconomy.com">sales@pvcirconomy.com</a>.</p>}
     </form>

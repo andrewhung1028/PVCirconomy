@@ -30,7 +30,8 @@ const fieldLabels: ReadonlyMap<string, string> = new Map(Object.entries({
   installationSite: "安裝城市或場址", installationPostalCode: "安裝地郵遞區號", installationEnvironment: "安裝環境", floorSpace: "可用樓地板面積",
   floorSpaceUnit: "面積單位", powerSupply: "場地供電", compressedAir: "壓縮空氣供應", siteNetwork: "場地網路連線",
   requirements: "安裝、試運轉或其他需求", company: "公司", companyAddress: "公司地址", jobTitle: "職稱",
-  name: "姓名", email: "公司電子郵件", phone: "電話",
+  name: "姓名", email: "電子郵件", phone: "電話",
+  requestType: "詢問方式", topic: "聯絡主題", locale: "頁面語言", pageMarket: "頁面市場",
 }));
 const translatedFields = new Set([
   "includePlus", "purchaseOption", "stage", "panelTechnology", "panelCondition", "materials", "polymerOfftake", "glassOfftakePrice",
@@ -53,14 +54,15 @@ function InquiryRecord({ record }: { record: InquirySubmission }) {
   const entries = record.fields.filter(([key, value]) => value && !(verified && Object.hasOwn(verified, key)));
   if (verified) entries.push(["company", verified.company], ["name", verified.name], ["email", verified.email]);
   const field = (key: string) => fieldValue(key, entries.find(([name]) => name === key)?.[1] ?? "");
+  const byEmail = field("requestType") === "Sales contact by email";
   const legacyGlassPrice = Boolean(field("glassOfftakePrice"));
   const date = new Date(record.submitted_at);
   return <article id={`inquiry-${record.id}`} className="pa-order pa-inquiry">
     <div className="pa-order-heading">
-      <h2>{field("company") || "未填公司名稱"}</h2>
+      <h2>{byEmail ? field("email") : field("company") || "未填公司名稱"}</h2>
       <span>#{record.id} · <time dateTime={date.toISOString()}>{submittedTime.format(date)}</time></span>
     </div>
-    <p>{record.form_complete ? "填寫完整" : "未填完整"} · {field("installationCountry") || "—"} · {field("configuration") || "—"}{verified && " · 工作信箱已驗證"}</p>
+    {byEmail ? <p>請業務以電子郵件聯絡 · {field("topic")} · {field("locale")}</p> : <p>{record.form_complete ? "填寫完整" : "未填完整"} · {field("installationCountry") || "—"} · {field("configuration") || "—"}{verified && " · 工作信箱已驗證"}</p>}
     {record.mou_id && <p>MOU 編號　{equipmentCaseNumber(record.mou_id)}</p>}
     <details>
       <summary>查看填寫內容</summary>
@@ -87,7 +89,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ b
       <AdminNavigation active="inquiries" />
       <div className="pa-heading">
         <h1>詢價管理</h1>
-        <p>查看客戶從設備詢價表單提交的資料。時間以台北時間顯示。</p>
+        <p>查看設備詢價與業務聯絡需求。時間以台北時間顯示。</p>
       </div>
       <SalesCases query={search} conflict={conflict === "1"} />
       {page === null ? <p role="alert">無法載入詢價紀錄，請重新整理。</p> : <>

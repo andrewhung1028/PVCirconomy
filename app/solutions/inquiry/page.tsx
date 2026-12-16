@@ -1,3 +1,4 @@
+import { SalesContact } from "../../components/sales-contact";
 import { PublicHeader } from "../../components/public-header";
 import { marketNames, publicSolutionMarkets } from "../../../lib/our-solution/market";
 import { InquiryForm } from "./inquiry";
@@ -25,7 +26,10 @@ export default async function ProjectInquiry({ searchParams }: {
             <h1>{topics[topic].title}</h1>
             <p>{topics[topic].guidance}</p>
           </div>
-          <InquiryForm key={[topic, market, material].join("-")} topic={topic} material={material} region={region} />
+          <div key={[topic, market, material].join("-")}>
+            <SalesContact topic={topic} locale="en-US" market={market} />
+            <InquiryForm topic={topic} material={material} region={region} />
+          </div>
         </div>
       </main>
     </div>
