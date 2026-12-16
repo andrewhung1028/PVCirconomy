@@ -16,7 +16,7 @@ async function generate() {
       await page.emulateMedia({ media: "print" });
       const response = await page.goto(`http://127.0.0.1:${port}${prefix}/support/pv-circulator-process/`);
       if (!response.ok()) throw new Error(`Reader failed: ${response.status()}`);
-      await page.locator("main article #plus").waitFor();
+      await page.locator("main article #site-planning").waitFor();
       await page.addStyleTag({ content: "nextjs-portal { display: none !important }" });
       await page.evaluate(async () => {
         document.documentElement.lang = document.querySelector("main").closest("[lang]").lang;
@@ -27,7 +27,7 @@ async function generate() {
         format: "A4", printBackground: true, preferCSSPageSize: true, tagged: true, outline: true,
       });
       const document = await PDFDocument.load(pdf);
-      if (document.getPageCount() !== 2) throw new Error(`Unexpected page count: ${locale}`);
+      if (document.getPageCount() !== 3) throw new Error(`Unexpected page count: ${locale}`);
       const filename = `PV-Circulator-Process-${locale}.pdf`;
       await writeFile(path.join(output, filename), pdf);
       console.log(filename, pdf.length);

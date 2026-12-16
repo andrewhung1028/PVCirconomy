@@ -1,8 +1,8 @@
 import Link from "next/link";
-import type { ProcessGuide } from "../../lib/process-guide";
+import type { ProcessGuideEntry } from "../../lib/process-guide-entry";
 import s from "./process-guide.module.css";
 
-export function Download({ guide }: { guide: ProcessGuide }) {
+export function Download({ guide }: { guide: ProcessGuideEntry }) {
   return <a className={s.download} href={guide.pdf} download>
     {guide.download}
     <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
@@ -11,7 +11,7 @@ export function Download({ guide }: { guide: ProcessGuide }) {
   </a>;
 }
 
-export function GuideEntry({ guide }: { guide: ProcessGuide }) {
+export function GuideEntry({ guide }: { guide: ProcessGuideEntry }) {
   return <div className={s.entry}>
     <div className={s.samples} aria-hidden="true">
       {["pvc-material-glass", "pvc-material-cells", "pvc-plus-coarse"].map(image =>

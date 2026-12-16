@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { processGuide, processPath, type ProcessGuide } from "../../lib/process-guide";
+import { processPath } from "../../lib/process-guide-entry";
+import { processGuide, guidePageCount, type ProcessGuide } from "../../lib/process-guide";
 import { publicSolutionMarketForPage, type OurSolutionLocale } from "../../lib/our-solution/market";
 import { PublicHeader } from "./public-header";
 import { Download } from "./process-entry";
@@ -50,10 +51,94 @@ function PanelLayers({ guide }: { guide: ProcessGuide }) {
   </figure>;
 }
 
+function FlowChart({ guide }: { guide: ProcessGuide }) {
+  return <section className={s.flow} id="flow" aria-labelledby="flow-title">
+    <h2 id="flow-title">{guide.flowTitle}</h2>
+    <ol className={s.steps}>
+      {guide.steps.map(([title, detail], i) => <li key={title}>
+        <strong><span aria-hidden="true">0{i + 1}</span>{title}</strong>
+        <p>{detail}</p>
+      </li>)}
+    </ol>
+    <div className={s.branches}>
+      {guide.panels.map(([panel, detail]) => <div className={s.panel} key={panel}>
+        <strong>{panel}</strong>
+        <p>{detail}</p>
+      </div>)}
+      {guide.routes.map(([title, detail], i) =>
+        <a className={s.destination} key={title} href={"#" + guide.lines[i].id}>
+          <strong>{title} <span aria-hidden="true">↓</span></strong>
+          <p>{detail}</p>
+        </a>)}
+    </div>
+    <p>{guide.scope}</p>
+    <p>{guide.fit}</p>
+  </section>;
+}
+
+function SitePlan({ guide }: { guide: ProcessGuide }) {
+  const [infeed, work, outfeed, aisle] = guide.zones;
+  const premium = guide.models.find(model => model.label === "Premium")!;
+  return <figure className={s.plan}>
+    <div className={s.floor}>
+      <div>
+        <svg aria-hidden="true" viewBox="0 0 92 65" fill="none" stroke="currentColor" strokeWidth="1.6">
+          {[40, 23, 6].map(y => <g key={y} transform={`translate(8 ${y})`}>
+            <rect width="76" height="13" fill="#f5f5f2"/>
+            <path d="M0 6.5h76M15 0v13M30 0v13M45 0v13M60 0v13" strokeWidth="1"/>
+          </g>)}
+          <path d="M3 59h86M10 59v5m70-5v5M46 59v5" strokeWidth="3"/>
+        </svg>
+        <b>{infeed}</b>
+      </div>
+      <div className={s.zone}>
+        <b>{work} · {premium.area}</b>
+        <div className={s.machine}>PV Circulator Premium</div>
+        <span>{premium.operating}</span>
+      </div>
+      <div>
+        <svg aria-hidden="true" viewBox="0 0 92 65" fill="none" stroke="currentColor" strokeWidth="1.6">
+          {[4, 35, 66].map(x => <g key={x} transform={`translate(${x} 3)`}>
+            <rect width="22" height="56" />
+            <path d="M4 4h14v48H4zM4 25h14M4 29h14" fill="#f5f5f2"/>
+          </g>)}
+        </svg>
+        <b>{outfeed}</b>
+      </div>
+    </div>
+    <div className={s.aisle}>{aisle}</div>
+    <figcaption>{guide.planCaption}</figcaption>
+  </figure>;
+}
+
+function Planning({ guide }: { guide: ProcessGuide }) {
+  return <section className={s.planning} id="site-planning" aria-labelledby="planning-title">
+    <h2 id="planning-title" className={s.outputs}>{guide.planTitle}</h2>
+    <p>{guide.planIntro}</p>
+    <SitePlan guide={guide}/>
+    <table>
+      <thead><tr>{guide.headings.map(title => <th key={title} scope="col">{title}</th>)}</tr></thead>
+      <tbody>{guide.models.map(model => <tr key={model.label}>
+        <th scope="row">{model.label}</th>
+        <td data-label={guide.headings[1]}><div>{model.dimensions}<br/>{model.footprint}</div></td>
+        <td data-label={guide.headings[2]}><div>{model.operating}<br/><strong>{model.area}</strong></div></td>
+        <td data-label={guide.headings[3]}>{model.power}</td>
+        <td data-label={guide.headings[4]}>{model.air}</td>
+      </tr>)}</tbody>
+    </table>
+    <p className={s.planNote}>{guide.note}</p>
+    <h3>{guide.utilitiesTitle}</h3>
+    <dl>{guide.utilities.map(([item, text]) => <div key={item}>
+      <dt><strong>{item}</strong></dt><dd>{text}</dd>
+    </div>)}</dl>
+    <p className={s.siteCheck}>{guide.siteCheck}</p>
+  </section>;
+}
+
 function PageMark({ guide, page }: { guide: ProcessGuide; page: number }) {
   return <div className={s.printMark}>
     <div><img src="/images/pv-infinity.svg" alt="" width="31" height="16" /> PV Circonomy</div>
-    <span>{guide.title}　 ·　 {page} / 2</span>
+    <span>{guide.title}　 ·　 {page} / {guidePageCount}</span>
   </div>;
 }
 
@@ -84,34 +169,13 @@ export async function ProcessReader({ locale, searchParams }: {
             </div>
             <PanelLayers guide={guide}/>
           </div>
-          <div className={s.preparation}>
-            <h2>{guide.startTitle}</h2>
-            <div>
-              <p>{guide.start}</p>
-              <p><strong>{guide.early}</strong> {guide.earlyItems}</p>
-            </div>
-          </div>
-          <section className={s.routes}>
-            <h2>{guide.routesTitle}</h2>
-            <table>
-              <thead><tr>{guide.columns.map(title => <th key={title} scope="col">{title}</th>)}</tr></thead>
-              <tbody>{guide.rows.map(([panel, step, destination], i) =>
-                <tr key={panel}>
-                  <th scope="row">{panel}</th>
-                  <td>{step}</td>
-                  <td><a href={i === 0 ? "#standard" : "#plus"}>{destination}
-                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
-                      <path d="M8 1v13m-5-5 5 5 5-5"/>
-                    </svg>
-                  </a></td>
-                </tr>)}</tbody>
-            </table>
-            <p>{guide.scope}</p>
-          </section>
+          <FlowChart guide={guide}/>
         </div>
         <div className={s.sheet}>
           <PageMark guide={guide} page={2} />
           <h2 className={s.outputs}>{guide.outputsTitle}</h2>
+          <p className={s.basis}>{guide.basis}</p>
+          <div className={s.early}><strong>{guide.early}</strong><p>{guide.earlyItems}</p></div>
           {guide.lines.map(line => <section className={s.line} key={line.id} id={line.id} tabIndex={-1}>
             <div>
               <h3>{line.title}</h3>
@@ -121,10 +185,14 @@ export async function ProcessReader({ locale, searchParams }: {
                 <figcaption>{line.caption}</figcaption>
               </figure>
             </div>
-            <dl>{line.items.map(([material, detail]) => <div key={material}>
-              <dt><strong>{material}</strong></dt><dd>{detail}</dd>
+            <dl>{line.items.map(([material, grade, detail]) => <div key={material}>
+              <dt><strong>{material}</strong><span>{grade}</span></dt><dd>{detail}</dd>
             </div>)}</dl>
           </section>)}
+        </div>
+        <div className={s.sheet}>
+          <PageMark guide={guide} page={3} />
+          <Planning guide={guide}/>
           <div className={s.printFoot}>www.pvcirconomy.com/support/ <span>business@pvcirconomy.com</span></div>
         </div>
         <div className={s.end}><Link className="pc-text-link" href={guide.contact}>{guide.ask}<span aria-hidden="true"> →</span></Link><Download guide={guide} /></div>

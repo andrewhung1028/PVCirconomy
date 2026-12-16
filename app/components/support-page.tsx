@@ -6,7 +6,7 @@ import { useState, type FormEvent, type MouseEvent } from "react";
 import { businessCaseHref, localizedPublicPath, marketNames, type OurSolutionLocale, type PublicSolutionMarket } from "../../lib/our-solution/market";
 import { publicManualsEnabled, manualsHref, manualProducts, documentsForProduct } from "../../lib/equipment-manuals";
 import { PublicHeader } from "./public-header";
-import { processGuide } from "../../lib/process-guide";
+import { processGuideEntry } from "../../lib/process-guide-entry";
 import { GuideEntry } from "./process-entry";
 import { Arrow } from "./marketing";
 
@@ -119,7 +119,7 @@ export function SupportPage({ locale, market }: { locale: OurSolutionLocale; mar
       return [{ doc, href: href + "#" + doc.id, label: [product.name, version, model].filter(Boolean).join(" · ") }];
     }))
   );
-  const guide = processGuide(locale, market);
+  const guide = processGuideEntry(locale, market);
   const searchText = [guide.title, guide.summary, guide.keywords, guide.read, guide.download].join(" ").toLocaleLowerCase(locale);
   const showGuide = terms.every(term => searchText.includes(term));
   const resultCount = (showGuide ? 1 : 0) + (terms.length ? documents.length : 0) + matches.reduce((count, topic) => count + topic.articles.length, 0);

@@ -9,7 +9,7 @@ async function checkGuide() {
   const baseURL = process.argv[2] || "http://localhost:3000";
   try {
     for (const [prefix, locale, term, market] of [
-      ["/zh", "zh-TW", "製程", "EU"], ["/ja", "ja-JP", "工程", "JP"], ["", "en-US", "process flow", "US"],
+      ["/zh", "zh-TW", "場地規劃", "EU"], ["/ja", "ja-JP", "工程", "JP"], ["", "en-US", "process flow", "US"],
     ]) {
       const page = await browser.newPage({ baseURL, locale, reducedMotion: "reduce" });
       const errors = [];
@@ -25,7 +25,7 @@ async function checkGuide() {
       assert.equal(download.suggestedFilename(), file);
       const bytes = await readFile(await download.path());
       assert.ok(bytes.equals(await readFile("public" + pdf)));
-      assert.equal((await PDFDocument.load(bytes)).getPageCount(), 2);
+      assert.equal((await PDFDocument.load(bytes)).getPageCount(), 3);
       const search = page.getByRole("searchbox");
       await search.fill("unrelated-query");
       await link.waitFor({ state: "detached" });
@@ -34,8 +34,15 @@ async function checkGuide() {
       await page.locator('#support-results a[href="' + reader + '"]').last().click();
       await page.waitForURL(reader);
       await page.locator("#standard").waitFor({ state: "attached" });
-      assert.equal(await page.locator("article tbody tr").count(), 3);
-      assert.deepEqual(await page.locator("article tbody a").evaluateAll(links => links.map(a => a.hash)), ["#standard", "#plus", "#plus"]);
+      assert.equal(await page.locator("#flow ol li").count(), 3);
+      assert.equal(await page.locator("#site-planning tbody tr").count(), 4);
+      const premium = page.locator("#site-planning tbody tr").filter({ hasText: "Premium" });
+      assert.match(await premium.textContent(), /20\.1 × 1\.883 × 2\.12 m/);
+      assert.match(await premium.textContent(), /23\.1 × 4\.883 m/);
+      assert.deepEqual(await premium.locator("td").allTextContents().then(items => items.slice(-2)), ["100 kW", "400 L/min"]);
+      assert.match(await page.locator("#plus dl").textContent(), />90%/);
+      assert.match(await page.locator("#standard dl").textContent(), />99%/);
+      assert.deepEqual(await page.locator("#flow a").evaluateAll(links => links.map(a => a.hash)), ["#standard", "#plus"]);
       assert.deepEqual(await link.evaluateAll(links => links.map(a => a.pathname)), [pdf, pdf]);
       assert.equal(await page.locator('main nav a').first().getAttribute('href'), support + "?market=" + market);
       await page.locator('[aria-controls="pv-region-panel"]').click();
@@ -49,13 +56,13 @@ async function checkGuide() {
       await page.evaluate(() => document.fonts.ready);
       for (const width of [1440, 768, 390, 320]) {
         await page.setViewportSize({ width, height: 860 });
-        const overflow = await page.evaluate(() => [...document.querySelectorAll("main article, main table, main tr, main td, main th, main nav")]
+        const overflow = await page.evaluate(() => [...document.querySelectorAll("main article, #flow, #flow a, #site-planning figure, main table, main tbody tr, main td, main tbody th, main nav")]
           .filter(el => el.getBoundingClientRect().right > innerWidth + 1 || el.scrollWidth > el.clientWidth + 1)
           .map(el => el.tagName));
         assert.deepEqual(overflow, [], locale + " " + width + " " + overflow);
         assert.ok(await page.locator("article svg text").evaluateAll(labels => labels.every(el => el.getBBox().x + el.getBBox().width <= 620)));
       }
-      await page.locator('tbody a[href="#plus"]').first().click();
+      await page.locator('#flow a[href="#plus"]').first().click();
       await page.waitForURL(reader + "#plus");
       await page.waitForFunction(() => document.querySelector("#plus").getBoundingClientRect().top < innerHeight);
       assert.deepEqual(errors, []);
