@@ -39,14 +39,14 @@ export function RecyclingFlow({ locale, title }: { locale: OurSolutionLocale; ti
       {label(314, 159, t("Retired|panel", "退役板", "使用済み|パネル"))}
       {label(314, 248, t("IQC", "檢查", "検査"), 15)}
       {label(222, 234, t("Manual removal", "需手動拆除", "手動で取り外し"), 14, muted)}
-      {label(173, 336, t("Remove|JB & cables", "拆接線盒|與線纜", "接続箱と|ケーブルを外す"), 14)}
-      {label(314, 336, t("Cut cables", "剪除線纜", "ケーブル|切断"))}
-      {product(173, 425, t("JB & cables", "接線盒與線纜", "接続箱と|ケーブル"))}
+      {label(173, 336, t("Remove|JB & cables", "拆接線盒|與電纜", "接続箱と|ケーブルを外す"), 14)}
+      {label(314, 336, t("Cut cables", "剪除電纜", "ケーブル|切断"))}
+      {product(173, 425, t("JB & cables", "接線盒與電纜", "接続箱と|ケーブル"))}
       {label(311, 425, t("Palletize", "堆放棧板", "パレット積み"))}
       {label(120, 493, t("Incoming inspection", "進料檢查", "受入検査"), 18, ink, "start")}
-      {label(120, 539, t("Check panel type and condition. Remove the|junction box (JB) before infeed or on the|Premium line.",
-        "確認板型與破損情況。接線盒可在進料前|拆除，也可由 Premium 產線自動拆除。",
-        "パネルの種類と破損を確認します。接続箱は|投入前に外すか、Premium で自動的に|取り外します。"), 16, muted, "start", 400)}
+      {label(120, 545, t("Check panel type and condition. Use the|JB Removal Tool before infeed or let Premium|remove the junction box (JB) automatically.",
+        "確認板型與破損情況。進料前可用|JB Removal Tool 拆下接線盒，或由|Premium 產線自動拆除。",
+        "パネルの種類と破損を確認します。接続箱は|投入前に JB Removal Tool で取り外すか、|Premium で自動的に取り外します。"), 16, muted, "start", 400)}
     </g>
     <g>
       {label(561, 113, t("Standard PV Circulator line", "PV Circulator 標準產線", "PV Circulator 標準ライン"), 21, "#216eaa", "start")}

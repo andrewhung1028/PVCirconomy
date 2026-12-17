@@ -22,12 +22,19 @@ async function generate() {
         document.documentElement.lang = document.querySelector("main").closest("[lang]").lang;
         await document.fonts.ready;
         await Promise.all([...document.querySelectorAll("main img")].map(img => img.decode()));
+        const sheets = document.querySelectorAll("main article > div:has(> section)");
+        for (const [index, sheet] of sheets.entries()) {
+          const limit = sheet.getBoundingClientRect().bottom - 30;
+          const overflow = [...sheet.querySelectorAll("img,svg,p,dd,figure,section")].find(el =>
+            el.getBoundingClientRect().bottom > limit);
+          if (overflow) throw new Error(`Page ${index + 1} overflows at ${overflow.tagName} (${document.documentElement.lang})`);
+        }
       });
       const pdf = await page.pdf({
         format: "A4", printBackground: true, preferCSSPageSize: true, tagged: true, outline: true,
       });
       const document = await PDFDocument.load(pdf);
-      if (document.getPageCount() !== 3) throw new Error(`Unexpected page count: ${locale}`);
+      if (document.getPageCount() !== 5) throw new Error(`Unexpected page count: ${locale}, ${document.getPageCount()}`);
       for (const [index, sheet] of document.getPages().entries()) {
         if ((sheet.getWidth() > sheet.getHeight()) !== (index === 0)) {
           throw new Error(`Unexpected orientation on ${locale} page ${index + 1}`);

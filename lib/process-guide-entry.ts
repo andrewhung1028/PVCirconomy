@@ -9,9 +9,9 @@ export function processGuideEntry(locale: OurSolutionLocale, market: PublicSolut
     audience,
     title: t("PV Circulator recycling process", "PV Circulator 製程介紹", "PV Circulator のリサイクル工程"),
     summary: t(
-      "Follow each panel type through the line, compare output quality and check equipment dimensions, utilities and space requirements.",
-      "從流程圖了解各板型如何分流，查看出料品質、設備尺寸、水電氣需求及場地規劃。",
-      "パネル別の工程図、回収物の品質、設備寸法、電源・圧縮空気・用水の条件と設置スペースを確認できます。"),
+      "Compare panel structures, recycling routes, the JB Removal Tool and PV Circulator models. Check dimension drawings, material quality, utilities and space requirements.",
+      "對照單玻、雙玻板的結構與回收流程，了解 JB Removal Tool、各機型尺寸圖、出料品質、水電氣需求與場地規劃。",
+      "パネルの層構成と工程図、JB Removal Tool、各機種の寸法図、回収物の品質、用水・電源・圧縮空気の条件と設置スペースを確認できます。"),
     read: t("Read online", "線上閱讀", "オンラインで読む"),
     download: t("Download PDF", "下載 PDF", "PDF をダウンロード"),
     href: localizedPublicPath(locale, processPath) + "?market=" + market,

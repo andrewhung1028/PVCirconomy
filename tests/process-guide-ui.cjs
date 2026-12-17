@@ -26,16 +26,19 @@ async function checkGuide() {
       const bytes = await readFile(await download.path());
       assert.ok(bytes.equals(await readFile("public" + pdf)));
       const sheets = (await PDFDocument.load(bytes)).getPages();
-      assert.deepEqual(sheets.map(sheet => sheet.getWidth() > sheet.getHeight()), [true, false, false]);
+      assert.deepEqual(sheets.map(sheet => sheet.getWidth() > sheet.getHeight()), [true, false, false, false, false]);
       const search = page.getByRole("searchbox");
       await search.fill("unrelated-query");
       await link.waitFor({ state: "detached" });
+      await search.fill("JB Removal Tool");
+      await page.locator('#support-results a[download]').waitFor();
       await search.fill(term);
       await page.locator('#support-results a[download]').waitFor();
       await page.locator('#support-results a[href="' + reader + '"]').last().click();
       await page.waitForURL(reader);
       await page.locator("#standard").waitFor({ state: "attached" });
       const chart = page.locator("#chart-view");
+      assert.match(await chart.textContent(), /JB Removal Tool/);
       assert.equal(await chart.locator("svg").getAttribute("viewBox"), "100 90 1730 976");
       assert.equal(await chart.locator("path").count(), 101);
       assert.doesNotMatch(await chart.textContent(), /appendix|internal|[μµ]m|TBC|H2 concept/i);
@@ -43,6 +46,25 @@ async function checkGuide() {
       await page.locator("#flow ol").waitFor();
       assert.equal(await page.locator("#flow ol li").count(), 3);
       await page.locator("#flow summary").click();
+      assert.equal(await page.locator("#panel-layers svg").count(), 2);
+      assert.match(await page.locator("#panel-layers").textContent(), /TPT.*Tedlar\/PET\/Tedlar.*PVF/);
+      const rear = await page.locator("#panel-layers svg").evaluateAll(views =>
+        views.map(view => [...view.querySelectorAll("text")].at(-1).textContent));
+      assert.notEqual(rear[0], rear[1]);
+      assert.deepEqual(await page.locator("#equipment h3").allTextContents(),
+        ["JB Removal Tool", "Economic", "Basic", "Premium", "PLUS"]);
+      assert.match(await page.locator("#jb-removal-tool p").textContent(), /Economic.*Basic.*Premium/);
+      assert.deepEqual(await page.locator("#equipment img").evaluateAll(images => images.map(img => img.getAttribute("src"))),
+        ["/images/pvc-function-01.webp", "/images/pvc_specs_economic.png", "/images/pvc_specs_basic.png", "/images/pvc_specs_premium.png"]);
+      assert.match(await page.locator("#drawing-plus").textContent(), /5,147/);
+      assert.equal(await page.locator("#standard dl dt").count(), 6);
+      if (locale === "zh-TW") {
+        assert.deepEqual(await page.locator("#standard dl dt strong").allTextContents(),
+          ["接線盒", "鋁框", "背板", "電池粉", "EVA 與銅帶", "整片玻璃"]);
+        const pretreatment = await page.locator("#standard").evaluate(el => el.previousElementSibling.textContent);
+        assert.match(pretreatment, /前處理回收.*電纜.*接線盒.*JB Removal Tool/);
+        assert.doesNotMatch(pretreatment, /鋁框|背板/);
+      }
       assert.equal(await page.locator("#site-planning tbody tr").count(), 4);
       const premium = page.locator("#site-planning tbody tr").filter({ hasText: "Premium" });
       assert.match(await premium.textContent(), /20\.1 × 1\.883 × 2\.12 m/);
@@ -50,7 +72,7 @@ async function checkGuide() {
       assert.deepEqual(await premium.locator("td").allTextContents().then(items => items.slice(-2)), ["100 kW", "400 L/min"]);
       assert.match(await page.locator("#plus dl").textContent(), />90%/);
       assert.match(await page.locator("#standard dl").textContent(), />99%/);
-      assert.deepEqual(await page.locator("#flow a").evaluateAll(links => links.map(a => a.hash)), ["#standard", "#plus"]);
+      assert.deepEqual(await page.locator("#flow a").evaluateAll(links => links.map(a => a.hash)), ["#equipment", "#standard", "#plus"]);
       assert.deepEqual(await link.evaluateAll(links => links.map(a => a.pathname)), [pdf, pdf]);
       assert.equal(await page.locator('main nav a').first().getAttribute('href'), support + "?market=" + market);
       await page.locator('[aria-controls="pv-region-panel"]').click();
@@ -62,16 +84,16 @@ async function checkGuide() {
       }
       await page.keyboard.press("Escape");
       await page.evaluate(() => document.fonts.ready);
-      for (const width of [1440, 768, 390, 320]) {
+      for (const width of [1440, 1127, 768, 390, 320]) {
         await page.setViewportSize({ width, height: 860 });
-        const overflow = await page.evaluate(() => [...document.querySelectorAll("main article, #flow, #flow a, #site-planning figure, main table, main tbody tr, main td, main tbody th, main nav")]
+        const overflow = await page.evaluate(() => [...document.querySelectorAll("main article, #flow, #flow a, #equipment, main figure, main table, main tbody tr, main td, main tbody th, main nav")]
           .filter(el => el.getBoundingClientRect().right > innerWidth + 1 || el.scrollWidth > el.clientWidth + 1)
           .map(el => el.tagName));
         assert.deepEqual(overflow, [], locale + " " + width + " " + overflow);
         assert.ok(await page.locator("article svg text").evaluateAll(labels => labels.every(el => {
-          const { x, y, width, height } = el.getBBox();
-          const box = el.ownerSVGElement.viewBox.baseVal;
-          return x >= box.x && y >= box.y && x + width <= box.x + box.width && y + height <= box.y + box.height;
+          const rect = el.getBoundingClientRect();
+          const box = el.ownerSVGElement.getBoundingClientRect();
+          return rect.left >= box.left - 1 && rect.top >= box.top - 1 && rect.right <= box.right + 1 && rect.bottom <= box.bottom + 1;
         })));
         if (width === 390) {
           const zoom = page.locator('#flow input[aria-controls="chart-view"]');
@@ -83,6 +105,14 @@ async function checkGuide() {
           }));
           await zoom.uncheck();
           assert.ok(await chart.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+          for (const name of ["economic", "basic", "premium", "plus"]) {
+            const input = page.locator(`input[aria-controls="drawing-${name}"]`);
+            const target = page.locator("#drawing-" + name);
+            await input.check();
+            assert.ok(await target.evaluate(el => el.scrollWidth > el.clientWidth * 2));
+            await input.uncheck();
+            assert.ok(await target.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+          }
         }
       }
       await page.locator('#flow a[href="#plus"]').first().click();

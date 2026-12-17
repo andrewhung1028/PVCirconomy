@@ -3,7 +3,7 @@ import { processGuideEntry } from "./process-guide-entry";
 import { defaultEquipmentQuantitative } from "./equipment-quantitative";
 import { defaultEquipmentConfigurations, equipmentConfigurationLabels, equipmentFootprint, equipmentVariants } from "./equipment-configurations";
 
-export const guidePageCount = 3;
+export const guidePageCount = 5;
 
 // Keep the PDF and reader on the same published snapshot. Use the public
 // specification page's operating zone, not a project-specific installation plan.
@@ -14,11 +14,14 @@ function planningModels(locale: OurSolutionLocale) {
     const spec = defaultEquipmentConfigurations[key];
     const footprint = equipmentFootprint(spec);
     if (!footprint) throw new Error(`Missing dimensions for ${key}`);
-    const size = [spec.values["Equipment length"], spec.values["Equipment width"], spec.values["Equipment height"]]
-      .map(value => Number(value.replace(/,| mm/g, "")) / 1000);
+    const mm = [spec.values["Equipment length"], spec.values["Equipment width"], spec.values["Equipment height"]]
+      .map(value => Number(value.replace(/,| mm/g, "")));
     return {
+      key,
       label: equipmentConfigurationLabels[key],
-      dimensions: size.join(" × ") + " m",
+      mm,
+      dimensions: mm.map(n => n / 1000).join(" × ") + " m",
+      drawingSize: mm.map(n => area.format(n)).join(" × ") + " mm",
       footprint: area.format(footprint.equipmentArea) + " m²",
       operating: [footprint.operatingLength, footprint.operatingWidth].map(n => Number(n.toFixed(3))).join(" × ") + " m",
       area: area.format(footprint.operatingArea) + " m²",
@@ -38,6 +41,14 @@ export function processGuide(locale: OurSolutionLocale, market: PublicSolutionMa
   const purity = (n: number) => t(`Purity >${n}%`, `純度 >${n}%`, `純度 >${n}%`);
   return {
     ...entry,
+    construction: t(
+      "From front to back, a typical solar panel has a glass cover, an encapsulant layer, solar cells connected by copper ribbon, a second encapsulant layer and a rear cover. The diagrams show EVA as the encapsulant.",
+      "太陽能板由正面往背面依序是正面玻璃、封裝層、以銅帶串接的電池片、另一層封裝材料，以及保護背面的背板或玻璃。圖中以 EVA 為封裝材料。",
+      "太陽光パネルは表面から順に、ガラス、封止材、銅リボンでつないだセル、もう一層の封止材、背面を保護するシートまたはガラスで構成されます。図では封止材に EVA を用いた例を示しています。"),
+    backsheetHistory: t(
+      "Early single-glass panels often used a white TPT backsheet (Tedlar/PET/Tedlar). Later, manufacturers used rear glass so bifacial cells could also receive light from behind. Because rear glass can break during production and reduce yield, some newer designs use a transparent backsheet with PVF film instead.",
+      "早期單玻板多採用白色 TPT 背板（Tedlar/PET/Tedlar）。後來為了讓雙面電池片也能從背面受光，部分廠商改用背面玻璃，形成雙玻結構。由於背面玻璃在生產過程中容易破損，造成較大的生產損耗，近年也有廠商改用含透明 PVF 薄膜的透光背板。",
+      "初期の片面ガラス型には白い TPT バックシート（Tedlar/PET/Tedlar）が多く使われました。その後、両面受光セルの裏側にも光を届けるため、背面にもガラスを使う構造が普及しました。製造時のガラス破損による歩留まりの低下を抑えるため、近年は透明な PVF フィルムを使ったバックシートを採用する例もあります。"),
     lead: t(
       "PV Circulator separates intact glass-backsheet panels layer by layer. Basic and Premium recover the front glass in one piece. Broken panels and glass-glass panels follow a different route through PLUS.",
       "Basic 與 Premium 可逐層分離完整的單玻太陽能板，保留整片正面玻璃。破損的單玻板和雙玻板則轉入 PLUS 擴充模組，經破碎與分選回收材料。",
@@ -48,7 +59,38 @@ export function processGuide(locale: OurSolutionLocale, market: PublicSolutionMa
       t("Cells & ribbon", "電池片與銅帶", "セルと銅リボン"),
       t("Backsheet", "背板", "バックシート"),
     ],
-    layerCaption: t("Layers of a glass-backsheet panel", "單玻太陽能板的分層結構", "バックシート型パネルの層構成"),
+    layerCaption: t("Layers of a solar panel", "太陽能板的分層結構", "太陽光パネルの層構成"),
+    singleGlass: t("Single-glass panel", "單玻太陽能板", "片面ガラス型（バックシート型）"),
+    doubleGlass: t("Glass-glass panel", "雙玻太陽能板", "両面ガラス型"),
+    rearGlass: t("Rear glass", "背面玻璃", "背面ガラス"),
+    equipmentTitle: t("PV Circulator models and the PLUS module", "PV Circulator 機型與 PLUS 粉碎模組", "PV Circulator の機種と PLUS 破砕モジュール"),
+    toolKind: t("Standalone pre-treatment tool", "獨立式前處理工具", "独立型の前処理工具"),
+    toolUse: t(
+      "For Economic and Basic, use this separately purchased tool to remove the junction box before feeding the panel into the line. Premium has a built-in removal station.",
+      "搭配 Economic 或 Basic 時，可另購 JB Removal Tool，在太陽能板進料前拆下接線盒。Premium 已內建自動拆除功能，無須另購。",
+      "Economic と Basic では、別売の JB Removal Tool でパネル投入前に接続箱を取り外します。Premium は自動取り外し機構を内蔵しているため、別途購入する必要はありません。"),
+    toolPhoto: t("Junction box removal", "接線盒拆除作業", "接続箱の取り外し作業"),
+    drawingNote: t(
+      "Dimensions are length × width × height in millimeters. Each view has its own scale.",
+      "尺寸依長 × 寬 × 高排列，單位為毫米（mm）。各圖比例不同，請以標示尺寸為準。",
+      "寸法は長さ × 幅 × 高さの順で、単位は mm です。図ごとに縮尺が異なります。"),
+    views: t("Side and end views", "側視圖與端視圖", "側面図と端面図"),
+    outline: t("Overall dimensions only", "外形尺寸示意", "外形寸法の模式図"),
+    enlarge: t("Enlarge drawing", "放大尺寸圖", "寸法図を拡大"),
+    modelDetails: {
+      economic: t("Removes the aluminum frame and backsheet. The cells and glass stay together.",
+        "拆除鋁框、剝離背板後出料，電池片與玻璃仍保持貼合。",
+        "アルミフレームとバックシートを取り外し、セルとガラスが接着した状態で排出します。"),
+      basic: t("Adds cell and EVA separation and glass cleaning to recover intact glass.",
+        "比 Economic 多了電池片與 EVA 分離、玻璃清潔兩道製程，可回收整片玻璃。",
+        "Economic の工程にセル・EVA の分離とガラス清掃を加え、板ガラスを一枚のまま回収します。"),
+      premium: t("Adds automatic panel measurement, identification and junction box removal to Basic.",
+        "在 Basic 的製程前端加入自動量測、板型辨識與接線盒拆除功能。",
+        "Basic の前工程にパネルの自動測定、識別、接続箱の取り外しを加えています。"),
+      plus: t("Crushes and sorts broken and glass-glass panels. All three lines can use this add-on.",
+        "三種主線均可加裝。透過粉碎與分選，回收破損單玻板和雙玻板的材料。",
+        "全機種に追加できるモジュールです。破損したパネルや両面ガラス型を破砕・選別します。"),
+    },
     flowTitle: t("Recycling process flow", "太陽能板回收流程圖", "リサイクル工程図"),
     zoom: t("Enlarge flowchart", "放大流程圖", "工程図を拡大"),
     shrink: t("Fit to page", "顯示全圖", "全体を表示"),
@@ -56,7 +98,7 @@ export function processGuide(locale: OurSolutionLocale, market: PublicSolutionMa
     steps: [
       [t("Inspect panels", "來料檢查", "受入検査"),
        t("Check the panel structure and look for broken glass.", "確認板型、尺寸及玻璃是否破損。", "パネルの構造、寸法とガラスの破損を確認します。")],
-      [t("Remove cables", "剪除線纜", "ケーブル切断"),
+      [t("Remove cables", "剪除電纜", "ケーブル切断"),
        t("Remove the junction box before infeed or automatically on Premium.", "先拆除接線盒，或由 Premium 進料後自動拆除。", "接続箱は投入前に外すか、Premium で自動的に取り外します。")],
       [t("Remove the frame", "進料與拆框", "投入とフレーム除去"),
        t("Premium also identifies and measures each panel before frame removal.", "Premium 會在拆除鋁框前，逐片辨識並量測。", "Premium ではフレームを外す前にパネルを識別・測定します。")],
@@ -84,11 +126,11 @@ export function processGuide(locale: OurSolutionLocale, market: PublicSolutionMa
       "Purity is the share of a material in the collected output. These reference values depend on the panels and separation stages. Confirm each lot against the buyer’s specifications.",
       "純度指特定材料在該批出料中的占比。以下為品質參考值，實際結果依板型與分選配置而異，交貨前請依買方規格檢驗各批材料。",
       "純度は回収物に占める対象素材の割合です。以下は参考値で、パネルや選別工程により変わります。出荷前にロットごとに買い手の規格と照合します。"),
-    early: t("Separate collections", "前段分類回收", "前処理と分離工程での回収物"),
+    early: t("Pre-treatment recovery", "前處理回收", "前処理での回収"),
     earlyItems: t(
-      "Aluminum frames have a reference purity above 99% and backsheets above 90%. Junction boxes and cables each exceed 99% by component, not by metal content.",
-      "鋁框純度 >99%，背板純度 >90%。接線盒與線纜各自的回收物中，該零組件占比均 >99%。此比例按零組件計算，與金屬純度不同。",
-      "アルミフレームの純度は 99% 超、バックシートは 90% 超です。接続箱とケーブルはそれぞれ回収物の 99% 超を対象部品が占めます。これは部品の割合で、金属純度とは異なります。"),
+      "Cut the cables and remove the junction box. Use the JB Removal Tool for manual removal.",
+      "剪除電纜並拆下接線盒。手動拆除接線盒時，可使用 JB Removal Tool。",
+      "ケーブルを切断し、接続箱を取り外します。手作業では JB Removal Tool を使用できます。"),
     lines: [
       {
         id: "standard", title: t("Intact panels · Basic & Premium", "完整單玻板 · Basic 與 Premium", "バックシート型 · Basic・Premium"),
@@ -96,12 +138,20 @@ export function processGuide(locale: OurSolutionLocale, market: PublicSolutionMa
         photo: "pvc-material-cells.webp",
         caption: t("Silver-bearing cell powder", "含銀電池粉", "銀を含むセル粉末"),
         items: [
-          [t("Intact glass", "整片玻璃", "板ガラス"), purity(claims.glassPurityPercent),
-           t("The cleaned sheet goes to glass recycling.", "清潔後整片送往玻璃回收端。", "清掃したガラスを一枚のまま再資源化事業者に引き渡します。")],
+          [t("Junction box", "接線盒", "接続箱"), t("Component share >99%", "零組件占比 >99%", "部品の割合 >99%"),
+           t("Cables also exceed 99% in their own stream. Both figures measure the share of whole components.",
+             "電纜在其回收物中的占比也 >99%。兩者均按零組件計算，與金屬純度不同。",
+             "接続箱とケーブルは各回収物の 99% 超を対象部品が占めます。金属純度とは異なります。")],
+          [t("Aluminum frame", "鋁框", "アルミフレーム"), purity(99),
+           t("Collect the frame separately after removal.", "拆框後，將鋁框單獨收集。", "取り外したアルミフレームを分別回収します。")],
+          [t("Backsheet", "背板", "バックシート"), purity(90),
+           t("The first separation stage peels off the polymer backsheet.", "第一階段剝離單玻板背面的高分子背板。", "一次剥離で樹脂製バックシートを剥がします。")],
           [t("Cell powder", "電池粉", "セル粉末"), t("Silver >1%", "含銀量 >1%", "銀含有率 >1%"),
            t(`Glass content is below ${claims.glassInCellPowderPercent}%. A downstream refiner can extract the silver from the silicon-rich powder.`, `玻璃含量 <${claims.glassInCellPowderPercent}%。富含矽的電池粉可送往精煉端提銀。`, `ガラス含有率は ${claims.glassInCellPowderPercent}% 未満です。シリコンを含む粉末から後工程で銀を回収できます。`)],
           [t("EVA and copper ribbon", "EVA 與銅帶", "EVA と銅リボン"), t("Mixed", "混合料", "混合物"),
            t("Sell the mixture together or send it to PLUS for further sorting.", "可直接以混合料出售，或送入 PLUS 再分選。", "混合物のまま販売するか、PLUS でさらに選別します。")],
+          [t("Intact glass", "整片玻璃", "板ガラス"), purity(claims.glassPurityPercent),
+           t("The cleaned sheet goes to glass recycling.", "清潔後整片送往玻璃回收端。", "清掃したガラスを一枚のまま再資源化事業者に引き渡します。")],
         ],
       },
       {

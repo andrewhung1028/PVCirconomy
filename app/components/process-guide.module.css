@@ -47,6 +47,7 @@
 @container (max-width: 340px) {
   .actions a { flex-basis: 100%; }
 }
+.readerPage > :global(.pv-header) { background-color: var(--pv-paper); }
 .reader { color: var(--pv-ink); }
 .reader article { max-width: 1240px; }
 .toolbar, .end { display: flex; justify-content: space-between; gap: 10px; align-items: center; padding: 24px 0; }
@@ -58,12 +59,30 @@
 .reader .sheet h2 { font-size: var(--pv-type-panel); }
 .reader .sheet h3 { font-size: var(--pv-type-subsection); }
 .intro, .line { display: grid; grid-template-columns: minmax(0,43fr) minmax(0,57fr); gap: clamp(28px,6vw,100px); }
-.intro { padding: 42px 0; align-items: center; }
-.reader .intro p { font-size: var(--pv-type-group); margin-top: 24px; }
+.intro { padding: 36px 0; align-items: center; }
+.reader .intro p + p { margin-top: 22px; }
 .reader figure { margin: 0; }
+.views { display: grid; gap: 24px; }
 .layers svg { display: block; width: 100%; }
 .reader figcaption { color: var(--color-gray-650); margin-top: 14px; font-size: var(--pv-type-interface); }
-.layers figcaption { text-align: center; }
+.reader .layers figcaption { margin: 0 0 8px; font-size: var(--pv-type-group); font-weight: var(--pv-weight-bold); color: var(--pv-ink); }
+.reader .equipment, .reader .tool { scroll-margin-top: 110px; }
+.tool { display: grid; grid-template-columns: 1fr minmax(185px, 28%); gap: 36px; align-items: center; padding-block: 32px; border-bottom: 1px solid var(--pv-line); }
+.tool strong { display: block; margin: 12px 0 6px; }
+.tool p { max-width: 64ch; }
+.tool img { display: block; width: 100%; }
+.reader .tool figcaption { margin-top: 6px; }
+.model { padding: 32px 0 38px; border-top: 1px solid var(--pv-line); }
+.modelHeading, .model figcaption { display: flex; justify-content: space-between; align-items: center; gap: 8px 18px; flex-wrap: wrap; }
+.modelHeading strong { font-variant-numeric: tabular-nums; font-size: var(--pv-type-group); }
+.model p { margin-top: 8px; }
+.model figcaption { margin-block: 14px; }
+.model .zoom span { background: var(--pv-paper); border: 1px solid var(--pv-ink); }
+.model .zoom:hover span { background: var(--pv-gray); }
+.drawing { overflow: auto; }
+.drawing:focus-visible { outline: 2px solid var(--pv-ink); outline-offset: 3px; }
+.drawing :is(img,svg) { display: block; width: 100%; height: auto; }
+.drawing svg { color: #2525e5; max-width: 680px; margin: auto; }
 .flowHeading, .references { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
 .flowHeading { justify-content: space-between; padding-block: 32px; }
 .zoom { position: relative; cursor: pointer; }
@@ -85,6 +104,8 @@
 @media screen {
   .flow:has(input:checked) .chart { overflow: auto; max-height: 72svh; }
   .flow:has(input:checked) .chart svg { width: max(1730px, 135%); max-width: none; }
+  .model:has(input:checked) .drawing img { width: max(135%, 1380px); max-width: none; }
+  .model:has(input:checked) .drawing svg { width: max(1050px, 90%); max-width: none; }
 }
 .reader .basis, .reader .planning > p:first-of-type { margin: 22px 0; }
 .early { display: grid; grid-template-columns: 1fr 5fr; gap: 20px; border-block: 1px solid var(--pv-line); padding: 20px 0; }
@@ -129,9 +150,14 @@
   .end, .toolbar { padding: 12px 0; }
   .reader .download { padding-inline: 12px; gap: 8px; }
   .intro, .line { padding: 26px 0; }
-  .reader .intro p { margin-top: 16px; }
+  .reader .intro p + p { margin-top: 16px; }
   .layers { width: min(100%, 490px); justify-self: center; }
-  .layers svg text { font-size: 1.375rem; }
+  .layers svg text { font-size: 23px; }
+  .tool { grid-template-columns: 1fr; gap: 16px; padding-block: 22px; }
+  .tool figure { max-width: 360px; }
+  .model { padding: 22px 0; }
+  .modelHeading strong { font-size: inherit; }
+  .model .zoom span { padding-inline: 10px; gap: 6px; }
   .flowHeading { padding-block: 20px; }
   .early, .planning dl > div { grid-template-columns: 1fr; }
   .early, .planning dl > div { gap: 6px; }
@@ -183,18 +209,39 @@
   @page :first { size: A4 landscape; }
   .reader .sheet:has(.flow) { width: 297mm; height: 209mm; padding: 9mm 11mm; }
   .reader .sheet:has(.flow) .printMark { padding-bottom: 3mm; margin-bottom: 4mm; }
-  .flowHeading, .references, .transcript, .intro { display: none; }
+  .flowHeading, .references, .transcript, .zoom { display: none; }
   .reader .limits { font-size: 9pt; margin-top: 3mm; }
   .reader figcaption { margin-top: 2mm; font-size: 9pt; }
+  .intro { display: block; padding: 5mm 0 0; font-size: 10.2pt; }
+  .reader .intro p + p { margin-top: 2.5mm; }
+  .views { margin-top: 5mm; gap: 5mm; }
+  .layers { display: grid; grid-template-columns: 38mm 1fr; align-items: center; border-top: 1px solid var(--pv-line); padding-top: 4mm; }
+  .layers svg { width: 122mm; justify-self: center; }
+  .reader .layers figcaption { font-size: 12pt; margin: 0; padding-right: 4mm; }
+  .tool { padding-block: 3mm; grid-template-columns: 1fr 44mm; gap: 5mm; }
+  .tool strong { display: inline; margin: 0 0 0 3mm; font-size: 9pt; }
+  .reader .tool h3 { display: inline; }
+  .tool p, .model p { font-size: 9.5pt; margin-top: 1mm; line-height: 1.4; }
+  .reader .tool figcaption { font-size: 8pt; margin-top: .5mm; }
+  .reader .equipment .basis { font-size: 9pt; margin-block: 2mm; }
+  .model { padding-block: 2mm; }
+  .modelHeading strong { font-size: 10.5pt; }
+  .model figcaption { display: none; }
+  .model:has(svg) { display: grid; grid-template-columns: 1fr 68mm; column-gap: 4mm; align-items: center; }
+  .model:has(svg) .modelHeading { grid-column: 1 / -1; }
+  .model:has(svg) figcaption { display: block; font-size: 8pt; margin: 0; text-align: center; }
+  .drawing { margin: 1mm auto 0; overflow: visible; }
+  .drawing img { max-height: 36mm; object-fit: contain; }
+  .drawing svg { width: 100%; }
   .reader .sheet .outputs { font-size: 22pt; padding: 0 0 4mm; margin: 6mm 0 0 !important; }
   .reader .basis, .reader .planning > p:first-of-type { margin: 4mm 0; }
   .early { padding: 3mm 0; font-size: 10pt; grid-template-columns: 1fr 4.5fr; gap: 4mm; }
-  .line { flex: 1; display: grid; grid-template-columns: 4fr 5fr; gap: 8mm; align-items: center; padding: 5mm 0; font-size: 10pt; }
+  .line { flex: auto; display: grid; grid-template-columns: 4fr 6fr; gap: 7mm; align-items: center; padding: 3mm 0; font-size: 9.5pt; }
   .line h3 + p { margin: 2.5mm 0 3mm; }
   .line img { height: 33mm; }
-  .line dl div { padding: 3.2mm 0; }
+  .line dl div { padding: 1.7mm 0; }
   .line dt { font-size: 10.5pt; }
-  .line dd { margin-top: 1.2mm; line-height: 1.5; }
+  .line dd { margin-top: .7mm; line-height: 1.4; }
   .planning { padding: 0; font-size: 10pt; }
   .floor { gap: 9mm; grid-template-columns: 1fr 3fr 1fr; }
   .floor svg { width: 16mm; }
