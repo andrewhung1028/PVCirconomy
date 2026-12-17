@@ -59,7 +59,7 @@ function PanelLayers({ guide, doubleGlass = false }: { guide: ProcessGuide; doub
   </figure>;
 }
 
-function EquipmentViews({ guide }: { guide: ProcessGuide }) {
+function EquipmentViews({ guide, locale }: { guide: ProcessGuide; locale: OurSolutionLocale }) {
   return <section className={s.equipment} id="equipment" aria-labelledby="equipment-title">
     <h2 className={s.outputs} id="equipment-title">{guide.equipmentTitle}</h2>
     <section className={s.tool} id="jb-removal-tool">
@@ -69,8 +69,17 @@ function EquipmentViews({ guide }: { guide: ProcessGuide }) {
         <p>{guide.toolUse}</p>
       </div>
       <figure>
-        <img src="/images/pvc-function-01.webp" alt="" />
-        <figcaption>{guide.toolPhoto}</figcaption>
+        <video controls playsInline preload="none" width="1280" height="720"
+          aria-label={guide.toolVideo} poster="/images/jb-removal-demo.webp" src="/videos/jb-removal-demo.mp4">
+          <track kind="captions" src={`/videos/${guide.toolCaptions}`} srcLang={locale} label={guide.captionLanguage} />
+        </video>
+        <figcaption>
+          <span>{guide.toolVideo}</span>
+          <a href="https://jbtool.tsgc.com.tw/videos/jb-removal-demo.mp4" target="_blank" rel="noopener noreferrer">
+            <img src="/images/jb-removal-demo.webp" alt="" width="1280" height="720"/>
+            {guide.watchDemo} <span aria-hidden="true">↗</span>
+          </a>
+        </figcaption>
       </figure>
     </section>
     <p className={s.basis}>{guide.drawingNote}</p>
@@ -240,7 +249,7 @@ export async function ProcessReader({ locale, searchParams }: {
         </div>
         <div className={s.sheet}>
           <PageMark guide={guide} page={3} />
-          <EquipmentViews guide={guide}/>
+          <EquipmentViews guide={guide} locale={locale}/>
         </div>
         <div className={s.sheet}>
           <PageMark guide={guide} page={4} />

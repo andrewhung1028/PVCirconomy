@@ -67,11 +67,13 @@
 .reader figcaption { color: var(--color-gray-650); margin-top: 14px; font-size: var(--pv-type-interface); }
 .reader .layers figcaption { margin: 0 0 8px; font-size: var(--pv-type-group); font-weight: var(--pv-weight-bold); color: var(--pv-ink); }
 .reader .sheet section[id] { scroll-margin-top: 110px; }
-.tool { display: grid; grid-template-columns: 1fr minmax(185px, 28%); gap: 36px; align-items: center; padding-block: 32px; border-bottom: 1px solid var(--pv-line); }
+.tool { display: grid; grid-template-columns: 1fr 42%; gap: 36px; align-items: center; padding-block: 32px; border-bottom: 1px solid var(--pv-line); }
 .tool strong { display: block; margin: 12px 0 6px; }
 .tool p { max-width: 64ch; }
-.tool img { display: block; width: 100%; }
-.reader .tool figcaption { margin-top: 6px; }
+.tool video { display: block; width: 100%; height: auto; background: var(--pv-ink); }
+.tool img { display: none; width: 100%; height: auto; }
+.reader .tool figcaption { display: flex; align-items: baseline; justify-content: space-between; gap: 4px 12px; flex-wrap: wrap; margin-top: 8px; }
+.tool figcaption a { color: var(--pv-ink); text-underline-offset: 3px; text-decoration-color: var(--pv-yellow); }
 .model { padding: 32px 0 38px; border-top: 1px solid var(--pv-line); }
 .modelHeading, .model figcaption { display: flex; justify-content: space-between; align-items: center; gap: 8px 18px; flex-wrap: wrap; }
 .modelHeading strong { font-variant-numeric: tabular-nums; font-size: var(--pv-type-group); }
@@ -154,7 +156,6 @@
   .layers { width: min(100%, 490px); justify-self: center; }
   .layers svg text { font-size: 23px; }
   .tool { grid-template-columns: 1fr; gap: 16px; padding-block: 22px; }
-  .tool figure { max-width: 360px; }
   .model { padding: 22px 0; }
   .modelHeading strong { font-size: inherit; }
   .model .zoom span { padding-inline: 10px; gap: 6px; }
@@ -222,7 +223,10 @@
   .tool strong { display: inline; margin: 0 0 0 3mm; font-size: 9pt; }
   .reader .tool h3 { display: inline; }
   .tool p, .model p { font-size: 9.5pt; margin-top: 1mm; line-height: 1.4; }
-  .reader .tool figcaption { font-size: 8pt; margin-top: .5mm; }
+  .tool video, .tool figcaption > span { display: none; }
+  .tool img { display: block; margin-bottom: .5mm; }
+  .reader .tool figcaption { display: block; font-size: 8pt; margin: 0; }
+  .tool figcaption a { display: block; text-align: center; }
   .reader .equipment .basis { font-size: 9pt; margin-block: 2mm; }
   .model { padding-block: 1.5mm; }
   .modelHeading strong { font-size: 10.5pt; }

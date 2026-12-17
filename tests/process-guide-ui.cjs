@@ -54,8 +54,27 @@ async function checkGuide() {
       assert.deepEqual(await page.locator("#equipment h3").allTextContents(),
         ["JB Removal Tool", "Economic", "Basic", "Premium", "PLUS"]);
       assert.match(await page.locator("#jb-removal-tool p").textContent(), /Economic.*Basic.*Premium/);
+      const demo = page.locator("#jb-removal-tool video[controls][playsinline]");
+      assert.equal(await demo.getAttribute("src"), "/videos/jb-removal-demo.mp4");
+      assert.equal(await demo.locator("track[kind=captions]").getAttribute("srclang"), locale);
+      assert.equal(await page.locator("#jb-removal-tool figcaption a").getAttribute("href"),
+        "https://jbtool.tsgc.com.tw/videos/jb-removal-demo.mp4");
+      assert.ok(await demo.evaluate(video => video.paused));
+      await demo.evaluate(async video => {
+        video.muted = true;
+        video.textTracks[0].mode = "hidden";
+        await video.play();
+      });
+      await page.waitForFunction(() => {
+        const video = document.querySelector("#jb-removal-tool video");
+        return video.currentTime > 0 && video.videoWidth > 0 && video.textTracks[0].cues?.length;
+      });
+      await demo.evaluate(video => video.pause());
+      const basis = await page.locator("#standard").evaluate(el => el.previousElementSibling.previousElementSibling.textContent);
+      assert.doesNotMatch(basis, /以下為品質參考值|實際結果依板型|These reference values depend|以下は参考値で/);
+      if (locale === "zh-TW") assert.equal(basis, "純度指特定材料在該批出料中的占比。交貨前請依買方規格檢驗各批材料。");
       assert.deepEqual(await page.locator("#equipment img").evaluateAll(images => images.map(img => img.getAttribute("src"))),
-        ["/images/pvc-function-01.webp", "/images/pvc_specs_economic.png", "/images/pvc_specs_basic.png", "/images/pvc_specs_premium.png", "/images/pvc_specs_pluss.png"]);
+        ["/images/jb-removal-demo.webp", "/images/pvc_specs_economic.png", "/images/pvc_specs_basic.png", "/images/pvc_specs_premium.png", "/images/pvc_specs_pluss.png"]);
       const plusDrawing = page.locator("#plus-module #drawing-plus img");
       await plusDrawing.evaluate(img => img.decode());
       assert.match(await plusDrawing.getAttribute("alt"), /7,227 × 1,883 × 2,120 mm/);

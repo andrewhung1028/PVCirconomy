@@ -76,7 +76,10 @@ export function processGuide(locale: OurSolutionLocale, market: PublicSolutionMa
       "For Economic and Basic, use this separately purchased tool to remove the junction box before feeding the panel into the line. Premium has a built-in removal station.",
       "搭配 Economic 或 Basic 時，可另購 JB Removal Tool，在太陽能板進料前拆下接線盒。Premium 已內建自動拆除功能，無須另購。",
       "Economic と Basic では、別売の JB Removal Tool でパネル投入前に接続箱を取り外します。Premium は自動取り外し機構を内蔵しているため、別途購入する必要はありません。"),
-    toolPhoto: t("Junction box removal", "接線盒拆除作業", "接続箱の取り外し作業"),
+    toolVideo: t("Junction box and cable removal", "接線盒與電纜拆除示範", "接続箱とケーブルの取り外し実演"),
+    watchDemo: t("Watch demo", "觀看操作影片", "実演動画を見る"),
+    captionLanguage: t("English", "繁體中文", "日本語"),
+    toolCaptions: t("jb-removal-demo.vtt", "jb-removal-demo.zh.vtt", "jb-removal-demo.ja.vtt"),
     drawingNote: t(
       "Dimensions are length × width × height in millimeters. Each view has its own scale.",
       "尺寸依長 × 寬 × 高排列，單位為毫米（mm）。各圖比例不同，請以標示尺寸為準。",
@@ -132,9 +135,9 @@ export function processGuide(locale: OurSolutionLocale, market: PublicSolutionMa
       "破損のない結晶シリコンのバックシート型は長さ 1,525～2,500 mm、幅 915～1,150 mm、重量 50 kg 以下が対象です。破損品と両面ガラス型は個別に確認します。"),
     outputsTitle: t("Recovered materials and quality", "回收材料與出料品質", "回収物の種類と品質"),
     basis: t(
-      "Purity is the share of a material in the collected output. These reference values depend on the panels and separation stages. Confirm each lot against the buyer’s specifications.",
-      "純度指特定材料在該批出料中的占比。以下為品質參考值，實際結果依板型與分選配置而異，交貨前請依買方規格檢驗各批材料。",
-      "純度は回収物に占める対象素材の割合です。以下は参考値で、パネルや選別工程により変わります。出荷前にロットごとに買い手の規格と照合します。"),
+      "Purity is the share of a material in the collected output. Confirm each lot against the buyer’s specifications.",
+      "純度指特定材料在該批出料中的占比。交貨前請依買方規格檢驗各批材料。",
+      "純度は回収物に占める対象素材の割合です。出荷前にロットごとに買い手の規格と照合します。"),
     early: t("Pre-treatment recovery", "前處理回收", "前処理での回収"),
     earlyItems: t(
       "Cut the cables and remove the junction box. Use the JB Removal Tool for manual removal.",
