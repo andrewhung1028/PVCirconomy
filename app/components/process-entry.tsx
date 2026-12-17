@@ -13,13 +13,10 @@ export function Download({ guide }: { guide: ProcessGuideEntry }) {
 
 export function GuideEntry({ guide }: { guide: ProcessGuideEntry }) {
   return <div className={s.entry}>
-    <div className={s.samples} aria-hidden="true">
-      {["pvc-material-glass", "pvc-material-cells", "pvc-plus-coarse"].map(image =>
-        <img key={image} src={"/images/" + image + ".webp"} alt="" />)}
-    </div>
+    <img className={s.glass} src={"/images/" + guide.glassPhoto} width="449" height="193" alt={guide.glassCaption}/>
     <div className={s.description}>
       <h2><Link href={guide.href}>{guide.title}</Link></h2>
-      <p>{guide.summary}</p>
+      <p>{guide.entryText}</p>
     </div>
     <div className={s.actions}>
       <Link className={s.read} href={guide.href}>{guide.read}

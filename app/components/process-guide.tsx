@@ -64,6 +64,8 @@ function ProcessPrinciples({ guide }: { guide: ProcessGuide }) {
     <h2 className={s.outputs} id="principles-title">{guide.principlesTitle}</h2>
     <div className={s.rationale}>
       <p>{guide.localProcessing}</p>
+      <p>{guide.siteNeeds}</p>
+      <p>{guide.backsheetHandling}</p>
       <p>{guide.recoveryValue}</p>
     </div>
     <div className={s.milling}>
@@ -247,7 +249,7 @@ export async function ProcessReader({ locale, searchParams }: {
 }) {
   const market = publicSolutionMarketForPage((await searchParams).market, locale);
   const guide = processGuide(locale, market);
-  return <div className={`pc-site pv-review pv-shell pv-support-page ${s.readerPage}`} lang={locale}>
+  return <div className={`pc-site pv-review pv-shell pv-support-page ${s.supportPage}`} lang={locale}>
     <PublicHeader locale={locale} solutionMarket={market} languagePath={processPath} solid />
     <main className={s.reader}>
       <article className="pc-wrap">

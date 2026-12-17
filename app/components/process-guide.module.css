@@ -3,19 +3,14 @@
   align-items: center;
   flex-wrap: wrap;
   padding-block: clamp(26px, 3vw, 50px);
-  gap: 22px clamp(22px, 3vw, 48px);
+  --entry-gap: clamp(22px, 3vw, 48px);
+  gap: 22px var(--entry-gap);
   border-bottom: 1px solid var(--pv-line);
   container-type: inline-size;
 }
-.samples {
-  display: grid;
-  grid-template-columns: 1fr 1.4fr 1fr;
-  width: min(23%, 290px);
-  gap: 3px;
-}
-.samples img { display: block; width: 100%; height: 98px; object-fit: cover; }
-.samples img:nth-child(2) { object-fit: contain; }
-.description { flex: 1 1 340px; }
+.glass { display: block; width: min(23%, 290px); height: auto; }
+.description { flex: 1 1 290px; }
+.entry .description :is(h2, p) { text-wrap: balance; }
 .entry .description h2 { font-size: var(--pv-type-subsection); line-height: 1.2; letter-spacing: var(--pv-heading-tracking); }
 .description h2 a { font-weight: inherit; color: inherit; text-decoration: none; }
 .entry .description p { margin-top: 8px; max-width: 60ch; }
@@ -35,10 +30,13 @@
 .actions .download, .reader .download { border: 1px solid var(--pv-ink); }
 .reader .download:hover, .actions a:hover { color: var(--pv-paper); background: var(--pv-ink); }
 .description h2 a:hover, .toolbar a:first-child:hover { text-decoration: underline; text-underline-offset: 4px; }
-@container (max-width: 1000px) {
-  .samples { display: none; }
+@container (650px < width <= 1000px) {
+  .glass { width: 30%; }
+  .description { flex-basis: 60%; }
+  .actions { margin-inline-start: calc(30% + var(--entry-gap)); }
 }
 @container (max-width: 650px) {
+  .glass { width: min(100%, 449px); }
   .description { flex-basis: 100%; }
   .actions { width: 100%; gap: 8px; }
   .actions a { gap: 6px; padding-inline: 9px; flex: 1 0 auto; white-space: nowrap; }
@@ -47,7 +45,7 @@
 @container (max-width: 340px) {
   .actions a { flex-basis: 100%; }
 }
-.readerPage > :global(.pv-header) { background-color: var(--pv-paper); }
+.supportPage > :global(.pv-header) { background-color: var(--pv-paper); }
 .reader { color: var(--pv-ink); }
 .reader article { max-width: 1240px; }
 .toolbar, .end { display: flex; justify-content: space-between; gap: 10px; align-items: center; padding: 24px 0; }
@@ -237,20 +235,20 @@
   .layers { display: grid; grid-template-columns: 38mm 1fr; align-items: center; border-top: 1px solid var(--pv-line); padding-top: 4mm; }
   .layers svg { width: 122mm; justify-self: center; }
   .reader .layers figcaption { font-size: 12pt; margin: 0; padding-right: 4mm; }
-  .rationale { padding-top: 4mm; max-width: none; }
-  .reader .rationale p + p { margin-top: 2mm; }
-  .milling { padding-block: 4mm; gap: 7mm; }
-  .principles { font-size: 10pt; line-height: 1.5; }
+  .rationale { padding-top: 3mm; max-width: none; }
+  .reader .rationale p + p { margin-top: 1.5mm; }
+  .milling { grid-template-columns: 1fr 36%; padding-block: 3mm; gap: 7mm; }
+  .principles { font-size: 10pt; line-height: 1.4; }
   .reader .principles p { line-height: inherit; }
   .principles h3 + p { margin-top: 2.5mm; }
-  .separation > div { padding-block: 3mm; gap: 6mm; }
+  .separation > div { padding-block: 2.5mm; gap: 6mm; }
   .separation dt span { font-size: 9pt; }
   .separation dt strong { font-size: 11pt; }
-  .results { gap: 6mm; padding-block: 5mm; }
+  .results { gap: 6mm; padding-block: 4mm; }
   .results > div { gap: 2mm; }
   .results dt { font-size: 9.5pt; }
   .results dd { font-size: 24pt; }
-  .trace { padding-block: 5mm 0; }
+  .trace { padding-block: 4mm 0; }
   .trace p { max-width: none; }
   .tool { padding-block: 2mm; grid-template-columns: 1fr 40mm; gap: 5mm; }
   .tool strong { display: inline; margin: 0 0 0 3mm; font-size: 9pt; }

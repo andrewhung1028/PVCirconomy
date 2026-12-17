@@ -4,6 +4,26 @@ const { readFile } = require("node:fs/promises");
 const { PDFDocument } = require("pdf-lib");
 const { chromium } = require("playwright");
 
+async function checkGuideEntry(download, locale) {
+  const entry = download.locator("xpath=../..");
+  const descriptions = {
+    "zh-TW": "了解 PV Circulator 的設計原理與製程。",
+    "en-US": "Explore PV Circulator’s design principles and recycling process.",
+    "ja-JP": "PV Circulator の設計思想とリサイクル工程を紹介します。",
+  };
+  assert.equal(await entry.locator("p").textContent(), descriptions[locale]);
+  const photos = entry.locator("img");
+  assert.deepEqual(await photos.evaluateAll(images => images.map(img => img.getAttribute("src"))),
+    ["/images/pvc-material-glass.webp"]);
+  const photo = photos.first();
+  await photo.evaluate(img => img.decode());
+  assert.match(await photo.getAttribute("alt"), /Cleaned front glass|清潔後|清掃後/);
+  assert.ok(await photo.isVisible());
+  assert.ok(await photo.evaluate(img =>
+    Math.abs(img.clientWidth * img.naturalHeight / img.naturalWidth - img.clientHeight) < 1
+  ), "The glass photograph keeps its original proportions");
+}
+
 async function checkDrawingScale(page) {
   const [premium, plus] = await page.locator("#drawing-premium img, #drawing-plus img").evaluateAll(
     images => images.map(img => {
@@ -33,6 +53,10 @@ async function checkGuide() {
       await page.goto(support + "?market=" + market);
       const link = page.locator('main a[download]');
       assert.equal(await link.getAttribute("href"), pdf);
+      await checkGuideEntry(link, locale);
+      await page.setViewportSize({ width: 390, height: 854 });
+      await checkGuideEntry(link, locale);
+      await page.setViewportSize({ width: 1127, height: 854 });
       const [download] = await Promise.all([page.waitForEvent("download"), link.click()]);
       assert.equal(download.suggestedFilename(), file);
       const bytes = await readFile(await download.path());
@@ -44,6 +68,7 @@ async function checkGuide() {
       await link.waitFor({ state: "detached" });
       await search.fill("JB Removal Tool");
       await page.locator('#support-results a[download]').waitFor();
+      await checkGuideEntry(link, locale);
       await search.fill(term);
       await page.locator('#support-results a[download]').waitFor();
       await page.locator('#support-results a[href="' + reader + '"]').last().click();
@@ -73,11 +98,15 @@ async function checkGuide() {
       assert.match(await principles.textContent(), /0\.1%.*400%/);
       assert.deepEqual(await principles.locator("dl:last-of-type dd").allTextContents(), ["≈23×", "1.5%", "99.3%"]);
       const rationale = principles.locator("#principles-title + div");
+      assert.match(await rationale.textContent(), /distribution feeder|配電饋線|配電線/);
+      assert.match(await rationale.textContent(), /process water|製程水|工程用水/);
+      assert.match(await rationale.textContent(), /PVDF.*OECD.*PFAS/);
       assert.match(await rationale.textContent(), /chemical form|化學形態|化学形態/);
       const deployment = page.locator("#jb-removal-tool + div");
       assert.match(await deployment.textContent(), /modular design|模組化設計|モジュール式/);
       if (locale === "zh-TW") {
-        assert.match(await rationale.textContent(), /部署.*背板.*二次處理.*成本.*銀.*矽粉.*經濟效益/);
+        assert.match(await rationale.textContent(), /集中退役.*快速拆裝.*集運點.*運輸成本.*能耗.*回收率/);
+        assert.match(await rationale.textContent(), /含氟.*環境.*二次處理.*成本.*銀.*矽粉.*經濟效益/);
         assert.match(await deployment.textContent(), /快速安裝與拆解.*下一個案場.*長 × 寬 × 高/);
         assert.match(await principles.textContent(), /常溫銑削.*第一道銑削.*背板通常為熱塑性.*熱固性.*回收的物料才有再利用的經濟價值。.*第二道銑削.*篩分與氣流分選/);
         assert.match(await principles.textContent(), /依重量推算.*實測含銀量.*SGS.*回收履歷/);

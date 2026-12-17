@@ -8,6 +8,7 @@ import { publicManualsEnabled, manualsHref, manualProducts, documentsForProduct 
 import { PublicHeader } from "./public-header";
 import { processGuideEntry } from "../../lib/process-guide-entry";
 import { GuideEntry } from "./process-entry";
+import s from "./process-guide.module.css";
 import { Arrow } from "./marketing";
 
 type Copy = [string, string, string];
@@ -120,11 +121,11 @@ export function SupportPage({ locale, market }: { locale: OurSolutionLocale; mar
     }))
   );
   const guide = processGuideEntry(locale, market);
-  const searchText = [guide.title, guide.summary, guide.keywords, guide.read, guide.download].join(" ").toLocaleLowerCase(locale);
+  const searchText = [guide.title, guide.entryText, guide.summary, guide.keywords, guide.read, guide.download].join(" ").toLocaleLowerCase(locale);
   const showGuide = terms.every(term => searchText.includes(term));
   const resultCount = (showGuide ? 1 : 0) + (terms.length ? documents.length : 0) + matches.reduce((count, topic) => count + topic.articles.length, 0);
 
-  return <div className="pc-site pv-review pv-shell pv-support-page" lang={locale}>
+  return <div className={`pc-site pv-review pv-shell pv-support-page ${s.supportPage}`} lang={locale}>
     <a className="pv-skip" href="#support-content">{t(["Skip to support content", "跳至支援內容", "サポート内容へ移動"])}</a>
     <PublicHeader locale={locale} solutionMarket={market} languagePath="/support/" solid />
     <main id="support-content">

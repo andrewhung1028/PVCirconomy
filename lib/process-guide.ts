@@ -73,20 +73,32 @@ export function processGuide(locale: OurSolutionLocale, market: PublicSolutionMa
     // Inside PV Circulator, episodes 01–06, and PV Circulator FAQ pp. 3–4.
     // The concentration ratio is a mass balance, separate from the sample assay.
     principlesTitle: t("How PV Circulator separates the layers", "PV Circulator 的製程原理", "PV Circulator の分離原理"),
-    // Inside PV Circulator 01, 03 and 04, and PV Circonomy's LinkedIn post on silver recovery.
+    // Inside PV Circulator 01/06 (LinkedIn 7536988144127168512) and the PV Circulator FAQ, pp. 3–5 and 15–18.
     localProcessing: t(
-      "Panels at a solar farm often retire together. Operators can deploy PV Circulator at the site or a nearby collection point to avoid hauling whole panels long distances.",
-      "同一案場的太陽能板往往集中退役。PV Circulator 可部署在案場或鄰近的集運點，就近回收，減少整片太陽能板的長途運輸。",
-      "同じ発電所では、パネルの交換時期が重なります。PV Circulator を発電所や近くの集積所に設置すれば、パネルをそのまま長距離輸送する負担を減らせます。"),
+      "Solar panels installed around the same time along a distribution feeder often retire together. PV Circulator’s compact modules are quick to assemble and dismantle. Crews can move the equipment to each site or nearby collection point, saving customers the cost of hauling whole panels long distances.",
+      "太陽光電案場常沿配電饋線建置。同一條饋線上同期併網的太陽能板，往往也會集中退役。PV Circulator 占地小，採用可快速拆裝的模組化設計。將設備移到案場或鄰近的集運點就近回收，可減少整片太陽能板的長途運輸，降低客戶的運輸成本。",
+      "同じ配電線に同時期に接続された太陽光パネルは、撤去時期も重なりがちです。PV Circulator は省スペースで、短時間で組み立て・解体できるモジュール式です。設備を発電所や近くの集積所に移すことで、パネルを長距離輸送する費用を抑えられます。"),
+    siteNeeds: t(
+      "Dry separation requires no heating or process water, reducing energy use and reliance on site utilities. Separating the layers helps recover more material.",
+      "常溫乾式製程無須加熱，也不用製程水，可降低能耗，減少對現場公用設施的依賴。逐層分離則有助於提高材料回收率。",
+      "常温の乾式工程は加熱も工程用水も不要で、エネルギー消費と現場の用役設備への依存を抑えます。層ごとの分離で材料の回収率向上を図ります。"),
+    // OECD ENV/CBC/MONO(2021)25, pp. 18–20. PVDF contains –CF₂–. PVF is excluded in Fig. 6.
+    // https://one.oecd.org/document/ENV/CBC/MONO(2021)25/En/pdf
+    // https://www.epa.gov/pfas/pfas-explained and PV Circulator FAQ p. 25 on backsheet handling.
+    backsheetHandling: t(
+      "Some backsheets contain PVDF, a persistent polymer that meets the OECD definition of PFAS. Collecting these backsheets separately helps prevent releases to the environment. Keeping them apart from the intact glass and other materials reduces the amount and cost of mixed waste treatment.",
+      "部分背板含有聚偏二氟乙烯（PVDF）。依 OECD 定義，PVDF 屬於 PFAS，在環境中不易分解。單獨回收背板並保留整片玻璃，可避免含氟材料混入其他回收料。集中管理含氟背板有助於降低環境逸散風險，也能減少需要二次處理的混合料，降低處理成本。",
+      "一部のバックシートに使われるポリフッ化ビニリデン（PVDF）は、OECD の定義で PFAS に該当し、環境中で分解されにくい物質です。バックシートを分別回収して管理し、ガラスを割らずに取り出すことで、環境への流出リスクを抑え、混合物の二次処理量と費用を減らせます。"),
+    // Inside PV Circulator 03–04 and PV Circonomy’s LinkedIn post on silver recovery (7533226587782123520).
     recoveryValue: t(
-      "Separating the backsheet and keeping the glass intact cuts costs by leaving less mixed material to process. Basic and Premium separate the layers mechanically at room temperature to preserve the chemical form of the silver in the cell contacts. The silver concentrates in silicon powder, so refiners process less material to recover the same amount of silver.",
-      "單獨回收背板材料並保留整片玻璃，可減少需要二次處理的混合料，降低處理成本。Basic 與 Premium 在常溫下以機械方式逐層分離，有助於保留電極中銀的原有化學形態。銀濃縮在矽粉中，精煉廠只需處理較少的物料就能提取等量的銀，讓回收更具經濟效益。",
-      "バックシートを単独で回収し、ガラスを割らずに取り出すと、二次処理が必要な混合物が減り、処理費を抑えられます。Basic と Premium は常温で機械的に各層を分離し、セル電極の銀を元の化学形態で回収します。銀をシリコン粉末に濃縮することで、同量の銀を得るために精錬する原料が減り、採算性が高まります。"),
+      "Mechanical separation at room temperature in Basic and Premium helps preserve the chemical form of silver in the cell contacts. Silver concentrates in the silicon powder, so refiners process less material for the same amount of silver.",
+      "Basic 與 Premium 在常溫下以機械方式分離各層，有助於保留電極中銀的原有化學形態。銀濃縮在矽粉中，精煉廠只需處理較少的物料就能提取等量的銀，讓回收更具經濟效益。",
+      "Basic と Premium は常温で機械的に各層を分離し、セル電極の銀を元の化学形態で回収します。銀がシリコン粉末に濃縮され、同量の銀を得るために精錬する原料が減り、採算性が高まります。"),
     ambientTitle: t("Milling at room temperature", "常溫銑削", "常温での切削"),
     ambient: t(
-      "PV Circulator removes the layers of an intact glass-backsheet panel mechanically. Airflow collects the milled material and carries heat away so the EVA stays cool and does not stick to the tools. The process requires no added heat, process water or chemicals.",
-      "PV Circulator 在常溫下逐層銑削完整的單玻板。內建氣流一邊收集銑下的材料，一邊帶走熱量，避免 EVA 受熱軟化後黏附刀具。整個過程無須加熱，也不使用製程用水或化學藥劑。",
-      "PV Circulator は破損のない片面ガラス型パネルを常温で一層ずつ削ります。気流で切削くずを回収しながら熱を逃がし、EVA が軟化して刃物に付着するのを防ぎます。加熱や工程用水、薬剤は不要です。"),
+      "PV Circulator mills intact single-glass panels layer by layer without chemicals. Airflow collects the material and removes heat so the EVA stays cool and does not stick to the tools.",
+      "PV Circulator 以機械方式逐層銑削完整的單玻板，無須使用化學藥劑。內建氣流一邊收集銑下的材料，一邊帶走熱量，避免 EVA 受熱軟化後黏附刀具。",
+      "PV Circulator は薬剤を使わず、破損のない片面ガラス型パネルを一層ずつ削ります。気流で切削くずを回収しながら熱を逃がし、EVA が軟化して刃物に付着するのを防ぎます。"),
     millingAlt: t("Milling heads removing the white backsheet", "銑削頭正在去除白色背板", "白いバックシートを削り取る切削ヘッド"),
     millingCaption: t("The first pass removes the white backsheet to expose the EVA.", "第一道銑削去除白色背板，露出下方的封裝層。", "最初の切削で白いバックシートを除去すると、下の封止材が現れます。"),
     separation: [
@@ -193,8 +205,8 @@ export function processGuide(locale: OurSolutionLocale, market: PublicSolutionMa
       {
         id: "standard", title: t("Intact panels · Basic & Premium", "完整單玻板 · Basic 與 Premium", "バックシート型 · Basic・Premium"),
         text: t("Layer separation preserves the glass sheet and concentrates silver in the cell powder.", "逐層分離可保留整片玻璃，並將含銀的電池材料集中回收。", "層ごとに分けることでガラスを一枚のまま保ち、銀を含むセル粉末を回収します。"),
-        photo: "pvc-material-glass.webp",
-        caption: t("Cleaned front glass recovered in one piece", "清潔後整片回收的正面玻璃", "清掃後、一枚のまま回収した表面ガラス"),
+        photo: entry.glassPhoto,
+        caption: entry.glassCaption,
         items: [
           [t("Junction box", "接線盒", "接続箱"), null,
            t("Collect junction boxes and cables separately.", "接線盒與電纜分開收集。", "接続箱とケーブルは分けて回収します。")],
