@@ -55,8 +55,14 @@ async function checkGuide() {
         ["JB Removal Tool", "Economic", "Basic", "Premium", "PLUS"]);
       assert.match(await page.locator("#jb-removal-tool p").textContent(), /Economic.*Basic.*Premium/);
       assert.deepEqual(await page.locator("#equipment img").evaluateAll(images => images.map(img => img.getAttribute("src"))),
-        ["/images/pvc-function-01.webp", "/images/pvc_specs_economic.png", "/images/pvc_specs_basic.png", "/images/pvc_specs_premium.png"]);
-      assert.match(await page.locator("#drawing-plus").textContent(), /5,147/);
+        ["/images/pvc-function-01.webp", "/images/pvc_specs_economic.png", "/images/pvc_specs_basic.png", "/images/pvc_specs_premium.png", "/images/pvc_specs_pluss.png"]);
+      const plusDrawing = page.locator("#plus-module #drawing-plus img");
+      await plusDrawing.evaluate(img => img.decode());
+      assert.match(await plusDrawing.getAttribute("alt"), /7,227 × 1,883 × 2,120 mm/);
+      assert.match(await page.locator("#equipment").textContent(), /2,800 \+ 1,659\.5 \+ 2,767\.5 mm/);
+      const plusRow = page.locator("#site-planning tbody tr").filter({ hasText: "PLUS" });
+      assert.match(await plusRow.textContent(), /7\.227 × 1\.883 × 2\.12 m13\.61 m²/);
+      assert.match(await plusRow.textContent(), /10\.227 × 4\.883 m49\.94 m²/);
       assert.equal(await page.locator("#standard dl dt").count(), 6);
       if (locale === "zh-TW") {
         assert.deepEqual(await page.locator("#standard dl dt strong").allTextContents(),

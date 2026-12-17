@@ -5,13 +5,21 @@ import { defaultEquipmentConfigurations, equipmentConfigurationLabels, equipment
 
 export const guidePageCount = 5;
 
+// The PLUS side view (pvc_specs_pluss.png) shows three sections. Plan for
+// that illustrated configuration without changing the site-wide catalog.
+const plusSectionsMm = [2800, 1659.5, 2767.5];
+const plusLengthMm = plusSectionsMm.reduce((sum, length) => sum + length, 0);
+
 // Keep the PDF and reader on the same published snapshot. Use the public
 // specification page's operating zone, not a project-specific installation plan.
 function planningModels(locale: OurSolutionLocale) {
   const { mou } = defaultEquipmentQuantitative;
   const area = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 });
   return equipmentVariants.map(key => {
-    const spec = defaultEquipmentConfigurations[key];
+    const base = defaultEquipmentConfigurations[key];
+    const spec = key === "plus"
+      ? { ...base, values: { ...base.values, "Equipment length": `${plusLengthMm} mm` } }
+      : base;
     const footprint = equipmentFootprint(spec);
     if (!footprint) throw new Error(`Missing dimensions for ${key}`);
     const mm = [spec.values["Equipment length"], spec.values["Equipment width"], spec.values["Equipment height"]]
@@ -19,7 +27,6 @@ function planningModels(locale: OurSolutionLocale) {
     return {
       key,
       label: equipmentConfigurationLabels[key],
-      mm,
       dimensions: mm.map(n => n / 1000).join(" × ") + " m",
       drawingSize: mm.map(n => area.format(n)).join(" × ") + " mm",
       footprint: area.format(footprint.equipmentArea) + " m²",
@@ -75,7 +82,9 @@ export function processGuide(locale: OurSolutionLocale, market: PublicSolutionMa
       "尺寸依長 × 寬 × 高排列，單位為毫米（mm）。各圖比例不同，請以標示尺寸為準。",
       "寸法は長さ × 幅 × 高さの順で、単位は mm です。図ごとに縮尺が異なります。"),
     views: t("Side and end views", "側視圖與端視圖", "側面図と端面図"),
-    outline: t("Overall dimensions only", "外形尺寸示意", "外形寸法の模式図"),
+    plusView: t("Side view showing internal components", "內部結構側視圖", "内部構造の側面図"),
+    plusSections: t("Section lengths from left to right", "分段長度（由左至右）", "各部の長さ（左から）"),
+    plusLengths: plusSectionsMm.map(n => n.toLocaleString(locale)).join(" + ") + " mm",
     enlarge: t("Enlarge drawing", "放大尺寸圖", "寸法図を拡大"),
     modelDetails: {
       economic: t("Removes the aluminum frame and backsheet. The cells and glass stay together.",
@@ -193,9 +202,9 @@ export function processGuide(locale: OurSolutionLocale, market: PublicSolutionMa
     ],
     models: planningModels(locale),
     note: t(
-      "PLUS is an add-on. Confirm the combined layout, service access, door clearances and floor loads against the project drawings before installation.",
-      "PLUS 為加裝模組。實際配置、維修淨空、門扇開啟空間及地板承載，請依專案安裝圖確認。",
-      "PLUS は追加モジュールです。組み合わせた配置、保守や扉の開閉に必要な空間、床荷重は案件ごとの据付図で確認してください。"),
+      "The PLUS estimate covers all three sections in the drawing. Confirm the combined layout, service access, door clearances and floor loads against the project drawings before installation.",
+      "PLUS 的作業區依圖示三段模組的總長估算。實際配置、維修淨空、門扇開啟空間及地板承載，請依專案安裝圖確認。",
+      "PLUS の作業エリアは図に示した 3 区間の全長に基づく目安です。配置、保守や扉の開閉に必要な空間、床荷重は案件ごとの据付図で確認してください。"),
     siteCheck: t(
       "For a layout review, share a floor plan with column positions, door sizes, clear ceiling height and loading access.",
       "規劃廠房時，請提供標有樑柱位置、門寬門高、室內淨高及裝卸動線的平面圖，方便確認配置。",

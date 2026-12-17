@@ -81,8 +81,9 @@
 .model .zoom:hover span { background: var(--pv-gray); }
 .drawing { overflow: auto; }
 .drawing:focus-visible { outline: 2px solid var(--pv-ink); outline-offset: 3px; }
-.drawing :is(img,svg) { display: block; width: 100%; height: auto; }
-.drawing svg { color: #2525e5; max-width: 680px; margin: auto; }
+.drawing img { display: block; width: 100%; height: auto; }
+.plusModel .drawing img { max-width: 760px; margin: auto; }
+.segments strong { display: inline-block; font-variant-numeric: tabular-nums; }
 .flowHeading, .references { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
 .flowHeading { justify-content: space-between; padding-block: 32px; }
 .zoom { position: relative; cursor: pointer; }
@@ -105,7 +106,7 @@
   .flow:has(input:checked) .chart { overflow: auto; max-height: 72svh; }
   .flow:has(input:checked) .chart svg { width: max(1730px, 135%); max-width: none; }
   .model:has(input:checked) .drawing img { width: max(135%, 1380px); max-width: none; }
-  .model:has(input:checked) .drawing svg { width: max(1050px, 90%); max-width: none; }
+  .plusModel:has(input:checked) .drawing img { width: max(1050px, 100%); }
 }
 .reader .basis, .reader .planning > p:first-of-type { margin: 22px 0; }
 .early { display: grid; grid-template-columns: 1fr 5fr; gap: 20px; border-block: 1px solid var(--pv-line); padding: 20px 0; }
@@ -217,21 +218,21 @@
   .layers { display: grid; grid-template-columns: 38mm 1fr; align-items: center; border-top: 1px solid var(--pv-line); padding-top: 4mm; }
   .layers svg { width: 122mm; justify-self: center; }
   .reader .layers figcaption { font-size: 12pt; margin: 0; padding-right: 4mm; }
-  .tool { padding-block: 3mm; grid-template-columns: 1fr 44mm; gap: 5mm; }
+  .tool { padding-block: 2mm; grid-template-columns: 1fr 40mm; gap: 5mm; }
   .tool strong { display: inline; margin: 0 0 0 3mm; font-size: 9pt; }
   .reader .tool h3 { display: inline; }
   .tool p, .model p { font-size: 9.5pt; margin-top: 1mm; line-height: 1.4; }
   .reader .tool figcaption { font-size: 8pt; margin-top: .5mm; }
   .reader .equipment .basis { font-size: 9pt; margin-block: 2mm; }
-  .model { padding-block: 2mm; }
+  .model { padding-block: 1.5mm; }
   .modelHeading strong { font-size: 10.5pt; }
   .model figcaption { display: none; }
-  .model:has(svg) { display: grid; grid-template-columns: 1fr 68mm; column-gap: 4mm; align-items: center; }
-  .model:has(svg) .modelHeading { grid-column: 1 / -1; }
-  .model:has(svg) figcaption { display: block; font-size: 8pt; margin: 0; text-align: center; }
+  .plusModel { display: grid; grid-template-columns: 1fr 79mm; column-gap: 4mm; align-items: center; padding-bottom: 0; }
+  .plusModel .modelHeading { grid-column: 1 / -1; }
+  .plusModel .segments { font-size: 9pt; margin-top: 2mm; }
+  .segments strong { display: block; }
   .drawing { margin: 1mm auto 0; overflow: visible; }
   .drawing img { max-height: 36mm; object-fit: contain; }
-  .drawing svg { width: 100%; }
   .reader .sheet .outputs { font-size: 22pt; padding: 0 0 4mm; margin: 6mm 0 0 !important; }
   .reader .basis, .reader .planning > p:first-of-type { margin: 4mm 0; }
   .early { padding: 3mm 0; font-size: 10pt; grid-template-columns: 1fr 4.5fr; gap: 4mm; }

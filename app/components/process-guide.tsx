@@ -59,33 +59,6 @@ function PanelLayers({ guide, doubleGlass = false }: { guide: ProcessGuide; doub
   </figure>;
 }
 
-// The archived PLUS drawing has a different length. Show only the two
-// projected envelopes, to scale, using the same dimensions as the planning table.
-function PlusOutline({ mm, title }: { mm: number[]; title: string }) {
-  const [length, width, height] = mm;
-  const x = length + 1340;
-  const label = (n: number) => n.toLocaleString("en-US");
-  return <svg role="img" aria-label={title} viewBox={`-230 -770 ${x + width + 1120} ${height + 1020}`}>
-    <defs>
-      <marker id="dimension-tip" viewBox="0 0 10 6" markerWidth="10" markerHeight="6" refX="0" refY="3" orient="auto-start-reverse">
-        <path d="M10 0 0 3 10 6Z" fill="currentColor"/>
-      </marker>
-    </defs>
-    {[{ start: 0, span: length }, { start: x, span: width }].map(({ start, span }) =>
-      <g key={start} transform={`translate(${start} 0)`}>
-        <rect width={span} height={height} fill="#f5f5f2" stroke="#151719" strokeWidth="28"/>
-        <path d={`M0 -28V-395M${span} -28V-395M0 -335H${span}`} stroke="currentColor" strokeWidth="10"/>
-        <path d={`M0 -335H${span}`} stroke="currentColor" strokeWidth="13" markerStart="url(#dimension-tip)" markerEnd="url(#dimension-tip)"/>
-        <text x={span / 2} y="-425" textAnchor="middle" fill="currentColor" fontSize="235">{label(span)}</text>
-      </g>)}
-    <g transform={`translate(${x + width} 0)`}>
-      <path d={`M28 0H524M28 ${height}H524`} stroke="currentColor" strokeWidth="10"/>
-      <path d={`M450 0V${height}`} stroke="currentColor" strokeWidth="13" markerStart="url(#dimension-tip)" markerEnd="url(#dimension-tip)"/>
-      <text transform={`translate(765 ${height/2}) rotate(-90)`} textAnchor="middle" fill="currentColor" fontSize="235">{label(height)}</text>
-    </g>
-  </svg>;
-}
-
 function EquipmentViews({ guide }: { guide: ProcessGuide }) {
   return <section className={s.equipment} id="equipment" aria-labelledby="equipment-title">
     <h2 className={s.outputs} id="equipment-title">{guide.equipmentTitle}</h2>
@@ -103,25 +76,28 @@ function EquipmentViews({ guide }: { guide: ProcessGuide }) {
     <p className={s.basis}>{guide.drawingNote}</p>
     {guide.models.map(model => {
       const plus = model.key === "plus";
-      const title = [model.label, guide.views, model.drawingSize].join(" · ");
+      const view = plus ? guide.plusView : guide.views;
+      const title = [model.label, view, model.drawingSize].join(" · ");
       const id = "drawing-" + model.key;
-      return <section key={id} className={s.model}>
+      return <section key={id} id={plus ? "plus-module" : undefined} className={plus ? `${s.model} ${s.plusModel}` : s.model}>
         <div className={s.modelHeading}>
           <h3>{model.label}</h3>
           <strong>{model.drawingSize}</strong>
         </div>
-        <p>{guide.modelDetails[model.key]}</p>
+        <div>
+          <p>{guide.modelDetails[model.key]}</p>
+          {plus && <p className={s.segments}>{guide.plusSections} <strong>{guide.plusLengths}</strong></p>}
+        </div>
         <figure>
           <figcaption>
-            <span>{guide.views}{plus && " · " + guide.outline}</span>
+            <span>{view}</span>
             <label className={s.zoom}>
               <input type="checkbox" aria-controls={id} />
               <span>{guide.enlarge}</span><span>{guide.shrink}</span>
             </label>
           </figcaption>
           <div className={s.drawing} id={id} tabIndex={0} role="group" aria-label={title}>
-            {plus ? <PlusOutline mm={model.mm} title={title}/> :
-              <img src={`/images/pvc_specs_${model.key}.png`} alt={title}/>}
+            <img src={plus ? "/images/pvc_specs_pluss.png" : `/images/pvc_specs_${model.key}.png`} alt={title}/>
           </div>
         </figure>
       </section>;
