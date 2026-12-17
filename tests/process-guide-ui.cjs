@@ -150,7 +150,11 @@ async function checkGuide() {
       }), ["/images/pvc-material-glass.webp", "/images/materials/recycled-glass-detail.webp", "/images/pvc-plus-fine.webp"]);
       const captions = page.locator("#standard figcaption");
       assert.match(await captions.first().textContent(), /Cleaned front glass|清潔後整片回收的正面玻璃|清掃後.*表面ガラス/);
-      assert.match(await captions.nth(1).textContent(), /adhesive removal wheel|除膠輪處理後|接着剤除去ホイール/);
+      assert.equal(await captions.nth(1).textContent(), {
+        "en-US": "Glass cleaned with an adhesive removal wheel",
+        "zh-TW": "除膠輪處理後的玻璃表面",
+        "ja-JP": "接着剤除去ホイール処理後のガラス面",
+      }[locale]);
       assert.equal(await page.locator("#plus figure").count(), 1);
       const firstThree = page.locator("#standard dl > div:nth-child(-n+3)");
       assert.equal(await firstThree.locator("dt span").count(), 0);

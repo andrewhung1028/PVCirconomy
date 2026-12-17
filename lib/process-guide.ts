@@ -209,9 +209,9 @@ export function processGuide(locale: OurSolutionLocale, market: PublicSolutionMa
           { src: entry.glassPhoto, caption: entry.glassCaption },
           {
             src: "materials/recycled-glass-detail.webp",
-            caption: t("Glass cleaned with an adhesive removal wheel (illustration)",
-              "除膠輪處理後的玻璃表面（示意）",
-              "接着剤除去ホイール処理後のガラス面（イメージ）"),
+            caption: t("Glass cleaned with an adhesive removal wheel",
+              "除膠輪處理後的玻璃表面",
+              "接着剤除去ホイール処理後のガラス面"),
           },
         ],
         items: [
