@@ -115,6 +115,12 @@ async function checkGuide() {
           }
         }
       }
+      await page.locator('#flow a[href="#equipment"]').click();
+      await page.waitForURL(reader + "#equipment");
+      await page.waitForFunction(() => {
+        const top = document.querySelector("#equipment-title").getBoundingClientRect().top;
+        return top >= document.querySelector("header").getBoundingClientRect().bottom && top < innerHeight;
+      });
       await page.locator('#flow a[href="#plus"]').first().click();
       await page.waitForURL(reader + "#plus");
       await page.waitForFunction(() => document.querySelector("#plus").getBoundingClientRect().top < innerHeight);
