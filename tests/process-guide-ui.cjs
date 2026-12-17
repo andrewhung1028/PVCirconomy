@@ -72,8 +72,14 @@ async function checkGuide() {
       assert.equal(await principles.locator("dl:first-of-type dt").count(), 3);
       assert.match(await principles.textContent(), /0\.1%.*400%/);
       assert.deepEqual(await principles.locator("dl:last-of-type dd").allTextContents(), ["≈23×", "1.5%", "99.3%"]);
+      const rationale = principles.locator("#principles-title + div");
+      assert.match(await rationale.textContent(), /chemical form|化學形態|化学形態/);
+      const deployment = page.locator("#jb-removal-tool + div");
+      assert.match(await deployment.textContent(), /modular design|模組化設計|モジュール式/);
       if (locale === "zh-TW") {
-        assert.match(await principles.textContent(), /常溫銑削.*第一道銑削.*熱塑性.*熱固性.*第二道銑削.*篩分與氣流分選/);
+        assert.match(await rationale.textContent(), /部署.*背板.*二次處理.*成本.*銀.*矽粉.*經濟效益/);
+        assert.match(await deployment.textContent(), /快速安裝與拆解.*下一個案場.*長 × 寬 × 高/);
+        assert.match(await principles.textContent(), /常溫銑削.*第一道銑削.*背板通常為熱塑性.*熱固性.*回收的物料才有再利用的經濟價值。.*第二道銑削.*篩分與氣流分選/);
         assert.match(await principles.textContent(), /依重量推算.*實測含銀量.*SGS.*回收履歷/);
       }
       assert.deepEqual(await page.locator("#equipment h3").allTextContents(),
@@ -108,6 +114,14 @@ async function checkGuide() {
       assert.match(await plusRow.textContent(), /7\.227 × 1\.883 × 2\.12 m13\.61 m²/);
       assert.match(await plusRow.textContent(), /10\.227 × 4\.883 m49\.94 m²/);
       assert.equal(await page.locator("#standard dl dt").count(), 6);
+      assert.equal(await page.locator("#standard figure img").getAttribute("src"), "/images/pvc-material-glass.webp");
+      assert.match(await page.locator("#standard figcaption").textContent(), /Cleaned front glass|清潔後整片回收的正面玻璃|清掃後.*表面ガラス/);
+      assert.equal(await page.locator("#plus figure img").getAttribute("src"), "/images/pvc-plus-coarse.webp");
+      const firstThree = page.locator("#standard dl > div:nth-child(-n+3)");
+      assert.equal(await firstThree.locator("dt span").count(), 0);
+      assert.doesNotMatch((await firstThree.allTextContents()).join(""), /%/);
+      assert.match(await page.locator("#standard dl > div:nth-child(4) dt").textContent(), />1%/);
+      assert.match(await page.locator("#standard dl > div:last-child dt").textContent(), />99%/);
       assert.equal(await page.locator("#plus dl dt").count(), 5);
       assert.doesNotMatch(await page.locator("#plus dl").textContent(), /%|純度|purity/i);
       assert.match(await page.locator("#plus dl").textContent(), /50 (微米|μm)/);
@@ -129,8 +143,8 @@ async function checkGuide() {
       assert.match(await premium.textContent(), /20\.1 × 1\.883 × 2\.12 m/);
       assert.match(await premium.textContent(), /23\.1 × 4\.883 m/);
       assert.deepEqual(await premium.locator("td").allTextContents().then(items => items.slice(-2)), ["100 kW", "400 L/min"]);
-      assert.match(await page.locator("#standard dl").textContent(), />99%/);
-      assert.match(await page.locator("#standard dl").textContent(), />90%/);
+      const machine = page.locator("#site-planning figure").getByText("PV Circulator Premium", { exact: true });
+      assert.equal(await machine.evaluate(el => getComputedStyle(el).backgroundColor), "rgb(75, 75, 75)");
       assert.deepEqual(await link.evaluateAll(links => links.map(a => a.pathname)), [pdf, pdf]);
       assert.equal(await page.locator('main nav a').first().getAttribute('href'), support + "?market=" + market);
       await page.locator('[aria-controls="pv-region-panel"]').click();

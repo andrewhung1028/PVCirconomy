@@ -62,6 +62,10 @@ function PanelLayers({ guide, doubleGlass = false }: { guide: ProcessGuide; doub
 function ProcessPrinciples({ guide }: { guide: ProcessGuide }) {
   return <section id="process-principles" aria-labelledby="principles-title" className={s.principles}>
     <h2 className={s.outputs} id="principles-title">{guide.principlesTitle}</h2>
+    <div className={s.rationale}>
+      <p>{guide.localProcessing}</p>
+      <p>{guide.recoveryValue}</p>
+    </div>
     <div className={s.milling}>
       <div>
         <h3>{guide.ambientTitle}</h3>
@@ -115,7 +119,10 @@ function EquipmentViews({ guide, locale }: { guide: ProcessGuide; locale: OurSol
         </figcaption>
       </figure>
     </section>
-    <p className={s.basis}>{guide.drawingNote}</p>
+    <div className={s.basis}>
+      <p>{guide.modularDesign}</p>
+      <p className={s.drawingNote}>{guide.drawingNote}</p>
+    </div>
     {guide.models.map(model => {
       const plus = model.key === "plus";
       const view = plus ? guide.plusView : guide.views;

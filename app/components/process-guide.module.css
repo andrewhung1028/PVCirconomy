@@ -67,6 +67,8 @@
 .reader figcaption { color: var(--color-gray-650); margin-top: 14px; font-size: var(--pv-type-interface); }
 .reader .layers figcaption { margin: 0 0 8px; font-size: var(--pv-type-group); font-weight: var(--pv-weight-bold); color: var(--pv-ink); }
 .reader .sheet section[id] { scroll-margin-top: 110px; }
+.rationale { padding-top: 24px; max-width: 90ch; }
+.reader .rationale p + p { margin-top: 12px; }
 .milling { display: grid; grid-template-columns: 1fr 43%; gap: 6%; align-items: center; padding-block: 32px; }
 .milling img { display: block; width: 100%; height: auto; }
 .principles h3 + p { margin-top: 14px; }
@@ -87,6 +89,7 @@
 .tool img { display: none; width: 100%; height: auto; }
 .reader .tool figcaption { display: flex; align-items: baseline; justify-content: space-between; gap: 4px 12px; flex-wrap: wrap; margin-top: 8px; }
 .tool figcaption a { color: var(--pv-ink); text-underline-offset: 3px; text-decoration-color: var(--pv-yellow); }
+.reader .drawingNote { margin-top: 10px; color: var(--color-gray-650); font-size: var(--pv-type-interface); }
 .model { padding: 32px 0 38px; border-top: 1px solid var(--pv-line); }
 .modelHeading, .model figcaption { display: flex; justify-content: space-between; align-items: center; gap: 8px 18px; flex-wrap: wrap; }
 .modelHeading strong { font-variant-numeric: tabular-nums; font-size: var(--pv-type-group); }
@@ -133,7 +136,7 @@
 .zone::before, .zone::after { content: "→"; font-size: var(--pv-type-subsection); position: absolute; top: 50%; transform: translateY(-50%); }
 .zone::before { right: calc(100% + 6px); }
 .zone::after { left: calc(100% + 6px); }
-.machine { width: 100%; color: var(--pv-paper); background: var(--pv-ink); border-left: 6px solid var(--pv-yellow); padding: 16px 6px; font-weight: var(--pv-weight-bold); }
+.machine { width: 100%; color: var(--pv-paper); background: var(--color-gray-700); border-left: 6px solid var(--pv-yellow); padding: 16px 6px; font-weight: var(--pv-weight-bold); }
 .aisle { display: flex; align-items: center; gap: 16px; justify-content: center; margin-top: 20px; font-size: var(--pv-type-interface); }
 .aisle::before, .aisle::after { content: ""; flex: 1; border-top: 1px dashed var(--color-gray-550); }
 .reader .plan figcaption { text-align: center; }
@@ -150,7 +153,6 @@
 .line { padding: 40px 0; border-bottom: 1px solid var(--pv-line); }
 .line h3 + p { margin: 14px 0 24px; }
 .line img { display: block; width: 100%; height: 178px; object-fit: cover; }
-.line:first-of-type img { object-fit: contain; }
 .line dl { margin: 0; align-self: center; }
 .line dl div { padding: 22px 0; }
 .line dl div + div { border-top: 1px solid var(--pv-line); }
@@ -235,10 +237,13 @@
   .layers { display: grid; grid-template-columns: 38mm 1fr; align-items: center; border-top: 1px solid var(--pv-line); padding-top: 4mm; }
   .layers svg { width: 122mm; justify-self: center; }
   .reader .layers figcaption { font-size: 12pt; margin: 0; padding-right: 4mm; }
-  .milling { padding-block: 6mm; gap: 7mm; }
+  .rationale { padding-top: 4mm; max-width: none; }
+  .reader .rationale p + p { margin-top: 2mm; }
+  .milling { padding-block: 4mm; gap: 7mm; }
   .principles { font-size: 10pt; line-height: 1.5; }
+  .reader .principles p { line-height: inherit; }
   .principles h3 + p { margin-top: 2.5mm; }
-  .separation > div { padding-block: 4mm; gap: 6mm; }
+  .separation > div { padding-block: 3mm; gap: 6mm; }
   .separation dt span { font-size: 9pt; }
   .separation dt strong { font-size: 11pt; }
   .results { gap: 6mm; padding-block: 5mm; }
@@ -250,12 +255,14 @@
   .tool { padding-block: 2mm; grid-template-columns: 1fr 40mm; gap: 5mm; }
   .tool strong { display: inline; margin: 0 0 0 3mm; font-size: 9pt; }
   .reader .tool h3 { display: inline; }
-  .tool p, .model p { font-size: 9.5pt; margin-top: 1mm; line-height: 1.4; }
+  .tool p, .model p { font-size: 9.5pt; margin-top: 1mm; }
+  .reader .equipment p { line-height: 1.4; }
   .tool video, .tool figcaption > span { display: none; }
   .tool img { display: block; margin-bottom: .5mm; }
   .reader .tool figcaption { display: block; font-size: 8pt; margin: 0; }
   .tool figcaption a { display: block; text-align: center; }
   .reader .equipment .basis { font-size: 9pt; margin-block: 2mm; }
+  .reader .drawingNote { font-size: inherit; margin-top: 1mm; }
   .model { padding-block: 1.5mm; }
   .modelHeading strong { font-size: 10.5pt; }
   .model figcaption { display: none; }
