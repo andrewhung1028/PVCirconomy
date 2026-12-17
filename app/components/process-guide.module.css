@@ -97,7 +97,8 @@
 .drawing { overflow: auto; }
 .drawing:focus-visible { outline: 2px solid var(--pv-ink); outline-offset: 3px; }
 .drawing img { display: block; width: 100%; height: auto; }
-.plusModel .drawing img { max-width: 760px; margin: auto; }
+/* Both drawings use the same label size in the source PNGs (PLUS 1050px, Premium 3054px). */
+.plusModel { --plus-drawing-width: calc(100% * 1050 / 3054); }
 .segments strong { display: inline-block; font-variant-numeric: tabular-nums; }
 .flowHeading { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; justify-content: space-between; padding-block: 32px; }
 .zoom { position: relative; cursor: pointer; }
@@ -114,6 +115,7 @@
 .transcript li + li, .reader .transcript p { margin-top: 8px; }
 .reader .limits, .reader .planNote { color: var(--color-gray-650); font-size: var(--pv-type-interface); margin-top: 10px; }
 @media screen {
+  .plusModel .drawing img { width: var(--plus-drawing-width); margin-inline: 0; }
   .flow:has(input:checked) .chart { overflow: auto; max-height: 72svh; }
   .flow:has(input:checked) .chart svg { width: max(1730px, 135%); max-width: none; }
   .model:has(input:checked) .drawing img { width: max(135%, 1380px); max-width: none; }
@@ -257,8 +259,9 @@
   .model { padding-block: 1.5mm; }
   .modelHeading strong { font-size: 10.5pt; }
   .model figcaption { display: none; }
-  .plusModel { display: grid; grid-template-columns: 1fr 79mm; column-gap: 4mm; align-items: center; padding-bottom: 0; }
+  .plusModel { display: grid; grid-template-columns: var(--plus-drawing-width) 1fr; column-gap: 4mm; align-items: center; padding-bottom: 0; }
   .plusModel .modelHeading { grid-column: 1 / -1; }
+  .plusModel figure { grid-area: 2 / 1; }
   .plusModel .segments { font-size: 9pt; margin-top: 2mm; }
   .segments strong { display: block; }
   .drawing { margin: 1mm auto 0; overflow: visible; }

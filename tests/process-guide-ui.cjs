@@ -4,6 +4,18 @@ const { readFile } = require("node:fs/promises");
 const { PDFDocument } = require("pdf-lib");
 const { chromium } = require("playwright");
 
+async function checkDrawingScale(page) {
+  const [premium, plus] = await page.locator("#drawing-premium img, #drawing-plus img").evaluateAll(
+    images => images.map(img => {
+      const { left, width } = img.getBoundingClientRect();
+      return { left, width, sourceWidth: img.naturalWidth };
+    })
+  );
+  assert.ok(Math.abs(plus.left - premium.left) < 1, "PLUS drawing aligns with the left edge of Premium");
+  const expected = premium.width * plus.sourceWidth / premium.sourceWidth;
+  assert.ok(Math.abs(plus.width - expected) < 1, "PLUS and Premium dimension labels use the same scale");
+}
+
 async function checkGuide() {
   const browser = await chromium.launch({ executablePath: process.env.PV_TEST_BROWSER_PATH });
   const baseURL = process.argv[2] || "http://localhost:3000";
@@ -132,6 +144,7 @@ async function checkGuide() {
       await page.evaluate(() => document.fonts.ready);
       for (const width of [1440, 1127, 768, 390, 320]) {
         await page.setViewportSize({ width, height: 860 });
+        await checkDrawingScale(page);
         const overflow = await page.evaluate(() => [...document.querySelectorAll("main article, #flow, #process-principles, #process-principles dl > div, #equipment, main figure, main table, main tbody tr, main td, main tbody th, main nav")]
           .filter(el => el.getBoundingClientRect().right > innerWidth + 1 || el.scrollWidth > el.clientWidth + 1)
           .map(el => el.tagName));
@@ -161,6 +174,9 @@ async function checkGuide() {
           }
         }
       }
+      await page.emulateMedia({ media: "print" });
+      await checkDrawingScale(page);
+      await page.emulateMedia({ media: "screen" });
       await page.goto(reader + "#equipment");
       await page.waitForFunction(() => {
         const top = document.querySelector("#equipment-title").getBoundingClientRect().top;
