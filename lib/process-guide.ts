@@ -50,6 +50,9 @@ export function processGuide(locale: OurSolutionLocale, market: PublicSolutionMa
     ],
     layerCaption: t("Layers of a glass-backsheet panel", "單玻太陽能板的分層結構", "バックシート型パネルの層構成"),
     flowTitle: t("Recycling process flow", "太陽能板回收流程圖", "リサイクル工程図"),
+    zoom: t("Enlarge flowchart", "放大流程圖", "工程図を拡大"),
+    shrink: t("Fit to page", "顯示全圖", "全体を表示"),
+    textView: t("Read the process steps", "展開製程步驟說明", "工程の説明を読む"),
     steps: [
       [t("Inspect panels", "來料檢查", "受入検査"),
        t("Check the panel structure and look for broken glass.", "確認板型、尺寸及玻璃是否破損。", "パネルの構造、寸法とガラスの破損を確認します。")],
@@ -66,12 +69,8 @@ export function processGuide(locale: OurSolutionLocale, market: PublicSolutionMa
       [t("Glass-glass", "雙玻板", "両面ガラス型"),
        t("Both faces are glass. Feed the panel directly into PLUS after frame removal.", "正反面都是玻璃，拆框後直接送入 PLUS。", "両面がガラスのため、フレームを外して直接 PLUS に送ります。")],
     ],
-    routes: [
-      [t("Basic & Premium", "Basic 與 Premium", "Basic・Premium"),
-       t("Clean the glass and separate cell powder from the EVA and copper mix.", "清潔整片玻璃，分出電池粉與 EVA 銅帶混合料。", "板ガラスを清掃し、セル粉末と EVA・銅リボンの混合物を選別します。")],
-      [t("PLUS · Crushing and sorting", "PLUS 破碎與分選", "PLUS で破砕・選別"),
-       t("Separate glass cullet, glass fines, silver-bearing fines, copper ribbon and EVA.", "分別回收玻璃碎料、玻璃細粉、含銀細粉、銅帶及 EVA。", "ガラスカレット、ガラス微粉、銀を含む微粉、銅リボン、EVA を回収します。")],
-    ],
+    routes: [t("Basic and Premium outputs", "Basic 與 Premium 出料", "Basic・Premium の回収物"),
+      t("PLUS outputs", "PLUS 出料", "PLUS の回収物")],
     scope: t(
       "Economic removes the frame and backsheet, then discharges the panel. It does not separate the cells or clean the glass. PLUS can be added to any of the three lines.",
       "Economic 拆框、剝離背板後即出料，未包含電池片分離和玻璃清潔。三種主線均可加裝 PLUS。",

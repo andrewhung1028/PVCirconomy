@@ -25,7 +25,8 @@ async function checkGuide() {
       assert.equal(download.suggestedFilename(), file);
       const bytes = await readFile(await download.path());
       assert.ok(bytes.equals(await readFile("public" + pdf)));
-      assert.equal((await PDFDocument.load(bytes)).getPageCount(), 3);
+      const sheets = (await PDFDocument.load(bytes)).getPages();
+      assert.deepEqual(sheets.map(sheet => sheet.getWidth() > sheet.getHeight()), [true, false, false]);
       const search = page.getByRole("searchbox");
       await search.fill("unrelated-query");
       await link.waitFor({ state: "detached" });
@@ -34,7 +35,14 @@ async function checkGuide() {
       await page.locator('#support-results a[href="' + reader + '"]').last().click();
       await page.waitForURL(reader);
       await page.locator("#standard").waitFor({ state: "attached" });
+      const chart = page.locator("#chart-view");
+      assert.equal(await chart.locator("svg").getAttribute("viewBox"), "100 90 1730 976");
+      assert.equal(await chart.locator("path").count(), 101);
+      assert.doesNotMatch(await chart.textContent(), /appendix|internal|[μµ]m|TBC|H2 concept/i);
+      await page.locator("#flow summary").click();
+      await page.locator("#flow ol").waitFor();
       assert.equal(await page.locator("#flow ol li").count(), 3);
+      await page.locator("#flow summary").click();
       assert.equal(await page.locator("#site-planning tbody tr").count(), 4);
       const premium = page.locator("#site-planning tbody tr").filter({ hasText: "Premium" });
       assert.match(await premium.textContent(), /20\.1 × 1\.883 × 2\.12 m/);
@@ -60,7 +68,22 @@ async function checkGuide() {
           .filter(el => el.getBoundingClientRect().right > innerWidth + 1 || el.scrollWidth > el.clientWidth + 1)
           .map(el => el.tagName));
         assert.deepEqual(overflow, [], locale + " " + width + " " + overflow);
-        assert.ok(await page.locator("article svg text").evaluateAll(labels => labels.every(el => el.getBBox().x + el.getBBox().width <= 620)));
+        assert.ok(await page.locator("article svg text").evaluateAll(labels => labels.every(el => {
+          const { x, y, width, height } = el.getBBox();
+          const box = el.ownerSVGElement.viewBox.baseVal;
+          return x >= box.x && y >= box.y && x + width <= box.x + box.width && y + height <= box.y + box.height;
+        })));
+        if (width === 390) {
+          const zoom = page.locator('#flow input[aria-controls="chart-view"]');
+          await zoom.check();
+          assert.ok(await chart.evaluate(el => {
+            el.scrollLeft = el.scrollWidth;
+            el.scrollTop = el.scrollHeight;
+            return el.scrollLeft > 0 && el.scrollTop > 0;
+          }));
+          await zoom.uncheck();
+          assert.ok(await chart.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+        }
       }
       await page.locator('#flow a[href="#plus"]').first().click();
       await page.waitForURL(reader + "#plus");

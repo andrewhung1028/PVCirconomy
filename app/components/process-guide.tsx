@@ -3,6 +3,7 @@ import { processPath } from "../../lib/process-guide-entry";
 import { processGuide, guidePageCount, type ProcessGuide } from "../../lib/process-guide";
 import { publicSolutionMarketForPage, type OurSolutionLocale } from "../../lib/our-solution/market";
 import { PublicHeader } from "./public-header";
+import { RecyclingFlow } from "./recycling-flow";
 import { Download } from "./process-entry";
 import "./marketing.css";
 import "./review-home.css";
@@ -47,32 +48,32 @@ function PanelLayers({ guide }: { guide: ProcessGuide }) {
       <path d="M390 222h38v-92" fill="none" stroke="#646c71" strokeWidth="1.3"/>
       <circle cx="390" cy="222" r="4.5" fill="#f4c526" stroke="#151719"/>
     </svg>
-    <figcaption>{guide.layerCaption}</figcaption>
   </figure>;
 }
 
-function FlowChart({ guide }: { guide: ProcessGuide }) {
-  return <section className={s.flow} id="flow" aria-labelledby="flow-title">
-    <h2 id="flow-title">{guide.flowTitle}</h2>
-    <ol className={s.steps}>
-      {guide.steps.map(([title, detail], i) => <li key={title}>
-        <strong><span aria-hidden="true">0{i + 1}</span>{title}</strong>
-        <p>{detail}</p>
-      </li>)}
-    </ol>
-    <div className={s.branches}>
-      {guide.panels.map(([panel, detail]) => <div className={s.panel} key={panel}>
-        <strong>{panel}</strong>
-        <p>{detail}</p>
-      </div>)}
-      {guide.routes.map(([title, detail], i) =>
-        <a className={s.destination} key={title} href={"#" + guide.lines[i].id}>
-          <strong>{title} <span aria-hidden="true">↓</span></strong>
-          <p>{detail}</p>
-        </a>)}
+function FlowChart({ guide, locale }: { guide: ProcessGuide; locale: OurSolutionLocale }) {
+  return <section className={s.flow} id="flow" aria-label={guide.flowTitle}>
+    <div className={s.flowHeading}>
+      <h1>{guide.title}</h1>
+      <label className={s.zoom}>
+        <input type="checkbox" aria-controls="chart-view" />
+        <span>{guide.zoom}</span>
+        <span>{guide.shrink}</span>
+      </label>
     </div>
-    <p>{guide.scope}</p>
-    <p>{guide.fit}</p>
+    <figure className={s.chart} id="chart-view" tabIndex={0} aria-label={guide.flowTitle}>
+      <RecyclingFlow locale={locale} title={guide.flowTitle}/>
+    </figure>
+    <div className={s.references}>
+      {guide.routes.map((title, i) =>
+        <a key={title} href={"#" + guide.lines[i].id}>{title} <span aria-hidden="true">↓</span></a>)}
+    </div>
+    <details className={s.transcript}>
+      <summary>{guide.textView}</summary>
+      <ol>{guide.steps.map(([title, text]) => <li key={title}><strong>{title}</strong> {text}</li>)}</ol>
+      {guide.panels.map(([title, text]) => <p key={title}><strong>{title}</strong> {text}</p>)}
+    </details>
+    <p className={s.limits}>{guide.fit}</p>
   </section>;
 }
 
@@ -162,14 +163,15 @@ export async function ProcessReader({ locale, searchParams }: {
         </nav>
         <div className={s.sheet}>
           <PageMark guide={guide} page={1} />
+          <FlowChart guide={guide} locale={locale}/>
           <div className={s.intro}>
             <div>
-              <h1>{guide.title}</h1>
+              <h2>{guide.layerCaption}</h2>
               <p>{guide.lead}</p>
+              <p>{guide.scope}</p>
             </div>
             <PanelLayers guide={guide}/>
           </div>
-          <FlowChart guide={guide}/>
         </div>
         <div className={s.sheet}>
           <PageMark guide={guide} page={2} />

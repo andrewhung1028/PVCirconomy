@@ -28,6 +28,11 @@ async function generate() {
       });
       const document = await PDFDocument.load(pdf);
       if (document.getPageCount() !== 3) throw new Error(`Unexpected page count: ${locale}`);
+      for (const [index, sheet] of document.getPages().entries()) {
+        if ((sheet.getWidth() > sheet.getHeight()) !== (index === 0)) {
+          throw new Error(`Unexpected orientation on ${locale} page ${index + 1}`);
+        }
+      }
       const filename = `PV-Circulator-Process-${locale}.pdf`;
       await writeFile(path.join(output, filename), pdf);
       console.log(filename, pdf.length);
