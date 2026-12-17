@@ -77,7 +77,9 @@ function EquipmentViews({ guide, locale }: { guide: ProcessGuide; locale: OurSol
           <span>{guide.toolVideo}</span>
           <a href="https://jbtool.tsgc.com.tw/videos/jb-removal-demo.mp4" target="_blank" rel="noopener noreferrer">
             <img src="/images/jb-removal-demo.webp" alt="" width="1280" height="720"/>
-            {guide.watchDemo} <span aria-hidden="true">↗</span>
+            {guide.watchDemo} <svg aria-hidden="true" width=".85em" height=".85em" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5">
+              <path d="M2 14 14 2M4 2h10v10"/>
+            </svg>
           </a>
         </figcaption>
       </figure>
@@ -127,11 +129,6 @@ function FlowChart({ guide, locale }: { guide: ProcessGuide; locale: OurSolution
     <figure className={s.chart} id="chart-view" tabIndex={0} aria-label={guide.flowTitle}>
       <RecyclingFlow locale={locale} title={guide.flowTitle}/>
     </figure>
-    <div className={s.references}>
-      <a href="#equipment">{guide.equipmentTitle} <span aria-hidden="true">↓</span></a>
-      {guide.routes.map((title, i) =>
-        <a key={title} href={"#" + guide.lines[i].id}>{title} <span aria-hidden="true">↓</span></a>)}
-    </div>
     <details className={s.transcript}>
       <summary>{guide.textView}</summary>
       <ol>{guide.steps.map(([title, text]) => <li key={title}><strong>{title}</strong> {text}</li>)}</ol>
@@ -266,7 +263,7 @@ export async function ProcessReader({ locale, searchParams }: {
               </figure>
             </div>
             <dl>{line.items.map(([material, grade, detail]) => <div key={material}>
-              <dt><strong>{material}</strong><span>{grade}</span></dt><dd>{detail}</dd>
+              <dt><strong>{material}</strong>{grade && <span>{grade}</span>}</dt><dd>{detail}</dd>
             </div>)}</dl>
           </section>)}
         </div>

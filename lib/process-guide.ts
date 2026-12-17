@@ -40,7 +40,7 @@ function planningModels(locale: OurSolutionLocale) {
 }
 
 // Customer reference values from the PV Circulator FAQ, pp. 9–10 and 13–16.
-// Follow the product page for glass purity and glass content in cell powder.
+// Use the product page's purity figure for intact glass only.
 export function processGuide(locale: OurSolutionLocale, market: PublicSolutionMarket) {
   const t = (en: string, zh: string, ja: string) => locale === "zh-TW" ? zh : locale === "ja-JP" ? ja : en;
   const entry = processGuideEntry(locale, market);
@@ -123,8 +123,6 @@ export function processGuide(locale: OurSolutionLocale, market: PublicSolutionMa
       [t("Glass-glass", "雙玻板", "両面ガラス型"),
        t("Both faces are glass. Feed the panel directly into PLUS after frame removal.", "正反面都是玻璃，拆框後直接送入 PLUS。", "両面がガラスのため、フレームを外して直接 PLUS に送ります。")],
     ],
-    routes: [t("Basic and Premium outputs", "Basic 與 Premium 出料", "Basic・Premium の回収物"),
-      t("PLUS outputs", "PLUS 出料", "PLUS の回収物")],
     scope: t(
       "Economic removes the frame and backsheet, then discharges the panel. It does not separate the cells or clean the glass. PLUS can be added to any of the three lines.",
       "Economic 拆框、剝離背板後即出料，未包含電池片分離和玻璃清潔。三種主線均可加裝 PLUS。",
@@ -155,11 +153,15 @@ export function processGuide(locale: OurSolutionLocale, market: PublicSolutionMa
              "電纜在其回收物中的占比也 >99%。兩者均按零組件計算，與金屬純度不同。",
              "接続箱とケーブルは各回収物の 99% 超を対象部品が占めます。金属純度とは異なります。")],
           [t("Aluminum frame", "鋁框", "アルミフレーム"), purity(99),
-           t("Collect the frame separately after removal.", "拆框後，將鋁框單獨收集。", "取り外したアルミフレームを分別回収します。")],
+           t("Frame removal keeps the glass intact and leaves no glass on the frame.",
+             "拆框時保持玻璃完整，鋁框上不會殘留玻璃。",
+             "ガラスを割らずにフレームを外すため、アルミフレームにガラス片が残りません。")],
           [t("Backsheet", "背板", "バックシート"), purity(90),
            t("The first separation stage peels off the polymer backsheet.", "第一階段剝離單玻板背面的高分子背板。", "一次剥離で樹脂製バックシートを剥がします。")],
           [t("Cell powder", "電池粉", "セル粉末"), t("Silver >1%", "含銀量 >1%", "銀含有率 >1%"),
-           t(`Glass content is below ${claims.glassInCellPowderPercent}%. A downstream refiner can extract the silver from the silicon-rich powder.`, `玻璃含量 <${claims.glassInCellPowderPercent}%。富含矽的電池粉可送往精煉端提銀。`, `ガラス含有率は ${claims.glassInCellPowderPercent}% 未満です。シリコンを含む粉末から後工程で銀を回収できます。`)],
+           t("The cell powder contains no glass. Silver is concentrated in the silicon powder.",
+             "電池粉不含玻璃，銀濃縮在矽粉中。",
+             "セル粉末にはガラスが含まれず、銀はシリコン粉末中に濃縮されます。")],
           [t("EVA and copper ribbon", "EVA 與銅帶", "EVA と銅リボン"), t("Mixed", "混合料", "混合物"),
            t("Sell the mixture together or send it to PLUS for further sorting.", "可直接以混合料出售，或送入 PLUS 再分選。", "混合物のまま販売するか、PLUS でさらに選別します。")],
           [t("Intact glass", "整片玻璃", "板ガラス"), purity(claims.glassPurityPercent),
@@ -172,12 +174,22 @@ export function processGuide(locale: OurSolutionLocale, market: PublicSolutionMa
         photo: "pvc-plus-coarse.webp",
         caption: t("Glass cullet", "玻璃碎料", "ガラスカレット"),
         items: [
-          [t("Glass cullet", "玻璃碎料", "ガラスカレット"), purity(99),
+          [t("Glass cullet", "玻璃碎料", "ガラスカレット"), null,
            t("Larger glass fragments are collected separately.", "分選後單獨收集較大的玻璃碎片。", "大きなガラス片を分けて回収します。")],
-          [t("Glass fines", "玻璃細粉", "ガラス微粉"), purity(90),
+          [t("Glass fines", "玻璃細粉", "ガラス微粉"), null,
            t("Keep fine glass particles separate from silver-bearing glass and silicon fines.", "玻璃細粉與含銀的玻璃、矽混合細粉分開回收。", "銀を含むガラスとシリコンの混合微粉とは別に回収します。")],
-          [t("Copper ribbon and EVA", "銅帶與 EVA", "銅リボンと EVA"), t("Separated", "分開回收", "分別回収"),
-           t("PLUS separates copper ribbon from EVA. Check the quality of each lot individually.", "分選後分別回收，依批次確認各自品質。", "銅リボンと EVA を分離し、各ロットの品質を確認します。")],
+          [t("Silver-bearing fines", "含銀細粉", "銀含有微粉"), null,
+           t("A 50 μm sieve increases the silver concentration in the silicon powder.",
+             "將粉末過篩至 50 微米，提高矽粉中的銀含量。",
+             "目開き 50 μm のふるいで粉末を分級し、シリコン粉末中の銀の含有率を高めます。")],
+          [t("Copper ribbon", "銅帶", "銅リボン"), null,
+           t("An eddy current separator recovers the copper ribbon.",
+             "使用渦電流分選，從混合料中分離出銅帶。",
+             "渦電流選別で混合物から銅リボンを回収します。")],
+          ["EVA", null,
+           t("Air separation uses differences in density to isolate EVA.",
+             "利用材料間的密度差，以氣流分選出 EVA。",
+             "材料の密度差を利用し、風力選別で EVA を分離します。")],
         ],
       },
     ],

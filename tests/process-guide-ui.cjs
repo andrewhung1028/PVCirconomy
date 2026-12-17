@@ -42,6 +42,8 @@ async function checkGuide() {
       assert.equal(await chart.locator("svg").getAttribute("viewBox"), "100 90 1730 976");
       assert.equal(await chart.locator("path").count(), 101);
       assert.doesNotMatch(await chart.textContent(), /appendix|internal|[μµ]m|TBC|H2 concept/i);
+      assert.equal(await page.locator("#flow a").count(), 0);
+      assert.equal(await page.locator("#chart-view + details summary").count(), 1);
       await page.locator("#flow summary").click();
       await page.locator("#flow ol").waitFor();
       assert.equal(await page.locator("#flow ol li").count(), 3);
@@ -83,9 +85,18 @@ async function checkGuide() {
       assert.match(await plusRow.textContent(), /7\.227 × 1\.883 × 2\.12 m13\.61 m²/);
       assert.match(await plusRow.textContent(), /10\.227 × 4\.883 m49\.94 m²/);
       assert.equal(await page.locator("#standard dl dt").count(), 6);
+      assert.equal(await page.locator("#plus dl dt").count(), 5);
+      assert.doesNotMatch(await page.locator("#plus dl").textContent(), /%|純度|purity/i);
+      assert.match(await page.locator("#plus dl").textContent(), /50 (微米|μm)/);
+      assert.match(await page.locator("#standard dl dd").nth(3).textContent(), /不含玻璃|contains no glass|ガラスが含まれず/);
       if (locale === "zh-TW") {
         assert.deepEqual(await page.locator("#standard dl dt strong").allTextContents(),
           ["接線盒", "鋁框", "背板", "電池粉", "EVA 與銅帶", "整片玻璃"]);
+        assert.match(await page.locator("#standard dl dd").nth(1).textContent(), /保持玻璃完整.*鋁框.*不會殘留玻璃/);
+        assert.match(await page.locator("#standard dl dd").nth(3).textContent(), /銀濃縮在矽粉中/);
+        assert.deepEqual(await page.locator("#plus dl dt strong").allTextContents(),
+          ["玻璃碎料", "玻璃細粉", "含銀細粉", "銅帶", "EVA"]);
+        assert.match(await page.locator("#plus dl").textContent(), /50 微米.*銀含量.*渦電流分選.*密度差.*氣流分選/);
         const pretreatment = await page.locator("#standard").evaluate(el => el.previousElementSibling.textContent);
         assert.match(pretreatment, /前處理回收.*電纜.*接線盒.*JB Removal Tool/);
         assert.doesNotMatch(pretreatment, /鋁框|背板/);
@@ -95,9 +106,8 @@ async function checkGuide() {
       assert.match(await premium.textContent(), /20\.1 × 1\.883 × 2\.12 m/);
       assert.match(await premium.textContent(), /23\.1 × 4\.883 m/);
       assert.deepEqual(await premium.locator("td").allTextContents().then(items => items.slice(-2)), ["100 kW", "400 L/min"]);
-      assert.match(await page.locator("#plus dl").textContent(), />90%/);
       assert.match(await page.locator("#standard dl").textContent(), />99%/);
-      assert.deepEqual(await page.locator("#flow a").evaluateAll(links => links.map(a => a.hash)), ["#equipment", "#standard", "#plus"]);
+      assert.match(await page.locator("#standard dl").textContent(), />90%/);
       assert.deepEqual(await link.evaluateAll(links => links.map(a => a.pathname)), [pdf, pdf]);
       assert.equal(await page.locator('main nav a').first().getAttribute('href'), support + "?market=" + market);
       await page.locator('[aria-controls="pv-region-panel"]').click();
@@ -140,18 +150,16 @@ async function checkGuide() {
           }
         }
       }
-      await page.locator('#flow a[href="#equipment"]').click();
-      await page.waitForURL(reader + "#equipment");
+      await page.goto(reader + "#equipment");
       await page.waitForFunction(() => {
         const top = document.querySelector("#equipment-title").getBoundingClientRect().top;
         return top >= document.querySelector("header").getBoundingClientRect().bottom && top < innerHeight;
       });
-      await page.locator('#flow a[href="#plus"]').first().click();
-      await page.waitForURL(reader + "#plus");
+      await page.goto(reader + "#plus");
       await page.waitForFunction(() => document.querySelector("#plus").getBoundingClientRect().top < innerHeight);
       assert.deepEqual(errors, []);
       await page.close();
-      console.log(locale, "Support, reading, route links and PDF passed");
+      console.log(locale, "Support, flow, video, materials, section anchors and PDF passed");
     }
   } finally {
     await browser.close();
