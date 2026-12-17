@@ -205,8 +205,15 @@ export function processGuide(locale: OurSolutionLocale, market: PublicSolutionMa
       {
         id: "standard", title: t("Intact panels · Basic & Premium", "完整單玻板 · Basic 與 Premium", "バックシート型 · Basic・Premium"),
         text: t("Layer separation preserves the glass sheet and concentrates silver in the cell powder.", "逐層分離可保留整片玻璃，並將含銀的電池材料集中回收。", "層ごとに分けることでガラスを一枚のまま保ち、銀を含むセル粉末を回収します。"),
-        photo: entry.glassPhoto,
-        caption: entry.glassCaption,
+        photos: [
+          { src: entry.glassPhoto, caption: entry.glassCaption },
+          {
+            src: "materials/recycled-glass-detail.webp",
+            caption: t("Glass cleaned with an adhesive removal wheel (illustration)",
+              "除膠輪處理後的玻璃表面（示意）",
+              "接着剤除去ホイール処理後のガラス面（イメージ）"),
+          },
+        ],
         items: [
           [t("Junction box", "接線盒", "接続箱"), null,
            t("Collect junction boxes and cables separately.", "接線盒與電纜分開收集。", "接続箱とケーブルは分けて回収します。")],
@@ -229,8 +236,9 @@ export function processGuide(locale: OurSolutionLocale, market: PublicSolutionMa
       {
         id: "plus", title: t("Broken and glass-glass panels · PLUS", "破損單玻板與雙玻板 · PLUS", "破損品・両面ガラス型 · PLUS"),
         text: t("PLUS produces secondary-grade materials. Collect and store each fraction separately.", "PLUS 出料均為次級料，依種類分批收集、存放。", "PLUS の回収物はすべて二次グレードです。種類ごとにロットを分けて保管します。"),
-        photo: "pvc-plus-coarse.webp",
-        caption: t("Glass cullet", "玻璃碎料", "ガラスカレット"),
+        photos: [
+          { src: "pvc-plus-fine.webp", caption: t("Glass cullet", "玻璃碎料", "ガラスカレット") },
+        ],
         items: [
           [t("Glass cullet", "玻璃碎料", "ガラスカレット"), null,
            t("Larger glass fragments are collected separately.", "分選後單獨收集較大的玻璃碎片。", "大きなガラス片を分けて回収します。")],

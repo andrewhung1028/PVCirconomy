@@ -301,10 +301,10 @@ export async function ProcessReader({ locale, searchParams }: {
             <div>
               <h3>{line.title}</h3>
               <p>{line.text}</p>
-              <figure>
-                <img src={"/images/" + line.photo} alt="" />
-                <figcaption>{line.caption}</figcaption>
-              </figure>
+              {line.photos.map(photo => <figure key={photo.src} className={line.id === "plus" ? s.cullet : undefined}>
+                <img src={"/images/" + photo.src} alt="" />
+                <figcaption>{photo.caption}</figcaption>
+              </figure>)}
             </div>
             <dl>{line.items.map(([material, grade, detail]) => <div key={material}>
               <dt><strong>{material}</strong>{grade && <span>{grade}</span>}</dt><dd>{detail}</dd>

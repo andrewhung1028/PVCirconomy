@@ -143,9 +143,15 @@ async function checkGuide() {
       assert.match(await plusRow.textContent(), /7\.227 × 1\.883 × 2\.12 m13\.61 m²/);
       assert.match(await plusRow.textContent(), /10\.227 × 4\.883 m49\.94 m²/);
       assert.equal(await page.locator("#standard dl dt").count(), 6);
-      assert.equal(await page.locator("#standard figure img").getAttribute("src"), "/images/pvc-material-glass.webp");
-      assert.match(await page.locator("#standard figcaption").textContent(), /Cleaned front glass|清潔後整片回收的正面玻璃|清掃後.*表面ガラス/);
-      assert.equal(await page.locator("#plus figure img").getAttribute("src"), "/images/pvc-plus-coarse.webp");
+      const photos = page.locator("#standard figure img, #plus figure img");
+      assert.deepEqual(await photos.evaluateAll(async images => {
+        await Promise.all(images.map(img => img.decode()));
+        return images.map(img => img.getAttribute("src"));
+      }), ["/images/pvc-material-glass.webp", "/images/materials/recycled-glass-detail.webp", "/images/pvc-plus-fine.webp"]);
+      const captions = page.locator("#standard figcaption");
+      assert.match(await captions.first().textContent(), /Cleaned front glass|清潔後整片回收的正面玻璃|清掃後.*表面ガラス/);
+      assert.match(await captions.nth(1).textContent(), /adhesive removal wheel|除膠輪處理後|接着剤除去ホイール/);
+      assert.equal(await page.locator("#plus figure").count(), 1);
       const firstThree = page.locator("#standard dl > div:nth-child(-n+3)");
       assert.equal(await firstThree.locator("dt span").count(), 0);
       assert.doesNotMatch((await firstThree.allTextContents()).join(""), /%/);

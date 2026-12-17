@@ -151,6 +151,14 @@
 .line { padding: 40px 0; border-bottom: 1px solid var(--pv-line); }
 .line h3 + p { margin: 14px 0 24px; }
 .line img { display: block; width: 100%; height: 178px; object-fit: cover; }
+.line figure + figure { margin-top: 24px; }
+.line figcaption { text-wrap: balance; }
+/* Frame the clear glass fragments in the upper left of the PLUS sample. */
+.cullet { overflow: hidden; }
+.cullet img { object-view-box: inset(0 43% 52% 10%); object-position: top; }
+@supports not (object-view-box: inset(0)) {
+  .cullet img { width: 215%; max-width: none; margin-left: -22%; }
+}
 .line dl { margin: 0; align-self: center; }
 .line dl div { padding: 22px 0; }
 .line dl div + div { border-top: 1px solid var(--pv-line); }
@@ -277,6 +285,8 @@
   .line { flex: auto; display: grid; grid-template-columns: 4fr 6fr; gap: 7mm; align-items: center; padding: 3mm 0; font-size: 9.5pt; }
   .line h3 + p { margin: 2.5mm 0 3mm; }
   .line img { height: 33mm; }
+  .line figure:not(.cullet) img { height: 25mm; }
+  .line figure + figure { margin-top: 3mm; }
   .line dl div { padding: 1.7mm 0; }
   .line dt { font-size: 10.5pt; }
   .line dd { margin-top: .7mm; line-height: 1.4; }
