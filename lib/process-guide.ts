@@ -3,7 +3,7 @@ import { processGuideEntry } from "./process-guide-entry";
 import { defaultEquipmentQuantitative } from "./equipment-quantitative";
 import { defaultEquipmentConfigurations, equipmentConfigurationLabels, equipmentFootprint, equipmentVariants } from "./equipment-configurations";
 
-export const guidePageCount = 5;
+export const guidePageCount = 6;
 
 // The PLUS side view (pvc_specs_pluss.png) shows three sections. Plan for
 // that illustrated configuration without changing the site-wide catalog.
@@ -70,6 +70,40 @@ export function processGuide(locale: OurSolutionLocale, market: PublicSolutionMa
     singleGlass: t("Single-glass panel", "單玻太陽能板", "片面ガラス型（バックシート型）"),
     doubleGlass: t("Glass-glass panel", "雙玻太陽能板", "両面ガラス型"),
     rearGlass: t("Rear glass", "背面玻璃", "背面ガラス"),
+    // Inside PV Circulator, episodes 01–06, and PV Circulator FAQ pp. 3–4.
+    // The concentration ratio is a mass balance, separate from the sample assay.
+    principlesTitle: t("How PV Circulator separates the layers", "PV Circulator 的製程原理", "PV Circulator の分離原理"),
+    ambientTitle: t("Milling at room temperature", "常溫銑削", "常温での切削"),
+    ambient: t(
+      "PV Circulator removes the layers of an intact glass-backsheet panel mechanically. Airflow collects the milled material and carries heat away so the EVA stays cool and does not stick to the tools. The process requires no added heat, process water or chemicals.",
+      "PV Circulator 在常溫下逐層銑削完整的單玻板。內建氣流一邊收集銑下的材料，一邊帶走熱量，避免 EVA 受熱軟化後黏附刀具。整個過程無須加熱，也不使用製程用水或化學藥劑。",
+      "PV Circulator は破損のない片面ガラス型パネルを常温で一層ずつ削ります。気流で切削くずを回収しながら熱を逃がし、EVA が軟化して刃物に付着するのを防ぎます。加熱や工程用水、薬剤は不要です。"),
+    millingAlt: t("Milling heads removing the white backsheet", "銑削頭正在去除白色背板", "白いバックシートを削り取る切削ヘッド"),
+    millingCaption: t("The first pass removes the white backsheet to expose the EVA.", "第一道銑削去除白色背板，露出下方的封裝層。", "最初の切削で白いバックシートを除去すると、下の封止材が現れます。"),
+    separation: [
+      [t("First pass", "第一道銑削", "一次切削"), t("Remove the backsheet", "單獨回收背板", "バックシートの単独回収"),
+       t("The backsheet is typically a thermoplastic. The EVA that encapsulates the cells is a crosslinked thermoset. Milling off the backsheet first keeps these two plastics separate.",
+         "背板多採用熱塑性材料，包覆電池片的 EVA 經交聯後則屬於熱固性材料。先單獨銑除背板，就能避免兩種塑膠混在一起。",
+         "バックシートは主に熱可塑性樹脂で、セルを包む架橋 EVA は熱硬化性樹脂です。先にバックシートだけを削り取り、両者の混入を防ぎます。")],
+      [t("Second pass", "第二道銑削", "二次切削"), t("Separate cells from EVA", "分離電池片與 EVA", "セルと EVA の分離"),
+       t("Basic and Premium then mill the cells and the EVA on both sides. Silicon fractures at about 0.1% elongation, while EVA can stretch over 400%. The silicon breaks into fine powder and the EVA stays in larger pieces.",
+         "Basic 與 Premium 接著銑削電池片和上下兩層 EVA。矽電池片伸長約 0.1% 就會斷裂，EVA 的斷裂伸長率則可超過 400%。因此，矽會碎成細粉，EVA 則保留為較大的碎片。",
+         "Basic と Premium では、セルとその両面の EVA を削ります。シリコンセルは約 0.1% の伸びで破断しますが、EVA の破断伸びは 400% を超えることがあります。切削すると、シリコンは微粉になり、EVA は大きな片として残ります。")],
+      [t("Sorting", "篩分與氣流分選", "ふるい分けと風力選別"), t("Concentrate the silver", "回收含銀矽粉", "銀を含むシリコン粉末の回収"),
+       t("After milling, EVA pieces can be over 1,000 times the size of silicon particles. Screens and airflow separate the fine powder from EVA and copper ribbon. Silver from the cell contacts stays with the powder. Keeping the front glass intact prevents glass fragments from diluting it.",
+         "銑削後，EVA 碎片的粒徑可達矽粉的 1,000 倍以上。透過篩分與氣流分選，矽粉與較粗的 EVA、銅帶分開，電池片電極中的銀則隨矽粉集中回收。正面玻璃保持完整，可避免玻璃碎屑混入矽粉。",
+         "切削後の EVA 片の粒径はシリコン微粉の 1,000 倍以上になることがあります。ふるいと気流で微粉を EVA 片や銅リボンから分けると、セルの電極に含まれる銀は微粉中に濃縮されます。表面ガラスを割らずに回収するため、ガラス片の混入を防げます。")],
+    ],
+    results: [
+      ["≈23×", t("Calculated silver concentration in silicon powder relative to shredded laminate, by mass", "矽粉與層壓板破碎混合料的銀濃度比（依重量推算）", "積層材を一括破砕した混合物に対するシリコン粉末の銀濃度の理論比（質量基準）")],
+      ["1.5%", t("Silver by weight measured in a recovered silicon powder sample", "回收矽粉樣品的實測含銀量（重量比）", "回収したシリコン粉末試料の銀含有率（質量比の実測値）")],
+      ["99.3%", t("Material recovery by weight for one intact panel in an SGS-witnessed test", "材料重量回收率（SGS 見證，測試一片完整太陽能板）", "SGS 立ち会い試験での破損のないパネル 1 枚の材料回収率（質量比）")],
+    ],
+    traceTitle: t("On-site recycling and batch tracking", "就地回收與批次追溯", "現地での回収とロット追跡"),
+    trace: t(
+      "Panels at one site often retire together. Operators can size the modular line for each batch of retiring panels, then move it to the next site. Basic and Premium clean and discharge the glass in one piece. With traceability enabled, each batch has a recycling passport that records processing steps, material destinations, recovery and carbon emissions.",
+      "同一案場的太陽能板往往集中退役。模組化產線可依退役量調整規模，處理完畢後再移往下一個案場。Basic 與 Premium 在同一條產線上完成玻璃清潔與整片出料。啟用追溯功能後，每批都有一份回收履歷，記錄處理流程、各類材料的去向、回收量與碳排放量。",
+      "同じ発電所ではパネルの交換時期が重なります。モジュール式のラインは処理量に合わせて規模を調整し、作業後に次の現場へ移設できます。Basic と Premium は同じラインでガラスを清掃し、一枚のまま排出します。トレーサビリティ機能を使うと、処理工程、回収物の行き先、回収量、CO₂ 排出量をロットごとのリサイクルパスポートに記録できます。"),
     equipmentTitle: t("PV Circulator models and the PLUS module", "PV Circulator 機型與 PLUS 粉碎模組", "PV Circulator の機種と PLUS 破砕モジュール"),
     toolKind: t("Standalone pre-treatment tool", "獨立式前處理工具", "独立型の前処理工具"),
     toolUse: t(

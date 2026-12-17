@@ -26,7 +26,7 @@ async function checkGuide() {
       const bytes = await readFile(await download.path());
       assert.ok(bytes.equals(await readFile("public" + pdf)));
       const sheets = (await PDFDocument.load(bytes)).getPages();
-      assert.deepEqual(sheets.map(sheet => sheet.getWidth() > sheet.getHeight()), [true, false, false, false, false]);
+      assert.deepEqual(sheets.map(sheet => sheet.getWidth() > sheet.getHeight()), [true, false, false, false, false, false]);
       const search = page.getByRole("searchbox");
       await search.fill("unrelated-query");
       await link.waitFor({ state: "detached" });
@@ -53,6 +53,17 @@ async function checkGuide() {
       const rear = await page.locator("#panel-layers svg").evaluateAll(views =>
         views.map(view => [...view.querySelectorAll("text")].at(-1).textContent));
       assert.notEqual(rear[0], rear[1]);
+      assert.deepEqual(await page.locator("article > div > section").evaluateAll(nodes => nodes.map(n => n.id).slice(0, 4)),
+        ["flow", "panel-layers", "process-principles", "equipment"]);
+      const principles = page.locator("#process-principles");
+      await principles.locator("img").evaluate(photo => photo.decode());
+      assert.equal(await principles.locator("dl:first-of-type dt").count(), 3);
+      assert.match(await principles.textContent(), /0\.1%.*400%/);
+      assert.deepEqual(await principles.locator("dl:last-of-type dd").allTextContents(), ["≈23×", "1.5%", "99.3%"]);
+      if (locale === "zh-TW") {
+        assert.match(await principles.textContent(), /常溫銑削.*第一道銑削.*熱塑性.*熱固性.*第二道銑削.*篩分與氣流分選/);
+        assert.match(await principles.textContent(), /依重量推算.*實測含銀量.*SGS.*回收履歷/);
+      }
       assert.deepEqual(await page.locator("#equipment h3").allTextContents(),
         ["JB Removal Tool", "Economic", "Basic", "Premium", "PLUS"]);
       assert.match(await page.locator("#jb-removal-tool p").textContent(), /Economic.*Basic.*Premium/);
@@ -121,7 +132,7 @@ async function checkGuide() {
       await page.evaluate(() => document.fonts.ready);
       for (const width of [1440, 1127, 768, 390, 320]) {
         await page.setViewportSize({ width, height: 860 });
-        const overflow = await page.evaluate(() => [...document.querySelectorAll("main article, #flow, #flow a, #equipment, main figure, main table, main tbody tr, main td, main tbody th, main nav")]
+        const overflow = await page.evaluate(() => [...document.querySelectorAll("main article, #flow, #process-principles, #process-principles dl > div, #equipment, main figure, main table, main tbody tr, main td, main tbody th, main nav")]
           .filter(el => el.getBoundingClientRect().right > innerWidth + 1 || el.scrollWidth > el.clientWidth + 1)
           .map(el => el.tagName));
         assert.deepEqual(overflow, [], locale + " " + width + " " + overflow);

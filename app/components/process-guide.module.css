@@ -67,6 +67,19 @@
 .reader figcaption { color: var(--color-gray-650); margin-top: 14px; font-size: var(--pv-type-interface); }
 .reader .layers figcaption { margin: 0 0 8px; font-size: var(--pv-type-group); font-weight: var(--pv-weight-bold); color: var(--pv-ink); }
 .reader .sheet section[id] { scroll-margin-top: 110px; }
+.milling { display: grid; grid-template-columns: 1fr 43%; gap: 6%; align-items: center; padding-block: 32px; }
+.milling img { display: block; width: 100%; height: auto; }
+.principles h3 + p { margin-top: 14px; }
+.principles :is(dl, dd) { margin: 0; }
+.separation > div { display: grid; grid-template-columns: 30% 1fr; gap: 5%; padding-block: 22px; border-top: 1px solid var(--pv-line); }
+.separation dt span { display: block; color: var(--color-gray-650); font-size: var(--pv-type-interface); margin-bottom: 4px; }
+.separation dt strong { font-size: var(--pv-type-group); }
+.results { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5%; padding-block: 28px; border-block: 1px solid var(--pv-line); }
+.results > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 10px; }
+.results dt { font-size: var(--pv-type-interface); line-height: 1.5; }
+.results dd { font-size: var(--pv-type-panel); letter-spacing: var(--pv-heading-tracking); font-weight: 400; line-height: 1.12; }
+.trace { padding-block: 28px; }
+.trace p { max-width: 85ch; }
 .tool { display: grid; grid-template-columns: 1fr 42%; gap: 36px; align-items: center; padding-block: 32px; border-bottom: 1px solid var(--pv-line); }
 .tool strong { display: block; margin: 12px 0 6px; }
 .tool p { max-width: 64ch; }
@@ -144,6 +157,11 @@
 .printMark, .printFoot { display: none; }
 
 @media screen and (max-width: 760px) {
+  .milling, .separation > div, .results { grid-template-columns: 1fr; gap: 18px; padding-block: 20px; }
+  .separation > div { gap: 8px; }
+  .results > div { display: grid; grid-template-columns: 6.5rem 1fr; align-items: center; }
+  .results dd { grid-area: 1 / 1; }
+  .trace { padding-block: 20px; }
   .intro, .line { grid-template-columns: 1fr; gap: 18px; }
   .end, .toolbar { padding: 12px 0; }
   .reader .download { padding-inline: 12px; gap: 8px; }
@@ -215,6 +233,18 @@
   .layers { display: grid; grid-template-columns: 38mm 1fr; align-items: center; border-top: 1px solid var(--pv-line); padding-top: 4mm; }
   .layers svg { width: 122mm; justify-self: center; }
   .reader .layers figcaption { font-size: 12pt; margin: 0; padding-right: 4mm; }
+  .milling { padding-block: 6mm; gap: 7mm; }
+  .principles { font-size: 10pt; line-height: 1.5; }
+  .principles h3 + p { margin-top: 2.5mm; }
+  .separation > div { padding-block: 4mm; gap: 6mm; }
+  .separation dt span { font-size: 9pt; }
+  .separation dt strong { font-size: 11pt; }
+  .results { gap: 6mm; padding-block: 5mm; }
+  .results > div { gap: 2mm; }
+  .results dt { font-size: 9.5pt; }
+  .results dd { font-size: 24pt; }
+  .trace { padding-block: 5mm 0; }
+  .trace p { max-width: none; }
   .tool { padding-block: 2mm; grid-template-columns: 1fr 40mm; gap: 5mm; }
   .tool strong { display: inline; margin: 0 0 0 3mm; font-size: 9pt; }
   .reader .tool h3 { display: inline; }

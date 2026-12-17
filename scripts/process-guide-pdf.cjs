@@ -34,7 +34,7 @@ async function generate() {
         format: "A4", printBackground: true, preferCSSPageSize: true, tagged: true, outline: true,
       });
       const document = await PDFDocument.load(pdf);
-      if (document.getPageCount() !== 5) throw new Error(`Unexpected page count: ${locale}, ${document.getPageCount()}`);
+      if (document.getPageCount() !== 6) throw new Error(`Unexpected page count: ${locale}, ${document.getPageCount()}`);
       for (const [index, sheet] of document.getPages().entries()) {
         if ((sheet.getWidth() > sheet.getHeight()) !== (index === 0)) {
           throw new Error(`Unexpected orientation on ${locale} page ${index + 1}`);

@@ -59,6 +59,37 @@ function PanelLayers({ guide, doubleGlass = false }: { guide: ProcessGuide; doub
   </figure>;
 }
 
+function ProcessPrinciples({ guide }: { guide: ProcessGuide }) {
+  return <section id="process-principles" aria-labelledby="principles-title" className={s.principles}>
+    <h2 className={s.outputs} id="principles-title">{guide.principlesTitle}</h2>
+    <div className={s.milling}>
+      <div>
+        <h3>{guide.ambientTitle}</h3>
+        <p>{guide.ambient}</p>
+      </div>
+      <figure>
+        <img src="/images/pvc-function-03.webp" width="2904" height="1652" alt={guide.millingAlt}/>
+        <figcaption>{guide.millingCaption}</figcaption>
+      </figure>
+    </div>
+    <dl className={s.separation}>
+      {guide.separation.map(([stage, title, detail]) => <div key={stage}>
+        <dt><span>{stage}</span><strong>{title}</strong></dt>
+        <dd>{detail}</dd>
+      </div>)}
+    </dl>
+    <dl className={s.results}>
+      {guide.results.map(([value, label]) => <div key={value}>
+        <dt>{label}</dt><dd>{value}</dd>
+      </div>)}
+    </dl>
+    <div className={s.trace}>
+      <h3>{guide.traceTitle}</h3>
+      <p>{guide.trace}</p>
+    </div>
+  </section>;
+}
+
 function EquipmentViews({ guide, locale }: { guide: ProcessGuide; locale: OurSolutionLocale }) {
   return <section className={s.equipment} id="equipment" aria-labelledby="equipment-title">
     <h2 className={s.outputs} id="equipment-title">{guide.equipmentTitle}</h2>
@@ -246,10 +277,14 @@ export async function ProcessReader({ locale, searchParams }: {
         </div>
         <div className={s.sheet}>
           <PageMark guide={guide} page={3} />
-          <EquipmentViews guide={guide} locale={locale}/>
+          <ProcessPrinciples guide={guide} />
         </div>
         <div className={s.sheet}>
           <PageMark guide={guide} page={4} />
+          <EquipmentViews guide={guide} locale={locale}/>
+        </div>
+        <div className={s.sheet}>
+          <PageMark guide={guide} page={5} />
           <h2 className={s.outputs}>{guide.outputsTitle}</h2>
           <p className={s.basis}>{guide.basis}</p>
           <div className={s.early}><strong>{guide.early}</strong><p>{guide.earlyItems}</p></div>
@@ -268,7 +303,7 @@ export async function ProcessReader({ locale, searchParams }: {
           </section>)}
         </div>
         <div className={s.sheet}>
-          <PageMark guide={guide} page={5} />
+          <PageMark guide={guide} page={6} />
           <Planning guide={guide}/>
           <div className={s.printFoot}>www.pvcirconomy.com/support/ <span>business@pvcirconomy.com</span></div>
         </div>

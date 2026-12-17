@@ -17,7 +17,7 @@ export function processGuideEntry(locale: OurSolutionLocale, market: PublicSolut
     href: localizedPublicPath(locale, processPath) + "?market=" + market,
     pdf: "/documents/PV-Circulator-Process-" + locale + ".pdf",
     support: localizedPublicPath(locale, "/support/") + "?market=" + market,
-    keywords: "PV Circulator PLUS recycling process flow panel module broken double glass glass-glass backsheet standard line materials diagram guide PDF quality purity power air water utilities footprint dimensions layout space kW PLUS Basic Economic Premium 製程 介紹 流程 流程圖 回收材料 太陽能板 板型 單玻 雙玻 破損 破片 電池粉 銀 銅帶 玻璃 背板 EVA 純度 電力 壓縮空氣 安裝 占地 空間規劃 リサイクル 工程 パネル 両面ガラス 破損 素材 回収 純度 設置面積",
+    keywords: "PV Circulator PLUS recycling process flow panel module broken double glass glass-glass backsheet standard line materials diagram guide PDF milling separation traceability silver powder airflow quality purity power air water utilities footprint dimensions layout space kW PLUS Basic Economic Premium 製程 介紹 原理 常溫 銑削 篩分 氣流分選 回收履歷 含銀細粉 流程 流程圖 回收材料 太陽能板 板型 單玻 雙玻 破損 破片 電池粉 銀 銅帶 玻璃 背板 EVA 純度 電力 壓縮空氣 安裝 占地 空間規劃 リサイクル 分離原理 常温 切削 銀含有微粉 風力選別 工程 パネル 両面ガラス 破損 素材 回収 純度 設置面積",
   };
 }
 export type ProcessGuideEntry = ReturnType<typeof processGuideEntry>;
