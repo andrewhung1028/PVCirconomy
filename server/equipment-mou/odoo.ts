@@ -2,9 +2,10 @@ import "server-only";
 import { createHash } from "node:crypto";
 import { equipmentCaseNumber } from "../../lib/equipment-sales-case";
 
-export type QuoteCase = { id: string; company: string; email: string; quotation_reference: string | null };
+export type QuoteCase = { id: string; company: string; email: string; quotation_reference: string | null; draftCompanyId?: number | null; draftId?: number | null; pendingDraft?: boolean };
 type Relation = [number, string];
 type Order = {
+  draftCompanyId?: number;
   id: number; name: string; partner_id: Relation; currency_id: Relation;
   origin: string | false; client_order_ref: string | false;
   date_order: string; validity_date: string | false;
@@ -16,7 +17,7 @@ type Line = {
   price_unit: number; discount: number; price_subtotal: number;
 };
 type Attachment = { id: number; name: string; file_size: number; checksum: string; create_date: string };
-type Domain = (string | [string, string, string | number | boolean])[];
+type Domain = (string | [string, string, string | number | boolean | number[]])[];
 const maxPdfBytes = 4_000_000; // Leave headroom below the Vercel function response limit.
 
 export class QuoteError extends Error {}
@@ -24,17 +25,26 @@ export function quoteMessage(error: unknown) {
   return error instanceof QuoteError ? error.message : "暫時無法從 Odoo 讀取報價，請稍後再試。";
 }
 
-// Keep the destination and operation fixed. Never pass through a caller-supplied URL or RPC method.
-async function search<T>(
-  model: "sale.order" | "sale.order.line" | "res.partner" | "ir.attachment",
-  domain: Domain, fields: string[], limit: number, order = "id desc",
-): Promise<T[]> {
+type Model = "sale.order" | "sale.order.line" | "res.partner" | "ir.attachment" | "res.company"
+  | "product.product" | "product.pricelist" | "product.pricelist.item";
+
+// This server-only client supports reads and a single write operation.
+export async function odooRequest(method: `${Model}/search_read` | "sale.order/create", body: object) {
   const key = process.env.ODOO_API_KEY;
   if (!key) throw new QuoteError("網站尚未設定 Odoo 連線，請聯絡管理員。");
-  const response = await fetch(`https://tsgc.odoo.com/json/2/${model}/search_read`, {
+  const response = await fetch(`https://tsgc.odoo.com/json/2/${method}`, {
     method: "POST", redirect: "error", cache: "no-store", signal: AbortSignal.timeout(15000),
     headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ domain, fields, limit, order, context: { bin_size: false } }),
+    body: JSON.stringify(body),
+  });
+  return response;
+}
+
+export async function search<T>(
+  model: Model, domain: Domain, fields: string[], limit: number, order = "id desc", context: object = {},
+): Promise<T[]> {
+  const response = await odooRequest(`${model}/search_read`, {
+    domain, fields, limit, order, context: { bin_size: false, ...context },
   });
   if (response.status === 401 || response.status === 403) throw new QuoteError("Odoo 驗證或讀取權限不足，請聯絡管理員。");
   if (!response.ok) throw new Error("odoo_read_failed");
@@ -45,7 +55,10 @@ async function search<T>(
   return rows;
 }
 
-const normalize = (s: string | false) => (s || "").normalize("NFKC").trim().replace(/\s+/g, " ").toLowerCase();
+// Use the same sales company for drafts, issued quotations, lines and attachments.
+export const contextFor = (id?: number | null) => id ? { lang: "en_US", allowed_company_ids: [id] } : {};
+
+export const normalize = (s: string | false) => (s || "").normalize("NFKC").trim().replace(/\s+/g, " ").toLowerCase();
 
 export async function findIssuedOrder(item: QuoteCase, requested = "") {
   const number = equipmentCaseNumber(item.id);
@@ -53,9 +66,11 @@ export async function findIssuedOrder(item: QuoteCase, requested = "") {
   if (reference.length > 120 || /[\x00-\x1f]/.test(reference)) throw new QuoteError("請輸入完整報價編號。");
   const match: Domain = reference ? [["name", "=", reference]]
     : ["|", ["origin", "=", number], ["client_order_ref", "=", number]];
+  const ctx = contextFor(item.draftCompanyId);
+  if (item.draftCompanyId) match.unshift(["company_id", "=", item.draftCompanyId]);
   const orders = await search<Order>("sale.order", [["state", "=", "sent"], ...match],
     ["id", "name", "partner_id", "currency_id", "origin", "client_order_ref", "date_order", "validity_date",
-      "amount_untaxed", "amount_tax", "amount_total"], 2);
+      "amount_untaxed", "amount_tax", "amount_total"], 2, "id desc", ctx);
   if (!orders.length) throw new QuoteError(reference
     ? "查無已寄出的報價。請核對報價編號、Odoo 狀態與讀取權限。"
     : "Odoo 尚未以這個 MOU 編號登錄已寄出的報價。可改用報價編號查詢。");
@@ -64,17 +79,18 @@ export async function findIssuedOrder(item: QuoteCase, requested = "") {
   const order = orders[0];
   const refs = [order.origin, order.client_order_ref];
   const conflicts = refs.some(ref => ref && ref.match(/PV-[0-9a-f-]{36}/ig)?.some(id => id.toUpperCase() !== number));
-  if (conflicts || (reference ? order.name !== reference : !refs.includes(number))) {
+  if ((item.draftId && order.id !== item.draftId) || (item.pendingDraft && !refs.includes(number)) ||
+      conflicts || (reference ? order.name !== reference : !refs.includes(number))) {
     throw new QuoteError("報價與 MOU 案件編號不符，請核對 Odoo 的來源文件與客戶參考編號。");
   }
   const [buyer] = await search<Partner>("res.partner", [["id", "=", order.partner_id[0]]],
-    ["email", "commercial_company_name"], 1);
+    ["email", "commercial_company_name"], 1, "id desc", ctx);
   const company = buyer && normalize(buyer.commercial_company_name);
   const email = buyer && normalize(buyer.email);
   if (company ? company !== normalize(item.company) : !email || email !== normalize(item.email)) {
     throw new QuoteError("Odoo 客戶與 MOU 簽署方不符，請核對公司名稱或聯絡信箱。");
   }
-  return order;
+  return item.draftCompanyId ? { ...order, draftCompanyId: item.draftCompanyId } : order;
 }
 
 function fileKind(name: string, reference: string) {
@@ -91,7 +107,7 @@ const pdfScope = (id: number): Domain => [
 
 async function documents(order: Order) {
   const files = await search<Attachment>("ir.attachment", pdfScope(order.id),
-    ["id", "name", "file_size", "checksum", "create_date"], 101);
+    ["id", "name", "file_size", "checksum", "create_date"], 101, "id desc", contextFor(order.draftCompanyId));
   if (files.length > 100) throw new QuoteError("附件過多，請至 Odoo 核對文件。");
   return files.flatMap(file => {
     const kind = fileKind(file.name, order.name);
@@ -103,7 +119,7 @@ async function documents(order: Order) {
 export async function quoteDetails(order: Order) {
   const [lines, files] = await Promise.all([
     search<Line>("sale.order.line", [["order_id", "=", order.id], ["display_type", "=", false]],
-      ["id", "name", "product_uom_qty", "product_uom_id", "price_unit", "discount", "price_subtotal"], 501, "sequence, id"),
+      ["id", "name", "product_uom_qty", "product_uom_id", "price_unit", "discount", "price_subtotal"], 501, "sequence, id", contextFor(order.draftCompanyId)),
     documents(order).catch(() => null),
   ]);
   if (lines.length > 500) throw new QuoteError("報價品項超過顯示上限，請至 Odoo 查看完整明細。");
@@ -119,7 +135,7 @@ export async function quotePdf(item: QuoteCase, fileId: number) {
   const [row] = await search<{ datas: string }>("ir.attachment", [
     ...pdfScope(order.id), ["id", "=", file.id], ["name", "=", file.name], ["checksum", "=", file.checksum],
     ["file_size", "=", file.file_size],
-  ], ["datas"], 1);
+  ], ["datas"], 1, "id desc", contextFor(order.draftCompanyId));
   if (!row?.datas) return null;
   const bytes = Buffer.from(row.datas, "base64");
   if (bytes.length !== file.file_size || bytes.toString("ascii", 0, 5) !== "%PDF-" ||

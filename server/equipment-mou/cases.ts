@@ -14,7 +14,11 @@ export function initializeSigningStore() {
     await sql`ALTER TABLE pv_equipment_mou_acceptances
       ADD COLUMN IF NOT EXISTS completed_at timestamptz,
       ADD COLUMN IF NOT EXISTS quotation_reference text,
-      ADD COLUMN IF NOT EXISTS contract_reference text`;
+      ADD COLUMN IF NOT EXISTS contract_reference text,
+      ADD COLUMN IF NOT EXISTS odoo_draft_started_at timestamptz,
+      ADD COLUMN IF NOT EXISTS odoo_draft_creator text,
+      ADD COLUMN IF NOT EXISTS odoo_draft_company_id integer,
+      ADD COLUMN IF NOT EXISTS odoo_draft_id integer`;
   })().catch(error => {
     signingStoreReady = undefined;
     throw error;
@@ -34,19 +38,21 @@ export async function listSalesCases(query: string) {
   const sql = database();
   return sql`SELECT id::text, document->'contact'->>'company' AS company, document->'contact'->>'email' AS email,
     document->'input'->>'installationMarket' AS market, document->'input'->>'purchaseOption' AS purchase,
-    completed_at, quotation_reference, contract_reference FROM pv_equipment_mou_acceptances
+    completed_at, quotation_reference, contract_reference, odoo_draft_started_at, odoo_draft_company_id, odoo_draft_id FROM pv_equipment_mou_acceptances
     WHERE completed_at IS NOT NULL AND (${id}::uuid IS NULL OR id = ${id}::uuid)
     ORDER BY completed_at DESC, id DESC LIMIT 25`;
 }
 
-export async function linkSalesDocument(id: string, reference: string, kind: string) {
+export async function linkSalesDocument(id: string, reference: string, kind: string, verifiedOrderId: number | null = null) {
   if (!salesCaseId(id) || !reference || reference.length > 120 || /[\x00-\x1f]/.test(reference)) return false;
   await initializeSigningStore();
   const sql = database();
   // Replaying the same entry is safe; concurrent entries cannot replace another reference.
   const rows = kind === "quotation"
     ? await sql`UPDATE pv_equipment_mou_acceptances SET quotation_reference=${reference}
-      WHERE id=${id}::uuid AND completed_at IS NOT NULL AND (quotation_reference IS NULL OR quotation_reference=${reference}) RETURNING id`
+      WHERE id=${id}::uuid AND completed_at IS NOT NULL AND (quotation_reference IS NULL OR quotation_reference=${reference})
+        AND (odoo_draft_started_at IS NULL OR (${verifiedOrderId}::integer IS NOT NULL
+          AND (odoo_draft_id IS NULL OR odoo_draft_id=${verifiedOrderId}))) RETURNING id`
     : kind === "contract"
       ? await sql`UPDATE pv_equipment_mou_acceptances SET contract_reference=${reference}
         WHERE id=${id}::uuid AND completed_at IS NOT NULL AND quotation_reference IS NOT NULL
@@ -92,5 +98,8 @@ export async function quoteCase(id: string) {
   return {
     id: String(row.id), company: String(row.company || ""), email: String(row.email || ""),
     quotation_reference: row.quotation_reference as string | null,
+    draftCompanyId: row.odoo_draft_company_id as number | null,
+    draftId: row.odoo_draft_id as number | null,
+    pendingDraft: !!row.odoo_draft_started_at && !row.odoo_draft_id,
   };
 }

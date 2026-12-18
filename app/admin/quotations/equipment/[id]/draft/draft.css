@@ -1,0 +1,19 @@
+.eq-draft :is(select, input[type="number"]) {
+  display: block;
+  margin-top: 8px;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px;
+  background: white;
+  color: inherit;
+  border: 1px solid #929693;
+  font: inherit;
+}
+.eq-draft select { max-width: 580px; }
+.eq-draft :is(select,input):focus-visible { outline: 3px solid var(--pa-yellow); outline-offset: 3px; }
+.eq-draft table { margin-top: 20px; }
+.eq-draft .eq-choice { display: flex; gap: 12px; align-items: flex-start; line-height: 1.6; padding-block: 15px; cursor: pointer; }
+.eq-draft .eq-choice input { width: 18px; height: 18px; margin: 2px 0; flex-shrink: 0; accent-color: var(--pa-ink); }
+.eq-draft .eq-trial { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 20px; }
+.eq-draft .eq-note .eq-choice { padding-top: 0; }
+.eq-draft p[role="alert"] { margin-top: 16px; color: #8c261d; }

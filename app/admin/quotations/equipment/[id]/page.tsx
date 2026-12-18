@@ -16,7 +16,7 @@ async function linkQuote(id: string, reference: string) {
   let saved = false;
   try {
     const order = await findIssuedOrder(item, reference);
-    saved = order.name === reference && await linkSalesDocument(item.id, reference, "quotation");
+    saved = order.name === reference && await linkSalesDocument(item.id, reference, "quotation", order.id);
   } catch {
     // A stale preview or failed verification must not change the local case.
   }
@@ -112,6 +112,11 @@ export default async function Page({ params, searchParams }: {
       <p>{equipmentCaseNumber(item.id)}</p>
       {admin && <a href={`/admin/inquiries/?case=${item.id}#sales-cases`}>返回 MOU 案件</a>}
     </div>
+    {admin && !item.quotation_reference && <p>
+      <a className="pa-primary" href={path(item.id) + "draft/"}>
+        {item.pendingDraft || item.draftId ? "查看 Odoo 草稿進度" : "建立 Odoo 報價草稿"}
+      </a>
+    </p>}
     {conflict === "1" && <p className="eq-note" role="alert">未儲存報價編號。請重新核對案件和報價狀態。</p>}
     {item.quotation_reference && "error" in result && <p>正式報價編號　{item.quotation_reference}</p>}
     {!item.quotation_reference &&
