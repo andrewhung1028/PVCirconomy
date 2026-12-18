@@ -1,0 +1,258 @@
+const assert = require("node:assert/strict");
+const { randomUUID } = require("node:crypto");
+const { PGlite } = require("@electric-sql/pglite");
+const Module = require("node:module");
+require("./helpers/typescript.cjs");
+const db = new PGlite();
+const sql = async (parts, ...args) =>
+  (
+    await db.query(
+      parts.reduce((t, s, i) => t + s + (i < args.length ? "$" + (i + 1) : ""), ""),
+      args,
+    )
+  ).rows;
+const messages = [];
+const staff = { email: "sales@example.org", oid: "fixture", adminRole: "sales" };
+const admin = { email: "sample-officer@pvcirconomy.com", oid: "fixture2", adminRole: "admin" };
+let current = staff,
+  failed = false;
+process.env.NDA_SIGNER_EMAIL = admin.email;
+
+const load = Module._load;
+Module._load = function (name, ...rest) {
+  if (name === "server-only") return {};
+  if (name.endsWith("/db/client")) return { database: () => sql };
+  if (name.endsWith("/auth/microsoft"))
+    return {
+      trustedOrigin: (req) => req.headers.get("origin") === "https://example.org",
+      authConfig: () => ({ origin: "https://example.org", key: Buffer.alloc(32) }),
+      staffSession: async () => current,
+    };
+  if (name.endsWith("/delivery/communications"))
+    return {
+      sendBusinessCaseMessage: async (msg, files) => {
+        if (failed) throw Error("mock mail failure");
+        messages.push({ body: msg.body.content, recipients: msg.toRecipients, cc: msg.ccRecipients, files });
+      },
+    };
+  if (name === "next/navigation")
+    return {
+      notFound() {
+        throw Error("404");
+      },
+      redirect() {
+        throw Error("redirect");
+      },
+    };
+  return load.call(this, name, ...rest);
+};
+const {
+  draftAgreement,
+  standaloneList,
+  ndaStatuses,
+  ndaHistory,
+  completedPdf,
+  initNda,
+  hash,
+} = require("../server/nda/store.ts");
+const {
+  createStandalone,
+  invite,
+  withdraw,
+  requestCode,
+  verifyCode,
+  customerSign,
+  countersign,
+  anniversary,
+  deliver,
+} = require("../server/nda/workflow.ts");
+const { POST } = require("../app/api/nda/route.ts");
+const { GET } = require("../app/admin/inquiries/[id]/nda/pdf/route.ts");
+const { manageNda } = require("../app/admin/inquiries/[id]/nda/actions.ts");
+Module._load = load;
+const key = randomUUID(),
+  other = randomUUID();
+const doc = {
+  terms: {
+    seller: "PV Circonomy Company",
+    agent: null,
+    agentCandidates: [],
+    governingLaw:
+      "Governing law. This Article is governed by the laws in force at the proposed installation site (United States), including applicable national, federal, state or provincial law.",
+  },
+  contact: {
+    company: "Sample Solar Recycling Ltd.",
+    name: "Alex Sample",
+    address: "10 Example Road, San Diego, CA",
+    email: "alex@example.org",
+    jobTitle: "Director",
+  },
+  input: {
+    installationMarket: "US",
+    installationSite: "San Diego",
+    installationPostalCode: "92101",
+    purchaseOption: "Trial-based PO (TBP)",
+  },
+};
+const tok = () => messages.at(-1).body.match(/#([\w-]{43})/)[1];
+const code = () => messages.at(-1).body.match(/\b[0-9]{6}\b/)[0];
+const api = (body, origin = "https://example.org") =>
+  POST(
+    new Request("https://example.org/api/nda/", {
+      method: "POST",
+      headers: { origin, "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    }),
+  );
+async function run() {
+  await initNda();
+  await sql`INSERT INTO pv_equipment_mou_acceptances(id,document,completed_at)
+    VALUES (${key},${JSON.stringify(doc)},now()),(${other},${JSON.stringify(doc)},null)`;
+  assert.equal(await draftAgreement(other), null);
+  assert.equal(anniversary("2028-02-29T12:00:00Z", 3), "2031-02-28T12:00:00.000Z");
+  const draft = await draftAgreement(key);
+  const digest = draft.digest;
+  assert.equal(draft.agreement.email, doc.contact.email);
+  assert.equal(draft.mouLaw, doc.terms.governingLaw);
+  const text = JSON.stringify(draft.agreement);
+  assert.doesNotMatch(text, /Tecnoteam|Nicolosi|Italy/i);
+  assert.match(text, /Tainan, Taiwan/);
+  assert.doesNotMatch(text, /tsgc|both entities/i);
+  assert.equal(draft.agreement.seller, "PV Circonomy Company");
+  assert.equal(draft.agreement.clauses.length, 14);
+  current = { ...staff, adminRole: "viewer" };
+  await assert.rejects(manageNda(key, "", new FormData()), /404/);
+  await assert.rejects(invite(key, digest, current));
+  await assert.rejects(invite(key, "outdated-version", staff));
+  assert.equal(messages.length, 0);
+  assert.equal((await api({ action: "code" }, "https://other.example.org")).status, 403);
+  await invite(key, digest, staff);
+  const withdrawn = tok();
+  await requestCode(withdrawn);
+  const otp = code();
+  for (let i = 0; i < 5; i++) await assert.rejects(verifyCode(withdrawn, "000000"));
+  await assert.rejects(verifyCode(withdrawn, otp));
+  await withdraw(key, (await ndaHistory(key))[0].id, staff);
+  await assert.rejects(requestCode(withdrawn));
+  assert.equal((await ndaHistory(key))[0].status, "已撤回");
+  await invite(key, digest, staff);
+  const expired = tok();
+  await sql`UPDATE pv_mutual_ndas SET deadline=now()-interval '1 day' WHERE closed_at IS NULL`;
+  await assert.rejects(requestCode(expired));
+  const results = await Promise.allSettled([invite(key, digest, staff), invite(key, digest, staff)]);
+  assert.equal(results.filter((x) => x.status === "fulfilled").length, 1);
+  const token = tok();
+  const id = (await ndaHistory(key))[0].id;
+  const counter = (actor) =>
+    countersign(key, id, digest, actor, "Jamie Example", "Authorized representative", "Tainan, Taiwan (台南)", true);
+  await assert.rejects(counter(admin));
+  assert.equal((await api({ action: "code", token })).status, 200);
+  await assert.rejects(requestCode(token));
+  const value = code();
+  const { access, agreement } = await (await api({ action: "verify", token, code: value })).json();
+  assert.deepEqual(agreement, draft.agreement);
+  await assert.rejects(verifyCode(token, value));
+  const sign = (name = "Alex Sample", consent = true, d = digest) =>
+    customerSign(access, d, name, "Director", "San Diego, USA", consent);
+  await assert.rejects(sign("Other"));
+  await assert.rejects(sign(undefined, false));
+  await assert.rejects(sign(undefined, true, "bad"));
+  await sign();
+  await assert.rejects(sign());
+  await assert.rejects(requestCode(token));
+  await assert.rejects(counter(staff));
+  await assert.rejects(counter({ ...admin, email: agreement.email }));
+  assert.equal((await ndaHistory(key))[0].status, "待我方簽署");
+  failed = true;
+  await assert.rejects(counter(admin), /PDF 已保存/);
+  failed = false;
+  const [final] = await ndaHistory(key);
+  assert.equal(final.status, "已生效");
+  assert.equal(final.mailed, null);
+  assert.equal(final.expires, anniversary(final.seller.signed, 5));
+  assert.equal(final.protectedUntil, final.expires);
+  await assert.rejects(counter(admin));
+  await assert.rejects(invite(key, digest, staff));
+  await assert.rejects(withdraw(key, id, staff));
+  await assert.rejects(deliver(key, id, admin));
+  await sql`UPDATE pv_mutual_ndas SET mail_started=now()-interval '6 minutes' WHERE id=${id}`;
+  await deliver(key, id, staff);
+  await assert.rejects(deliver(key, id, admin));
+  const file = await completedPdf(key, id);
+  assert.equal(await completedPdf(other, id), null);
+  assert.equal(file.bytes.subarray(0, 5).toString(), "%PDF-");
+  assert.equal(hash(file.bytes), final.pdfHash);
+  assert.deepEqual(file.bytes, messages.at(-1).files[0].bytes);
+  assert.equal(messages.at(-1).recipients[0].emailAddress.address, agreement.email);
+  assert.equal(messages.at(-1).cc[0].emailAddress.address, admin.email);
+  const get = () => GET(new Request("https://example.org/pdf/?id=" + id), { params: Promise.resolve({ id: key }) });
+  assert.equal((await get()).status, 403);
+  current = staff;
+  assert.equal((await get()).status, 200);
+  if (process.env.NDA_SAMPLE_DIR) {
+    const { PDFDocument, rgb } = require("pdf-lib");
+    const pdf = await PDFDocument.load(file.bytes);
+    for (const page of pdf.getPages())
+      page.drawText("SAMPLE ONLY     /     NOT EXECUTED", { x: 334, y: 32, size: 10, color: rgb(0.65, 0.18, 0.08) });
+    require("node:fs").writeFileSync(process.env.NDA_SAMPLE_DIR + "/Mutual-NDA-sample.pdf", await pdf.save());
+  }
+  await sql`UPDATE pv_mutual_ndas SET expires_at=now()-interval '1 day' WHERE id=${id}`;
+  assert.equal((await ndaHistory(key))[0].status, "已到期");
+  await invite(key, digest, staff);
+  assert.equal((await ndaHistory(key)).length, 4);
+  assert.deepEqual((await completedPdf(key, id)).bytes, file.bytes);
+  const form = new FormData();
+  const fields = {
+    company: "Example Distribution Inc.",
+    address: "100 Sample Street, USA",
+    contact: "Sam Example",
+    title: "CEO",
+    subject: "Distribution in France",
+    email: "sam@example.org",
+  };
+  for (const [key, value] of Object.entries(fields)) form.set(key, value);
+  await assert.rejects(createStandalone(form, { ...staff, adminRole: "viewer" }));
+  await assert.rejects(createStandalone(new FormData(), staff));
+  const independent = await createStandalone(form, staff);
+  assert.equal((await sql`SELECT * FROM pv_equipment_mou_acceptances WHERE id=${independent}`).length, 0);
+  const standalone = await draftAgreement(independent);
+  const preview = (digest) =>
+    GET(new Request("https://example.org/pdf/?draft=" + digest), { params: Promise.resolve({ id: independent }) });
+  assert.equal((await preview("stale")).status, 409);
+  const draftFile = await preview(standalone.digest);
+  assert.equal(draftFile.status, 200);
+  assert.match(draftFile.headers.get("content-disposition"), /NDA-draft/);
+  if (process.env.NDA_SAMPLE_DIR)
+    require("node:fs").writeFileSync(
+      process.env.NDA_SAMPLE_DIR + "/Standalone-NDA-draft.pdf",
+      Buffer.from(await draftFile.arrayBuffer()),
+    );
+  assert.equal(standalone.agreement.mouDate, null);
+  assert.equal(standalone.agreement.project, fields.subject);
+  assert.equal((await standaloneList("distribution", 0)).items[0].status, "草稿");
+  assert.equal((await standaloneList("other", 0)).items.length, 0);
+  await invite(independent, standalone.digest, staff);
+  const token2 = tok();
+  await requestCode(token2);
+  const review = await verifyCode(token2, code());
+  await customerSign(review.access, review.digest, fields.contact, fields.title, "Paris, France", true);
+  const [entry] = await ndaHistory(independent);
+  assert.equal((await ndaStatuses([key, independent])).get(independent), "待我方簽署");
+  await assert.rejects(
+    countersign(key, entry.id, review.digest, admin, "Jamie Example", "Director", "California", true),
+  );
+  await countersign(independent, entry.id, review.digest, admin, "Jamie Example", "Director", "California", true);
+  assert.equal((await standaloneList("sam@example.org", 0)).items[0].status, "已生效");
+  assert.equal(await completedPdf(key, entry.id), null);
+  assert.ok((await completedPdf(independent, entry.id)).bytes.length > 5000);
+  assert.equal((await ndaStatuses([key])).get(key), "待客戶簽署");
+  console.log(
+    "NDA passed: standalone and signed cases, roles, stale/duplicate/revoked invites, OTP, two signatures, delivery recovery, PDF, expiry and renewal",
+  );
+}
+run()
+  .finally(() => db.close())
+  .catch((e) => {
+    console.error(e);
+    process.exitCode = 1;
+  });

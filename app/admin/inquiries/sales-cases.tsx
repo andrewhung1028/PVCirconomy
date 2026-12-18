@@ -1,3 +1,4 @@
+import { ndaStatuses } from "../../../server/nda/store";
 import { notFound, redirect } from "next/navigation";
 import { equipmentCaseNumber } from "../../../lib/equipment-sales-case";
 import { listSalesCases, linkSalesDocument, quoteCase, salesCaseId } from "../../../server/equipment-mou/cases";
@@ -18,9 +19,10 @@ async function attachDocument(data: FormData) {
 
 export async function SalesCases({ query, conflict, readOnlyReferences = false }: { query: string; conflict: boolean; readOnlyReferences?: boolean }) {
   const cases = await listSalesCases(query).catch(() => null);
+  const statuses = await ndaStatuses(cases?.map(item => item.id) ?? []).catch(() => null);
   return <section id="sales-cases" aria-labelledby="sales-cases-title">
     <h2 id="sales-cases-title">已簽 MOU 的業務案件</h2>
-    <form action="/admin/inquiries/#sales-cases">
+    <form className="pa-case-search" action="/admin/inquiries/#sales-cases">
       <label>MOU 編號／案件編號 <input name="case" defaultValue={query} /></label> <button>搜尋案件</button>
       {query && <a href="/admin/inquiries/#sales-cases"> 查看最近案件</a>}
     </form>
@@ -37,6 +39,7 @@ export async function SalesCases({ query, conflict, readOnlyReferences = false }
           {item.direct && <a className={item.quotation_reference ? "pa-primary" : undefined} href={`/admin/quotations/equipment/${item.id}/`}>
             {item.quotation_reference ? "查看 Odoo 報價單" : "查詢並連結 Odoo 報價"}
           </a>}
+          <a href={`/admin/inquiries/${item.id}/nda/`}>{!statuses ? "查看 NDA" : statuses.has(item.id) ? "NDA · " + statuses.get(item.id) : "建立 NDA"}</a>
           <a href={`/admin/inquiries/${item.id}/print/`}>列印已簽署 MOU</a>
         </div>
         {item.quotation_reference && <p>正式報價編號　{item.quotation_reference}</p>}

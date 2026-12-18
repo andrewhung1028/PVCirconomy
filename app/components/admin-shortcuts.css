@@ -1,0 +1,128 @@
+.pa-dashboard {
+  display: grid;
+  grid-template-columns: clamp(180px, 14vw, 230px) minmax(0, 1fr);
+  column-gap: clamp(28px, 3.2vw, 60px);
+  align-items: start;
+}
+.pa-content {
+  min-width: 0;
+}
+.pa-content [id] {
+  scroll-margin-top: 24px;
+}
+.pa-quick {
+  position: sticky;
+  top: 24px;
+  padding: 4px 18px 24px 0;
+  border-right: 1px solid var(--pa-line);
+  margin-top: 44px;
+  max-height: calc(100svh - 48px);
+  overflow-y: auto;
+  font-size: 15px;
+}
+.pa-quick strong {
+  display: block;
+  font-size: 14px;
+  color: #56595c;
+  margin: 0 0 14px 14px;
+}
+.pa .pa-quick :is(a, button) {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  justify-content: flex-start;
+  align-items: center;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 0;
+  background: white;
+  font-weight: 400;
+  text-decoration: none;
+  text-align: left;
+  line-height: 1.5;
+}
+.pa .pa-quick :is(a, button):hover {
+  background: #f5f5f3;
+}
+.pa .pa-quick :is(a, button):is([aria-current], [aria-selected="true"], [aria-pressed="true"]) {
+  background: var(--pa-yellow);
+  text-decoration: none;
+  font-weight: 700;
+  color: var(--pa-ink);
+}
+.pa .pa-quick :focus-visible {
+  outline: 2px solid var(--pa-ink);
+  outline-offset: -3px;
+}
+.pa .pa-quick .pa-quick-toggle {
+  display: none;
+}
+.pa .pa-quick .pa-parameter-tabs {
+  display: block;
+  border: 0;
+  margin: 0;
+}
+.pa .pa-quick .pa-quick-secondary {
+  border-top: 1px solid var(--pa-line);
+  margin-top: 14px;
+  padding-top: 16px;
+}
+@media (max-width: 1023px) {
+  .pa-dashboard {
+    display: block;
+  }
+  .pa-quick {
+    position: static;
+    max-height: none;
+    border: 0;
+    border-bottom: 1px solid var(--pa-line);
+    padding: 0;
+    margin: 0;
+  }
+  .pa .pa-quick .pa-quick-toggle {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 0;
+    font-weight: 700;
+    border: 0;
+  }
+  .pa-quick-toggle span {
+    font-size: 20px;
+  }
+  .pa-quick strong,
+  .pa-quick [data-open="false"] {
+    display: none;
+  }
+  .pa-quick [data-open="true"] {
+    padding-bottom: 12px;
+  }
+}
+@media print {
+  .pa-dashboard {
+    display: block;
+  }
+  .pa-quick {
+    display: none;
+  }
+}
+
+.pa .pa-case-search,
+.pa .nda-main .nda-record form.nda-buttons {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.pa .pa-case-search label,
+.pa .nda-record form.nda-buttons label {
+  flex: 1 1 280px;
+  max-width: 570px;
+  min-width: 0;
+}
+.pa .pa-case-search a,
+.pa .nda-record form.nda-buttons a {
+  padding-block: 12px;
+}
+.pa .pa-inquiry h3 {
+  overflow-wrap: anywhere;
+}

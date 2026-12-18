@@ -81,7 +81,7 @@ export function QuotationsAdmin() {
 
   return (
     <main className="pa">
-      <AdminNavigation active="quotations" />
+      <AdminNavigation active="quotations">
       <div className="pa-heading">
         <h1>報價管理</h1>
         <p>這裡可下載尚未下單的回收處理費報價。含取件費用的版本請在「代客報價」完成試算後下載或寄送。已下單的報價請至「訂單管理」下載。</p>
@@ -123,6 +123,6 @@ export function QuotationsAdmin() {
         </div>
       </>}
       <p role="status">{message}</p>
-    </main>
+    </AdminNavigation></main>
   );
 }

@@ -11,7 +11,7 @@ import "./staff-quotation.css";
 export function StaffQuotation() {
   const [quote, setQuote] = useState<QuotationBundle | null>(null);
   return <main className="pa staff-quotation" lang="zh-TW">
-    <AdminNavigation active="quotations" />
+    <AdminNavigation active="quotations">
     <div className="pa-heading">
       <a href="/admin/quotations/">返回報價管理</a>
       <h1>代客報價</h1>
@@ -31,5 +31,5 @@ export function StaffQuotation() {
         </div>
       </section>}
     </div>
-  </main>;
+  </AdminNavigation></main>;
 }

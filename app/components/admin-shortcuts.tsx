@@ -1,0 +1,99 @@
+"use client";
+
+import { useEffect, useState, type ReactNode } from "react";
+import { usePathname } from "next/navigation";
+import { ourSolutionParameterMarkets } from "../../lib/our-solution/market";
+import "./admin-shortcuts.css";
+
+type Link = [string, string];
+function shortcuts(active: string, admin: boolean, path: string): Link[] {
+  switch (active) {
+    case "system":
+      if (!admin) return [];
+      if (path === "/admin/system/") return [["使用者管理", "/admin/system/users/"]];
+      return [
+        ["使用者管理", "/admin/system/users/"],
+        ["權限變更紀錄", "#users-events"],
+        ["共用參數", "/admin/system/#solution-parameters-shared"],
+        ...Object.entries(ourSolutionParameterMarkets).map(
+          ([key, m]): Link => [m.label + "參數", "/admin/system/#solution-parameters-" + key],
+        ),
+        ["Business Case 主檔", "/admin/system/#business-case-parameters"],
+        ["設備參數", "/admin/system/#equipment-parameters"],
+      ];
+    case "pricing":
+      return [
+        ["價格設定", "#price-settings"],
+        ["雜項設定", "#price-other"],
+        ["價格版本紀錄", "#price-history"],
+      ];
+    case "delivery":
+      return [
+        ["地址與收貨日曆", "#calendar"],
+        ["自訂運費", "#freight"],
+        ["運輸版本紀錄", "#delivery-history"],
+      ];
+    case "inquiries":
+      return [
+        ["MOU 業務案件", "/admin/inquiries/#sales-cases"],
+        ["新增獨立 NDA", "/admin/inquiries/nda/"],
+        ["獨立 NDA 清單", "/admin/inquiries/nda/#standalone"],
+        ...(path.endsWith("/nda/") && path !== "/admin/inquiries/nda/" ? [["本案簽署紀錄", "#records"] as Link] : []),
+        ...(admin ? [["詢價紀錄", "/admin/inquiries/#inquiry-log"] as Link] : []),
+      ];
+    case "quotations":
+      return [
+        ["回收報價", "/admin/quotations/"],
+        ["代客報價", "/admin/quotations/new/"],
+        ["設備報價 · Odoo", "/admin/quotations/equipment/"],
+      ];
+    default:
+      return [];
+  }
+}
+
+export function AdminShortcuts({ active, admin, children }: { active: string; admin: boolean; children?: ReactNode }) {
+  const path = usePathname().replace(/\/?$/, "/");
+  const [hash, setHash] = useState("");
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    const sync = () => setHash(window.location.hash);
+    sync();
+    window.addEventListener("hashchange", sync);
+    return () => window.removeEventListener("hashchange", sync);
+  }, []);
+  const items = shortcuts(active, admin, path);
+  const selected =
+    items.find(([, href]) => href === path + hash || href === hash) ??
+    items.find(([, href]) => href === path || (href.endsWith("/equipment/") && path.startsWith(href))) ??
+    items.find(([,href])=>href==="#records") ??
+    (active === "system" || active === "orders" ? null : items[0]);
+  return (
+    <nav className="pa-quick" aria-label="快速導航">
+      <button
+        type="button"
+        className="pa-quick-toggle"
+        aria-expanded={open}
+        aria-controls="pa-quick-links"
+        onClick={() => setOpen(!open)}
+      >
+        快速導航 <span aria-hidden="true">{open ? "−" : "＋"}</span>
+      </button>
+      <div
+        id="pa-quick-links"
+        data-open={open}
+        onClick={(event) => {
+          if ((event.target as Element).closest("a,button")) setOpen(false);
+        }}
+      >
+        <strong>快速導航</strong>
+        {items.map(([label, href]) => (
+          <a key={href} href={href} aria-current={selected?.[1] === href ? "location" : undefined}>
+            {label}
+          </a>
+        ))}
+        {children}
+      </div>
+    </nav>
+  );
+}

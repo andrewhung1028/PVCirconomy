@@ -83,10 +83,10 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ b
   const search = typeof query === "string" ? query.trim() : "";
   if (staff.adminRole === "sales") return <div className={font.className}>
     <main className="pa">
-      <AdminNavigation active="inquiries" />
-      <div className="pa-heading"><h1>詢價管理</h1><p>選擇已簽署的 MOU，建立或連結 Odoo 設備報價。</p></div>
+      <AdminNavigation active="inquiries">
+      <div className="pa-heading"><h1>詢價管理</h1><p>從已簽署的 MOU 建立設備報價或 NDA，也可單獨建立 NDA。</p></div>
       <SalesCases query={search} conflict={conflict === "1"} readOnlyReferences />
-    </main>
+    </AdminNavigation></main>
   </div>;
   const mouId = salesCaseId(search);
   const page = search && !mouId ? { records: [], showLatest: false, older: undefined }
@@ -94,12 +94,13 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ b
 
   return <div className={font.className}>
     <main className="pa">
-      <AdminNavigation active="inquiries" />
+      <AdminNavigation active="inquiries">
       <div className="pa-heading">
         <h1>詢價管理</h1>
         <p>查看設備詢價與業務聯絡需求。時間以台北時間顯示。</p>
       </div>
       <SalesCases query={search} conflict={conflict === "1"} />
+      <div id="inquiry-log">
       {page === null ? <p role="alert">無法載入詢價紀錄，請重新整理。</p> : <>
         {page.records.length === 0 ? <p>{search ? "沒有對應的詢價紀錄。" : page.showLatest ? "沒有更早的詢價紀錄。" : "目前沒有詢價紀錄。"}</p> :
           <section aria-label="設備詢價紀錄">
@@ -110,6 +111,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ b
           {page.older && <a className="pa-primary" href={`${path}?before=${page.older}`}>查看較早的紀錄</a>}
         </nav>}
       </>}
-    </main>
+      </div>
+    </AdminNavigation></main>
   </div>;
 }

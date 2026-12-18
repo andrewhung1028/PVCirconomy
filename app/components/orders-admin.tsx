@@ -59,6 +59,7 @@ export function OrdersAdmin() {
   const [configured, setConfigured] = useState(false);
   const [ready, setReady] = useState(false);
   const [orders, setOrders] = useState<Order[]>([]);
+  const [mailOpen,setMailOpen] = useState(false);
   const [filter, setFilter] = useState("all");
   const [query, setQuery] = useState("");
   const [search, setSearch] = useState("");
@@ -99,12 +100,22 @@ export function OrdersAdmin() {
   }
 
   return <main className="pa">
-    <AdminNavigation active="orders" />
+    <AdminNavigation active="orders" quick={user && <>
+      {Object.entries(statuses).map(([value, label]) => <button type="button" key={value} aria-pressed={!mailOpen && filter === value}
+        disabled={busy} onClick={() => {
+          setMailOpen(false); setFilter(value); setPage(1);
+          document.getElementById("order-search")?.scrollIntoView({block:"nearest"});
+        }}>{label}訂單</button>)}
+      {canEdit && <button className="pa-quick-secondary" type="button" aria-pressed={mailOpen} onClick={() => {
+        setMailOpen(true);
+        document.querySelector<HTMLElement>(".pa-mail-settings summary")?.focus();
+      }}>報價單寄件設定</button>}
+    </>}>
     <div className="pa-heading"><h1>訂單管理</h1><p>查看回收訂單申請、交付時段與客戶資料。待確認訂單已占用容量；確認後保留，拒絕後釋放。</p></div>
     {!ready ? <p>載入中…</p> : !user ? <section className="pa-login"><h2>Log in</h2>{configured ? <a className="pa-primary" href="/api/auth/microsoft/login/">Log in with Microsoft</a> : <p>Microsoft 公司登入尚未設定完成。</p>}</section> : <>
-      {canEdit && <CommunicationSettings />}
-      <form className="pa-order-filters" onSubmit={(event) => { event.preventDefault(); setPage(1); setSearch(query); setRevision((value) => value + 1); }}>
-        <label>訂單狀態<select value={filter} disabled={busy} onChange={(event) => { setFilter(event.target.value); setPage(1); }}>{Object.entries(statuses).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
+      {canEdit && <CommunicationSettings open={mailOpen} onToggle={setMailOpen} />}
+      <form id="order-search" className="pa-order-filters" onSubmit={(event) => { event.preventDefault(); setPage(1); setSearch(query); setRevision((value) => value + 1); }}>
+        <label>訂單狀態<select value={filter} disabled={busy} onChange={(event) => { setMailOpen(false); setFilter(event.target.value); setPage(1); }}>{Object.entries(statuses).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
         <label>搜尋訂單<input value={query} maxLength={160} onChange={(event) => setQuery(event.target.value)} placeholder="訂單編號、報價編號、姓名、公司或 Email" /></label>
         <button disabled={busy}>搜尋</button><button type="button" disabled={busy} onClick={() => setRevision((value) => value + 1)}>重新載入</button>
       </form>
@@ -136,5 +147,5 @@ export function OrdersAdmin() {
       <div className="pa-actions"><button disabled={busy || page === 1} onClick={() => setPage((value) => value - 1)}>上一頁</button><span>第 {page} / {Math.max(1, Math.ceil(total / 25))} 頁</span><button disabled={busy || page * 25 >= total} onClick={() => setPage((value) => value + 1)}>下一頁</button></div>
     </>}
     <p role="status">{message}</p>
-  </main>;
+  </AdminNavigation></main>;
 }

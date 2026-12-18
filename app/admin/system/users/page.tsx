@@ -19,7 +19,7 @@ export default async function Page({searchParams}: {searchParams: Promise<{saved
   const directory = await staffDirectory().catch(() => null);
   const saved = (await searchParams).saved === "1";
   return <div className={font.className}><main className="pa pa-users">
-    <AdminNavigation active="system" />
+    <AdminNavigation active="system">
     <div className="pa-heading">
       <a href="/admin/system/">← 返回系統管理</a>
       <h1>使用者管理</h1>
@@ -44,5 +44,5 @@ export default async function Page({searchParams}: {searchParams: Promise<{saved
         </> : <p>目前沒有權限變更紀錄。</p>}
       </section>
     </>}
-  </main></div>;
+  </AdminNavigation></main></div>;
 }

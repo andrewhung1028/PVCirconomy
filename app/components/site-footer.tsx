@@ -19,7 +19,7 @@ export function SiteFooter() {
       document.documentElement.classList.remove("pv-footer-visible");
     };
   }, [pathname]);
-  if (/^\/(admin|settings|api)(\/|$)/.test(pathname)) return null;
+  if (/^\/(admin|settings|api|nda)(\/|$)/.test(pathname)) return null;
 
   const prefix = pathname.match(/^\/(ja|zh)(?=\/|$)/)?.[0] ?? "";
   const t = (en: string, zh: string, ja: string) => prefix === "/zh" ? zh : prefix === "/ja" ? ja : en;

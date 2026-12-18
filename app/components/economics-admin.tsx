@@ -147,8 +147,8 @@ export function EconomicsAdmin() {
 
   function moveTabFocus(event: KeyboardEvent<HTMLButtonElement>, index: number) {
     const count = tabs.length;
-    const target = event.key === "ArrowRight" ? (index + 1) % count
-      : event.key === "ArrowLeft" ? (index - 1 + count) % count
+    const target = event.key === "ArrowRight" || event.key === "ArrowDown" ? (index + 1) % count
+      : event.key === "ArrowLeft" || event.key === "ArrowUp" ? (index - 1 + count) % count
       : event.key === "Home" ? 0 : event.key === "End" ? count - 1 : undefined;
     if (target === undefined) return;
     event.preventDefault();
@@ -187,18 +187,18 @@ export function EconomicsAdmin() {
     finally { setBusy(false); }
   }
 
-  return <main className="pa pa-system-economics"><AdminNavigation active="system" />
-    <div className="pa-heading pa-economics-heading">
-      <h1>系統管理</h1>
-      {canManageEquipment && <a className="pa-primary" href="/admin/system/users/">使用者管理</a>}
-    </div>
-    {session?.user?.role !== "staff" ? <section className="pa-login"><h2>Log in</h2><p>使用 pvcirconomy.com 或 tsgc.com.tw 的 Microsoft 公司帳號管理資料。</p>{session?.configured ? <a className="pa-primary" href="/api/auth/microsoft/login/">Log in with Microsoft</a> : session ? <p>Microsoft 登入尚未設定完成。</p> : null}<p role="status">{status}</p><button onClick={() => void load()}>重新檢查</button></section> : <>
-      <div className="pa-market-switch pa-parameter-tabs" id="solution-parameters" role="tablist" aria-label="選擇參數資料集"
+  return <main className="pa pa-system-economics"><AdminNavigation active="system" quick={session?.user?.role === "staff" && (
+      <div className="pa-market-switch pa-parameter-tabs" id="solution-parameters" role="tablist" aria-orientation="vertical" aria-label="選擇參數資料集"
         onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setFocusedTab(null); }}>
         {tabs.map(({ key, label }, index) => <button key={key} id={`parameter-tab-${key}`} type="button" role="tab"
           aria-selected={activeTab === key} aria-controls={`parameter-panel-${key}`} tabIndex={(focusedTab ?? activeTab) === key ? 0 : -1}
           onKeyDown={event => moveTabFocus(event, index)} onClick={() => activate(key)}>{label}</button>)}
       </div>
+    )}>
+    <div className="pa-heading pa-economics-heading">
+      <h1>系統管理</h1>
+    </div>
+    {session?.user?.role !== "staff" ? <section className="pa-login"><h2>Log in</h2><p>使用 pvcirconomy.com 或 tsgc.com.tw 的 Microsoft 公司帳號管理資料。</p>{session?.configured ? <a className="pa-primary" href="/api/auth/microsoft/login/">Log in with Microsoft</a> : session ? <p>Microsoft 登入尚未設定完成。</p> : null}<p role="status">{status}</p><button onClick={() => void load()}>重新檢查</button></section> : <>
       {tabs.map(({ key }) => key !== market && key !== "business-case" && key !== "equipment" &&
         <div key={key} role="tabpanel" id={`parameter-panel-${key}`} aria-labelledby={`parameter-tab-${key}`} hidden />)}
       <div id={`parameter-panel-${market}`} role="tabpanel" aria-labelledby={`parameter-tab-${market}`} tabIndex={0} hidden={activeTab !== market}>
@@ -267,5 +267,5 @@ export function EconomicsAdmin() {
         {visited.equipment && <EquipmentConfigurationsAdmin />}
       </div>}
     </>}
-  </main>;
+  </AdminNavigation></main>;
 }

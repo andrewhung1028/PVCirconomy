@@ -1,5 +1,7 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+
+import { AdminShortcuts } from "./admin-shortcuts";
 
 const links = [
   ["system", "系統管理"], ["pricing", "價格管理"], ["delivery", "運輸管理"],
@@ -7,8 +9,10 @@ const links = [
 ] as const;
 type Staff = { email: string; adminRole: string };
 
-export function AdminNavigation({ active, onLogout }: {
+export function AdminNavigation({ active, onLogout, quick, children }: {
   active: (typeof links)[number][0];
+  children: ReactNode;
+  quick?: ReactNode;
   onLogout?: () => void;
 }) {
   const [staff, setStaff] = useState<Staff | null>(null);
@@ -37,7 +41,7 @@ export function AdminNavigation({ active, onLogout }: {
     }
   }
 
-  return <header className="pa-header">
+  return <><header className="pa-header">
     <a href="/">PV Circonomy</a>
     <nav aria-label="後台導航">
       {links.filter(([id]) => staff?.adminRole === "admin" || (staff?.adminRole === "sales" && id === "inquiries") || id === "orders" || id === "quotations")
@@ -48,5 +52,9 @@ export function AdminNavigation({ active, onLogout }: {
       <button type="button" disabled={loggingOut} onClick={logout}>登出</button>
       {logoutError && <span role="alert">登出失敗，請重試。</span>}
     </div>}
-  </header>;
+  </header>
+  <div className="pa-dashboard">
+    <AdminShortcuts active={active} admin={staff?.adminRole === "admin"}>{quick}</AdminShortcuts>
+    <div className="pa-content">{children}</div>
+  </div></>;
 }
