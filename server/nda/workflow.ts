@@ -13,6 +13,7 @@ import {
   NdaError,
   signerAllowed,
   snapshot,
+  validatedTopics,
   type Staff,
 } from "./store";
 import { ndaPdf } from "./pdf";
@@ -54,6 +55,29 @@ function operator(staff: Staff) {
   if (!staff.oid || !["admin", "sales"].includes(staff.adminRole)) throw invalid();
 }
 
+async function ensureProject(caseId: string, mou: boolean, staff: Staff) {
+  if (!mou) return;
+  const sql = database();
+  await sql`INSERT INTO pv_nda_projects (id,mou_id,created_by) VALUES (${caseId}::uuid,${caseId}::uuid,${staff.email})
+    ON CONFLICT DO NOTHING`;
+}
+
+export async function saveTopics(caseId: string, digest: string, values: unknown[], staff: Staff) {
+  operator(staff);
+  const topics = validatedTopics(values);
+  const draft = await draftAgreement(caseId);
+  if (!draft || draft.digest !== digest) throw invalid();
+  await ensureProject(caseId, !!draft.agreement.mouDate, staff);
+  const sql = database();
+  const [saved] = await sql`UPDATE pv_nda_projects
+    SET topic_draft=${JSON.stringify({ topics, revision: randomUUID() })}::jsonb
+    WHERE id=${caseId}::uuid AND topic_draft IS NOT DISTINCT FROM ${draft.topicState == null ? null : JSON.stringify(draft.topicState)}::jsonb
+    AND NOT EXISTS (SELECT 1 FROM pv_mutual_ndas WHERE case_id=${caseId}::uuid
+      AND closed_at IS NULL AND coalesce(expires_at,deadline)>now())
+    RETURNING id`;
+  if (!saved) throw invalid();
+}
+
 export async function invite(caseId: string, digest: string, staff: Staff) {
   operator(staff);
   const draft = await draftAgreement(caseId);
@@ -64,14 +88,18 @@ export async function invite(caseId: string, digest: string, staff: Staff) {
   const token = secret(),
     id = randomUUID(),
     sql = database();
-  if (agreement.mouDate) {
-    await sql`INSERT INTO pv_nda_projects (id,mou_id,created_by) VALUES (${caseId}::uuid,${caseId}::uuid,${staff.email})
-      ON CONFLICT DO NOTHING`;
-  }
+  await ensureProject(caseId, !!agreement.mouDate, staff);
   await sql`UPDATE pv_mutual_ndas SET closed_at=now(),token_hash=NULL,code_hash=NULL,access_hash=NULL
     WHERE case_id=${caseId}::uuid AND closed_at IS NULL AND coalesce(expires_at,deadline)<=now()`;
-  const [created] = await sql`INSERT INTO pv_mutual_ndas(id,case_id,snapshot,digest,invited_by,inviter_oid,token_hash)
-    VALUES(${id}::uuid,${caseId}::uuid,${JSON.stringify(agreement)},${digest},${staff.email},${staff.oid},${hash(token)})
+  // Reserve the reviewed topic revision atomically with the invitation so a concurrent edit cannot slip in.
+  const [created] = await sql`WITH reserved AS (
+    UPDATE pv_nda_projects SET topic_draft=${JSON.stringify({ topics: agreement.topics ?? [], revision: id })}::jsonb
+    WHERE id=${caseId}::uuid AND topic_draft IS NOT DISTINCT FROM ${draft.topicState == null ? null : JSON.stringify(draft.topicState)}::jsonb
+      AND NOT EXISTS (SELECT 1 FROM pv_mutual_ndas WHERE case_id=${caseId}::uuid AND closed_at IS NULL)
+    RETURNING id
+  )
+    INSERT INTO pv_mutual_ndas(id,case_id,snapshot,digest,invited_by,inviter_oid,token_hash)
+    SELECT ${id}::uuid,id,${JSON.stringify(agreement)},${digest},${staff.email},${staff.oid},${hash(token)} FROM reserved
     ON CONFLICT DO NOTHING RETURNING deadline`;
   if (!created) throw invalid();
   try {

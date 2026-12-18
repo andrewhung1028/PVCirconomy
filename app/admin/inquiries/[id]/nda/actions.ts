@@ -5,7 +5,7 @@ import { staffSession } from "../../../../../server/auth/microsoft";
 import { canQuoteEquipment } from "../../../../../server/auth/roles";
 import { salesCaseId } from "../../../../../server/equipment-mou/cases";
 import { NdaError } from "../../../../../server/nda/store";
-import { invite, withdraw, countersign, deliver } from "../../../../../server/nda/workflow";
+import { saveTopics, invite, withdraw, countersign, deliver } from "../../../../../server/nda/workflow";
 
 export async function manageNda(caseId: string, _state: string, form: FormData) {
   const staff = await staffSession();
@@ -14,10 +14,11 @@ export async function manageNda(caseId: string, _state: string, form: FormData) 
   const action = form.get("action");
   const id = salesCaseId(String(form.get("id")));
   const digest = String(form.get("digest"));
-  if (form.get("confirm") !== "yes") return "請先勾選確認。";
+  if (action !== "topics" && form.get("confirm") !== "yes") return "請先勾選確認。";
   if (action === "sign" && staff.adminRole !== "admin") notFound();
   try {
-    if (action === "invite") await invite(key, digest, staff);
+    if (action === "topics") await saveTopics(key, digest, form.getAll("topic"), staff);
+    else if (action === "invite") await invite(key, digest, staff);
     else if (id && action === "sign")
       await countersign(
         key,

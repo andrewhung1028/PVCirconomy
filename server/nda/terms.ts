@@ -113,9 +113,9 @@ export const ndaClauses = [
   [
     "ARTICLE 10 - GOVERNING LAW AND DISPUTE RESOLUTION",
     [
-      "10.1 This Agreement and the arbitration agreement contained in this Article shall be governed by the laws of Taiwan (Republic of China), excluding conflict-of-laws rules that would require the application of another jurisdiction's laws.",
+      "10.1 This Agreement and the arbitration agreement contained in this Article shall be governed by the laws of the State of California and applicable federal law of the United States, excluding conflict-of-laws rules that would require the application of another jurisdiction's laws.",
       "10.2 In the event of any dispute, controversy, or claim arising out of or in connection with this Agreement, including its interpretation, validity, enforceability, performance, or termination, the Parties shall first attempt to resolve such dispute through good faith negotiations within thirty (30) days of written notice of the dispute by either Party to the other.",
-      "10.3 Any dispute not resolved within the period specified in Article 10.2 shall be finally resolved by arbitration administered by the International Chamber of Commerce (ICC) under its Rules of Arbitration, by a sole arbitrator appointed pursuant to those Rules. The legal seat of arbitration shall be Tainan, Taiwan (Republic of China). The language of the arbitration shall be English. The award shall be final and binding on the Parties.",
+      "10.3 Any dispute not resolved within the period specified in Article 10.2 shall be finally resolved by arbitration administered by the International Chamber of Commerce (ICC) under its Rules of Arbitration, by a sole arbitrator appointed pursuant to those Rules. The legal seat of arbitration shall be Menifee, California, United States. The language of the arbitration shall be English. The award shall be final and binding on the Parties.",
       "10.4 Nothing in this Article prevents a Party from seeking interim or conservatory measures from a competent court or an emergency arbitrator. An application for such measures shall not waive the agreement to arbitrate. The merits of disputes shall remain subject to Article 10.3.",
     ],
   ],

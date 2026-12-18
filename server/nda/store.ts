@@ -4,6 +4,7 @@ import { database } from "../db/client";
 import { initializeSigningStore, salesCaseId } from "../equipment-mou/cases";
 import { equipmentCaseNumber } from "../../lib/equipment-sales-case";
 import type { EquipmentMouReview } from "../../lib/equipment-mou";
+import { ndaTopics, topicClauses, type NdaTopic } from "../../lib/nda-topics";
 import { ndaVersion, sellerConsent, signatureConsent, type Agreement, type Signature } from "../../lib/mutual-nda";
 
 import { ndaClauses, noticeB, partyB } from "./terms";
@@ -35,6 +36,7 @@ export function initNda() {
       details jsonb, created_by text NOT NULL, created_at timestamptz NOT NULL DEFAULT now(),
       CHECK ((mou_id IS NOT NULL AND id=mou_id AND details IS NULL) OR (mou_id IS NULL AND details IS NOT NULL))
     )`;
+    await sql`ALTER TABLE pv_nda_projects ADD COLUMN IF NOT EXISTS topic_draft jsonb`;
     await sql`CREATE TABLE IF NOT EXISTS pv_mutual_ndas (
       id uuid PRIMARY KEY, case_id uuid NOT NULL REFERENCES pv_nda_projects(id),
       snapshot text NOT NULL, digest text NOT NULL, invited_at timestamptz NOT NULL DEFAULT now(),
@@ -60,20 +62,36 @@ export function snapshot(row: { [key: string]: unknown }) {
   return JSON.parse(row.snapshot) as Agreement;
 }
 
+export function validatedTopics(raw: unknown): NdaTopic[] {
+  if (Array.isArray(raw)) {
+    const ids = ndaTopics.map((item) => item.id).filter((id) => raw.includes(id));
+    if (ids.length === raw.length) return ids;
+  }
+  throw new NdaError("合作標籤無效，請重新整理後再試。");
+}
+
+function draftTerms(state: unknown) {
+  const topics = state == null ? [] : validatedTopics((state as { topics: unknown }).topics);
+  return topics.length
+    ? { version: ndaVersion, topics, clauses: topicClauses(ndaClauses, topics) }
+    : { version: ndaVersion, clauses: ndaClauses };
+}
+
 export async function draftAgreement(caseId: string) {
   const key = salesCaseId(caseId);
   if (!key) return null;
   await initNda();
   const sql = database();
   const [row] =
-    await sql`SELECT completed_at,document->'contact' AS contact,document->'terms' AS terms,document->'input' AS input
-    FROM pv_equipment_mou_acceptances WHERE id=${key}::uuid AND completed_at IS NOT NULL`;
+    await sql`SELECT p.topic_draft,completed_at,document->'contact' AS contact,document->'terms' AS terms,document->'input' AS input
+    FROM pv_equipment_mou_acceptances m LEFT JOIN pv_nda_projects p ON p.mou_id=m.id
+    WHERE m.id=${key}::uuid AND completed_at IS NOT NULL`;
   if (!row) {
-    const [project] = await sql`SELECT details FROM pv_nda_projects WHERE id=${key}::uuid AND mou_id IS NULL`;
+    const [project] = await sql`SELECT details,topic_draft FROM pv_nda_projects WHERE id=${key}::uuid AND mou_id IS NULL`;
     if (!project) return null;
     const { company, address, contact, title, email, subject } = project.details;
     const agreement: Agreement = {
-      version: ndaVersion,
+      ...draftTerms(project.topic_draft),
       reference: "NDA-" + key,
       mouDate: null,
       project: subject,
@@ -87,11 +105,13 @@ export async function draftAgreement(caseId: string) {
       market: "",
       site: "",
       purchase: "",
-      clauses: ndaClauses,
       consent: signatureConsent,
       sellerConsent,
     };
-    return { agreement, mouSeller: null, mouLaw: null, digest: hash(JSON.stringify(agreement)), agent: false };
+    return {
+      agreement, mouSeller: null, mouLaw: null, digest: hash(JSON.stringify(agreement)), agent: false,
+      topicState: project.topic_draft, suggested: [] as NdaTopic[],
+    };
   }
   const { contact, terms, input } = row as unknown as EquipmentMouReview;
   if (
@@ -105,7 +125,7 @@ export async function draftAgreement(caseId: string) {
     throw new NdaError("已簽 MOU 的公司、聯絡人、準據法或安裝地資料不完整，請先核對原件。");
   }
   const agreement: Agreement = {
-    version: ndaVersion,
+    ...draftTerms(row.topic_draft),
     reference: equipmentCaseNumber(key),
     mouDate: new Date(row.completed_at).toISOString(),
     seller: partyB,
@@ -119,11 +139,16 @@ export async function draftAgreement(caseId: string) {
     site: [input.installationSite, input.installationPostalCode].filter(Boolean).join(", "),
     purchase: input.purchaseOption || "Standard sales",
     sellerConsent,
-    clauses: ndaClauses,
     consent: signatureConsent,
   };
+  const suggested: NdaTopic[] = [];
+  if (input.purchaseOption === "Standard sales") suggested.push("sales");
+  if (input.purchaseOption === "Trial-based PO (TBP)") suggested.push("tbp");
+  if (input.polymerOfftake === "Offtake inquiry" || input.offtakeStreams?.length) suggested.push("offtake");
   return {
     agreement,
+    topicState: row.topic_draft,
+    suggested,
     mouSeller: terms.seller,
     mouLaw: terms.governingLaw,
     digest: hash(JSON.stringify(agreement)),

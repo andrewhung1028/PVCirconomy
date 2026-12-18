@@ -1,3 +1,4 @@
+import { ndaTopics } from "../../../../../lib/nda-topics";
 import { notFound } from "next/navigation";
 import { canQuoteEquipment } from "../../../../../server/auth/roles";
 import { staffSession } from "../../../../../server/auth/microsoft";
@@ -6,6 +7,7 @@ import { draftAgreement, ndaHistory, NdaError, signerAllowed } from "../../../..
 import { ndaDate } from "../../../../../lib/mutual-nda";
 import { AdminNavigation } from "../../../../components/admin-navigation";
 import { AgreementText } from "../../../../nda/document";
+import { TopicEditor } from "./topics";
 import { Operation } from "./operation";
 import "../../../../components/pricing-admin.css";
 import "../../../../nda/nda.css";
@@ -76,30 +78,35 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
                 </p>
               )}
               <p>
-                <strong>送簽前核對</strong>　NDA 第 10 條採台灣法及台南 ICC 英文仲裁。第 12.2
+                <strong>送簽前核對</strong>　NDA 第 10 條適用美國加州法及適用的聯邦法。ICC 仲裁地為加州 Menifee，仲裁語言為英語。第 12.2
                 條可能取代先前同一事項的約定。{agreement.mouDate && "請核對與 MOU 第 8 條的關係。"}乙方僅由 PV Circonomy
                 Company 授權代表簽署。
               </p>
-              <a className="pa-primary" href={`/admin/inquiries/${key}/nda/pdf/?draft=${draft.digest}`}>
-                下載未簽署草稿 PDF
-              </a>
               {draft.agent && <p>本案涉及代理商。邀請只會寄給 MOU 上的客戶，代理商不會自動成為簽約方。</p>}
             </>
           )}
-          <AgreementText agreement={agreement} />
-          {!current && (
-            <div className="nda-sign">
-              <h2>邀請客戶簽署</h2>
-              <p>
-                寄給 {agreement.contact}（{agreement.email}）。客戶須先完成信箱驗證。雙方須在寄出後 14 天內完成簽署。
-              </p>
-              <Operation
-                action="invite"
-                caseId={key}
-                digest={draft.digest}
-                confirm="我已核對雙方主體、通知地址及 NDA 條款，確認本版本已獲授權，可送交客戶簽署。"
-              />
-            </div>
+          {current ? (
+            <AgreementText agreement={agreement} />
+          ) : (
+            <TopicEditor key={draft.digest} caseId={key} digest={draft.digest}
+              saved={agreement.topics ?? []} suggested={draft.suggested}>
+              <a className="pa-primary" href={`/admin/inquiries/${key}/nda/pdf/?draft=${draft.digest}`}>
+                下載未簽署草稿 PDF
+              </a>
+              <AgreementText agreement={agreement} />
+              <div className="nda-sign">
+                <h2>邀請客戶簽署</h2>
+                <p>
+                  寄給 {agreement.contact}（{agreement.email}）。客戶須先完成信箱驗證。雙方須在寄出後 14 天內完成簽署。
+                </p>
+                <Operation
+                  action="invite"
+                  caseId={key}
+                  digest={draft.digest}
+                  confirm="我已核對雙方主體、通知地址及 NDA 條款，確認本版本已獲授權，可送交客戶簽署。"
+                />
+              </div>
+            </TopicEditor>
           )}
           {current?.customer && !current.seller && (
             <div className="nda-sign">
@@ -161,6 +168,12 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
                 </h3>
                 <small>NDA-{r.id}</small>
                 <dl>
+                  {r.agreement.topics?.length ? (
+                    <div>
+                      <dt>合作標籤</dt>
+                      <dd>{ndaTopics.filter((t) => r.agreement.topics?.includes(t.id)).map((t) => t.label).join("、")}</dd>
+                    </div>
+                  ) : null}
                   <div>
                     <dt>建立邀請</dt>
                     <dd>

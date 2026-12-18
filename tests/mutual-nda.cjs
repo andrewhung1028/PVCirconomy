@@ -57,6 +57,7 @@ const {
 } = require("../server/nda/store.ts");
 const {
   createStandalone,
+  saveTopics,
   invite,
   withdraw,
   requestCode,
@@ -110,13 +111,33 @@ async function run() {
     VALUES (${key},${JSON.stringify(doc)},now()),(${other},${JSON.stringify(doc)},null)`;
   assert.equal(await draftAgreement(other), null);
   assert.equal(anniversary("2028-02-29T12:00:00Z", 3), "2031-02-28T12:00:00.000Z");
+  const initial = await draftAgreement(key);
+  assert.deepEqual(initial.suggested, ["tbp"]);
+  assert.equal(initial.agreement.topics, undefined);
+  await assert.rejects(saveTopics(key, initial.digest, ["tbp"], { ...staff, adminRole: "viewer" }));
+  await assert.rejects(saveTopics(key, initial.digest, ["tbp", "tbp"], staff));
+  await assert.rejects(saveTopics(key, initial.digest, ["unknown"], staff));
+  const edits = await Promise.allSettled([
+    saveTopics(key, initial.digest, ["visit", "tbp"], staff),
+    saveTopics(key, initial.digest, ["visit", "tbp"], staff),
+  ]);
+  assert.equal(edits.filter((r) => r.status === "fulfilled").length, 1);
   const draft = await draftAgreement(key);
+  assert.deepEqual(draft.agreement.topics, ["tbp", "visit"]);
+  assert.notEqual(initial.digest, draft.digest);
+  await assert.rejects(saveTopics(key, initial.digest, [], staff));
+  await assert.rejects(invite(key, initial.digest, staff));
+  assert.equal(draft.agreement.version, "PVC-MNDA-2026.2");
+  assert.match(JSON.stringify(draft.agreement.clauses[4]), /4[.]3 .*trial protocols.*facility layouts/);
+  assert.doesNotMatch(JSON.stringify(draft.agreement.clauses[4]), /commission structures/);
   const digest = draft.digest;
   assert.equal(draft.agreement.email, doc.contact.email);
   assert.equal(draft.mouLaw, doc.terms.governingLaw);
   const text = JSON.stringify(draft.agreement);
   assert.doesNotMatch(text, /Tecnoteam|Nicolosi|Italy/i);
-  assert.match(text, /Tainan, Taiwan/);
+  assert.match(text, /laws of the State of California and applicable federal law of the United States/);
+  assert.match(text, /seat of arbitration shall be Menifee, California, United States/);
+  assert.doesNotMatch(text, /laws of Taiwan|Tainan, Taiwan/);
   assert.doesNotMatch(text, /tsgc|both entities/i);
   assert.equal(draft.agreement.seller, "PV Circonomy Company");
   assert.equal(draft.agreement.clauses.length, 14);
@@ -127,6 +148,8 @@ async function run() {
   assert.equal(messages.length, 0);
   assert.equal((await api({ action: "code" }, "https://other.example.org")).status, 403);
   await invite(key, digest, staff);
+  await assert.rejects(saveTopics(key, digest, ["agency"], staff));
+  assert.deepEqual((await ndaHistory(key))[0].agreement, draft.agreement);
   const withdrawn = tok();
   await requestCode(withdrawn);
   const otp = code();
@@ -215,10 +238,23 @@ async function run() {
   await assert.rejects(createStandalone(new FormData(), staff));
   const independent = await createStandalone(form, staff);
   assert.equal((await sql`SELECT * FROM pv_equipment_mou_acceptances WHERE id=${independent}`).length, 0);
+  const base = await draftAgreement(independent);
+  assert.deepEqual(base.suggested, []);
+  const selection = new FormData();
+  selection.set("action", "topics");
+  selection.set("digest", base.digest);
+  selection.append("topic", "agency");
+  selection.append("topic", "exclusive");
+  await assert.rejects(manageNda(independent, "", selection), /redirect/);
+  const edited = await draftAgreement(independent);
+  await saveTopics(independent, edited.digest, [], staff);
+  assert.deepEqual(await draftAgreement(independent).then((d) => d.agreement), base.agreement);
+  await saveTopics(independent, base.digest, ["agency", "exclusive"], staff);
   const standalone = await draftAgreement(independent);
+  assert.deepEqual(standalone.agreement.topics, ["agency", "exclusive"]);
   const preview = (digest) =>
     GET(new Request("https://example.org/pdf/?draft=" + digest), { params: Promise.resolve({ id: independent }) });
-  assert.equal((await preview("stale")).status, 409);
+  assert.equal((await preview(base.digest)).status, 409);
   const draftFile = await preview(standalone.digest);
   assert.equal(draftFile.status, 200);
   assert.match(draftFile.headers.get("content-disposition"), /NDA-draft/);
@@ -235,6 +271,7 @@ async function run() {
   const token2 = tok();
   await requestCode(token2);
   const review = await verifyCode(token2, code());
+  assert.deepEqual(review.agreement, standalone.agreement);
   await customerSign(review.access, review.digest, fields.contact, fields.title, "Paris, France", true);
   const [entry] = await ndaHistory(independent);
   assert.equal((await ndaStatuses([key, independent])).get(independent), "待我方簽署");
