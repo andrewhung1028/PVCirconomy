@@ -1,28 +1,20 @@
 import "server-only";
+import { topicParagraphs, topicRecitals, type NdaTopic } from "../../lib/nda-topics";
+import type { Agreement } from "../../lib/mutual-nda";
 
 // Generalized from the supplied English bilateral draft. Keep client names out of the template.
 export const partyB = "PV Circonomy Company";
 export const noticeB =
   "Chia-Tsung (Andrew) Hung · andrew@pvcirconomy.com · PV Circonomy Company, 33380 Zeiders Road, Suite 103, Menifee, CA 92584, USA";
-export const ndaClauses = [
-  [
-    "RECITALS",
-    [
-      'The Parties wish to exchange information to evaluate a potential commercial and technological collaboration for the recycling of end-of-life photovoltaic (PV) modules in connection with the project details above (the "Project"), including the following activities as applicable.',
-      "(a) The sale, acquisition, trial, installation and commissioning of PV Circulator equipment, including Test Before Purchase (TBP) arrangements.",
-      "(b) The evaluation of potential agency, distribution and exclusive distribution arrangements in markets under consideration by the Parties.",
-      "(c) The technical, regulatory, economic and operational evaluation of a PV module recycling facility, including its possible use as a reference and demonstration facility.",
-      "(d) Site visits to operating PV Circulator facilities in Taiwan and/or California, USA, and the evaluation of recovered materials, offtake terms and related commercial opportunities.",
-      "During such discussions, each Party may need to disclose to the other Party information of a confidential and proprietary nature. The Parties therefore agree to govern the conditions for use and protection of such information by means of this Agreement.",
-    ],
-  ],
+export const ndaClauses = (topics: readonly NdaTopic[]): Agreement["clauses"] => [
+  ["RECITALS", topicRecitals(topics)],
   [
     "ARTICLE 1 - DEFINITIONS",
     [
       '1.1 "Confidential Information" means any and all information, data, documents, know-how, trade secrets, patents, processes, formulas, drawings, technical specifications, financial data, customer lists, business strategies, economic models, test results, market analyses, and any other technical, scientific, industrial, or commercial information that a Party (the "Disclosing Party") discloses to the other Party (the "Receiving Party"), whether in written, oral, visual, digital, or any other form, in connection with the Project.',
       '1.2 "Parties" means the counterparty identified above ("Party A") and PV Circonomy Company ("Party B"), each individually a "Party" and collectively the "Parties".',
       '1.3 "Confidentiality Period" means the period during which the confidentiality obligations set forth in this Agreement remain in force, being five (5) years from the Effective Date, unless otherwise agreed in writing by the Parties.',
-      '1.4 "Project" means the evaluation of PV Circulator equipment, potential agency and distribution arrangements, a PV module recycling facility and the related activities described in the Recitals for the referenced project.',
+      '1.4 "Project" means the proposed collaboration described in the Recitals and the project details above.',
       '1.5 "Effective Date" means the date on which this Agreement is duly executed by both Parties.',
       '1.6 "Representatives" means a Party\'s employees, officers, directors, advisors, consultants, and professional advisors who have a need to know the Confidential Information solely for the purposes of the Project.',
     ],
@@ -38,7 +30,7 @@ export const ndaClauses = [
       "(e) restrict access to the Confidential Information to its Representatives on a strict need-to-know basis, after informing them of its confidential nature and ensuring that they are bound by confidentiality and non-use obligations at least as protective as those in this Agreement;",
       "(f) promptly notify the Disclosing Party of any unauthorized access, accidental disclosure, or breach of these confidentiality obligations of which it becomes aware.",
       "2.2 The Receiving Party shall be responsible for ensuring compliance with the obligations set out in this Agreement by all Representatives to whom it has legitimately disclosed Confidential Information pursuant to Article 2.1.",
-      "2.3 Without the Disclosing Party's prior written consent, the Receiving Party shall not, and shall ensure that its Representatives do not, reverse engineer, disassemble, decompile, reconstruct or otherwise attempt to derive the design, composition, source code, algorithms or underlying processes of any equipment, software, samples or materials disclosed or made available in connection with the Project, including PV Circulator equipment and samples observed or obtained during site visits. This includes chemical, physical or other analysis of samples to determine their composition or processing methods. Any evaluation or testing shall be limited to activities expressly authorized in writing by the Disclosing Party. These restrictions apply to the extent permitted by applicable law.",
+      "2.3 Without the Disclosing Party's prior written consent, the Receiving Party shall not, and shall ensure that its Representatives do not, reverse engineer, disassemble, decompile, reconstruct or otherwise attempt to derive the design, composition, source code, algorithms or underlying processes of any equipment, software, samples or materials disclosed or made available in connection with the Project, including PV Circulator equipment and samples observed or obtained in connection with the Project. This includes chemical, physical or other analysis of samples to determine their composition or processing methods. Any evaluation or testing shall be limited to activities expressly authorized in writing by the Disclosing Party. These restrictions apply to the extent permitted by applicable law.",
     ],
   ],
   [
@@ -59,13 +51,14 @@ export const ndaClauses = [
       "(a) technical specifications, patents, patent applications, know-how, and trade secrets relating to the PV Circulator system and related recycling technologies;",
       "(b) process data, including silicon fraction purity grades, per-tonne output yields, energy consumption figures, and operational parameters;",
       "(c) EVA de-crosslinking processes and related downstream applications and markets;",
-      "(d) operational data from reference facilities in Taiwan and/or California, USA, including throughput, uptime, footprint and material characterization results, and non-public information obtained through site visits or equipment demonstrations;",
-      "(e) pricing and financial information, including equipment prices, quotations, price lists, discounts, distributor and agency pricing, margins, commissions, payment terms, costs, CAPEX and OPEX estimates, economic models and business case analyses relating to the Project;",
+      "(d) operational data from reference facilities, including throughput, uptime, footprint and material characterization results;",
+      "(e) pricing, financial and cost information relating to the Project;",
       "(f) corporate structures, ownership arrangements, and commercial strategies of either Party;",
       "(g) information regarding potential clients, partners, investors, and suppliers;",
       "(h) market analyses, due diligence materials, and feasibility studies prepared in connection with the Project;",
-      "(i) terms and conditions of commercial offers, proposals, TBP arrangements, material offtake and potential agency or exclusive or non-exclusive distribution arrangements, and related correspondence and draft agreements exchanged between the Parties.",
+      "(i) commercial offers, proposals, draft agreements and related correspondence exchanged between the Parties in connection with the Project.",
       '4.2 This Agreement is bilateral ("mutual") in nature. Each Party acts as a Disclosing Party when providing its Confidential Information and as a Receiving Party when receiving the other Party’s Confidential Information.',
+      ...topicParagraphs(topics),
     ],
   ],
   [
@@ -137,7 +130,7 @@ export const ndaClauses = [
       "12.5 Assignment. Neither Party may assign its rights or obligations under this Agreement without the prior written consent of the other Party, which shall not be unreasonably withheld.",
       "12.6 Language. This Agreement is executed in the English language. Any translation prepared for convenience purposes shall not affect the interpretation of this Agreement.",
       "12.7 Counterparts. This Agreement may be executed in counterparts, each deemed an original and together constituting one instrument. The Parties consent to electronic execution, including through an electronic signature platform, and delivery of signed counterparts electronically, including by PDF email attachment. Electronic signatures and electronically delivered counterparts shall have the same effect as original signatures and original counterparts, to the extent permitted by applicable law.",
-      "12.8 Relationship of the Parties. Nothing in this Agreement shall be construed as creating a partnership, joint venture, agency, employment relationship, or any other form of legal association between the Parties beyond what is expressly stated herein.",
+      "12.8 Relationship of the Parties. Nothing in this Agreement shall be construed as giving either Party authority to act for or bind the other Party or creating a partnership, joint venture, employment relationship or other legal association between the Parties beyond what is expressly stated herein.",
     ],
   ],
   [
@@ -147,4 +140,4 @@ export const ndaClauses = [
       "IN WITNESS WHEREOF, the Parties execute this Agreement as of the last signature below.",
     ],
   ],
-] as const;
+];

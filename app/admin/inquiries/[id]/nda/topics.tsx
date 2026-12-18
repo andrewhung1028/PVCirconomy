@@ -1,21 +1,21 @@
 "use client";
 
 import { useActionState, useState, type ReactNode } from "react";
-import { ndaTopics, topicParagraphs, type NdaTopic } from "../../../../../lib/nda-topics";
+import { ndaTopics, topicParagraphs, topicRecitals, type NdaTopic } from "../../../../../lib/nda-topics";
 import { manageNda } from "./actions";
 import "./topics.css";
 
-export function TopicEditor({ caseId, digest, saved, suggested, children }: {
+export function TopicEditor({ caseId, digest, saved, isDefault, children }: {
   caseId: string;
   digest: string;
   saved: NdaTopic[];
-  suggested: NdaTopic[];
+  isDefault: boolean;
   children: ReactNode;
 }) {
   const [error, submit, busy] = useActionState(manageNda.bind(null, caseId), "");
   const [selected, setSelected] = useState(saved);
   const dirty = selected.length !== saved.length || saved.some((id) => !selected.includes(id));
-  const missing = ndaTopics.filter(({ id }) => suggested.includes(id) && !selected.includes(id));
+  const recitals = topicRecitals(selected);
   const paragraphs = topicParagraphs(selected);
   return (
     <>
@@ -24,31 +24,30 @@ export function TopicEditor({ caseId, digest, saved, suggested, children }: {
         <input type="hidden" name="digest" value={digest} />
         <div className="nda-row">
           <h2 id="nda-topic-title">合作標籤</h2>
-          <span role="status">{dirty ? "尚未儲存" : saved.length ? "已儲存" : "通用範本"} · 已選 {selected.length} 項</span>
+          <span role="status">{dirty ? "尚未儲存" : isDefault ? "預設" : saved.length ? "已儲存" : "通用範本"} · 已選 {selected.length} 項</span>
         </div>
-        <p>可複選。第 4.3 條會列出本案的保密資料範例，原有保密範圍不變。選取標籤不代表授予代理權或承諾交易。</p>
+        <p>可複選。前言會列出選定的合作事項，第 4.3 條會列出相應的保密資料範例。</p>
         <div className="nda-topic-list" role="group" aria-labelledby="nda-topic-title">
           {ndaTopics.map(({ id, label, english }) => (
-            <label key={id}>
-              <input type="checkbox" name="topic" value={id} checked={selected.includes(id)} disabled={busy}
-                onChange={(e) => setSelected(e.target.checked ? [...selected, id] : selected.filter((v) => v !== id))} />
-              <span>{label} <small lang="en">{english}</small></span>
-            </label>
+            <button
+              key={id}
+              type="button"
+              disabled={busy}
+              aria-pressed={selected.includes(id)}
+              onClick={() => setSelected((prev) => prev.includes(id) ? prev.filter((v) => v !== id) : [...prev, id])}
+            >
+              {label} <small lang="en">{english}</small>
+            </button>
           ))}
         </div>
-        {!!missing.length && (
-          <div className="nda-topic-suggest">
-            MOU 建議加入{missing.map((t) => "「" + t.label + "」").join("、")}
-            <button type="button" disabled={busy} onClick={() => setSelected([...selected, ...missing.map((t) => t.id)])}>
-              加入建議
-            </button>
+        {selected.map((id) => <input key={id} type="hidden" name="topic" value={id} />)}
+        {dirty && (
+          <div className="nda-topic-preview" lang="en">
+            <h3>RECITALS</h3>
+            {recitals.map((line) => <p key={line}>{line}</p>)}
+            {paragraphs.length > 0 && <h3>ARTICLE 4 - SCOPE OF CONFIDENTIAL INFORMATION</h3>}
+            {paragraphs.map((line) => <p key={line}>{line}</p>)}
           </div>
-        )}
-        {!!paragraphs.length && (
-          <details key={dirty ? "preview" : "saved"} open={dirty}>
-            <summary>第 4.3 條英文{dirty ? "預覽" : "內容"}</summary>
-            <div lang="en">{paragraphs.map((line) => <p key={line}>{line}</p>)}</div>
-          </details>
         )}
         {dirty && (
           <>

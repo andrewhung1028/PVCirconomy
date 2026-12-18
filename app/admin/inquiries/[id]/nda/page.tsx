@@ -82,6 +82,9 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
                 條可能取代先前同一事項的約定。{agreement.mouDate && "請核對與 MOU 第 8 條的關係。"}乙方僅由 PV Circonomy
                 Company 授權代表簽署。
               </p>
+              {!agreement.mouDate && !agreement.project && (
+                <p className="nda-note">原專案說明提及先試後買，未選此標籤時只列出案件編號及前言中的合作事項。</p>
+              )}
               {draft.agent && <p>本案涉及代理商。邀請只會寄給 MOU 上的客戶，代理商不會自動成為簽約方。</p>}
             </>
           )}
@@ -89,7 +92,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
             <AgreementText agreement={agreement} />
           ) : (
             <TopicEditor key={draft.digest} caseId={key} digest={draft.digest}
-              saved={agreement.topics ?? []} suggested={draft.suggested}>
+              saved={agreement.topics ?? []} isDefault={draft.topicState == null}>
               <a className="pa-primary" href={`/admin/inquiries/${key}/nda/pdf/?draft=${draft.digest}`}>
                 下載未簽署草稿 PDF
               </a>

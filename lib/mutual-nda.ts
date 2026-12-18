@@ -1,5 +1,5 @@
 import type { NdaTopic } from "./nda-topics";
-export const ndaVersion = "PVC-MNDA-2026.2";
+export const ndaVersion = "PVC-MNDA-2026.3";
 export const signatureConsent =
   "I have read, understood and agreed to all terms of this Mutual Non-Disclosure Agreement. I am authorized to bind Party A and intend my typed name to be my electronic signature.";
 export const sellerConsent =
@@ -55,12 +55,12 @@ export function parties(a: Agreement) {
     ...(a.mouDate
       ? [
           ["Proposed installation", [a.site, a.market].filter(Boolean).join(" · ")],
-          ["Purchase model", a.purchase],
+          ...(a.purchase ? [["Purchase model", a.purchase]] : []),
           ["Referenced MOU", a.reference + " · " + ndaDate(a.mouDate)],
         ]
       : [
           ["NDA reference", a.reference],
-          ["Project", a.project!],
+          ...(a.project ? [["Project", a.project]] : []),
         ]),
   ];
 }

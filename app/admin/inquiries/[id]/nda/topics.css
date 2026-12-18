@@ -7,45 +7,30 @@
 .pa .nda-topics p { max-width: none; margin: 10px 0 14px; }
 .nda-topics [role="status"] { color: #505455; }
 .nda-topic-list {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
   gap: 8px;
 }
-.pa .nda-topic-list label {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  padding: 8px 12px;
-  min-height: 40px;
-  cursor: pointer;
+.pa .nda-topic-list button {
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px;
+  min-height: 60px;
   border: 1px solid var(--pa-line);
   background: white;
 }
-.nda-topic-list label:hover { border-color: var(--pa-ink); }
-.pa .nda-topic-list label:has(:checked) {
+.pa .nda-topic-list small { color: #505455; }
+.pa .nda-topic-list button[aria-pressed="true"] {
   border-color: var(--pa-yellow);
   background: var(--pa-yellow);
+  color: #000;
+  font-weight: 600;
 }
-.pa .nda-topic-list input {
-  width: 16px;
-  height: 16px;
-  margin: 0;
-  accent-color: var(--pa-ink);
-}
-.pa .nda-topic-list label:focus-within { outline: 2px solid var(--pa-ink); outline-offset: 2px; }
-.pa .nda-topic-list small { margin-left: 3px; color: #3c4043; }
-.nda-topic-suggest {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 14px;
-}
-.pa .nda-topic-suggest button { padding: 5px 10px; min-height: 32px; }
-.nda-topics details { margin-top: 8px; }
-.nda-topics details div { padding: 4px 18px; background: #f5f6f6; }
+.pa .nda-topic-list button[aria-pressed="true"] small { color: inherit; }
+.pa .nda-topic-list button:focus-visible { outline: 2px solid var(--pa-ink); outline-offset: 2px; }
+.nda-topic-preview { margin-top: 16px; padding: 16px 18px; background: #f5f6f6; }
+.nda-topic-preview h3:first-child { margin-top: 0; }
 @media (max-width: 600px) {
-  .nda-topic-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .pa .nda-topic-list small { display: block; margin: 0; font-size: 12px; }
-  .pa .nda-topic-list label { padding: 8px; }
+  .nda-topic-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pa .nda-topic-list small { font-size: 12px; }
 }

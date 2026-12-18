@@ -67,6 +67,9 @@ const {
   anniversary,
   deliver,
 } = require("../server/nda/workflow.ts");
+const { ndaClauses } = require("../server/nda/terms.ts");
+const { ndaTopics } = require("../lib/nda-topics.ts");
+const { parties } = require("../lib/mutual-nda.ts");
 const { POST } = require("../app/api/nda/route.ts");
 const { GET } = require("../app/admin/inquiries/[id]/nda/pdf/route.ts");
 const { manageNda } = require("../app/admin/inquiries/[id]/nda/actions.ts");
@@ -105,15 +108,47 @@ const api = (body, origin = "https://example.org") =>
       body: JSON.stringify(body),
     }),
   );
+function checkTopics() {
+  const markers = {
+    sales: /standard (?:sales|commercial terms)/i,
+    tbp: /\bTBP\b|test before purchase|trial-based/i,
+    agency: /\bagency\b/i,
+    exclusive: /exclusive distribution/i,
+    visit: /site visits?/i,
+    technical: /operating manuals|maintenance/i,
+    business: /business case/i,
+    offtake: /offtake/i,
+    manufacturing: /manufactur/i,
+    repair: /repair/i,
+  };
+  assert.deepEqual(ndaTopics.map((t) => t.id), Object.keys(markers));
+  for (let mask = 0; mask < 2 ** ndaTopics.length; mask++) {
+    const ids = ndaTopics.filter((_, i) => mask & (1 << i)).map((t) => t.id);
+    const clauses = ndaClauses(ids);
+    const text = clauses.map(([, body]) => body.join(" ")).join(" ");
+    assert.doesNotMatch(text, /Taiwan|reference facilities in California/i);
+    assert.match(text, /operational data from reference facilities,/);
+    assert.equal(text.includes("4.3 The following"), ids.length > 0);
+    for (const { id, recital, text: example } of ndaTopics) {
+      const included = ids.includes(id);
+      assert.equal(markers[id].test(text), included, id + " in " + ids);
+      assert.equal(clauses[0][1].some((line) => line.endsWith(recital)), included);
+      assert.equal(clauses[4][1].some((line) => line.endsWith(example)), included);
+    }
+  }
+}
 async function run() {
+  checkTopics();
   await initNda();
   await sql`INSERT INTO pv_equipment_mou_acceptances(id,document,completed_at)
     VALUES (${key},${JSON.stringify(doc)},now()),(${other},${JSON.stringify(doc)},null)`;
   assert.equal(await draftAgreement(other), null);
   assert.equal(anniversary("2028-02-29T12:00:00Z", 3), "2031-02-28T12:00:00.000Z");
   const initial = await draftAgreement(key);
-  assert.deepEqual(initial.suggested, ["tbp"]);
-  assert.equal(initial.agreement.topics, undefined);
+  const defaults = ["sales", "visit", "technical", "business"];
+  assert.deepEqual(initial.agreement.topics, defaults);
+  assert.doesNotMatch(JSON.stringify(initial.agreement), /TBP|test before purchase|trial-based/i);
+  assert.equal(parties(initial.agreement).some(([label]) => label === "Purchase model"), false);
   await assert.rejects(saveTopics(key, initial.digest, ["tbp"], { ...staff, adminRole: "viewer" }));
   await assert.rejects(saveTopics(key, initial.digest, ["tbp", "tbp"], staff));
   await assert.rejects(saveTopics(key, initial.digest, ["unknown"], staff));
@@ -127,7 +162,8 @@ async function run() {
   assert.notEqual(initial.digest, draft.digest);
   await assert.rejects(saveTopics(key, initial.digest, [], staff));
   await assert.rejects(invite(key, initial.digest, staff));
-  assert.equal(draft.agreement.version, "PVC-MNDA-2026.2");
+  assert.equal(draft.agreement.version, "PVC-MNDA-2026.3");
+  assert.equal(draft.agreement.purchase, doc.input.purchaseOption);
   assert.match(JSON.stringify(draft.agreement.clauses[4]), /4[.]3 .*trial protocols.*facility layouts/);
   assert.doesNotMatch(JSON.stringify(draft.agreement.clauses[4]), /commission structures/);
   const digest = draft.digest;
@@ -239,7 +275,7 @@ async function run() {
   const independent = await createStandalone(form, staff);
   assert.equal((await sql`SELECT * FROM pv_equipment_mou_acceptances WHERE id=${independent}`).length, 0);
   const base = await draftAgreement(independent);
-  assert.deepEqual(base.suggested, []);
+  assert.deepEqual(base.agreement.topics, defaults);
   const selection = new FormData();
   selection.set("action", "topics");
   selection.set("digest", base.digest);
@@ -248,8 +284,11 @@ async function run() {
   await assert.rejects(manageNda(independent, "", selection), /redirect/);
   const edited = await draftAgreement(independent);
   await saveTopics(independent, edited.digest, [], staff);
-  assert.deepEqual(await draftAgreement(independent).then((d) => d.agreement), base.agreement);
-  await saveTopics(independent, base.digest, ["agency", "exclusive"], staff);
+  const cleared = await draftAgreement(independent);
+  assert.deepEqual(cleared.agreement.topics, []);
+  assert.notEqual(cleared.digest, base.digest);
+  assert.doesNotMatch(JSON.stringify(cleared.agreement.clauses), /4[.]3 The following|TBP|Site visits/);
+  await saveTopics(independent, cleared.digest, ["agency", "exclusive"], staff);
   const standalone = await draftAgreement(independent);
   assert.deepEqual(standalone.agreement.topics, ["agency", "exclusive"]);
   const preview = (digest) =>
@@ -283,8 +322,14 @@ async function run() {
   assert.equal(await completedPdf(key, entry.id), null);
   assert.ok((await completedPdf(independent, entry.id)).bytes.length > 5000);
   assert.equal((await ndaStatuses([key])).get(key), "待客戶簽署");
+  form.set("subject", "TBP at reference facility");
+  const trial = await createStandalone(form, staff);
+  const trialDraft = await draftAgreement(trial);
+  assert.doesNotMatch(JSON.stringify(trialDraft.agreement), /TBP/);
+  await saveTopics(trial, trialDraft.digest, ["tbp"], staff);
+  assert.equal((await draftAgreement(trial)).agreement.project, form.get("subject"));
   console.log(
-    "NDA passed: standalone and signed cases, roles, stale/duplicate/revoked invites, OTP, two signatures, delivery recovery, PDF, expiry and renewal",
+    "NDA passed: all topic combinations, standalone and signed cases, roles, stale/duplicate/revoked invites, OTP, two signatures, delivery recovery, PDF, expiry and renewal",
   );
 }
 run()

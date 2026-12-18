@@ -4,7 +4,7 @@ import { database } from "../db/client";
 import { initializeSigningStore, salesCaseId } from "../equipment-mou/cases";
 import { equipmentCaseNumber } from "../../lib/equipment-sales-case";
 import type { EquipmentMouReview } from "../../lib/equipment-mou";
-import { ndaTopics, topicClauses, type NdaTopic } from "../../lib/nda-topics";
+import { defaultNdaTopics, ndaTopics, type NdaTopic } from "../../lib/nda-topics";
 import { ndaVersion, sellerConsent, signatureConsent, type Agreement, type Signature } from "../../lib/mutual-nda";
 
 import { ndaClauses, noticeB, partyB } from "./terms";
@@ -71,10 +71,9 @@ export function validatedTopics(raw: unknown): NdaTopic[] {
 }
 
 function draftTerms(state: unknown) {
-  const topics = state == null ? [] : validatedTopics((state as { topics: unknown }).topics);
-  return topics.length
-    ? { version: ndaVersion, topics, clauses: topicClauses(ndaClauses, topics) }
-    : { version: ndaVersion, clauses: ndaClauses };
+  // An explicitly cleared selection must stay empty when the draft is reopened.
+  const topics = state == null ? [...defaultNdaTopics] : validatedTopics((state as { topics: unknown }).topics);
+  return { version: ndaVersion, topics, clauses: ndaClauses(topics) };
 }
 
 export async function draftAgreement(caseId: string) {
@@ -90,11 +89,13 @@ export async function draftAgreement(caseId: string) {
     const [project] = await sql`SELECT details,topic_draft FROM pv_nda_projects WHERE id=${key}::uuid AND mou_id IS NULL`;
     if (!project) return null;
     const { company, address, contact, title, email, subject } = project.details;
+    const draft = draftTerms(project.topic_draft);
+    const omitSubject = !draft.topics.includes("tbp") && /\b(?:TBP|test[ -]+before[ -]+purchase|trial[ -]+based PO)\b/i.test(subject);
     const agreement: Agreement = {
-      ...draftTerms(project.topic_draft),
+      ...draft,
       reference: "NDA-" + key,
       mouDate: null,
-      project: subject,
+      ...(omitSubject ? {} : { project: subject }),
       seller: partyB,
       noticeB,
       company,
@@ -110,7 +111,7 @@ export async function draftAgreement(caseId: string) {
     };
     return {
       agreement, mouSeller: null, mouLaw: null, digest: hash(JSON.stringify(agreement)), agent: false,
-      topicState: project.topic_draft, suggested: [] as NdaTopic[],
+      topicState: project.topic_draft,
     };
   }
   const { contact, terms, input } = row as unknown as EquipmentMouReview;
@@ -124,8 +125,12 @@ export async function draftAgreement(caseId: string) {
   ) {
     throw new NdaError("已簽 MOU 的公司、聯絡人、準據法或安裝地資料不完整，請先核對原件。");
   }
+  const draft = draftTerms(row.topic_draft);
+  const purchase = input.purchaseOption || "Standard sales";
+  const includePurchase = (purchase === "Standard sales" && draft.topics.includes("sales")) ||
+    (purchase === "Trial-based PO (TBP)" && draft.topics.includes("tbp"));
   const agreement: Agreement = {
-    ...draftTerms(row.topic_draft),
+    ...draft,
     reference: equipmentCaseNumber(key),
     mouDate: new Date(row.completed_at).toISOString(),
     seller: partyB,
@@ -137,18 +142,13 @@ export async function draftAgreement(caseId: string) {
     email: contact.email.trim().toLowerCase(),
     market: marketNames["en-US"][input.installationMarket],
     site: [input.installationSite, input.installationPostalCode].filter(Boolean).join(", "),
-    purchase: input.purchaseOption || "Standard sales",
+    purchase: includePurchase ? purchase : "",
     sellerConsent,
     consent: signatureConsent,
   };
-  const suggested: NdaTopic[] = [];
-  if (input.purchaseOption === "Standard sales") suggested.push("sales");
-  if (input.purchaseOption === "Trial-based PO (TBP)") suggested.push("tbp");
-  if (input.polymerOfftake === "Offtake inquiry" || input.offtakeStreams?.length) suggested.push("offtake");
   return {
     agreement,
     topicState: row.topic_draft,
-    suggested,
     mouSeller: terms.seller,
     mouLaw: terms.governingLaw,
     digest: hash(JSON.stringify(agreement)),
