@@ -5,8 +5,8 @@ import { equipmentConfigurationLabels } from "../../lib/equipment-configurations
 import type { EquipmentMouInput } from "../../lib/equipment-mou";
 import { database } from "../db/client";
 import { initializeSigningStore, salesCaseId } from "./cases";
-import { draftBuyers, draftCatalog, draftCompany } from "./draft-catalog";
-import { contextFor, odooRequest, QuoteError, search } from "./odoo";
+import { draftBuyers, draftCatalog, draftCompany, paymentTerm } from "./draft-catalog";
+import { contextFor, normalize, odooRequest, QuoteError, search } from "./odoo";
 
 type Existing = { id: number; name: string; state: string };
 const pending = "草稿建立結果待核對。請重新整理並在 Odoo 搜尋案件編號，請勿重複建單。";
@@ -18,20 +18,22 @@ async function draftCase(id: string) {
   const sql = database();
   const [row] = await sql`SELECT id::text, document->'input' AS input, document->'contact'->>'name' AS name,
     document->'contact'->>'company' AS company, document->'contact'->>'email' AS email,
-    document->'mou'->>'currency' AS currency, quotation_reference, contract_reference,
+    document->'contact'->>'address' AS address, document->'contact'->>'jobTitle' AS job_title,
+    document->'contact'->>'phone' AS phone, document->'mou'->>'currency' AS currency, quotation_reference, contract_reference,
     odoo_draft_started_at, odoo_draft_id
     FROM pv_equipment_mou_acceptances WHERE id=${key}::uuid AND completed_at IS NOT NULL`;
   if (!row) return null;
   if (row.quotation_reference || row.contract_reference) throw new QuoteError("此案件已登錄正式報價或合約，無法另建草稿。");
   const input = row.input as EquipmentMouInput;
   const base = input.configuration === "plus" ? input.baseConfiguration : input.configuration;
-  if (!base || !["economic", "basic", "premium"].includes(base) || !row.email || !row.company ||
+  if (!base || !["economic", "basic", "premium"].includes(base) || !row.email || !row.company || !row.name ||
     !Number.isSafeInteger(input.lines) || input.lines < 1 || input.lines > 10000) {
     throw new QuoteError("已簽 MOU 缺少完整的機型、數量或聯絡資料，請核對案件。");
   }
   return {
     id: key, number: equipmentCaseNumber(key), name: String(row.name || ""), company: String(row.company),
-    email: String(row.email), variant: equipmentConfigurationLabels[base], plus: input.configuration === "plus",
+    address: String(row.address || "").trim(), phone: String(row.phone || "").trim(), jobTitle: String(row.job_title || "").trim(),
+    email: String(row.email).trim(), variant: equipmentConfigurationLabels[base], plus: input.configuration === "plus",
     quantity: input.lines, trial: input.purchaseOption === "Trial-based PO (TBP)",
     site: [input.installationSite, input.installationPostalCode, input.installationMarket].filter(Boolean).join(", ").replace(/\s+/g, " ").trim(),
     currency: String(row.currency || ""), started: !!row.odoo_draft_started_at, orderId: Number(row.odoo_draft_id) || null,
@@ -51,17 +53,67 @@ export async function prepareDraft(id: string) {
     return { kind: "existing" as const, existing: existing[0], source };
   }
   if (source.started) throw new QuoteError(pending);
-  const [buyers, catalog] = await Promise.all([
-    draftBuyers(seller.id, source.company, source.email),
-    draftCatalog(seller.id, source.variant, source.plus, source.quantity),
-  ]);
+  const customer = await draftBuyers(seller.id, source.company, source.email);
+  const term = await paymentTerm(seller.id, source.trial);
+  const catalog = await draftCatalog(seller.id, source.variant, source.plus, source.quantity, source.trial);
   const validUntil = new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10);
-  const data = { source, seller, buyers, ...catalog, validUntil };
+  const data = { source, seller, ...customer, term, ...catalog, validUntil };
   const version = createHash("sha256").update(JSON.stringify(data)).digest("hex");
   return { kind: "ready" as const, ...data, version };
 }
 
 export type DraftPreview = Extract<Awaited<ReturnType<typeof prepareDraft>>, { kind: "ready" }>;
+
+// Serialize customer creation across cases sharing a company or email. On an
+// ambiguous response, leave the claim in place and reconcile via the next read.
+export async function createCustomer(id: string, staffOid: string, form: FormData) {
+  const preview = await prepareDraft(id);
+  if (!preview || preview.kind !== "ready" || !preview.createFor || form.get("confirmCustomer") !== "yes" ||
+      form.get("version") !== preview.version) throw new QuoteError("請重新核對 MOU 與 Odoo 客戶資料。");
+  const { source, seller, createFor } = preview;
+  const digest = (value: string) => createHash("sha256").update(normalize(value)).digest("hex");
+  const sql = database();
+  await sql`CREATE TABLE IF NOT EXISTS pv_odoo_customer_claims (
+    case_id uuid PRIMARY KEY, company_hash text UNIQUE NOT NULL, email_hash text UNIQUE NOT NULL,
+    staff_oid text NOT NULL, started_at timestamptz NOT NULL DEFAULT now()
+  )`;
+  const [claim] = await sql`INSERT INTO pv_odoo_customer_claims (case_id, company_hash, email_hash, staff_oid)
+    SELECT id, ${digest(source.company)}, ${digest(source.email)}, ${staffOid}
+    FROM pv_equipment_mou_acceptances WHERE id=${source.id}::uuid AND completed_at IS NOT NULL
+      AND quotation_reference IS NULL AND contract_reference IS NULL AND odoo_draft_started_at IS NULL
+    ON CONFLICT DO NOTHING RETURNING case_id`;
+  const uncertain = "客戶資料正在建立或結果待核對，請重新整理，並至 Odoo 核對聯絡人。";
+  if (!claim) throw new QuoteError(uncertain);
+  let release = true;
+  try {
+    const current = await draftBuyers(seller.id, source.company, source.email);
+    if (current.createFor?.parentId !== createFor.parentId) throw new QuoteError("客戶已變更，請重新整理。");
+    const contact = {
+      company_id: seller.id, name: source.name.trim(), email: source.email, is_company: false, type: "contact",
+      ...(source.jobTitle && { function: source.jobTitle }), ...(source.phone && { phone: source.phone }),
+    };
+    const vals = createFor.parentId ? { ...contact, parent_id: createFor.parentId } : {
+      name: source.company.trim(), company_id: seller.id, is_company: true,
+      ...(source.address && { street: source.address }), child_ids: [[0, 0, contact]],
+    };
+    release = false;
+    const response = await odooRequest("res.partner/create", {
+      vals_list: [vals], context: { ...contextFor(seller.id), mail_create_nosubscribe: true },
+    });
+    if ([400, 401, 403, 404, 422].includes(response.status)) {
+      release = true;
+      throw new QuoteError("Odoo 拒絕新增客戶，請核對聯絡人權限及資料。");
+    }
+    if (!response.ok) throw new QuoteError(uncertain);
+    const ids = await response.json();
+    if (!Array.isArray(ids) || ids.length !== 1 || !Number.isSafeInteger(ids[0]) || ids[0] < 1) throw new QuoteError(uncertain);
+    release = true;
+  } catch (error) {
+    throw error instanceof QuoteError ? error : new QuoteError(uncertain);
+  } finally {
+    if (release) await sql`DELETE FROM pv_odoo_customer_claims WHERE case_id=${source.id}::uuid AND staff_oid=${staffOid}`;
+  }
+}
 
 function amount(form: FormData, field: string) {
   const value = String(form.get(field) ?? "");
@@ -79,23 +131,33 @@ function draftValues(preview: DraftPreview, form: FormData) {
     if (!tool) throw new QuoteError("無法取得 JB Removal Tool 單價。");
     items.push(tool);
   }
+  const manDays = String(form.get("manDays") || "0");
+  if (!/^\d{1,6}(\.\d{1,2})?$/.test(manDays)) throw new QuoteError("請輸入有效的安裝人日數。");
+  if (Number(manDays)) items.push({ ...preview.installation, quantity: Number(manDays) });
+  const panels = String(form.get("panels") || "0");
+  if (!/^\d{1,9}$/.test(panels) || (!preview.usage && Number(panels))) throw new QuoteError("請核對 TBP 計費片數。");
   const notes = [source.trial ? "Trial-based PO (TBP)" : "Standard sales", `Installation site: ${source.site}`];
   if (source.trial) {
     const days = Number(form.get("days"));
     if (!Number.isInteger(days) || days < 1 || days > 180) throw new QuoteError("試用天數須為 1 至 180 天。");
-    notes.push(`Trial: ${days} days. Deposit: USD ${amount(form, "deposit")}. Trial fees: USD ${amount(form, "fees")}.`,
-      "Equipment prices are for reference. The deposit and trial fees are separate from the equipment total.");
+    if (!preview.usage) throw new QuoteError("請核對 TBP 單價。");
+    if (Number(panels)) items.push({ ...preview.usage, quantity: Number(panels) });
+    notes.push(`Trial: ${days} days. Deposit: USD ${amount(form, "deposit")} (separate from subtotal).`,
+      "Equipment prices are for reference. The equipment total is not the trial payment due.",
+      `TBP usage fee: USD ${preview.usage.price.toFixed(2)} per panel.`);
   }
-  notes.push("Installation, commissioning and training are excluded from this subtotal.");
+  if (!Number(manDays)) notes.push("Installation, commissioning and training are excluded from this subtotal.");
   const orderLine: [number, number, Record<string, unknown>][] = items.map(item => [0, 0, {
     product_id: item.id, product_uom_qty: item.quantity, price_unit: item.price, discount: 0,
   }]);
   orderLine.push([0, 0, { display_type: "line_note", name: notes.join("\n") }]);
   return { partner_id: partner.id, company_id: preview.seller.id, pricelist_id: preview.list.id, state: "draft",
+    // Do not preload the Equipment Sales template's other machines or optional lines.
+    sale_order_template_id: false, payment_term_id: preview.term.id,
     origin: source.number, validity_date: preview.validUntil, order_line: orderLine };
 }
 
-// Reserve atomically before the only external write. A missing response may mean Odoo
+// Reserve atomically before the quotation write. A missing response may mean Odoo
 // committed the order, so only a definite rejection can release the reservation.
 export async function createDraft(id: string, staffOid: string, form: FormData) {
   const preview = await prepareDraft(id);

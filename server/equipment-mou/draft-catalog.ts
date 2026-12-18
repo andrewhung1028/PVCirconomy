@@ -2,12 +2,12 @@ import "server-only";
 import { contextFor, normalize, QuoteError, search } from "./odoo";
 
 type Relation = [number, string];
-type Product = { id: number; name: string; display_name: string; product_tmpl_id: Relation };
+type Product = { default_code: string | false; uom_id: Relation; id: number; name: string; display_name: string; product_tmpl_id: Relation };
 type Rule = {
   product_id: Relation | false; product_tmpl_id: Relation; compute_price: string;
   fixed_price: number; min_quantity: number; date_start: string | false; date_end: string | false;
 };
-type Buyer = { id: number; display_name: string; commercial_company_name: string | false; email: string | false };
+type Buyer = { active: boolean; is_company: boolean; name: string; type: string; id: number; display_name: string; commercial_company_name: string | false; email: string | false };
 export type DraftItem = { id: number; label: string; price: number; quantity: number };
 
 export async function draftCompany() {
@@ -21,19 +21,39 @@ export async function draftCompany() {
 
 export async function draftBuyers(companyId: number, company: string, email: string) {
   const partners = await search<Buyer>("res.partner", [
-    ["active", "=", true], ["type", "=", "contact"],
     "|", ["company_id", "=", false], ["company_id", "=", companyId],
-    "|", ["commercial_company_name", "=ilike", company.trim()], ["email", "=ilike", email.trim()],
-  ], ["id", "display_name", "commercial_company_name", "email"], 51, "id", contextFor(companyId));
+    "|", "|", ["commercial_company_name", "=ilike", company.trim()],
+    ["email", "=ilike", email.trim()], ["name", "=ilike", company.trim()],
+  ], ["id", "type", "name", "active", "is_company", "display_name", "commercial_company_name", "email"],
+  51, "id", { ...contextFor(companyId), active_test: false });
   if (partners.length > 50) throw new QuoteError("同名聯絡人過多，請在 Odoo 核對客戶資料。");
-  return partners.filter(p => p.commercial_company_name
-    ? normalize(p.commercial_company_name) === normalize(company)
-    : !!p.email && normalize(p.email) === normalize(email)
-  ).map(p => ({ id: p.id, label: [p.display_name, p.email].filter(Boolean).join(" · ") }));
+  const sameCompany = (p: Buyer) => normalize(p.is_company ? p.name : p.commercial_company_name) === normalize(company);
+  const sameEmail = (p: Buyer) => !!p.email && normalize(p.email) === normalize(email);
+  const contacts = partners.filter(p => !p.is_company && p.active && p.type === "contact" &&
+    sameEmail(p) && (sameCompany(p) || !p.commercial_company_name));
+  const buyers = contacts.map(p => ({ id: p.id, label: [p.display_name, p.email].filter(Boolean).join(" · ") }));
+  const companies = partners.filter(p => p.is_company && sameCompany(p));
+  if (companies.length > 1 || companies.some(p => !p.active) ||
+      partners.some(p => sameEmail(p) && !(p.is_company && sameCompany(p)) && !contacts.includes(p)) ||
+      (!buyers.length && !companies.length && partners.some(sameCompany))) {
+    throw new QuoteError("Odoo 有重複、封存或公司不符的客戶資料，請先在 Odoo 核對公司與聯絡人。");
+  }
+  if (buyers.length) return { buyers, createFor: null };
+  const parent = companies[0];
+  return { buyers, createFor: { parentId: parent?.id ?? null, company: parent?.display_name ?? company } };
+}
+
+export async function paymentTerm(companyId: number, trial: boolean) {
+  const name = trial ? "PVC TBP 50/50" : "PVC Standard 50/35/15";
+  const terms = await search<{ id: number; name: string }>("account.payment.term", [
+    ["name", "=", name], "|", ["company_id", "=", false], ["company_id", "=", companyId],
+  ], ["id", "name"], 2, "id", contextFor(companyId));
+  if (terms.length !== 1) throw new QuoteError(`請在 Odoo 核對付款條件 ${name}。`);
+  return terms[0];
 }
 
 // Only use unambiguous, fixed USD rules. The shared product list price may be in TWD.
-export async function draftCatalog(companyId: number, variant: string, plus: boolean, quantity: number) {
+export async function draftCatalog(companyId: number, variant: string, plus: boolean, quantity: number, trial: boolean) {
   const ctx = contextFor(companyId);
   const [lists, products] = await Promise.all([
     search<{ id: number; name: string }>("product.pricelist", [
@@ -41,8 +61,9 @@ export async function draftCatalog(companyId: number, variant: string, plus: boo
     ], ["id", "name"], 2, "id", ctx),
     search<Product>("product.product", [
       ["sale_ok", "=", true], ["active", "=", true], "|", ["company_id", "=", false], ["company_id", "=", companyId],
+      "|", ["default_code", "in", ["PVC-INST", "PVC-TBP-USAGE"]],
       "|", "|", ["name", "ilike", "PV Circulator"], ["name", "=", "PLUS"], ["name", "=", "JB Removal Tool"],
-    ], ["id", "name", "display_name", "product_tmpl_id"], 100, "id", ctx),
+    ], ["id", "name", "display_name", "product_tmpl_id", "default_code", "uom_id"], 100, "id", ctx),
   ]);
   if (lists.length !== 1) throw new QuoteError("請確認 PV Circonomy 在 Odoo 有唯一可用的美元價目表。");
   if (!products.length || products.length >= 100) throw new QuoteError("請核對 Odoo 的設備品項。");
@@ -51,8 +72,8 @@ export async function draftCatalog(companyId: number, variant: string, plus: boo
   ], ["product_id", "product_tmpl_id", "compute_price", "fixed_price", "min_quantity", "date_start", "date_end"], 100, "id", ctx);
   if (rules.length >= 100) throw new QuoteError("價格規則過多，請在 Odoo 核對。");
 
-  function item(label: string, qty: number): DraftItem {
-    const matches = products.filter(p => label === variant
+  function item(label: string, qty: number, code?: string, unit?: string): DraftItem {
+    const matches = products.filter(p => code ? p.default_code === code && p.uom_id[1] === unit : label === variant
       ? /^PV Circulator 3\b/i.test(p.name) && p.display_name.endsWith(`(${variant})`)
       : p.name === label);
     if (matches.length !== 1) throw new QuoteError(`無法確認 ${label} 的 Odoo 品項，請核對產品設定。`);
@@ -71,5 +92,7 @@ export async function draftCatalog(companyId: number, variant: string, plus: boo
   if (plus) lines.push(item("PLUS", quantity));
   let tool: DraftItem | null = null;
   try { tool = item("JB Removal Tool", 1); } catch (e) { if (!(e instanceof QuoteError)) throw e; }
-  return { list: lists[0], lines, tool };
+  const installation = item("安裝、試車及教育訓練", 1, "PVC-INST", "Man-day");
+  const usage = trial ? item("TBP Usage Fee", 1, "PVC-TBP-USAGE", "Panel") : null;
+  return { list: lists[0], lines, tool, installation, usage };
 }

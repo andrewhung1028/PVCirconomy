@@ -17,7 +17,7 @@ type Line = {
   price_unit: number; discount: number; price_subtotal: number;
 };
 type Attachment = { id: number; name: string; file_size: number; checksum: string; create_date: string };
-type Domain = (string | [string, string, string | number | boolean | number[]])[];
+type Domain = (string | [string, string, string | number | boolean | number[] | string[]])[];
 const maxPdfBytes = 4_000_000; // Leave headroom below the Vercel function response limit.
 
 export class QuoteError extends Error {}
@@ -26,10 +26,10 @@ export function quoteMessage(error: unknown) {
 }
 
 type Model = "sale.order" | "sale.order.line" | "res.partner" | "ir.attachment" | "res.company"
-  | "product.product" | "product.pricelist" | "product.pricelist.item";
+  | "account.payment.term" | "product.product" | "product.pricelist" | "product.pricelist.item";
 
-// This server-only client supports reads and a single write operation.
-export async function odooRequest(method: `${Model}/search_read` | "sale.order/create", body: object) {
+// This server-only client only creates customers and quotation drafts.
+export async function odooRequest(method: `${Model}/search_read` | "sale.order/create" | "res.partner/create", body: object) {
   const key = process.env.ODOO_API_KEY;
   if (!key) throw new QuoteError("網站尚未設定 Odoo 連線，請聯絡管理員。");
   const response = await fetch(`https://tsgc.odoo.com/json/2/${method}`, {

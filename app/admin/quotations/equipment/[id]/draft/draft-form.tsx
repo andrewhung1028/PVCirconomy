@@ -2,17 +2,54 @@
 
 import { useActionState, useState } from "react";
 import type { DraftPreview } from "../../../../../../server/equipment-mou/drafts";
-import { submitDraft } from "./actions";
+import { submitCustomer, submitDraft } from "./actions";
 
 const money = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", currencyDisplay: "code" });
 
+function CustomerForm({ preview }: { preview: DraftPreview }) {
+  const { source, createFor, version } = preview;
+  const [error, submit, pending] = useActionState(submitCustomer.bind(null, source.id), "");
+  if (!createFor) return null;
+  const action = createFor.parentId ? "新增公司聯絡人" : "建立公司與聯絡人";
+  return <form action={submit} className="eq-draft">
+    <input type="hidden" name="version" value={version} />
+    <section className="eq-sheet">
+      <div className="eq-title"><h2>核對 MOU 客戶資料</h2><span>尚未建立報價</span></div>
+      <p>{createFor.parentId ? "已找到公司，將新增聯絡人，保留原有公司資料。" : "找不到相符的公司與聯絡人，請確認以下資料後再新增。"}</p>
+      <dl className="pa-order-summary">
+        <div><dt>公司</dt><dd>{createFor.company}{!createFor.parentId && source.address && <><br />{source.address}</>}</dd></div>
+        <div><dt>聯絡人</dt><dd>{source.name}<br />{source.jobTitle}</dd></div>
+        <div><dt>聯絡方式</dt><dd>{source.email}<br />{source.phone}</dd></div>
+      </dl>
+      <label className="eq-choice">
+        <input type="checkbox" name="confirmCustomer" value="yes" required />
+        我已核對公司與聯絡人，同意將以上資料新增至 Odoo。
+      </label>
+      <div className="eq-buttons">
+        <button className="pa-primary" disabled={pending}>{pending ? "建立中…" : action}</button>
+        <a href={`/admin/quotations/equipment/${source.id}/draft/`}>重新比對</a>
+      </div>
+      {error && <p role="alert">{error}</p>}
+    </section>
+  </form>;
+}
+
 export function DraftForm({ preview }: { preview: DraftPreview }) {
-  const { source, buyers, seller, list, lines, tool, validUntil, version } = preview;
+  return preview.createFor ? <CustomerForm preview={preview} /> : <QuotationForm preview={preview} />;
+}
+
+function QuotationForm({ preview }: { preview: DraftPreview }) {
+  const { source, buyers, seller, list, lines, tool, installation, usage, term, validUntil, version } = preview;
   const [message, submit, pending] = useActionState(submitDraft.bind(null, source.id), "");
   const [withTool, setWithTool] = useState(false);
   const [buyer, setBuyer] = useState(buyers.length === 1 ? String(buyers[0].id) : "");
-  const items = withTool && tool ? [...lines, tool] : lines;
-  const total = items.reduce((sum, item) => sum + Math.round(item.price * 100) * item.quantity, 0) / 100;
+  const [manDays, setManDays] = useState("");
+  const [panels, setPanels] = useState("");
+  const items = [...lines];
+  if (withTool && tool) items.push(tool);
+  if (Number(manDays) > 0) items.push({ ...installation, quantity: Number(manDays) });
+  if (usage && Number(panels) > 0) items.push({ ...usage, quantity: Number(panels) });
+  const total = items.reduce((sum, item) => sum + Math.round(item.price * item.quantity * 100), 0) / 100;
   return <form action={submit} className="eq-draft">
     <input type="hidden" name="version" value={version} />
     <section className="eq-sheet">
@@ -22,22 +59,33 @@ export function DraftForm({ preview }: { preview: DraftPreview }) {
         <div><dt>安裝地點</dt><dd>{source.site}</dd></div>
         <div><dt>報價有效至</dt><dd>{validUntil}（30 天）</dd></div>
       </dl>
-      {!buyers.length ? <p className="eq-note" role="alert">找不到相符的 Odoo 客戶。請先在 Odoo 建立或核對客戶公司名稱與信箱，再重新整理。</p> :
-        <label>Odoo 客戶
-          <select name="buyer" value={buyer} onChange={event => setBuyer(event.target.value)} required>
-            <option value="">請選擇對應的客戶</option>
-            {buyers.map(b => <option key={b.id} value={b.id}>{b.label}</option>)}
-          </select>
-        </label>}
+      <p>付款條件　{term.name}</p>
+      <label>Odoo 客戶
+        <select name="buyer" value={buyer} onChange={event => setBuyer(event.target.value)} required>
+          <option value="">請選擇對應的客戶</option>
+          {buyers.map(b => <option key={b.id} value={b.id}>{b.label}</option>)}
+        </select>
+      </label>
     </section>
     <section className="eq-sheet">
       <div className="eq-title"><h2>設備與選配</h2><span>{seller.name} · {list.name}（USD）</span></div>
       {source.currency && source.currency !== "USD" && <p className="eq-note">MOU 試算採用 {source.currency}。這份草稿採用美元價目表，請確認客戶接受美元報價。</p>}
+      <p>已依 MOU 帶入主機{source.plus ? "與 PLUS" : ""}。其他服務請依實際需求填寫，留空或填 0 即不列入。</p>
+      <div className="eq-trial">
+        <label>安裝、試車及教育訓練（人日）
+          <input type="number" name="manDays" min="0" max="999999.99" step="0.01" placeholder="0" value={manDays} onChange={e => setManDays(e.target.value)} />
+          <small>{money.format(installation.price)}／人日</small>
+        </label>
+        {usage && <label>TBP 計費片數
+          <input type="number" name="panels" min="0" max="999999999" step="1" placeholder="0" value={panels} onChange={e => setPanels(e.target.value)} />
+          <small>{money.format(usage.price)}／片</small>
+        </label>}
+      </div>
       <table>
         <thead><tr><th>品項</th><th>數量</th><th>單價</th><th>小計</th></tr></thead>
         <tbody>{items.map(item => <tr key={item.id}>
           <td>{item.label}</td>
-          <td data-label="數量">{item.quantity}</td>
+          <td data-label="數量">{item.quantity}{item.id === installation.id ? " 人日" : item.id === usage?.id ? " 片" : ""}</td>
           <td data-label="單價">{money.format(item.price)}</td>
           <td data-label="小計">{money.format(item.price * item.quantity)}</td>
         </tr>)}</tbody>
@@ -46,16 +94,15 @@ export function DraftForm({ preview }: { preview: DraftPreview }) {
         <input type="checkbox" name="tool" value="yes" checked={withTool} onChange={event => setWithTool(event.target.checked)} />
         加購 1 台 JB Removal Tool（{money.format(tool.price)}）
       </label> : <p>JB Removal Tool 尚無可用的美元固定單價，暫無法加購。</p>}
-      <dl className="eq-totals"><div><dt>{source.trial ? "設備參考總價" : "設備小計"}</dt><dd>{money.format(total)}</dd></div></dl>
-      <p>以上未計稅額及安裝、試車與培訓費用。請在 Odoo 審核草稿時補齊。</p>
+      <dl className="eq-totals"><div><dt>{source.trial ? "設備與服務參考小計" : "未稅小計"}</dt><dd>{money.format(total)}</dd></div></dl>
+      <p>以上未含稅。請在 Odoo 審核適用稅率、付款與交貨條件。</p>
     </section>
     {source.trial && <section className="eq-sheet">
       <h2>TBP 試用條件</h2>
-      <p>試用條件會列入報價備註。押金與試用費另列，設備參考總價不代表試用應付金額。</p>
+      <p>試用天數及押金列於備註。小計含設備參考價及已填寫的服務費。試用應付金額請在 Odoo 審核。</p>
       <div className="eq-trial">
         <label>試用天數（最多 180 天）<input name="days" required type="number" min="1" max="180" /></label>
         <label>押金（USD）<input name="deposit" required type="number" min="0" step="0.01" max="9999999999.99" /></label>
-        <label>試用費（USD）<input name="fees" required type="number" min="0" step="0.01" max="9999999999.99" /></label>
       </div>
     </section>}
     <div className="eq-note">

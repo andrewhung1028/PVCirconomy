@@ -3,11 +3,11 @@
 ## 從已簽 MOU 建立草稿
 
 1. 用 Microsoft 公司帳號登入。網站管理員在「詢價管理」找到「已簽 MOU 的業務案件」，選擇「建立 Odoo 報價草稿」。只有已完成簽署且尚未登錄正式報價或合約的案件才能建單。
-2. 核對安裝地點及客戶。網站只提供與 MOU 相符的 Odoo 聯絡人。若查無客戶，請先在 Odoo 建立或更正聯絡人後重新整理。多筆相符時請選擇正確的客戶。
-3. 核對主機、產線數量及 PLUS。網站採用 PV Circonomy 在 Odoo 的美元固定單價，每條選配 PLUS 的產線配一組 PLUS，可另勾選一台 JB Removal Tool。預設報價有效期為 30 天。若 MOU 試算使用其他幣別，請先確認客戶接受美元報價。
-4. 試用採購（TBP）另填試用天數、美元押金與試用費。網站將試用條件寫入 Odoo 報價備註，品項仍按設備參考價列示。押金與試用費不加進設備小計。寄出前請在 Odoo 核對應付金額。
+2. 核對安裝地點及客戶。網站先比對 MOU 公司與聯絡信箱。已有公司時可經確認後新增聯絡人，查無公司時可一次建立公司及聯絡人。已有相符的聯絡人時直接選用。遇到同名公司、封存或信箱衝突，請先在 Odoo 核對。公司地址取自已簽文件的公司地址欄位，仍須在 Odoo 核對帳單地址。安裝地點另列在報價備註。
+3. 核對主機、產線數量及 PLUS。網站依已簽 MOU 組合明細，保留 Odoo 手動建單用的 Equipment Sales 範本。請勿再將完整範本套用到網站建立的草稿，以免覆寫選配或重複計價。網站採用 PV Circonomy 在 Odoo 的美元固定單價，每條選配 PLUS 的產線配一組 PLUS，可另勾選一台 JB Removal Tool。預設報價有效期為 30 天。若 MOU 試算使用其他幣別，請先確認客戶接受美元報價。
+4. 依需要填寫安裝人日數。試用採購（TBP）另填試用天數、美元押金與計費片數。服務單價即時取自 Odoo 美元價目表，安裝用 PVC-INST，按片計費用 PVC-TBP-USAGE。人日數或片數為零或留空時不列該筆服務。試用天數及押金列於備註，押金不計入小計。請核對 Standard 50/35/15 或 TBP 50/50 付款條件，另確認試用應付金額。
 5. 勾選核對聲明，按「在 Odoo 建立草稿」。網站會再次查驗客戶和價格，並將完整案件編號寫入 Odoo 的來源文件。網站不會寄送報價、確認訂單或更新既有文件。
-6. 選「在 Odoo 開啟」，用具權限的 Odoo 帳號審核。網站顯示的設備小計未含稅額及安裝、試車與培訓費用。請核對 Odoo 稅額、補齊服務費用、交貨和付款條件，再由業務人員寄出。回到案件的「查看 Odoo 草稿進度」，選「核對並連結正式報價」。
+6. 選「在 Odoo 開啟」，用具權限的 Odoo 帳號審核。網站顯示的參考小計含已選服務，未計稅額。請核對 Odoo 稅額、補齊報價條款、交貨和付款條件，再由業務人員寄出。回到案件的「查看 Odoo 草稿進度」，選「核對並連結正式報價」。
 
 ### 遇到異常時
 
@@ -32,7 +32,8 @@
 
 ## 部署與檢查
 
-- 沿用網站的 Microsoft 工作階段、管理權限及 Neon 資料庫。只在伺服器部署環境設定 `ODOO_API_KEY`，不加 Bearer 或引號，不使用 NEXT_PUBLIC 前綴。Codex Cloud 的 HTTP 機密資料不會自動轉入 Vercel。建議使用專用 Odoo 帳號，限制可存取的公司與資料範圍，並授予建立報價及明細所需的權限。僅有網站報價查閱權限的同事無法建立草稿。
-- 主機固定為 tsgc.odoo.com，使用 Odoo 19 JSON-2 的 `search_read`，涵蓋 sale.order、sale.order.line、res.partner、ir.attachment、res.company、product.product、product.pricelist 及 product.pricelist.item。唯一寫入操作是 `sale.order/create`。金鑰失效時請輪替伺服器端設定並重新部署。參考 [Odoo 官方 API 文件](https://www.odoo.com/documentation/19.0/developer/reference/external_api.html)。
+- 沿用網站的 Microsoft 工作階段、管理權限及 Neon 資料庫。只在伺服器部署環境設定 `ODOO_API_KEY`，不加 Bearer 或引號，不使用 NEXT_PUBLIC 前綴。Codex Cloud 的 HTTP 機密資料不會自動轉入 Vercel。建議使用專用 Odoo 帳號，限制可存取的公司與資料範圍，並授予建立公司、聯絡人、報價及明細所需的權限。僅有網站報價查閱權限的同事無法建立草稿。
+- 主機固定為 tsgc.odoo.com，使用 Odoo 19 JSON-2 的 `search_read`，涵蓋 sale.order、sale.order.line、res.partner、ir.attachment、res.company、product.product、product.pricelist、product.pricelist.item 及 account.payment.term。僅在管理員分別核對後呼叫 `res.partner/create` 或 `sale.order/create`。金鑰失效時請輪替伺服器端設定並重新部署。參考 [Odoo 官方 API 文件](https://www.odoo.com/documentation/19.0/developer/reference/external_api.html)。
 - 首次初始化時，網站會在 Neon 的 `pv_equipment_mou_acceptances` 加入建單時間、操作人的 Microsoft 識別碼、Odoo 公司與草稿 ID 欄位。部署環境需具備相應的資料表變更權限。
+- 新增客戶時，Neon 的 `pv_odoo_customer_claims` 以案件編號及公司、信箱雜湊避免同時重複建立。若寫入結果不明，會保留紀錄。先重新比對並核對 Odoo 聯絡人，確定處理結果後再由管理員解除殘留的保留紀錄。
 - 離線測試使用 `node tests/equipment-drafts.cjs`、`node tests/equipment-odoo.cjs` 與 `node tests/inquiry-protection.cjs`。另執行 `npm run typecheck` 與 `npm run build`。上線前使用已獲授權的測試案件，確認管理員能建草稿與連結正式報價、查閱者只能讀取已連結案件，並核對報價、稅額、附件類型與 PDF 預覽。

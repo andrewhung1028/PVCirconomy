@@ -17,3 +17,6 @@
 .eq-draft .eq-trial { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 20px; }
 .eq-draft .eq-note .eq-choice { padding-top: 0; }
 .eq-draft p[role="alert"] { margin-top: 16px; color: #8c261d; }
+.eq-draft .eq-trial small { display: block; margin-top: 6px; font-weight: 400; }
+.eq-draft .eq-trial { margin-top: 16px; }
+.eq-draft .pa-order-summary dd { overflow-wrap: anywhere; }
