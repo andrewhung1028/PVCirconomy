@@ -21,18 +21,19 @@ function shortcuts(active: string, admin: boolean, path: string): Link[] {
         ["Business Case 主檔", "/admin/system/#business-case-parameters"],
         ["設備參數", "/admin/system/#equipment-parameters"],
       ];
-    case "pricing":
+    case "recycling": {
+      const pricing = path === "/admin/recycling/" ? "" : "/admin/recycling/";
+      const delivery = path === "/admin/recycling/delivery/" ? "" : "/admin/recycling/delivery/";
       return [
-        ["價格設定", "#price-settings"],
-        ["雜項設定", "#price-other"],
-        ["價格版本紀錄", "#price-history"],
+        ["價格設定", pricing || "#price-settings"],
+        ["雜項設定", pricing + "#price-other"],
+        ["價格版本紀錄", pricing + "#price-history"],
+        ["運輸管理", delivery || "#delivery-settings"],
+        ["地址與收貨日曆", delivery + "#calendar"],
+        ["自訂運費", delivery + "#freight"],
+        ["運輸版本紀錄", delivery + "#delivery-history"],
       ];
-    case "delivery":
-      return [
-        ["地址與收貨日曆", "#calendar"],
-        ["自訂運費", "#freight"],
-        ["運輸版本紀錄", "#delivery-history"],
-      ];
+    }
     case "inquiries":
       return [
         ["MOU 業務案件", "/admin/inquiries/#sales-cases"],
@@ -66,7 +67,8 @@ export function AdminShortcuts({ active, admin, children }: { active: string; ad
   const selected =
     items.find(([, href]) => href === path + hash || href === hash) ??
     items.find(([, href]) => href === path || (href.endsWith("/equipment/") && path.startsWith(href))) ??
-    items.find(([,href])=>href==="#records") ??
+    items.find(([, href]) => href === "#records") ??
+    (active === "recycling" ? items.find(([, href]) => href.startsWith("#")) : null) ??
     (active === "system" || active === "orders" ? null : items[0]);
   return (
     <nav className="pa-quick" aria-label="快速導航">
@@ -88,7 +90,12 @@ export function AdminShortcuts({ active, admin, children }: { active: string; ad
       >
         <strong>快速導航</strong>
         {items.map(([label, href]) => (
-          <a key={href} href={href} aria-current={selected?.[1] === href ? "location" : undefined}>
+          <a
+            key={href}
+            href={href}
+            className={href === "/admin/recycling/delivery/" || href === "#delivery-settings" ? "pa-quick-secondary" : undefined}
+            aria-current={selected?.[1] === href ? "location" : undefined}
+          >
             {label}
           </a>
         ))}

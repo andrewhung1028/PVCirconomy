@@ -7,6 +7,8 @@ const config: NextConfig = {
   images: { unoptimized: true },
   redirects() {
     return [
+      { source: '/admin/pricing/', destination: '/admin/recycling/', permanent: true },
+      { source: '/admin/delivery/', destination: '/admin/recycling/delivery/', permanent: true },
       { source: '/about', destination: '/about-us/', statusCode: 301 },
       // Preserve Next's slash behavior for other pages and files. The inner $
       // keeps the optional trailing slash on custom rules from matching a canonical URL.

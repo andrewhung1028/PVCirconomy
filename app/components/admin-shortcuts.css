@@ -62,7 +62,11 @@
   border: 0;
   margin: 0;
 }
-.pa .pa-quick .pa-quick-secondary {
+.pa .pa-quick a.pa-quick-secondary {
+  margin-top: 12px;
+  box-shadow: 0 -6px white, 0 -7px var(--pa-line);
+}
+.pa .pa-quick button.pa-quick-secondary {
   border-top: 1px solid var(--pa-line);
   margin-top: 14px;
 }

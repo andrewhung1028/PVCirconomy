@@ -22,8 +22,13 @@ try{
    assert.equal(session.user.adminRole, 'admin');
    const signedIn = await fetch(base + '/api/auth/microsoft/login/', {redirect: 'manual', headers});
    assert.equal(signedIn.status, 307);
-   assert.equal(signedIn.headers.get('location'), base + '/admin/pricing/');
-   assert.equal((await fetch(base + '/admin/pricing/', {headers, redirect: 'manual'})).status, 200);
+   assert.equal(signedIn.headers.get('location'), base + '/admin/recycling/');
+   for (const [oldPath, newPath] of [['pricing/', 'recycling/'], ['delivery/', 'recycling/delivery/']]) {
+     const legacy = await fetch(base + '/admin/' + oldPath + '?market=US', {headers, redirect: 'manual'});
+     assert.equal(legacy.status, 308);
+     assert.equal(new URL(legacy.headers.get('location'), base).href, base + '/admin/' + newPath + '?market=US');
+     assert.equal((await fetch(base + '/admin/' + newPath, {headers, redirect: 'manual'})).status, 200);
+   }
  }
  const callback=await fetch(base+'/api/auth/microsoft/callback/?state=bad&code=bad',{redirect:'manual'});assert.equal(callback.status,307);assert.match(callback.headers.get('location'),/company_login_failed/);assert.ok(!callback.headers.get('set-cookie').includes('pv_staff_session='));
 

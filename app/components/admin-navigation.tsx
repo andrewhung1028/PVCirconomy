@@ -4,16 +4,15 @@ import { useEffect, useState, type ReactNode } from "react";
 import { AdminShortcuts } from "./admin-shortcuts";
 
 const links = [
-  ["system", "系統管理"], ["pricing", "價格管理"], ["delivery", "運輸管理"],
+  ["system", "系統管理"], ["recycling", "回收管理"],
   ["inquiries", "詢價管理"], ["quotations", "報價管理"], ["orders", "訂單管理"],
 ] as const;
 type Staff = { email: string; adminRole: string };
 
-export function AdminNavigation({ active, onLogout, quick, children }: {
+export function AdminNavigation({ active, quick, children }: {
   active: (typeof links)[number][0];
   children: ReactNode;
   quick?: ReactNode;
-  onLogout?: () => void;
 }) {
   const [staff, setStaff] = useState<Staff | null>(null);
   const [loggingOut, setLoggingOut] = useState(false);
@@ -32,8 +31,7 @@ export function AdminNavigation({ active, onLogout, quick, children }: {
       const response = await fetch("/api/auth/logout/", { method: "POST" });
       if (!response.ok) throw Error("logout_failed");
       setStaff(null);
-      if (onLogout) onLogout();
-      else location.replace("/");
+      location.replace("/");
     } catch {
       setLogoutError(true);
     } finally {
@@ -45,7 +43,7 @@ export function AdminNavigation({ active, onLogout, quick, children }: {
     <a href="/">PV Circonomy</a>
     <nav aria-label="後台導航">
       {links.filter(([id]) => staff?.adminRole === "admin" || (staff?.adminRole === "sales" && id === "inquiries") || id === "orders" || id === "quotations")
-        .map(([id, label]) => <a key={id} href={`/admin/${id}/`} aria-current={active === id ? "page" : undefined}>{label}</a>)}
+        .map(([id, label]) => <a key={id} href={`/admin/${id}/`} title={id === "recycling" ? "Recycling" : undefined} aria-current={active === id ? "page" : undefined}>{label}</a>)}
     </nav>
     {staff && <div className="pa-header-session">
       <span>{staff.email}</span>

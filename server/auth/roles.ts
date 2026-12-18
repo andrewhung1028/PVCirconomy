@@ -23,7 +23,7 @@ export function canQuoteEquipment(role?: StaffRole) {
 }
 
 export function staffHome(role: StaffRole) {
-  return role === 'admin' ? '/admin/pricing/' : role === 'sales' ? '/admin/inquiries/#sales-cases' : '/admin/orders/';
+  return role === 'admin' ? '/admin/recycling/' : role === 'sales' ? '/admin/inquiries/#sales-cases' : '/admin/orders/';
 }
 
 // Workspace receives the Microsoft sign-in address, which can use either company domain.
