@@ -57,9 +57,12 @@ function QuotationForm({ preview }: { preview: DraftPreview }) {
       <dl className="pa-order-summary">
         <div><dt>MOU 聯絡人</dt><dd>{source.name}<br />{source.email}</dd></div>
         <div><dt>安裝地點</dt><dd>{source.site}</dd></div>
-        <div><dt>報價有效至</dt><dd>{validUntil}（30 天）</dd></div>
+        <div><dt>報價有效至</dt><dd>{validUntil}（{preview.template.days} 天）</dd></div>
       </dl>
       <p>付款條件　{term.name}</p>
+      <p>{source.trial
+        ? "試用採購單開立時收取 50% 押金。驗收通過且試用期結束後 14 天內收取 50% 尾款。"
+        : "訂單確認時收取 50%，廠內驗收通過後於出貨前收取 35%，現場驗收通過後 15 天內收取 15%。"}</p>
       <label>Odoo 客戶
         <select name="buyer" value={buyer} onChange={event => setBuyer(event.target.value)} required>
           <option value="">請選擇對應的客戶</option>
@@ -70,6 +73,13 @@ function QuotationForm({ preview }: { preview: DraftPreview }) {
     <section className="eq-sheet">
       <div className="eq-title"><h2>設備與選配</h2><span>{seller.name} · {list.name}（USD）</span></div>
       {source.currency && source.currency !== "USD" && <p className="eq-note">MOU 試算採用 {source.currency}。這份草稿採用美元價目表，請確認客戶接受美元報價。</p>}
+      {source.msrp !== null && source.currency === "USD" && <div className={preview.priceDiffers ? "eq-note" : undefined}>
+        <p>MOU 設備參考總價 {money.format(source.msrp)}　·　Odoo 同配置 {money.format(preview.equipmentTotal)}</p>
+        {preview.priceDiffers && <label className="eq-choice">
+          <input type="checkbox" name="confirmPrice" value="yes" required />
+          我已核對差額 {money.format(Math.abs(preview.equipmentTotal - source.msrp))}，同意採用 Odoo 價目表。
+        </label>}
+      </div>}
       <p>已依 MOU 帶入主機{source.plus ? "與 PLUS" : ""}。其他服務請依實際需求填寫，留空或填 0 即不列入。</p>
       <div className="eq-trial">
         <label>安裝、試車及教育訓練（人日）
@@ -90,19 +100,26 @@ function QuotationForm({ preview }: { preview: DraftPreview }) {
           <td data-label="小計">{money.format(item.price * item.quantity)}</td>
         </tr>)}</tbody>
       </table>
+      {source.variant === "Premium" && <p>Premium 已內建自動拆盒模組。只有客戶另需手持工具時才勾選加購。</p>}
       {tool ? <label className="eq-choice">
         <input type="checkbox" name="tool" value="yes" checked={withTool} onChange={event => setWithTool(event.target.checked)} />
-        加購 1 台 JB Removal Tool（{money.format(tool.price)}）
+        加購 1 台手持式 JB Removal Tool（{money.format(tool.price)}）
       </label> : <p>JB Removal Tool 尚無可用的美元固定單價，暫無法加購。</p>}
       <dl className="eq-totals"><div><dt>{source.trial ? "設備與服務參考小計" : "未稅小計"}</dt><dd>{money.format(total)}</dd></div></dl>
-      <p>以上未含稅。請在 Odoo 審核適用稅率、付款與交貨條件。</p>
+      <p>以上未含稅。草稿採用 Odoo 的 Equipment Sales 條款。寄出前請在 Odoo 核對適用稅率、交貨條件與付款金額。出口案件請另確認是否適用零稅率。</p>
     </section>
     {source.trial && <section className="eq-sheet">
       <h2>TBP 試用條件</h2>
+      <label className="eq-choice">
+        <input type="checkbox" name="permit" value="yes" required />
+        我已核對客戶的太陽能板回收許可及試用名額。
+      </label>
       <p>試用天數及押金列於備註。小計含設備參考價及已填寫的服務費。試用應付金額請在 Odoo 審核。</p>
       <div className="eq-trial">
         <label>試用天數（最多 180 天）<input name="days" required type="number" min="1" max="180" /></label>
-        <label>押金（USD）<input name="deposit" required type="number" min="0" step="0.01" max="9999999999.99" /></label>
+        <label>押金（USD）<input name="deposit" required type="number" min="0.01" step="0.01" max="9999999999.99" />
+          <small>主機{source.plus ? "與 PLUS" : ""}價格的 50% 為 {money.format(preview.equipmentTotal / 2)}，請依議定計價範圍填寫。</small>
+        </label>
       </div>
     </section>}
     <div className="eq-note">

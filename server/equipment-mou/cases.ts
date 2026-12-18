@@ -1,4 +1,4 @@
-import type { EquipmentMouInput } from "../../lib/equipment-mou";
+import { equipmentMouHasSalesAgent, type EquipmentMouTerms, type EquipmentMouInput } from "../../lib/equipment-mou";
 import type { inquiryText } from "../../lib/equipment-mou-copy";
 import { database } from "../db/client";
 
@@ -31,16 +31,25 @@ export function salesCaseId(value: string) {
   return /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id) ? id.toLowerCase() : null;
 }
 
+export const equipmentSeller = "PV Circonomy Company";
+
+// Follow the seller recorded at signature, even if the market configuration changes later.
+export function directEquipmentCase(market: string, terms?: EquipmentMouTerms | null) {
+  return market !== "JP" && (!terms || (terms.seller === equipmentSeller && !equipmentMouHasSalesAgent(terms)));
+}
+
 export async function listSalesCases(query: string) {
   const id = salesCaseId(query);
   if (query && !id) return [];
   await initializeSigningStore();
   const sql = database();
-  return sql`SELECT id::text, document->'contact'->>'company' AS company, document->'contact'->>'email' AS email,
+  const rows = await sql`SELECT id::text, document->'contact'->>'company' AS company, document->'contact'->>'email' AS email,
+    document->'terms' AS terms,
     document->'input'->>'installationMarket' AS market, document->'input'->>'purchaseOption' AS purchase,
     completed_at, quotation_reference, contract_reference, odoo_draft_started_at, odoo_draft_company_id, odoo_draft_id FROM pv_equipment_mou_acceptances
     WHERE completed_at IS NOT NULL AND (${id}::uuid IS NULL OR id = ${id}::uuid)
     ORDER BY completed_at DESC, id DESC LIMIT 25`;
+  return rows.map(row => Object.assign(row, { direct: directEquipmentCase(row.market, row.terms) }));
 }
 
 export async function linkSalesDocument(id: string, reference: string, kind: string, verifiedOrderId: number | null = null) {
@@ -49,10 +58,11 @@ export async function linkSalesDocument(id: string, reference: string, kind: str
   const sql = database();
   // Replaying the same entry is safe; concurrent entries cannot replace another reference.
   const rows = kind === "quotation"
-    ? await sql`UPDATE pv_equipment_mou_acceptances SET quotation_reference=${reference}
+    ? await sql`UPDATE pv_equipment_mou_acceptances SET quotation_reference=${reference},
+        odoo_draft_id=coalesce(odoo_draft_id, ${verifiedOrderId}::integer)
       WHERE id=${id}::uuid AND completed_at IS NOT NULL AND (quotation_reference IS NULL OR quotation_reference=${reference})
-        AND (odoo_draft_started_at IS NULL OR (${verifiedOrderId}::integer IS NOT NULL
-          AND (odoo_draft_id IS NULL OR odoo_draft_id=${verifiedOrderId}))) RETURNING id`
+        AND (odoo_draft_started_at IS NULL OR ${verifiedOrderId}::integer IS NOT NULL)
+        AND (odoo_draft_id IS NULL OR odoo_draft_id=${verifiedOrderId}::integer) RETURNING id`
     : kind === "contract"
       ? await sql`UPDATE pv_equipment_mou_acceptances SET contract_reference=${reference}
         WHERE id=${id}::uuid AND completed_at IS NOT NULL AND quotation_reference IS NOT NULL
@@ -86,6 +96,10 @@ export async function listedQuotes(query: string) {
   return sql`SELECT id::text, document->'contact'->>'company' AS company, quotation_reference
     FROM pv_equipment_mou_acceptances
     WHERE completed_at IS NOT NULL AND quotation_reference IS NOT NULL
+      AND document->'input'->>'installationMarket' IS DISTINCT FROM 'JP'
+      AND (document->'terms' IS NULL OR (document->'terms'->>'seller' = ${equipmentSeller}
+        AND document->'terms'->>'agent' IS NULL
+        AND coalesce(document->'terms'->'agentCandidates', '[]'::jsonb) = '[]'::jsonb))
       AND (${query} = '' OR id = ${id}::uuid OR lower(quotation_reference) = lower(${query}))
     ORDER BY completed_at DESC, id DESC LIMIT 25`;
 }
@@ -97,6 +111,7 @@ export async function quoteCase(id: string) {
   if (!row) return null;
   return {
     id: String(row.id), company: String(row.company || ""), email: String(row.email || ""),
+    direct: row.direct,
     quotation_reference: row.quotation_reference as string | null,
     draftCompanyId: row.odoo_draft_company_id as number | null,
     draftId: row.odoo_draft_id as number | null,

@@ -4,9 +4,9 @@ import { equipmentCaseNumber } from "../../lib/equipment-sales-case";
 import { equipmentConfigurationLabels } from "../../lib/equipment-configurations";
 import type { EquipmentMouInput } from "../../lib/equipment-mou";
 import { database } from "../db/client";
-import { initializeSigningStore, salesCaseId } from "./cases";
-import { draftBuyers, draftCatalog, draftCompany, paymentTerm } from "./draft-catalog";
-import { contextFor, normalize, odooRequest, QuoteError, search } from "./odoo";
+import { directEquipmentCase, initializeSigningStore, salesCaseId } from "./cases";
+import { draftBuyers, draftCatalog, equipmentTemplate, paymentTerm } from "./draft-catalog";
+import { contextFor, draftCompany, normalize, odooRequest, QuoteError, search } from "./odoo";
 
 type Existing = { id: number; name: string; state: string };
 const pending = "草稿建立結果待核對。請重新整理並在 Odoo 搜尋案件編號，請勿重複建單。";
@@ -16,7 +16,8 @@ async function draftCase(id: string) {
   if (!key) return null;
   await initializeSigningStore();
   const sql = database();
-  const [row] = await sql`SELECT id::text, document->'input' AS input, document->'contact'->>'name' AS name,
+  const [row] = await sql`SELECT id::text, document->'input' AS input, document->'terms' AS terms,
+    document->'mou'->>'msrpTotal' AS msrp, document->'contact'->>'name' AS name,
     document->'contact'->>'company' AS company, document->'contact'->>'email' AS email,
     document->'contact'->>'address' AS address, document->'contact'->>'jobTitle' AS job_title,
     document->'contact'->>'phone' AS phone, document->'mou'->>'currency' AS currency, quotation_reference, contract_reference,
@@ -25,6 +26,9 @@ async function draftCase(id: string) {
   if (!row) return null;
   if (row.quotation_reference || row.contract_reference) throw new QuoteError("此案件已登錄正式報價或合約，無法另建草稿。");
   const input = row.input as EquipmentMouInput;
+  if (!input || !directEquipmentCase(input.installationMarket, row.terms)) {
+    throw new QuoteError("請依已簽 MOU 由當地代理商或指定賣方報價，並在詢價管理登錄文件編號。");
+  }
   const base = input.configuration === "plus" ? input.baseConfiguration : input.configuration;
   if (!base || !["economic", "basic", "premium"].includes(base) || !row.email || !row.company || !row.name ||
     !Number.isSafeInteger(input.lines) || input.lines < 1 || input.lines > 10000) {
@@ -36,6 +40,7 @@ async function draftCase(id: string) {
     email: String(row.email).trim(), variant: equipmentConfigurationLabels[base], plus: input.configuration === "plus",
     quantity: input.lines, trial: input.purchaseOption === "Trial-based PO (TBP)",
     site: [input.installationSite, input.installationPostalCode, input.installationMarket].filter(Boolean).join(", ").replace(/\s+/g, " ").trim(),
+    msrp: Number(row.msrp) > 0 && Number.isFinite(Number(row.msrp)) ? Number(row.msrp) : null,
     currency: String(row.currency || ""), started: !!row.odoo_draft_started_at, orderId: Number(row.odoo_draft_id) || null,
   };
 }
@@ -54,10 +59,15 @@ export async function prepareDraft(id: string) {
   }
   if (source.started) throw new QuoteError(pending);
   const customer = await draftBuyers(seller.id, source.company, source.email);
-  const term = await paymentTerm(seller.id, source.trial);
+  const [term, template] = await Promise.all([
+    paymentTerm(seller.id, source.trial), equipmentTemplate(seller.id),
+  ]);
   const catalog = await draftCatalog(seller.id, source.variant, source.plus, source.quantity, source.trial);
-  const validUntil = new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10);
-  const data = { source, seller, ...customer, term, ...catalog, validUntil };
+  // Compare only the main line and PLUS. Services and accessories are outside MOU MSRP.
+  const equipmentTotal = catalog.lines.reduce((sum, item) => sum + Math.round(item.price * 100) * item.quantity, 0) / 100;
+  const priceDiffers = source.currency === "USD" && source.msrp !== null && Math.abs(source.msrp - equipmentTotal) >= 0.005;
+  const validUntil = new Date(Date.now() + template.days * 86400000).toISOString().slice(0, 10);
+  const data = { source, seller, ...customer, term, template, ...catalog, equipmentTotal, priceDiffers, validUntil };
   const version = createHash("sha256").update(JSON.stringify(data)).digest("hex");
   return { kind: "ready" as const, ...data, version };
 }
@@ -117,7 +127,7 @@ export async function createCustomer(id: string, staffOid: string, form: FormDat
 
 function amount(form: FormData, field: string) {
   const value = String(form.get(field) ?? "");
-  if (!/^\d{1,10}(\.\d{1,2})?$/.test(value)) throw new QuoteError("請輸入有效的美元金額，最多兩位小數。");
+  if (Number(value) <= 0 || !/^\d{1,10}(\.\d{1,2})?$/.test(value)) throw new QuoteError("請輸入有效的美元金額，最多兩位小數。");
   return Number(value).toFixed(2);
 }
 
@@ -126,6 +136,9 @@ function draftValues(preview: DraftPreview, form: FormData) {
   const partner = preview.buyers.find(b => String(b.id) === form.get("buyer"));
   if (!partner || form.get("confirm") !== "yes") throw new QuoteError("請選擇正確的 Odoo 客戶並確認報價內容。");
   const { source, lines, tool } = preview;
+  if (preview.priceDiffers && form.get("confirmPrice") !== "yes") {
+    throw new QuoteError("Odoo 設備小計與 MOU 參考價不同，請確認差額。");
+  }
   const items = [...lines];
   if (form.get("tool") === "yes") {
     if (!tool) throw new QuoteError("無法取得 JB Removal Tool 單價。");
@@ -137,7 +150,9 @@ function draftValues(preview: DraftPreview, form: FormData) {
   const panels = String(form.get("panels") || "0");
   if (!/^\d{1,9}$/.test(panels) || (!preview.usage && Number(panels))) throw new QuoteError("請核對 TBP 計費片數。");
   const notes = [source.trial ? "Trial-based PO (TBP)" : "Standard sales", `Installation site: ${source.site}`];
+  if (form.get("tool") === "yes") notes.push("Handheld JB Removal Tool: DDP to the agreed destination.");
   if (source.trial) {
+    if (form.get("permit") !== "yes") throw new QuoteError("請先確認客戶的太陽能板回收許可及試用名額。");
     const days = Number(form.get("days"));
     if (!Number.isInteger(days) || days < 1 || days > 180) throw new QuoteError("試用天數須為 1 至 180 天。");
     if (!preview.usage) throw new QuoteError("請核對 TBP 單價。");
@@ -153,7 +168,7 @@ function draftValues(preview: DraftPreview, form: FormData) {
   orderLine.push([0, 0, { display_type: "line_note", name: notes.join("\n") }]);
   return { partner_id: partner.id, company_id: preview.seller.id, pricelist_id: preview.list.id, state: "draft",
     // Do not preload the Equipment Sales template's other machines or optional lines.
-    sale_order_template_id: false, payment_term_id: preview.term.id,
+    sale_order_template_id: false, note: preview.template.note, payment_term_id: preview.term.id,
     origin: source.number, validity_date: preview.validUntil, order_line: orderLine };
 }
 

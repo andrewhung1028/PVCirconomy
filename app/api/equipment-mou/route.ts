@@ -36,7 +36,9 @@ function validOfftake({ offtakeStreams, glassOfftakePrice, installationMarket }:
 
 function validInput(value: EquipmentMouInput | null): value is EquipmentMouInput {
   return Boolean(value && equipmentVariants.includes(value.configuration)
-    && (value.baseConfiguration === undefined || (equipmentVariants.slice(0, 3).includes(value.baseConfiguration)))
+    && (value.configuration === "plus"
+      ? !!value.baseConfiguration && equipmentVariants.slice(0, 3).includes(value.baseConfiguration)
+      : value.baseConfiguration === undefined)
     && (value.purchaseOption === undefined || (equipmentPurchaseOptions.includes(value.purchaseOption)
       && (value.installationMarket !== "JP" || value.purchaseOption === equipmentPurchaseOptions[0])))
     && (value.polymerOfftake === undefined || polymerOfftakeOptions.includes(value.polymerOfftake))

@@ -10,15 +10,6 @@ type Rule = {
 type Buyer = { active: boolean; is_company: boolean; name: string; type: string; id: number; display_name: string; commercial_company_name: string | false; email: string | false };
 export type DraftItem = { id: number; label: string; price: number; quantity: number };
 
-export async function draftCompany() {
-  const companies = await search<{ id: number; name: string }>("res.company",
-    [["name", "ilike", "Circonomy"]], ["id", "name"], 2);
-  if (companies.length !== 1 || !/^pv\s*circonomy\b/i.test(companies[0].name)) {
-    throw new QuoteError("找不到唯一的 PV Circonomy 銷售公司，請核對 Odoo 公司權限。");
-  }
-  return companies[0];
-}
-
 export async function draftBuyers(companyId: number, company: string, email: string) {
   const partners = await search<Buyer>("res.partner", [
     "|", ["company_id", "=", false], ["company_id", "=", companyId],
@@ -52,6 +43,17 @@ export async function paymentTerm(companyId: number, trial: boolean) {
   return terms[0];
 }
 
+export async function equipmentTemplate(companyId: number) {
+  const templates = await search<{ id: number; number_of_days: number; note: string | false }>(
+    "sale.order.template", [["company_id", "=", companyId], ["name", "=", "Equipment Sales"]],
+    ["id", "number_of_days", "note"], 2, "id", contextFor(companyId));
+  const template = templates[0];
+  if (templates.length !== 1 || !template.note || !Number.isSafeInteger(template.number_of_days) || template.number_of_days < 1) {
+    throw new QuoteError("請在 Odoo 核對 Equipment Sales 報價範本、有效天數與條款。");
+  }
+  return { days: template.number_of_days, note: template.note };
+}
+
 // Only use unambiguous, fixed USD rules. The shared product list price may be in TWD.
 export async function draftCatalog(companyId: number, variant: string, plus: boolean, quantity: number, trial: boolean) {
   const ctx = contextFor(companyId);
@@ -61,8 +63,8 @@ export async function draftCatalog(companyId: number, variant: string, plus: boo
     ], ["id", "name"], 2, "id", ctx),
     search<Product>("product.product", [
       ["sale_ok", "=", true], ["active", "=", true], "|", ["company_id", "=", false], ["company_id", "=", companyId],
-      "|", ["default_code", "in", ["PVC-INST", "PVC-TBP-USAGE"]],
-      "|", "|", ["name", "ilike", "PV Circulator"], ["name", "=", "PLUS"], ["name", "=", "JB Removal Tool"],
+      "|", ["default_code", "in", ["PVC-INST", "PVC-TBP-USAGE", "PVC-PLUS", "PVC-JBTOOL"]],
+      ["name", "ilike", "PV Circulator"],
     ], ["id", "name", "display_name", "product_tmpl_id", "default_code", "uom_id"], 100, "id", ctx),
   ]);
   if (lists.length !== 1) throw new QuoteError("請確認 PV Circonomy 在 Odoo 有唯一可用的美元價目表。");
@@ -73,7 +75,7 @@ export async function draftCatalog(companyId: number, variant: string, plus: boo
   if (rules.length >= 100) throw new QuoteError("價格規則過多，請在 Odoo 核對。");
 
   function item(label: string, qty: number, code?: string, unit?: string): DraftItem {
-    const matches = products.filter(p => code ? p.default_code === code && p.uom_id[1] === unit : label === variant
+    const matches = products.filter(p => code ? p.default_code === code && (!unit || p.uom_id[1] === unit) : label === variant
       ? /^PV Circulator 3\b/i.test(p.name) && p.display_name.endsWith(`(${variant})`)
       : p.name === label);
     if (matches.length !== 1) throw new QuoteError(`無法確認 ${label} 的 Odoo 品項，請核對產品設定。`);
@@ -89,9 +91,9 @@ export async function draftCatalog(companyId: number, variant: string, plus: boo
       price: rule.fixed_price, quantity: qty };
   }
   const lines = [item(variant, quantity)];
-  if (plus) lines.push(item("PLUS", quantity));
+  if (plus) lines.push(item("PLUS", quantity, "PVC-PLUS"));
   let tool: DraftItem | null = null;
-  try { tool = item("JB Removal Tool", 1); } catch (e) { if (!(e instanceof QuoteError)) throw e; }
+  try { tool = item("JB Removal Tool", 1, "PVC-JBTOOL"); } catch (e) { if (!(e instanceof QuoteError)) throw e; }
   const installation = item("安裝、試車及教育訓練", 1, "PVC-INST", "Man-day");
   const usage = trial ? item("TBP Usage Fee", 1, "PVC-TBP-USAGE", "Panel") : null;
   return { list: lists[0], lines, tool, installation, usage };

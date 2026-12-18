@@ -1,11 +1,13 @@
 import "server-only";
+import { equipmentSeller } from "./cases";
 import { createHash } from "node:crypto";
 import { equipmentCaseNumber } from "../../lib/equipment-sales-case";
 
-export type QuoteCase = { id: string; company: string; email: string; quotation_reference: string | null; draftCompanyId?: number | null; draftId?: number | null; pendingDraft?: boolean };
+export type QuoteCase = { direct?: boolean; id: string; company: string; email: string; quotation_reference: string | null; draftCompanyId?: number | null; draftId?: number | null; pendingDraft?: boolean };
 type Relation = [number, string];
 type Order = {
   draftCompanyId?: number;
+  state: "sent" | "sale";
   id: number; name: string; partner_id: Relation; currency_id: Relation;
   origin: string | false; client_order_ref: string | false;
   date_order: string; validity_date: string | false;
@@ -26,7 +28,7 @@ export function quoteMessage(error: unknown) {
 }
 
 type Model = "sale.order" | "sale.order.line" | "res.partner" | "ir.attachment" | "res.company"
-  | "account.payment.term" | "product.product" | "product.pricelist" | "product.pricelist.item";
+  | "sale.order.template" | "account.payment.term" | "product.product" | "product.pricelist" | "product.pricelist.item";
 
 // This server-only client only creates customers and quotation drafts.
 export async function odooRequest(method: `${Model}/search_read` | "sale.order/create" | "res.partner/create", body: object) {
@@ -60,16 +62,28 @@ export const contextFor = (id?: number | null) => id ? { lang: "en_US", allowed_
 
 export const normalize = (s: string | false) => (s || "").normalize("NFKC").trim().replace(/\s+/g, " ").toLowerCase();
 
+export async function draftCompany() {
+  const companies = await search<{ id: number; name: string }>("res.company",
+    [["name", "=ilike", equipmentSeller]], ["id", "name"], 2);
+  if (companies.length !== 1 || normalize(companies[0].name) !== normalize(equipmentSeller)) {
+    throw new QuoteError("找不到唯一的 PV Circonomy 銷售公司，請核對 Odoo 公司權限。");
+  }
+  return companies[0];
+}
+
 export async function findIssuedOrder(item: QuoteCase, requested = "") {
+  if (item.direct === false) throw new QuoteError("此案件由代理商處理，請在詢價管理核對文件編號。");
   const number = equipmentCaseNumber(item.id);
   const reference = item.quotation_reference || requested.trim();
   if (reference.length > 120 || /[\x00-\x1f]/.test(reference)) throw new QuoteError("請輸入完整報價編號。");
   const match: Domain = reference ? [["name", "=", reference]]
     : ["|", ["origin", "=", number], ["client_order_ref", "=", number]];
-  const ctx = contextFor(item.draftCompanyId);
-  if (item.draftCompanyId) match.unshift(["company_id", "=", item.draftCompanyId]);
-  const orders = await search<Order>("sale.order", [["state", "=", "sent"], ...match],
-    ["id", "name", "partner_id", "currency_id", "origin", "client_order_ref", "date_order", "validity_date",
+  const companyId = item.draftCompanyId ?? (await draftCompany()).id;
+  const ctx = contextFor(companyId);
+  // A quotation may be confirmed after it has already been verified and linked.
+  const states: Domain = item.quotation_reference ? [["state", "in", ["sent", "sale"]]] : [["state", "=", "sent"]];
+  const orders = await search<Order>("sale.order", [["company_id", "=", companyId], ...states, ...match],
+    ["id", "state", "name", "partner_id", "currency_id", "origin", "client_order_ref", "date_order", "validity_date",
       "amount_untaxed", "amount_tax", "amount_total"], 2, "id desc", ctx);
   if (!orders.length) throw new QuoteError(reference
     ? "查無已寄出的報價。請核對報價編號、Odoo 狀態與讀取權限。"
@@ -77,6 +91,9 @@ export async function findIssuedOrder(item: QuoteCase, requested = "") {
   if (orders.length !== 1) throw new QuoteError(reference
     ? "Odoo 有重複的報價編號，請先核對資料。" : "這個案件有多筆報價，請輸入完整報價編號。");
   const order = orders[0];
+  if (order.state !== "sent" && !(item.quotation_reference && order.state === "sale")) {
+    throw new QuoteError("請在 Odoo 核對報價狀態。");
+  }
   const refs = [order.origin, order.client_order_ref];
   const conflicts = refs.some(ref => ref && ref.match(/PV-[0-9a-f-]{36}/ig)?.some(id => id.toUpperCase() !== number));
   if ((item.draftId && order.id !== item.draftId) || (item.pendingDraft && !refs.includes(number)) ||
@@ -90,7 +107,7 @@ export async function findIssuedOrder(item: QuoteCase, requested = "") {
   if (company ? company !== normalize(item.company) : !email || email !== normalize(item.email)) {
     throw new QuoteError("Odoo 客戶與 MOU 簽署方不符，請核對公司名稱或聯絡信箱。");
   }
-  return item.draftCompanyId ? { ...order, draftCompanyId: item.draftCompanyId } : order;
+  return { ...order, draftCompanyId: companyId };
 }
 
 function fileKind(name: string, reference: string) {

@@ -24,12 +24,13 @@ const { findIssuedOrder, quoteDetails } = require("../server/equipment-mou/odoo.
 const { submitDraft, submitCustomer } = require("../app/admin/quotations/equipment/[id]/draft/actions.ts");
 Module._load = load;
 const calls = [], writes = [];
+let clause = "<p>Equipment sales terms</p>";
 let status = 200, existing = [], price = 1000, blocked = false;
-const products = ["Premium","PLUS","JB Removal Tool","Installation","TBP Usage Fee","Basic","Economic"].map((label,i) => {
+const products = ["Premium","Renamed extension","Renamed tool","Installation","TBP Usage Fee","Basic","Economic"].map((label,i) => {
   const main = [0,5,6].includes(i);
   const name = main ? "PV Circulator 3 – Modular Solar Panel Recycling System" : label;
   return { id:i+1, name, display_name:main ? name+" ("+label+")" : name, product_tmpl_id:[main?10:i+10,name],
-    default_code:({3:"PVC-INST",4:"PVC-TBP-USAGE"})[i]||false,uom_id:[42,i===3?"Man-day":i===4?"Panel":"Units"] };
+    default_code:({1:"PVC-PLUS",2:"PVC-JBTOOL",3:"PVC-INST",4:"PVC-TBP-USAGE"})[i]||false,uom_id:[42,i===3?"Man-day":i===4?"Panel":"Units"] };
 });
 const person={id:3, type:"contact", active:true, is_company:false, name:"Contact",
   display_name:"Buyer, Contact", email:"a@example.org", commercial_company_name:"Buyer"};
@@ -67,6 +68,10 @@ global.fetch = async (url, init) => {
     case "sale.order.line":
     case "ir.attachment": return Response.json([]);
     case "res.partner":return Response.json(partners);
+    case "sale.order.template":
+      assert.ok(body.domain.some(([k,,v])=>k==="company_id" && v===8));
+      assert.ok(body.domain.some(([k,,v])=>k==="name" && v==="Equipment Sales"));
+      return Response.json([{id:4,number_of_days:21,note:clause}]);
     case "account.payment.term":return Response.json([{id:body.domain[0][2].includes("TBP")?34:33,name:body.domain[0][2]}]);
     case "product.product": return Response.json(products);
     case "product.pricelist":
@@ -82,7 +87,7 @@ global.fetch = async (url, init) => {
 };
 async function insert(trial=false,complete=true) {
   const id=randomUUID();
-  const document={contact:{company:"Buyer",name:"Contact",email:"a@example.org",address:"Office 1",phone:"123",jobTitle:"Director"},mou:{currency:"CAD"},
+  const document={terms:{seller:"PV Circonomy Company",agent:null,agentCandidates:[]},contact:{company:"Buyer",name:"Contact",email:"a@example.org",address:"Office 1",phone:"123",jobTitle:"Director"},mou:{currency:"CAD"},
     input:{lines:2,configuration:"plus",baseConfiguration:"premium",installationMarket:"CA",installationSite:"Toronto",
       purchaseOption:trial?"Trial-based PO (TBP)":"Standard sales"}};
   await sql`INSERT INTO pv_equipment_mou_acceptances(id,document,completed_at)
@@ -104,6 +109,23 @@ async function main() {
     await assert.rejects(submitDraft(id,"",new FormData()),/404/);
   assert.equal(await prepareDraft(await insert(false,false)),null);
   assert.equal(await prepareDraft("invalid"),null);
+  for(const [market,terms] of [
+    ["JP",{seller:"東建安股份有限公司"}],
+    ["US",{seller:"Another seller"}],
+    ["CA",{seller:"PV Circonomy Company",agent:{company:"Local dealer"}}],
+    ["US",{seller:"PV Circonomy Company",agentCandidates:["Dealer"]}],
+  ]) {
+    const agent=await insert();
+    await sql`UPDATE pv_equipment_mou_acceptances SET document=jsonb_set(jsonb_set(document,'{terms}',${JSON.stringify(terms)}::jsonb),
+      '{input,installationMarket}',${JSON.stringify(market)}::jsonb) WHERE id=${agent}`;
+    assert.equal((await quoteCase(agent)).direct,false);
+    await assert.rejects(prepareDraft(agent), /代理商/);
+    await assert.rejects(createCustomer(agent,"a",new FormData()), /代理商/);
+    await assert.rejects(createDraft(agent,"a",new FormData()), /代理商/);
+    assert.equal(await linkSalesDocument(agent,"Agent-Q","quotation"),true);
+    await assert.rejects(findIssuedOrder(await quoteCase(agent)), /代理商/);
+    assert.equal((await listedQuotes("")).length,0);
+  }
   assert.equal(calls.length,0);
   await assert.rejects(submitCustomer(id,"",new FormData()),/404/);
   partners=[{...person,commercial_company_name:"Unrelated"}];
@@ -132,7 +154,17 @@ async function main() {
   assert.equal(partnerWrites[1].child_ids,undefined);
   assert.equal(partnerWrites[1].street,undefined);
   assert.equal(partnerWrites[1].phone,"123");
+  const delta = await insert();
+  await sql`UPDATE pv_equipment_mou_acceptances SET document=jsonb_set(document,'{mou}','{"msrpTotal":1999,"currency":"USD"}') WHERE id=${delta}`;
+  const comparison=await prepareDraft(delta);
+  assert.equal(comparison.equipmentTotal,2100);
+  assert.equal(comparison.priceDiffers,true);
+  await assert.rejects(createDraft(delta,"a",await form(delta)),/差額/);
   const data=await form(id);
+  assert.equal((await prepareDraft(id)).priceDiffers,false);
+  clause="<p>Revised terms</p>";
+  await assert.rejects(createDraft(id,"admin",data),/變更/);
+  clause="<p>Equipment sales terms</p>";
   data.set("panels","2");
   await assert.rejects(createDraft(id,"admin",data),/計費片數/);
   data.delete("panels");
@@ -161,6 +193,8 @@ async function main() {
   assert.equal(writes.length,1);
   const [vals]=writes[0].vals_list;
   assert.equal(vals.sale_order_template_id,false);
+  assert.equal(vals.note,clause);
+  assert.equal(vals.validity_date,new Date(Date.now()+21*86400000).toISOString().slice(0,10));
   assert.equal(vals.payment_term_id,33);
   assert.equal(vals.company_id,8);
   assert.equal(vals.state,"draft");
@@ -188,6 +222,8 @@ async function main() {
   existing=[];
   const tbp = await insert(true);
   const trial = await form(tbp);
+  await assert.rejects(createDraft(tbp,"admin",trial),/回收許可/);
+  trial.set("permit","yes");
   trial.set("days","181");
   await assert.rejects(createDraft(tbp,"admin",trial),/180/);
   trial.set("days","90");

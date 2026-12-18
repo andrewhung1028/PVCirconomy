@@ -1,13 +1,25 @@
 # PV Circulator 設備報價
 
+## 先確認誰負責報價
+
+| 已簽 MOU 的情況 | 網站操作 | 後續作業 |
+| --- | --- | --- |
+| PV Circonomy 直銷，尚未建單 | 核對客戶及配置，建立 Odoo 草稿 | 業務在 Odoo 審核並寄出，回網站連結報價 |
+| PV Circonomy 直銷，已在 Odoo 建單 | 以案件編號查詢或輸入完整報價編號 | 連結已寄出的報價，避免再建一張 |
+| 日本、已列代理商或指定其他賣方 | 在詢價管理登錄正式報價編號 | 由指定賣方處理，簽約後再登錄合約編號 |
+
 ## 從已簽 MOU 建立草稿
 
 1. 用 Microsoft 公司帳號登入。網站管理員在「詢價管理」找到「已簽 MOU 的業務案件」，選擇「建立 Odoo 報價草稿」。只有已完成簽署且尚未登錄正式報價或合約的案件才能建單。
 2. 核對安裝地點及客戶。網站先比對 MOU 公司與聯絡信箱。已有公司時可經確認後新增聯絡人，查無公司時可一次建立公司及聯絡人。已有相符的聯絡人時直接選用。遇到同名公司、封存或信箱衝突，請先在 Odoo 核對。公司地址取自已簽文件的公司地址欄位，仍須在 Odoo 核對帳單地址。安裝地點另列在報價備註。
-3. 核對主機、產線數量及 PLUS。網站依已簽 MOU 組合明細，保留 Odoo 手動建單用的 Equipment Sales 範本。請勿再將完整範本套用到網站建立的草稿，以免覆寫選配或重複計價。網站採用 PV Circonomy 在 Odoo 的美元固定單價，每條選配 PLUS 的產線配一組 PLUS，可另勾選一台 JB Removal Tool。預設報價有效期為 30 天。若 MOU 試算使用其他幣別，請先確認客戶接受美元報價。
-4. 依需要填寫安裝人日數。試用採購（TBP）另填試用天數、美元押金與計費片數。服務單價即時取自 Odoo 美元價目表，安裝用 PVC-INST，按片計費用 PVC-TBP-USAGE。人日數或片數為零或留空時不列該筆服務。試用天數及押金列於備註，押金不計入小計。請核對 Standard 50/35/15 或 TBP 50/50 付款條件，另確認試用應付金額。
+3. 核對主機、產線數量及 PLUS。網站依已簽 MOU 組合明細，保留 Odoo 手動建單用的 Equipment Sales 範本。請勿再將完整範本套用到網站建立的草稿，以免覆寫選配或重複計價。網站採用 PV Circonomy 在 Odoo 的美元固定單價，每條選配 PLUS 的產線配一組 PLUS，可另勾選一台手持式 JB Removal Tool（PVC-JBTOOL）。Premium 已內建自動拆盒模組，無須為此加購手持工具。年度維護 PVC-AMC 如有需要請另行報價。網站只從 Equipment Sales 範本讀取交易條款及有效天數，目前為 30 天。範本的產品列與各列備註不會整批匯入。
+   - 美元 MOU 只比對主機及 PLUS，差額須經業務確認。服務和手持工具另計。
+   - 其他幣別不自動換算，請先確認客戶接受美元報價。
+4. 依需要填寫安裝人日數。試用採購（TBP）須核對回收許可、試用名額，另填試用天數（1 至 180 天）、美元押金與計費片數。服務單價即時取自 Odoo 美元價目表，安裝用 PVC-INST，按片計費用 PVC-TBP-USAGE。人日數或片數為零或留空時不列該筆服務。試用天數及押金列於備註，押金不計入小計。設備參考小計不可直接當成試用應付金額。
+   - Standard 50/35/15 在確認訂單時收取 50%，廠內驗收通過後於出貨前收取 35%，現場驗收通過後 15 天內收取 15%。
+   - TBP 50/50 在開立試用採購單時收取 50% 押金，驗收通過且試用期結束後 14 天內收取 50% 尾款。網站顯示設備價的 50% 供核對，請依約填入押金。
 5. 勾選核對聲明，按「在 Odoo 建立草稿」。網站會再次查驗客戶和價格，並將完整案件編號寫入 Odoo 的來源文件。網站不會寄送報價、確認訂單或更新既有文件。
-6. 選「在 Odoo 開啟」，用具權限的 Odoo 帳號審核。網站顯示的參考小計含已選服務，未計稅額。請核對 Odoo 稅額、補齊報價條款、交貨和付款條件，再由業務人員寄出。回到案件的「查看 Odoo 草稿進度」，選「核對並連結正式報價」。
+6. 選「在 Odoo 開啟」，用具權限的 Odoo 帳號審核。網站顯示的參考小計含已選服務，未計稅額。請核對帳單和出貨地址、保固、交貨條件（主機 FOB 高雄，手持工具 DDP）、稅額及付款金額，再由業務人員寄出。產品預設稅率目前為 15%，出口案件請核對是否適用 0% Exports。網站不會自動改稅率。回到案件的「查看 Odoo 草稿進度」，選「核對並連結正式報價」。
 
 ### 遇到異常時
 
@@ -20,12 +32,12 @@
 
 1. 以 Microsoft 公司帳號登入。管理員從「詢價管理」的已簽 MOU 案件選取「查詢並連結 Odoo 報價」。
 2. 在 Odoo Sales 建立報價時，可將完整的 `PV-…` 案件編號填入來源文件（origin）或客戶參考編號（client_order_ref）。正式報價頁只接受已寄出（sent）的報價。沒有填入案件編號或同案有多份報價時，請在案件中輸入完整的 Odoo 報價編號，包含大小寫。
-3. 核對客戶、品項和總額，按下連結按鈕。網站會再次向 Odoo 核對並將報價編號存入本地案件，沿用一案一個正式報價編號的規則。已登錄的編號無法直接覆寫。舊案件可直接依原先登錄的編號查詢。
+3. 核對客戶、品項和總額，按下連結按鈕。網站會再次向 Odoo 核對並將報價編號與 Odoo 文件 ID 存入本地案件，沿用一案一個正式報價編號的規則。已登錄的編號無法直接覆寫。舊案件可直接依原先登錄的編號查詢。
 4. 具報價查閱權限的同事從「報價管理」進入「PV Circulator 設備報價（Odoo）」。清單顯示最近 25 筆已登錄報價編號的案件，可用完整 MOU 編號或報價編號查詢其他案件。正式報價單與形式發票會分別列出，供預覽及下載。
 
 ## 資料範圍
 
-- 網站即時查詢 Odoo。查閱及連結正式報價不會寫入 Odoo。從網站建立的草稿與正式報價分開記錄，已取得 Odoo 草稿 ID 時只能連結同一筆已寄出的文件。轉為銷售訂單、取消或退回草稿後，原編號仍保留，這個頁面不再提供該份報價的即時資料。
+- 網站即時查詢 Odoo。查閱及連結正式報價不會寫入 Odoo。從網站建立的草稿與正式報價分開記錄，已取得 Odoo 草稿 ID 時只能連結同一筆已寄出的文件。已連結的報價轉為銷售訂單（sale）後仍可查閱，並顯示已確認。若取消或退回草稿，網站保留編號並停止顯示即時資料。
 - 同一報價編號對應多筆已寄出資料、Odoo 指向其他 PV 案件、客戶公司不符時，停止顯示。公司名稱會統一大小寫、全半形及空白後比對。Odoo 未填公司才改用聯絡信箱比對。
 - 附件須掛在同一筆 sale.order，為可辨識的報價或形式發票 PDF，檔名須含完整報價編號，例如 `Quotation - S100.pdf` 或 `Pro-Forma - S100.pdf`。不重新產生或改寫 PDF。顯示各附件的建立時間，便於核對版本。網站僅核對檔名、所屬報價和檔案完整性，請以已寄出的原件為準。
 - Vercel 回應大小考量，單一 PDF 上限 4,000,000 bytes。單筆超過 500 個明細或 100 份 PDF 時請回 Odoo 查閱。
@@ -33,7 +45,7 @@
 ## 部署與檢查
 
 - 沿用網站的 Microsoft 工作階段、管理權限及 Neon 資料庫。只在伺服器部署環境設定 `ODOO_API_KEY`，不加 Bearer 或引號，不使用 NEXT_PUBLIC 前綴。Codex Cloud 的 HTTP 機密資料不會自動轉入 Vercel。建議使用專用 Odoo 帳號，限制可存取的公司與資料範圍，並授予建立公司、聯絡人、報價及明細所需的權限。僅有網站報價查閱權限的同事無法建立草稿。
-- 主機固定為 tsgc.odoo.com，使用 Odoo 19 JSON-2 的 `search_read`，涵蓋 sale.order、sale.order.line、res.partner、ir.attachment、res.company、product.product、product.pricelist、product.pricelist.item 及 account.payment.term。僅在管理員分別核對後呼叫 `res.partner/create` 或 `sale.order/create`。金鑰失效時請輪替伺服器端設定並重新部署。參考 [Odoo 官方 API 文件](https://www.odoo.com/documentation/19.0/developer/reference/external_api.html)。
+- 主機固定為 tsgc.odoo.com，使用 Odoo 19 JSON-2 的 `search_read`，涵蓋 sale.order、sale.order.template、sale.order.line、res.partner、ir.attachment、res.company、product.product、product.pricelist、product.pricelist.item 及 account.payment.term。僅在管理員分別核對後呼叫 `res.partner/create` 或 `sale.order/create`。金鑰失效時請輪替伺服器端設定並重新部署。參考 [Odoo 官方 API 文件](https://www.odoo.com/documentation/19.0/developer/reference/external_api.html)。
 - 首次初始化時，網站會在 Neon 的 `pv_equipment_mou_acceptances` 加入建單時間、操作人的 Microsoft 識別碼、Odoo 公司與草稿 ID 欄位。部署環境需具備相應的資料表變更權限。
 - 新增客戶時，Neon 的 `pv_odoo_customer_claims` 以案件編號及公司、信箱雜湊避免同時重複建立。若寫入結果不明，會保留紀錄。先重新比對並核對 Odoo 聯絡人，確定處理結果後再由管理員解除殘留的保留紀錄。
 - 離線測試使用 `node tests/equipment-drafts.cjs`、`node tests/equipment-odoo.cjs` 與 `node tests/inquiry-protection.cjs`。另執行 `npm run typecheck` 與 `npm run build`。上線前使用已獲授權的測試案件，確認管理員能建草稿與連結正式報價、查閱者只能讀取已連結案件，並核對報價、稅額、附件類型與 PDF 預覽。

@@ -30,7 +30,7 @@ Module._load = load;
 
 const id = randomUUID(), unsigned = randomUUID(), other = randomUUID();
 const number = "PV-" + id.toUpperCase();
-const order = { id: 12, name: "S100", partner_id: [82, "Buyer"], currency_id: [3, "USD"],
+const order = { id: 12, state:"sent", name: "S100", partner_id: [82, "Buyer"], currency_id: [3, "USD"],
   origin: number, client_order_ref: false, date_order: "2026-09-03 00:00:00", validity_date: false,
   amount_total: 20, amount_untaxed: 20, amount_tax: 0 };
 const partner = { commercial_company_name: " BUYER ", email: "buyer@example.org" };
@@ -46,12 +46,15 @@ global.fetch = async (url, init) => {
   assert.equal(init.redirect, "error");
   assert.equal(init.method, "POST");
   assert.match(url, /^https:\/\/tsgc\.odoo\.com\/json\/2\/[a-z.]+\/search_read$/);
-  const { domain, fields } = JSON.parse(init.body);
+  const { domain, fields, context } = JSON.parse(init.body);
   const has = (k, v) => domain.some(d => d[0] === k && d[1] === "=" && d[2] === v);
   if (status !== 200) return new Response("private upstream details", { status });
   switch (url.split("/").at(-2)) {
+    case "res.company": return Response.json([{id:8,name:"PV Circonomy Company"}]);
     case "sale.order":
-      assert.ok(has("state", "sent"));
+      assert.ok(has("company_id",8));
+      assert.deepEqual(context.allowed_company_ids,[8]);
+      assert.ok(has("state", "sent") || domain.some(([k,op,v])=>k==="state" && op==="in" && v.join()==="sent,sale"));
       assert.ok(has("name", "S100") || (has("origin", number) && has("client_order_ref", number)));
       return Response.json(orders);
     case "res.partner":
@@ -93,16 +96,27 @@ async function run() {
   for (const key of [unsigned, other, "invalid", ""]) assert.equal((await pdf(key)).status,404);
   assert.equal(calls, 0);
   const candidate = await quoteCase(number);
-  assert.deepEqual(await findIssuedOrder(candidate), order);
-  assert.deepEqual(await findIssuedOrder(candidate, "S100"), order);
-  assert.equal(await linkSalesDocument(id, "S100", "quotation"), true);
+  assert.deepEqual(await findIssuedOrder(candidate), { ...order, draftCompanyId:8 });
+  assert.deepEqual(await findIssuedOrder(candidate, "S100"), { ...order, draftCompanyId:8 });
+  assert.equal(await linkSalesDocument(id, "S100", "quotation", order.id), true);
+  assert.equal(await linkSalesDocument(id, "S100", "quotation", order.id + 1), false);
   assert.equal(await linkSalesDocument(id, "S101", "quotation"), false);
   assert.equal((await listedQuotes(number))[0].id, id);
   assert.equal((await listedQuotes("s100"))[0].id, id);
   assert.equal((await listedQuotes("s10")).length, 0);
   const item = await quoteCase(id);
-  assert.deepEqual(await findIssuedOrder(item, "OTHER"), order);
-  const {lines, files} = await quoteDetails(order);
+  assert.equal(item.draftId, order.id);
+  orders = [{...order, id:order.id + 1}];
+  await assert.rejects(findIssuedOrder(item), /案件編號不符/);
+  orders = [order];
+  assert.deepEqual(await findIssuedOrder(item, "OTHER"), { ...order, draftCompanyId:8 });
+  orders = [{...order, state:"sale"}];
+  await assert.rejects(findIssuedOrder(candidate), /核對報價狀態/);
+  assert.equal((await findIssuedOrder(item)).state,"sale");
+  orders = [{...order, state:"cancel"}];
+  await assert.rejects(findIssuedOrder(item), /核對報價狀態/);
+  orders = [order];
+  const {lines, files} = await quoteDetails(await findIssuedOrder(item));
   assert.equal(lines[0].price_subtotal,20);
   assert.deepEqual(files.map(f=>[f.id, f.kind, f.available]),[[51,"報價單",true],[52,"形式發票",true],[55,"報價單",false]]);
   for (const fileId of [53,54,55,56]) assert.equal(await quotePdf(item,fileId),null);

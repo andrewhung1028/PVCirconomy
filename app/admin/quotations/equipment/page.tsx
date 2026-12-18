@@ -16,7 +16,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ q
     <div className="pa-heading">
       <a href="/admin/quotations/">返回報價管理</a>
       <h1>PV Circulator 設備報價</h1>
-      <p>選擇已登錄報價編號的 MOU 案件，查看 Odoo 已寄出的報價與附件。</p>
+      <p>選擇已登錄報價編號的 MOU 案件，查看 Odoo 已寄出的報價、後續確認的訂單與附件。</p>
       {staff.adminRole === "admin" && <a href="/admin/inquiries/#sales-cases">從已簽 MOU 連結報價</a>}
     </div>
     <form className="eq-search">

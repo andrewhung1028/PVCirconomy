@@ -44,12 +44,12 @@ function Detail({ item, result }: { item: QuoteCase; result: Result }) {
   return <>
     <section className="eq-sheet">
       <div className="eq-title">
-        <h2>報價單 {order.name}</h2>
-        <span>已寄出 · {item.quotation_reference ? "已連結" : "待連結"}</span>
+        <h2>{order.state === "sale" ? "銷售訂單" : "報價單"} {order.name}</h2>
+        <span>{order.state === "sale" ? "已確認" : "已寄出"} · {item.quotation_reference ? "已連結" : "待連結"}</span>
       </div>
       <dl className="pa-order-summary">
         <div><dt>Odoo 客戶</dt><dd>{order.partner_id[1]}</dd></div>
-        <div><dt>報價日期（UTC）</dt><dd>{order.date_order.slice(0, 10)}</dd></div>
+        <div><dt>{order.state === "sale" ? "確認日期" : "報價日期"}（UTC）</dt><dd>{order.date_order.slice(0, 10)}</dd></div>
         <div><dt>有效期限</dt><dd>{order.validity_date || "—"}</dd></div>
       </dl>
       <div className="pa-table" tabIndex={0} role="region" aria-label="報價品項">
@@ -101,7 +101,7 @@ export default async function Page({ params, searchParams }: {
   const admin = staff.adminRole === "admin";
   const item = await quoteCase((await params).id).catch(() => undefined);
   if (item === undefined) return <p role="alert">無法載入案件，請稍後重試。</p>;
-  if (!item || (!admin && !item.quotation_reference)) notFound();
+  if (!item || !item.direct || (!admin && !item.quotation_reference)) notFound();
   const { ref, conflict } = await searchParams;
   const requested = !item.quotation_reference && typeof ref === "string" ? ref.trim() : "";
   const result = await loadOrder(item, requested);
