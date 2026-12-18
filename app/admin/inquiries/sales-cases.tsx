@@ -26,7 +26,12 @@ export async function SalesCases({ query, conflict }: { query: string; conflict:
         <h3>{item.company} · {equipmentCaseNumber(item.id)}</h3>
         <p>{item.email} · {item.market} · {item.market === "JP" ? "日本代理商標準採購" : item.purchase === "Trial-based PO (TBP)" ? "試用採購（TBP）" : "標準採購"}</p>
         <p>{item.contract_reference ? "已簽約" : item.quotation_reference ? "已出具正式報價" : "待正式報價"}</p>
-        <p><a href={`/admin/inquiries/${item.id}/print/`}>列印已簽署 MOU</a></p>
+        <div className="pa-actions case-documents">
+          <a className="pa-primary" href={`/admin/quotations/equipment/${item.id}/`}>
+            {item.quotation_reference ? "查看 Odoo 報價單" : "查詢並連結 Odoo 報價"}
+          </a>
+          <a href={`/admin/inquiries/${item.id}/print/`}>列印已簽署 MOU</a>
+        </div>
         {item.quotation_reference && <p>正式報價編號　{item.quotation_reference}</p>}
         {item.contract_reference ? <p>已簽合約編號　{item.contract_reference}</p> : <form action={attachDocument}>
           <input type="hidden" name="id" value={item.id} />

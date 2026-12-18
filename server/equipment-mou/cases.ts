@@ -71,3 +71,26 @@ export async function getSignedMou(id: string) {
     completedAt: new Date(row.completed_at).toISOString(),
   };
 }
+
+// Quote viewers see only completed cases with a saved reference, not the inquiry/contact list.
+export async function listedQuotes(query: string) {
+  const id = salesCaseId(query);
+  await initializeSigningStore();
+  const sql = database();
+  return sql`SELECT id::text, document->'contact'->>'company' AS company, quotation_reference
+    FROM pv_equipment_mou_acceptances
+    WHERE completed_at IS NOT NULL AND quotation_reference IS NOT NULL
+      AND (${query} = '' OR id = ${id}::uuid OR lower(quotation_reference) = lower(${query}))
+    ORDER BY completed_at DESC, id DESC LIMIT 25`;
+}
+
+export async function quoteCase(id: string) {
+  const caseId = salesCaseId(id);
+  if (!caseId) return null;
+  const [row] = await listSalesCases(caseId);
+  if (!row) return null;
+  return {
+    id: String(row.id), company: String(row.company || ""), email: String(row.email || ""),
+    quotation_reference: row.quotation_reference as string | null,
+  };
+}

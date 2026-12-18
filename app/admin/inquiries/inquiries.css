@@ -12,3 +12,4 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+.pa .case-documents { align-items: center; gap: 12px 24px; margin: 16px 0; }

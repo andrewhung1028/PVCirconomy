@@ -1,0 +1,35 @@
+.eq-quotes { max-width: 1120px; margin: 0 auto; overflow-wrap: anywhere; }
+.eq-quotes .pa-heading { max-width: none; }
+.pa .eq-quotes h1 { margin-top: 20px; text-wrap: balance; }
+.pa .eq-quotes a { font-weight: 600; font-size: 14px; }
+.eq-search, .eq-row, .eq-buttons, .eq-title, .eq-totals div {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 12px 20px;
+}
+.eq-search { align-items: end; margin-bottom: 36px; }
+.eq-search label { flex: 0 1 440px; min-width: 0; }
+.eq-search input { display: block; width: 100%; margin-top: 8px; padding: 10px 12px; min-height: 44px; border: 1px solid #777; color: inherit; background: white; }
+.eq-search a { line-height: 44px; }
+.eq-row, .eq-title, .eq-totals div { justify-content: space-between; }
+.eq-row { padding: 18px 0; border-top: 1px solid var(--pa-line); text-decoration: none; }
+.eq-row small { display: block; margin-top: 6px; color: #505555; font-size: 13px; font-weight: 400; }
+a.eq-row:hover strong { text-decoration: underline; text-underline-offset: 4px; }
+.eq-sheet { border-top: 3px solid var(--pa-yellow); padding-top: 24px; margin: 20px 0 40px; }
+.pa .eq-title h2 { margin: 0; font-size: 26px; }
+.eq-title span { font-size: 14px; }
+.eq-sheet :is(th,td):not(:first-child) { text-align: right; }
+.eq-sheet td:first-child { white-space: pre-wrap; min-width: 200px; }
+.eq-totals { font-variant-numeric: tabular-nums; margin: 20px 0 0 auto; max-width: 420px; }
+.eq-totals div { padding: 8px 0; font-size: 14px; }
+.eq-totals dd { margin: 0; }
+.eq-totals div:last-child { font-weight: 800; font-size: 18px; margin-top: 6px; padding-top: 14px; border-top: 2px solid var(--pa-ink); }
+.eq-quotes .eq-note { max-width: none; background: #fff8dc; border-left: 4px solid var(--pa-yellow); padding: 16px; }
+.eq-note p { margin: 0 0 12px; }
+@media (max-width: 700px) {
+  .eq-sheet thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+  .eq-sheet :is(table, tbody, tr) { display: block; }
+  .eq-sheet tr { padding: 10px 0; border-bottom: 1px solid var(--pa-line); }
+  .eq-sheet td:first-child { display: block; min-width: 0; font-weight: 700; text-align: left; }
+  .eq-sheet tr td { border: 0; padding: 5px 0; font-size: 14px; }
+  .eq-sheet td[data-label] { display: flex; justify-content: space-between; gap: 8px; white-space: normal; }
+  .eq-sheet td[data-label]::before { content: attr(data-label); color: #505555; flex-shrink: 0; }
+}

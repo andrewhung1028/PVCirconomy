@@ -92,7 +92,10 @@ export function QuotationsAdmin() {
           {configured ? <a className="pa-primary" href="/api/auth/microsoft/login/">Log in with Microsoft</a> : <p>Microsoft 登入尚未設定完成。</p>}
         </section>
       ) : <>
-        <div className="pa-actions"><a className="pa-primary" href="/admin/quotations/new/">代客報價</a></div>
+        <div className="pa-actions" style={{ alignItems: "center" }}>
+          <a className="pa-primary" href="/admin/quotations/new/">代客報價</a>
+          <a href="/admin/quotations/equipment/">PV Circulator 設備報價（Odoo）</a>
+        </div>
         <form className="pa-order-filters" onSubmit={(event) => { event.preventDefault(); setPage(1); setSearch(query); setRevision((value) => value + 1); }}>
           <label>報價狀態<select value={filter} disabled={busy} onChange={(event) => { setFilter(event.target.value); setPage(1); }}>{Object.entries(statuses).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
           <label>搜尋報價<input value={query} maxLength={160} onChange={(event) => setQuery(event.target.value)} placeholder="報價編號或內部 ID" /></label>
