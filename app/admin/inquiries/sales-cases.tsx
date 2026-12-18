@@ -16,7 +16,7 @@ async function attachDocument(data: FormData) {
   redirect("/admin/inquiries/?case=" + id + (saved ? "" : "&conflict=1") + "#sales-cases");
 }
 
-export async function SalesCases({ query, conflict }: { query: string; conflict: boolean }) {
+export async function SalesCases({ query, conflict, readOnlyReferences = false }: { query: string; conflict: boolean; readOnlyReferences?: boolean }) {
   const cases = await listSalesCases(query).catch(() => null);
   return <section id="sales-cases" aria-labelledby="sales-cases-title">
     <h2 id="sales-cases-title">已簽 MOU 的業務案件</h2>
@@ -40,7 +40,7 @@ export async function SalesCases({ query, conflict }: { query: string; conflict:
           <a href={`/admin/inquiries/${item.id}/print/`}>列印已簽署 MOU</a>
         </div>
         {item.quotation_reference && <p>正式報價編號　{item.quotation_reference}</p>}
-        {item.contract_reference ? <p>已簽合約編號　{item.contract_reference}</p> : !item.quotation_reference && item.direct ? null : <form action={attachDocument}>
+        {item.contract_reference ? <p>已簽合約編號　{item.contract_reference}</p> : readOnlyReferences || (!item.quotation_reference && item.direct) ? null : <form action={attachDocument}>
           <input type="hidden" name="id" value={item.id} />
           <input type="hidden" name="kind" value={item.quotation_reference ? "contract" : "quotation"} />
           <label>{item.quotation_reference ? "已簽合約編號" : "正式報價編號"} <input name="reference" maxLength={120} required /></label>

@@ -40,7 +40,7 @@ export function AdminNavigation({ active, onLogout }: {
   return <header className="pa-header">
     <a href="/">PV Circonomy</a>
     <nav aria-label="後台導航">
-      {links.filter(([id]) => staff?.adminRole === "admin" || id === "orders" || id === "quotations")
+      {links.filter(([id]) => staff?.adminRole === "admin" || (staff?.adminRole === "sales" && id === "inquiries") || id === "orders" || id === "quotations")
         .map(([id, label]) => <a key={id} href={`/admin/${id}/`} aria-current={active === id ? "page" : undefined}>{label}</a>)}
     </nav>
     {staff && <div className="pa-header-session">

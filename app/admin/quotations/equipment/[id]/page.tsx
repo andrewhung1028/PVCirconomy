@@ -1,7 +1,7 @@
 import { notFound, redirect } from "next/navigation";
 import { equipmentCaseNumber } from "../../../../../lib/equipment-sales-case";
 import { staffSession } from "../../../../../server/auth/microsoft";
-import { canAccess } from "../../../../../server/auth/roles";
+import { canQuoteEquipment, roleCanAccess } from "../../../../../server/auth/roles";
 import { quoteCase, linkSalesDocument } from "../../../../../server/equipment-mou/cases";
 import { findIssuedOrder, quoteDetails, quoteMessage, type QuoteCase } from "../../../../../server/equipment-mou/odoo";
 
@@ -10,7 +10,7 @@ const path = (id: string) => `/admin/quotations/equipment/${id}/`;
 
 async function linkQuote(id: string, reference: string) {
   "use server";
-  if ((await staffSession())?.adminRole !== "admin") notFound();
+  if (!canQuoteEquipment((await staffSession())?.adminRole)) notFound();
   const item = await quoteCase(id);
   if (!item) notFound();
   let saved = false;
@@ -97,11 +97,11 @@ export default async function Page({ params, searchParams }: {
   params: Promise<{ id: string }>; searchParams: Promise<{ ref?: string; conflict?: string }>;
 }) {
   const staff = await staffSession();
-  if (!staff || !canAccess(staff.email, "quotations")) notFound();
-  const admin = staff.adminRole === "admin";
+  if (!staff || !roleCanAccess(staff.adminRole, "quotations")) notFound();
+  const canManage = canQuoteEquipment(staff.adminRole);
   const item = await quoteCase((await params).id).catch(() => undefined);
   if (item === undefined) return <p role="alert">無法載入案件，請稍後重試。</p>;
-  if (!item || !item.direct || (!admin && !item.quotation_reference)) notFound();
+  if (!item || !item.direct || (!canManage && !item.quotation_reference)) notFound();
   const { ref, conflict } = await searchParams;
   const requested = !item.quotation_reference && typeof ref === "string" ? ref.trim() : "";
   const result = await loadOrder(item, requested);
@@ -110,9 +110,9 @@ export default async function Page({ params, searchParams }: {
       <a href="/admin/quotations/equipment/">← 設備報價清單</a>
       <h1>{item.company}</h1>
       <p>{equipmentCaseNumber(item.id)}</p>
-      {admin && <a href={`/admin/inquiries/?case=${item.id}#sales-cases`}>返回 MOU 案件</a>}
+      {canManage && <a href={`/admin/inquiries/?case=${item.id}#sales-cases`}>返回 MOU 案件</a>}
     </div>
-    {admin && !item.quotation_reference && <p>
+    {canManage && !item.quotation_reference && <p>
       <a className="pa-primary" href={path(item.id) + "draft/"}>
         {item.pendingDraft || item.draftId ? "查看 Odoo 草稿進度" : "建立 Odoo 報價草稿"}
       </a>

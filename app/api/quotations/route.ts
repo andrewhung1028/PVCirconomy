@@ -13,7 +13,7 @@ export async function POST(request: Request) {
     const staffPrepared = body.staffPrepared === true;
     if (staffPrepared) {
       const staff = await staffSession();
-      if (!staff || !["admin", "viewer"].includes(staff.adminRole)) {
+      if (!staff || !["admin", "sales", "viewer"].includes(staff.adminRole)) {
         return reply({ error: "forbidden" }, 403);
       }
     }

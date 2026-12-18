@@ -19,7 +19,7 @@ export const runtime = "nodejs";
 
 export async function GET() {
   const staff = await staffSession();
-  if (!staff || !["admin", "viewer"].includes(staff.adminRole)) return reply({ error: "forbidden" }, 403);
+  if (!staff || !["admin", "sales", "viewer"].includes(staff.adminRole)) return reply({ error: "forbidden" }, 403);
   if (!mailConfigured()) return reply({ error: "mail_not_configured" }, 503);
   try {
     const { sender } = await mailSettings();
@@ -35,7 +35,7 @@ export async function POST(request: Request) {
     if (!mailConfigured()) return reply({ error: "mail_not_configured" }, 503);
     const body = await jsonBody(request, 32768);
     const staff = body.sender !== undefined ? await staffSession() : null;
-    if (body.sender !== undefined && (!staff || !["admin", "viewer"].includes(staff.adminRole) || !trustedOrigin(request)))
+    if (body.sender !== undefined && (!staff || !["admin", "sales", "viewer"].includes(staff.adminRole) || !trustedOrigin(request)))
       return reply({ error: "forbidden" }, 403);
     if (staff && !isQuotationSender(body.sender)) return reply({ error: "invalid_sender" }, 400);
     if (!(await limit(request, staff ? "staff-quotation-email-" + staff.oid : "quotation-email", staff ? 30 : 3, 3600)))

@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { equipmentCaseLabel, equipmentCaseNumber } from "../../../../../lib/equipment-sales-case";
 import { mouWording } from "../../../../../lib/equipment-mou-articles";
 import { staffSession } from "../../../../../server/auth/microsoft";
+import { canQuoteEquipment } from "../../../../../server/auth/roles";
 import { getSignedMou } from "../../../../../server/equipment-mou/cases";
 import { PrintButton } from "./print-button";
 import "./print.css";
@@ -11,7 +12,7 @@ export const dynamic = "force-dynamic";
 export const metadata = { title: "已簽署 MOU | PV Circonomy", robots: { index: false, follow: false } };
 
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
-  if ((await staffSession())?.adminRole !== "admin") notFound();
+  if (!canQuoteEquipment((await staffSession())?.adminRole)) notFound();
   const { id } = await params;
   const signed = await getSignedMou(id);
   if (!signed) notFound();

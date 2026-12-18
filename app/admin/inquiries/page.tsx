@@ -7,6 +7,7 @@ import { AdminNavigation } from "../../components/admin-navigation";
 import { equipmentInquiryTranslate, equipmentOfftakeLabel } from "../../../lib/equipment-mou-copy";
 import { marketNames, type PublicSolutionMarket } from "../../../lib/our-solution/market";
 import { staffSession } from "../../../server/auth/microsoft";
+import { canQuoteEquipment } from "../../../server/auth/roles";
 import { listInquirySubmissions, type InquirySubmission } from "../../../server/equipment-mou/submissions";
 import "../../components/pricing-admin.css";
 import "./inquiries.css";
@@ -77,9 +78,16 @@ function InquiryRecord({ record }: { record: InquirySubmission }) {
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ before?: string | string[]; case?: string; conflict?: string }> }) {
   const staff = await staffSession();
-  if (staff?.adminRole !== "admin") notFound();
+  if (!staff || !canQuoteEquipment(staff.adminRole)) notFound();
   const { before, case: query, conflict } = await searchParams;
   const search = typeof query === "string" ? query.trim() : "";
+  if (staff.adminRole === "sales") return <div className={font.className}>
+    <main className="pa">
+      <AdminNavigation active="inquiries" />
+      <div className="pa-heading"><h1>詢價管理</h1><p>選擇已簽署的 MOU，建立或連結 Odoo 設備報價。</p></div>
+      <SalesCases query={search} conflict={conflict === "1"} readOnlyReferences />
+    </main>
+  </div>;
   const mouId = salesCaseId(search);
   const page = search && !mouId ? { records: [], showLatest: false, older: undefined }
     : await listInquirySubmissions(search ? undefined : before, mouId).catch(() => null);

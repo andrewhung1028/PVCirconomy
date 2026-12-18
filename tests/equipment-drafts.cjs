@@ -237,7 +237,7 @@ async function main() {
   await assert.rejects(createDraft(tbp,"admin",trial),/拒絕/);
   assert.equal((await quoteCase(tbp)).pendingDraft,false);
   status=200;
-  staff={adminRole:"admin",oid:"operator"};
+  staff={adminRole:"sales",oid:"operator"};
   await assert.rejects(submitDraft(tbp,"",trial),/redirect/);
   const items = writes.at(-1).vals_list[0].order_line;
   assert.equal(items.length,5);

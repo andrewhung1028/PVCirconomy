@@ -13,7 +13,7 @@ try{let ready=false;for(let i=0;i<100;i++){try{await fetch(base+'/api/auth/sessi
  const Cookie=await cookie(email),admin=email.startsWith('ANDREW'),viewer=!admin&&!email.startsWith('other');
  for(const resource of resources){const method=resource.endsWith('/import')?'POST':'GET';const allowed=admin||(viewer&&['orders','quotations'].includes(resource));const r=await fetch(base+'/api/admin/'+resource+'/',{method,headers:{Cookie,Origin:base}});if(allowed){assert.ok(![401,403].includes(r.status),`${email} ${resource} ${r.status}`);checks++;}else check(r.status,403,email+' '+resource);
  if(!resource.includes('/')&&resource!=='quotations'){const w=await fetch(base+'/api/admin/'+resource+'/',{method:'POST',headers:{Cookie,Origin:base,'Content-Type':'application/json'},body:'{}'});if(admin){assert.ok(![401,403].includes(w.status));checks++;}else check(w.status,403,email+' POST '+resource);}}
- for(const page of ['system','pricing','delivery','orders','quotations'])check((await fetch(base+'/admin/'+page+'/',{headers:{Cookie},redirect:'manual'})).status,admin||(viewer&&['orders','quotations'].includes(page))?200:403,email+' page '+page);
+ for(const page of ['system','pricing','delivery','orders','quotations','inquiries'])check((await fetch(base+'/admin/'+page+'/',{headers:{Cookie},redirect:'manual'})).status,admin||(viewer&&['orders','quotations'].includes(page))||(page==='inquiries'&&email==='emily.cheng@pvcirconomy.com')?200:403,email+' page '+page);
  }
  check((await fetch(base+'/api/admin/business-case-data/')).status,401);
  check((await fetch(base+'/business-case/')).status,200);const page=await fetch(base+'/business-case/').then(r=>r.text());assert.ok(page.includes('Built-in fallback'));checks++;

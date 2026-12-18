@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { staffSession } from "../../../../../../server/auth/microsoft";
+import { canQuoteEquipment } from "../../../../../../server/auth/roles";
 import { salesCaseId } from "../../../../../../server/equipment-mou/cases";
 import { prepareDraft } from "../../../../../../server/equipment-mou/drafts";
 import { quoteMessage } from "../../../../../../server/equipment-mou/odoo";
@@ -9,7 +10,7 @@ import "./draft.css";
 export const dynamic = "force-dynamic";
 
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
-  if ((await staffSession())?.adminRole !== "admin") notFound();
+  if (!canQuoteEquipment((await staffSession())?.adminRole)) notFound();
   const id = salesCaseId((await params).id);
   if (!id) notFound();
   const base = `/admin/quotations/equipment/${id}/`;

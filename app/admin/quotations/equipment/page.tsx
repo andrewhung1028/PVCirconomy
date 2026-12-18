@@ -1,14 +1,14 @@
 import { notFound } from "next/navigation";
 import { equipmentCaseNumber } from "../../../../lib/equipment-sales-case";
 import { staffSession } from "../../../../server/auth/microsoft";
-import { canAccess } from "../../../../server/auth/roles";
+import { canQuoteEquipment, roleCanAccess } from "../../../../server/auth/roles";
 import { listedQuotes } from "../../../../server/equipment-mou/cases";
 
 export const dynamic = "force-dynamic";
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   const staff = await staffSession();
-  if (!staff || !canAccess(staff.email, "quotations")) notFound();
+  if (!staff || !roleCanAccess(staff.adminRole, "quotations")) notFound();
   const { q } = await searchParams;
   const query = typeof q === "string" ? q.trim().slice(0, 120) : "";
   const cases = await listedQuotes(query).catch(() => null);
@@ -17,7 +17,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ q
       <a href="/admin/quotations/">返回報價管理</a>
       <h1>PV Circulator 設備報價</h1>
       <p>選擇已登錄報價編號的 MOU 案件，查看 Odoo 已寄出的報價、後續確認的訂單與附件。</p>
-      {staff.adminRole === "admin" && <a href="/admin/inquiries/#sales-cases">從已簽 MOU 連結報價</a>}
+      {canQuoteEquipment(staff.adminRole) && <a href="/admin/inquiries/#sales-cases">從已簽 MOU 連結報價</a>}
     </div>
     <form className="eq-search">
       <label>報價編號或 MOU 編號<input name="q" defaultValue={query} maxLength={120} required placeholder="輸入完整編號" /></label>
