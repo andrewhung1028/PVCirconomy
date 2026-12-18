@@ -77,7 +77,7 @@ export function AdminShortcuts({ active, admin, children }: { active: string; ad
         aria-controls="pa-quick-links"
         onClick={() => setOpen(!open)}
       >
-        快速導航 <span aria-hidden="true">{open ? "−" : "＋"}</span>
+        快速導航 <span aria-hidden="true">{open ? "收合" : "展開"}</span>
       </button>
       <div
         id="pa-quick-links"
