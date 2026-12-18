@@ -4,8 +4,11 @@ import type { Agreement } from "../../lib/mutual-nda";
 
 // Generalized from the supplied English bilateral draft. Keep client names out of the template.
 export const partyB = "PV Circonomy Company";
-export const noticeB =
-  "Chia-Tsung (Andrew) Hung · andrew@pvcirconomy.com · PV Circonomy Company, 33380 Zeiders Road, Suite 103, Menifee, CA 92584, USA";
+export const noticeB = {
+  address: "33380 Zeiders Road, Suite 103, Menifee, CA 92584, USA",
+  contact: "Chia-Tsung (Andrew) Hung",
+  email: "andrew@pvcirconomy.com",
+};
 export const ndaClauses = (topics: readonly NdaTopic[]): Agreement["clauses"] => [
   ["RECITALS", topicRecitals(topics)],
   [

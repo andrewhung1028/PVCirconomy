@@ -74,7 +74,7 @@ const {
 } = require("../server/nda/workflow.ts");
 const { ndaClauses } = require("../server/nda/terms.ts");
 const { ndaTopics } = require("../lib/nda-topics.ts");
-const { parties } = require("../lib/mutual-nda.ts");
+const { agreementDetails } = require("../lib/mutual-nda.ts");
 const { POST } = require("../app/api/nda/route.ts");
 const { GET } = require("../app/admin/inquiries/[id]/nda/pdf/route.ts");
 const { manageNda } = require("../app/admin/inquiries/[id]/nda/actions.ts");
@@ -153,7 +153,19 @@ async function run() {
   const defaults = ["sales", "visit", "technical", "business"];
   assert.deepEqual(initial.agreement.topics, defaults);
   assert.doesNotMatch(JSON.stringify(initial.agreement), /TBP|test before purchase|trial-based/i);
-  assert.equal(parties(initial.agreement).some(([label]) => label === "Purchase model"), false);
+  const details = agreementDetails(initial.agreement);
+  assert.deepEqual(details.blocks, [
+    { label: "Party A /", company: doc.contact.company, address: doc.contact.address,
+      contact: doc.contact.name, email: doc.contact.email },
+    { label: "Party B /", company: "PV Circonomy Company",
+      address: "33380 Zeiders Road, Suite 103, Menifee, CA 92584, USA",
+      contact: "Chia-Tsung (Andrew) Hung", email: "andrew@pvcirconomy.com" },
+  ]);
+  assert.deepEqual(agreementDetails({ ...initial.agreement, title: "" }).blocks, details.blocks);
+  const previous = agreementDetails({ ...initial.agreement, version: "PVC-MNDA-2026.3", noticeB: "Archived notices" });
+  assert.deepEqual(previous.blocks, []);
+  assert.deepEqual(previous.rows[3], ["Party B · Notices", "Archived notices"]);
+  assert.equal(details.rows.some(([label]) => label === "Purchase model"), false);
   await assert.rejects(saveTopics(key, initial.digest, ["tbp"], { ...staff, adminRole: "viewer" }));
   await assert.rejects(saveTopics(key, initial.digest, ["tbp", "tbp"], staff));
   await assert.rejects(saveTopics(key, initial.digest, ["unknown"], staff));
@@ -167,7 +179,7 @@ async function run() {
   assert.notEqual(initial.digest, draft.digest);
   await assert.rejects(saveTopics(key, initial.digest, [], staff));
   await assert.rejects(invite(key, initial.digest, staff));
-  assert.equal(draft.agreement.version, "PVC-MNDA-2026.3");
+  assert.equal(draft.agreement.version, "PVC-MNDA-2026.4");
   assert.equal(draft.agreement.purchase, doc.input.purchaseOption);
   assert.match(JSON.stringify(draft.agreement.clauses[4]), /4[.]3 .*trial protocols.*facility layouts/);
   assert.doesNotMatch(JSON.stringify(draft.agreement.clauses[4]), /commission structures/);
@@ -266,6 +278,12 @@ async function run() {
   const file = await completedPdf(key, id);
   assert.equal(await completedPdf(other, id), null);
   assert.equal(file.bytes.subarray(0, 5).toString(), "%PDF-");
+  const { PDFDocument, PDFName } = require("pdf-lib");
+  const parsed = await PDFDocument.load(file.bytes);
+  const links = parsed.getPage(0).node.Annots().asArray().map((ref) =>
+    parsed.context.lookup(ref).lookup(PDFName.of("A")).lookup(PDFName.of("URI")).decodeText()
+  );
+  assert.deepEqual(links, ["mailto:" + doc.contact.email, "mailto:andrew@pvcirconomy.com"]);
   assert.equal(hash(file.bytes), final.pdfHash);
   assert.deepEqual(file.bytes, messages.at(-1).files[0].bytes);
   assert.equal(messages.at(-1).recipients[0].emailAddress.address, agreement.email);

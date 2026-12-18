@@ -117,6 +117,19 @@
   font-weight: 800;
   margin: 24px 0 4px;
 }
+.nda-document .nda-party {
+  margin-top: 20px;
+  line-height: 1.6;
+}
+.nda-main .nda-party h3 {
+  margin: 0 0 3px;
+  font-size: 14px;
+  color: #505455;
+}
+.nda-party strong {
+  display: block;
+  font-size: 1.1em;
+}
 .nda-main .nda-document p {
   margin: 0 0 10px;
   font-size: 15px;

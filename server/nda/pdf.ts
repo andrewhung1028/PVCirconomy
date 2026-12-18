@@ -1,8 +1,8 @@
 import "server-only";
 import { readFile } from "node:fs/promises";
-import { PDFDocument, StandardFonts, rgb, type PDFPage } from "pdf-lib";
+import { PDFDocument, PDFHexString, StandardFonts, rgb, type PDFPage } from "pdf-lib";
 import fontkit from "@pdf-lib/fontkit";
-import { ndaDate, parties, type SignedRecord } from "../../lib/mutual-nda";
+import { ndaDate, agreementDetails, ndaMailto, type SignedRecord } from "../../lib/mutual-nda";
 
 type DraftRecord = Pick<SignedRecord, "id" | "agreement" | "digest">;
 export async function ndaPdf(record: SignedRecord | DraftRecord) {
@@ -45,7 +45,7 @@ export async function ndaPdf(record: SignedRecord | DraftRecord) {
     page.drawText(String(pdf.getPageCount()), { x: 535, y: 32, size: 9, font: regular, color: ink });
     y = 744;
   }
-  function write(value: string, size = 10.5, strong = false, padding = 6) {
+  function write(value: string, size = 10.5, strong = false, padding = 6, link?: string) {
     const font = supported(value) ? (strong ? bold : regular) : international!;
     const lines: string[] = [];
     let line = "";
@@ -69,6 +69,15 @@ export async function ndaPdf(record: SignedRecord | DraftRecord) {
     if (y - lines.length * (size + 4) - (strong ? 64 : 0) < 50) start();
     for (const row of lines) {
       page.drawText(row, { x: 44, y, size, font, color: ink });
+      if (link) {
+        const end = 44 + font.widthOfTextAtSize(row, size);
+        page.drawLine({ start: { x: 44, y: y - 1.8 }, end: { x: end, y: y - 1.8 }, thickness: 0.5, color: muted });
+        const annotation = pdf.context.obj({
+          Type: "Annot", Subtype: "Link", Rect: [44, y - 3, end, y + size], Border: [0, 0, 0],
+          A: { S: "URI", URI: PDFHexString.of(Buffer.from(link).toString("hex")) },
+        });
+        page.node.addAnnot(pdf.context.register(annotation));
+      }
       y -= size + 4;
     }
     y -= padding;
@@ -76,7 +85,16 @@ export async function ndaPdf(record: SignedRecord | DraftRecord) {
   start();
   write("Mutual Non-Disclosure Agreement", 22, true, 5);
   write("Bilateral confidentiality agreement for PV Circulator project evaluation", 11, false, 14);
-  for (const [label, value] of parties(a)) write(label + "  /  " + value, 10, false, 4);
+  const { blocks, rows } = agreementDetails(a);
+  for (const { label, company, address, contact, email } of blocks) {
+    write(label, 10, true, 2);
+    write(company, 12, true, 2);
+    if (address) write(address, 10, false, 2);
+    write(contact, 10, false, 2);
+    write(email, 10, false, 2, ndaMailto(email));
+    y -= 10;
+  }
+  for (const [label, value] of rows) write(label + "  /  " + value, 10, false, 4);
   y -= 12;
   for (const [heading, paragraphs] of a.clauses) {
     if (heading === "SIGNATURES") continue;

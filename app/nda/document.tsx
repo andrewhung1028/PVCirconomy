@@ -1,15 +1,25 @@
-import { parties, type Agreement } from "../../lib/mutual-nda";
+import { agreementDetails, ndaMailto, type Agreement } from "../../lib/mutual-nda";
 import "./nda.css";
 
 export function AgreementText({ agreement: a }: { agreement: Agreement }) {
+  const { blocks, rows } = agreementDetails(a);
   return (
     <article className="nda-document" lang="en">
       <header>
         <h2>Mutual Non-Disclosure Agreement</h2>
         <span>{a.version}</span>
       </header>
+      {blocks.map(({ label, company, address, contact, email }) => (
+        <section className="nda-party" key={label}>
+          <h3>{label}</h3>
+          <strong>{company}</strong>
+          {address && <div>{address}</div>}
+          <div>{contact}</div>
+          <a href={ndaMailto(email)}>{email}</a>
+        </section>
+      ))}
       <dl>
-        {parties(a).map(([label, value]) => (
+        {rows.map(([label, value]) => (
           <div key={label}>
             <dt>{label}</dt>
             <dd>{value}</dd>
