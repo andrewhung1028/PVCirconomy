@@ -102,7 +102,8 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
                 <p>
                   寄給 {agreement.contact}（{agreement.email}）。客戶須先完成信箱驗證。雙方須在寄出後 14 天內完成簽署。
                 </p>
-                <p>客戶簽署後，系統會通知本案建立者及我方授權簽署人。</p>
+                <p>邀請信及簽署完成的 PDF 會抄送給您（{staff.email}）。驗證碼只寄給客戶。</p>
+                <p>客戶簽署後，系統會通知您、本案建立者及我方授權簽署人。</p>
                 <Operation
                   action="invite"
                   caseId={key}

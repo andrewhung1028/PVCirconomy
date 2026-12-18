@@ -218,6 +218,7 @@ async function run() {
   const results = await Promise.allSettled([invite(key, digest, staff), invite(key, digest, staff)]);
   assert.equal(results.filter((x) => x.status === "fulfilled").length, 1);
   const token = tok();
+  assert.deepEqual(messages.at(-1).cc.map(r => r.emailAddress.address), [staff.email]);
   const id = (await ndaHistory(key))[0].id;
   const counter = (actor) =>
     countersign(key, id, digest, actor, "Jamie Example", "Authorized representative", "Tainan, Taiwan (台南)", true);
@@ -225,6 +226,8 @@ async function run() {
   assert.equal((await api({ action: "code", token })).status, 200);
   await assert.rejects(requestCode(token));
   const value = code();
+  assert.equal(messages.at(-1).cc, undefined);
+  assert.deepEqual(messages.at(-1).recipients.map(r => r.emailAddress.address), [doc.contact.email]);
   const { access, agreement } = await (await api({ action: "verify", token, code: value })).json();
   assert.deepEqual(agreement, draft.agreement);
   await assert.rejects(verifyCode(token, value));
@@ -287,7 +290,7 @@ async function run() {
   assert.equal(hash(file.bytes), final.pdfHash);
   assert.deepEqual(file.bytes, messages.at(-1).files[0].bytes);
   assert.equal(messages.at(-1).recipients[0].emailAddress.address, agreement.email);
-  assert.equal(messages.at(-1).cc[0].emailAddress.address, admin.email);
+  assert.deepEqual(messages.at(-1).cc.map(r => r.emailAddress.address), [admin.email, staff.email]);
   const get = () => GET(new Request("https://example.org/pdf/?id=" + id), { params: Promise.resolve({ id: key }) });
   assert.equal((await get()).status, 403);
   current = staff;
@@ -352,6 +355,7 @@ async function run() {
   assert.equal((await standaloneList("other", 0)).items.length, 0);
   await invite(independent, standalone.digest, admin);
   const token2 = tok();
+  assert.deepEqual(messages.at(-1).cc.map(r => r.emailAddress.address), [admin.email]);
   await requestCode(token2);
   const review = await verifyCode(token2, code());
   assert.deepEqual(review.agreement, standalone.agreement);
@@ -387,6 +391,7 @@ async function run() {
     countersign(key, entry.id, review.digest, admin, "Jamie Example", "Director", "California", true),
   );
   await countersign(independent, entry.id, review.digest, admin, "Jamie Example", "Director", "California", true);
+  assert.deepEqual(messages.at(-1).cc.map(r => r.emailAddress.address), [admin.email]);
   assert.equal((await standaloneList("sam@example.org", 0)).items[0].status, "已生效");
   assert.equal(await completedPdf(key, entry.id), null);
   assert.ok((await completedPdf(independent, entry.id)).bytes.length > 5000);
@@ -401,13 +406,14 @@ async function run() {
   const sameDraft = await draftAgreement(same);
   await invite(same, sameDraft.digest, staff);
   const sameToken = tok();
+  assert.deepEqual(messages.at(-1).cc.map(r => r.emailAddress.address), [staff.email]);
   await requestCode(sameToken);
   const sameReview = await verifyCode(sameToken, code());
   const sameSigned = await customerSign(sameReview.access, sameReview.digest, fields.contact, fields.title, "Paris", true);
   await notifyCountersign(same, sameSigned.id);
-  assert.deepEqual(messages.at(-1).recipients.map((r) => r.emailAddress.address), [admin.email]);
+  assert.deepEqual(messages.at(-1).recipients.map((r) => r.emailAddress.address), [admin.email, staff.email]);
   console.log(
-    "NDA passed: creator and signer notification, deduplication and retries, all topic combinations, standalone and signed cases, roles, stale/duplicate/revoked invites, OTP, two signatures, delivery recovery, PDF, expiry and renewal",
+    "NDA passed: invite and final CC, private OTP, creator and signer notification, deduplication and retries, all topic combinations, standalone and signed cases, roles, stale/duplicate/revoked invites, OTP, two signatures, delivery recovery, PDF, expiry and renewal",
   );
 }
 run()

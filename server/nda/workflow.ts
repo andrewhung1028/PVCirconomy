@@ -21,13 +21,21 @@ import {
 } from "./store";
 import { ndaPdf } from "./pdf";
 
-function mail(email: string, subject: string, content: string, file?: Awaited<ReturnType<typeof completedPdf>>) {
+function mail(email: string, subject: string, content: string, options: {
+  file?: Awaited<ReturnType<typeof completedPdf>>;
+  inviter?: string | null;
+} = {}) {
+  const { file, inviter } = options;
+  const copies = new Set<string>();
+  if (file) copies.add(file.seller.trim().toLowerCase());
+  if (inviter) copies.add(inviter);
+  copies.delete(email.trim().toLowerCase());
   return sendBusinessCaseMessage(
     {
       subject: "PV Circulator | " + subject,
       body: { contentType: "Text", content },
       toRecipients: [{ emailAddress: { address: email } }],
-      ...(file ? { ccRecipients: [{ emailAddress: { address: file.seller } }] } : {}),
+      ...(copies.size ? { ccRecipients: [...copies].map(address => ({ emailAddress: { address } })) } : {}),
     },
     file ? [{ name: file.name, bytes: file.bytes }] : [],
   );
@@ -87,7 +95,9 @@ export async function invite(caseId: string, digest: string, staff: Staff) {
   const config = authConfig();
   if (!draft || draft.digest !== digest || !config) throw invalid();
   const { agreement } = draft;
-  if (agreement.email === staff.email.toLowerCase()) throw new NdaError("邀請人與客戶不得使用同一信箱。");
+  const inviter = staffAddress(staff.email);
+  if (!inviter) throw invalid();
+  if (agreement.email === inviter) throw new NdaError("邀請人與客戶不得使用同一信箱。");
   const token = secret(),
     id = randomUUID(),
     sql = database();
@@ -116,6 +126,7 @@ export async function invite(caseId: string, digest: string, staff: Staff) {
         "Both signatures are required by " + ndaDate(created.deadline) + ".",
         "If you cannot sign for your company or the details are incorrect, contact your sales representative.",
       ].join("\n\n"),
+      { inviter },
     );
     await sql`UPDATE pv_mutual_ndas SET invitation_sent=now() WHERE id=${id}::uuid`;
   } catch {
@@ -211,16 +222,16 @@ export async function notifyCountersign(caseId: string, id: string) {
     WHERE p.id=n.case_id AND n.case_id=${caseId}::uuid AND n.id=${id}::uuid
       AND n.customer IS NOT NULL AND n.seller IS NULL AND n.closed_at IS NULL AND n.deadline>now()
       AND n.notice_accepted IS NULL AND (n.notice_started IS NULL OR n.notice_started<now()-interval '5 minutes')
-    RETURNING n.snapshot,n.digest,n.deadline,p.created_by`;
+    RETURNING n.snapshot,n.digest,n.deadline,n.invited_by,p.created_by`;
   if (!row) throw new NdaError("請重新整理並核對通知狀態。補寄須間隔 5 分鐘。");
 
   const agreement = snapshot(row);
-  const creator = staffAddress(row.created_by);
+  const owners = new Set([staffAddress(row.created_by), staffAddress(row.invited_by)]);
   const recipients = new Set<string>();
-  for (const candidate of new Set([creator, ...signerEmails()])) {
+  for (const candidate of new Set([...owners, ...signerEmails()])) {
     if (!candidate || !staffAddress(candidate) || candidate === agreement.email.trim().toLowerCase()) continue;
     const adminRole = await effectiveRole(candidate);
-    if ((candidate === creator && canQuoteEquipment(adminRole)) ||
+    if ((owners.has(candidate) && canQuoteEquipment(adminRole)) ||
         signerAllowed({ email: candidate, adminRole }, agreement.seller)) {
       recipients.add(candidate);
     }
@@ -299,14 +310,16 @@ export async function deliver(caseId: string, id: string, staff: Staff) {
   if (!file) throw invalid();
   const sql = database();
   const [claim] = await sql`UPDATE pv_mutual_ndas SET mail_started=now() WHERE id=${id}::uuid
-    AND mail_accepted IS NULL AND (mail_started IS NULL OR mail_started<now()-interval '5 minutes') RETURNING id`;
+    AND mail_accepted IS NULL AND (mail_started IS NULL OR mail_started<now()-interval '5 minutes') RETURNING invited_by`;
   if (!claim) throw invalid();
   try {
+    const address = staffAddress(claim.invited_by);
+    const inviter = address && canQuoteEquipment(await effectiveRole(address)) ? address : null;
     await mail(
       file.customer,
       "Signed Mutual NDA",
       "Both parties have signed. The completed agreement and signature record are attached.",
-      file,
+      { file, inviter },
     );
     await sql`UPDATE pv_mutual_ndas SET mail_accepted=now() WHERE id=${id}::uuid`;
   } catch {
