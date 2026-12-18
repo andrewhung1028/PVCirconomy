@@ -190,6 +190,7 @@ export function EconomicsAdmin() {
   return <main className="pa pa-system-economics"><AdminNavigation active="system" />
     <div className="pa-heading pa-economics-heading">
       <h1>系統管理</h1>
+      {canManageEquipment && <a className="pa-primary" href="/admin/system/users/">使用者管理</a>}
     </div>
     {session?.user?.role !== "staff" ? <section className="pa-login"><h2>Log in</h2><p>使用 pvcirconomy.com 或 tsgc.com.tw 的 Microsoft 公司帳號管理資料。</p>{session?.configured ? <a className="pa-primary" href="/api/auth/microsoft/login/">Log in with Microsoft</a> : session ? <p>Microsoft 登入尚未設定完成。</p> : null}<p role="status">{status}</p><button onClick={() => void load()}>重新檢查</button></section> : <>
       <div className="pa-market-switch pa-parameter-tabs" id="solution-parameters" role="tablist" aria-label="選擇參數資料集"

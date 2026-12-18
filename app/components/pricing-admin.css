@@ -44,3 +44,4 @@
 .pa .pa-equipment-diff :is(th, td) { padding-inline: clamp(6px, 1.4vw, 16px); white-space: normal; overflow-wrap: anywhere; min-width: 0; }
 .pa-equipment-diff th:first-child { width: 44%; }
 .pa-equipment-diff small { display: block; margin-block-start: 3px; color: #4c5051; font-weight: 400; }
+.pa-system-economics .pa-economics-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px } .pa-system-economics .pa-economics-heading h1 { margin-bottom: 0 }

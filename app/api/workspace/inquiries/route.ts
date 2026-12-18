@@ -1,4 +1,5 @@
 import {createRemoteJWKSet, jwtVerify} from 'jose';
+import {effectiveRole} from '../../../../server/auth/staff-directory';
 import {canReadWorkspaceInquiries} from '../../../../server/auth/roles';
 import {listInquirySubmissions} from '../../../../server/equipment-mou/submissions';
 
@@ -16,7 +17,8 @@ export async function GET(request: Request) {
   } catch { return reply({error:'unauthorized'},401); }
 
   // The authenticated Workspace backend supplies the signed-in Microsoft user.
-  if (!canReadWorkspaceInquiries(request.headers.get('x-workspace-principal') || '')) return reply({error:'forbidden'},403);
+  const email = request.headers.get('x-workspace-principal') || '';
+  if (!canReadWorkspaceInquiries(email, await effectiveRole(email))) return reply({error:'forbidden'},403);
   const before = new URL(request.url).searchParams.get('before');
   try {
     const page = await listInquirySubmissions(before);
