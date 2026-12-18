@@ -8,6 +8,7 @@ const labels = {
   sign: "代表我方簽署並寄送 PDF",
   withdraw: "撤回邀請",
   deliver: "重新寄送已簽 PDF",
+  notify: "補寄內部會簽通知",
 };
 
 export function Operation({

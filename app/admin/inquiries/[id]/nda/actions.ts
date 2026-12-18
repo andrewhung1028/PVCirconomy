@@ -5,7 +5,7 @@ import { staffSession } from "../../../../../server/auth/microsoft";
 import { canQuoteEquipment } from "../../../../../server/auth/roles";
 import { salesCaseId } from "../../../../../server/equipment-mou/cases";
 import { NdaError } from "../../../../../server/nda/store";
-import { saveTopics, invite, withdraw, countersign, deliver } from "../../../../../server/nda/workflow";
+import { saveTopics, invite, notifyCountersign, withdraw, countersign, deliver } from "../../../../../server/nda/workflow";
 
 export async function manageNda(caseId: string, _state: string, form: FormData) {
   const staff = await staffSession();
@@ -31,6 +31,7 @@ export async function manageNda(caseId: string, _state: string, form: FormData) 
         true,
       );
     else if (id && action === "withdraw") await withdraw(key, id, staff);
+    else if (id && action === "notify") await notifyCountersign(key, id);
     else if (id && action === "deliver") await deliver(key, id, staff);
     else return "請重新整理案件。";
   } catch (e) {

@@ -14,16 +14,15 @@ export const hash = (s: string | Buffer) => createHash("sha256").update(s).diges
 export class NdaError extends Error {}
 export const invalid = () => new NdaError("文件狀態已變更或邀請已失效，請重新整理。");
 export type Staff = { email: string; oid: string; adminRole: string };
-export function signerAllowed(staff: Staff, seller: string) {
-  const emails = (process.env.NDA_SIGNER_EMAIL || "andrew@pvcirconomy.com")
+export function signerEmails() {
+  return (process.env.NDA_SIGNER_EMAIL || "andrew@pvcirconomy.com")
     .split(",")
-    .map((s) => s.trim().toLowerCase());
-  return (
-    staff.adminRole === "admin" &&
-    staff.email.toLowerCase().endsWith("@pvcirconomy.com") &&
-    seller === partyB &&
-    emails.includes(staff.email.toLowerCase())
-  );
+    .map((s) => s.trim().toLowerCase())
+    .filter((email) => email.endsWith("@pvcirconomy.com"));
+}
+
+export function signerAllowed(staff: Pick<Staff, "email" | "adminRole">, seller: string) {
+  return staff.adminRole === "admin" && seller === partyB && signerEmails().includes(staff.email.toLowerCase());
 }
 
 let ready: Promise<void> | undefined;
@@ -49,6 +48,10 @@ export function initNda() {
       pdf_base64 text, pdf_hash text, mail_started timestamptz, mail_accepted timestamptz,
       CHECK (seller IS NULL OR (customer IS NOT NULL AND pdf_hash IS NOT NULL AND expires_at IS NOT NULL))
     )`;
+    await sql`ALTER TABLE pv_mutual_ndas
+      ADD COLUMN IF NOT EXISTS notice_started timestamptz,
+      ADD COLUMN IF NOT EXISTS notice_accepted timestamptz,
+      ADD COLUMN IF NOT EXISTS notice_recipients jsonb`;
     await sql`CREATE UNIQUE INDEX IF NOT EXISTS pv_nda_one_current ON pv_mutual_ndas(case_id) WHERE closed_at IS NULL`;
   })().catch((e) => {
     ready = undefined;
@@ -164,6 +167,7 @@ export async function ndaHistory(caseId: string) {
   const rows =
     await sql`SELECT id::text, snapshot,digest,invited_at,invited_by,deadline,invitation_sent,customer,seller,
     expires_at,protected_until,closed_at,closed_by,pdf_hash,mail_accepted,mail_started,
+    notice_started,notice_accepted,notice_recipients,
     coalesce(expires_at,deadline)<=now() AS expired FROM pv_mutual_ndas WHERE case_id=${caseId}::uuid
     ORDER BY invited_at DESC, id DESC`;
   return rows.map((row) => ({
@@ -181,6 +185,9 @@ export async function ndaHistory(caseId: string) {
     closed: iso(row.closed_at),
     closedBy: row.closed_by as string | null,
     pdfHash: row.pdf_hash as string | null,
+    noticeStarted: iso(row.notice_started),
+    noticeAccepted: iso(row.notice_accepted),
+    noticeRecipients: (row.notice_recipients ?? []) as string[],
     mailed: iso(row.mail_accepted),
     sending: iso(row.mail_started),
     active: !row.closed_at && !row.expired,

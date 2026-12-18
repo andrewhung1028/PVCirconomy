@@ -12,15 +12,19 @@ const sql = async (parts, ...args) =>
     )
   ).rows;
 const messages = [];
-const staff = { email: "sales@example.org", oid: "fixture", adminRole: "sales" };
-const admin = { email: "sample-officer@pvcirconomy.com", oid: "fixture2", adminRole: "admin" };
+const background = [];
+const staff = { email: "emily.cheng@pvcirconomy.com", oid: "fixture", adminRole: "sales" };
+const admin = { email: "andrew@pvcirconomy.com", oid: "fixture2", adminRole: "admin" };
 let current = staff,
   failed = false;
-process.env.NDA_SIGNER_EMAIL = admin.email;
+delete process.env.NDA_SIGNER_EMAIL;
+delete process.env.DATABASE_URL;
+delete process.env.VERCEL;
 
 const load = Module._load;
 Module._load = function (name, ...rest) {
   if (name === "server-only") return {};
+  if (name === "next/server") return { after: (task) => background.push(task) };
   if (name.endsWith("/db/client")) return { database: () => sql };
   if (name.endsWith("/auth/microsoft"))
     return {
@@ -63,6 +67,7 @@ const {
   requestCode,
   verifyCode,
   customerSign,
+  notifyCountersign,
   countersign,
   anniversary,
   deliver,
@@ -216,7 +221,28 @@ async function run() {
   await assert.rejects(sign("Other"));
   await assert.rejects(sign(undefined, false));
   await assert.rejects(sign(undefined, true, "bad"));
-  await sign();
+  assert.equal(background.length, 0);
+  const beforeNotice = messages.length;
+  const signRequest = { action: "sign", access, digest, name: "Alex Sample", title: "Director", place: "San Diego, USA",
+    consent: true, email: "other@example.org", recipients: ["other@example.org"] };
+  const signed = await api(signRequest);
+  assert.equal(signed.status, 200);
+  assert.deepEqual(Object.keys(await signed.json()).sort(), ["reference", "signed"]);
+  assert.equal(messages.length, beforeNotice);
+  assert.equal((await api(signRequest)).status, 409);
+  assert.equal(background.length, 1);
+  await background.shift()();
+  assert.equal(messages.length, beforeNotice + 1);
+  const notification = messages.at(-1);
+  assert.deepEqual(notification.recipients.map((r) => r.emailAddress.address), [staff.email, admin.email]);
+  assert.ok(notification.body.includes("https://example.org/admin/inquiries/" + key + "/nda/"));
+  assert.ok(notification.body.includes(agreement.reference));
+  assert.ok(!notification.body.includes(agreement.email) && !notification.body.includes(token));
+  assert.deepEqual(notification.files, []);
+  const [notified] = await ndaHistory(key);
+  assert.ok(notified.noticeAccepted);
+  assert.deepEqual(notified.noticeRecipients, [staff.email, admin.email]);
+  await assert.rejects(notifyCountersign(key, id));
   await assert.rejects(sign());
   await assert.rejects(requestCode(token));
   await assert.rejects(counter(staff));
@@ -306,13 +332,38 @@ async function run() {
   assert.equal(standalone.agreement.project, fields.subject);
   assert.equal((await standaloneList("distribution", 0)).items[0].status, "草稿");
   assert.equal((await standaloneList("other", 0)).items.length, 0);
-  await invite(independent, standalone.digest, staff);
+  await invite(independent, standalone.digest, admin);
   const token2 = tok();
   await requestCode(token2);
   const review = await verifyCode(token2, code());
   assert.deepEqual(review.agreement, standalone.agreement);
-  await customerSign(review.access, review.digest, fields.contact, fields.title, "Paris, France", true);
+  const accepted = await api({ action: "sign", access: review.access, digest: review.digest, name: fields.contact,
+    title: fields.title, place: "Paris, France", consent: true });
+  assert.equal(accepted.status, 200);
+  failed = true;
+  const originalError = console.error;
+  const errors = [];
+  try {
+    console.error = (...args) => errors.push(args);
+    await background.shift()();
+  } finally {
+    failed = false;
+    console.error = originalError;
+  }
+  assert.equal(errors.length, 1);
   const [entry] = await ndaHistory(independent);
+  assert.equal(entry.status, "待我方簽署");
+  assert.equal(entry.noticeAccepted, null);
+  assert.ok(entry.noticeStarted);
+  await assert.rejects(notifyCountersign(independent, entry.id));
+  await sql`UPDATE pv_mutual_ndas SET notice_started=now()-interval '6 minutes' WHERE id=${entry.id}`;
+  process.env.NDA_SIGNER_EMAIL = [admin.email.toUpperCase(), admin.email, "terry.ko@pvcirconomy.com", "other@example.org"].join(",");
+  const retries = await Promise.allSettled([
+    notifyCountersign(independent, entry.id), notifyCountersign(independent, entry.id),
+  ]);
+  assert.equal(retries.filter((r) => r.status === "fulfilled").length, 1);
+  assert.deepEqual(messages.at(-1).recipients.map((r) => r.emailAddress.address), [staff.email, admin.email]);
+  delete process.env.NDA_SIGNER_EMAIL;
   assert.equal((await ndaStatuses([key, independent])).get(independent), "待我方簽署");
   await assert.rejects(
     countersign(key, entry.id, review.digest, admin, "Jamie Example", "Director", "California", true),
@@ -328,8 +379,17 @@ async function run() {
   assert.doesNotMatch(JSON.stringify(trialDraft.agreement), /TBP/);
   await saveTopics(trial, trialDraft.digest, ["tbp"], staff);
   assert.equal((await draftAgreement(trial)).agreement.project, form.get("subject"));
+  const same = await createStandalone(form, admin);
+  const sameDraft = await draftAgreement(same);
+  await invite(same, sameDraft.digest, staff);
+  const sameToken = tok();
+  await requestCode(sameToken);
+  const sameReview = await verifyCode(sameToken, code());
+  const sameSigned = await customerSign(sameReview.access, sameReview.digest, fields.contact, fields.title, "Paris", true);
+  await notifyCountersign(same, sameSigned.id);
+  assert.deepEqual(messages.at(-1).recipients.map((r) => r.emailAddress.address), [admin.email]);
   console.log(
-    "NDA passed: all topic combinations, standalone and signed cases, roles, stale/duplicate/revoked invites, OTP, two signatures, delivery recovery, PDF, expiry and renewal",
+    "NDA passed: creator and signer notification, deduplication and retries, all topic combinations, standalone and signed cases, roles, stale/duplicate/revoked invites, OTP, two signatures, delivery recovery, PDF, expiry and renewal",
   );
 }
 run()

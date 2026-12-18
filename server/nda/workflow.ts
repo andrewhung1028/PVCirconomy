@@ -1,6 +1,8 @@
 import "server-only";
 import { createHmac, randomBytes, randomInt, randomUUID } from "node:crypto";
 import { database } from "../db/client";
+import { effectiveRole, staffAddress } from "../auth/staff-directory";
+import { canQuoteEquipment } from "../auth/roles";
 import { authConfig } from "../auth/microsoft";
 import { sendBusinessCaseMessage } from "../delivery/communications";
 import { ndaDate, type Signature } from "../../lib/mutual-nda";
@@ -12,6 +14,7 @@ import {
   invalid,
   NdaError,
   signerAllowed,
+  signerEmails,
   snapshot,
   validatedTopics,
   type Staff,
@@ -192,9 +195,55 @@ export async function customerSign(
   };
   const [saved] = await sql`UPDATE pv_mutual_ndas SET customer=${JSON.stringify(sig)}::jsonb,
     token_hash=NULL,access_hash=NULL,code_hash=NULL WHERE access_hash=${hash(access)} AND digest=${digest}
-    AND customer IS NULL AND verified_at>now()-interval '30 minutes' AND deadline>now() AND closed_at IS NULL RETURNING id`;
+    AND customer IS NULL AND verified_at>now()-interval '30 minutes' AND deadline>now() AND closed_at IS NULL RETURNING id,case_id`;
   if (!saved) throw invalid();
-  return { signed: sig.signed, reference: a.reference };
+  return { signed: sig.signed, reference: a.reference, id: String(saved.id), caseId: String(saved.case_id) };
+}
+
+// Called after customer acceptance or by an authenticated staff retry. The client never supplies recipients.
+export async function notifyCountersign(caseId: string, id: string) {
+  await initNda();
+  const sql = database();
+  const config = authConfig();
+  if (!config) throw invalid();
+  const [row] = await sql`UPDATE pv_mutual_ndas n SET notice_started=now()
+    FROM pv_nda_projects p
+    WHERE p.id=n.case_id AND n.case_id=${caseId}::uuid AND n.id=${id}::uuid
+      AND n.customer IS NOT NULL AND n.seller IS NULL AND n.closed_at IS NULL AND n.deadline>now()
+      AND n.notice_accepted IS NULL AND (n.notice_started IS NULL OR n.notice_started<now()-interval '5 minutes')
+    RETURNING n.snapshot,n.digest,n.deadline,p.created_by`;
+  if (!row) throw new NdaError("請重新整理並核對通知狀態。補寄須間隔 5 分鐘。");
+
+  const agreement = snapshot(row);
+  const creator = staffAddress(row.created_by);
+  const recipients = new Set<string>();
+  for (const candidate of new Set([creator, ...signerEmails()])) {
+    if (!candidate || !staffAddress(candidate) || candidate === agreement.email.trim().toLowerCase()) continue;
+    const adminRole = await effectiveRole(candidate);
+    if ((candidate === creator && canQuoteEquipment(adminRole)) ||
+        signerAllowed({ email: candidate, adminRole }, agreement.seller)) {
+      recipients.add(candidate);
+    }
+  }
+  const addresses = [...recipients];
+  if (!addresses.length) throw new NdaError("無有效的內部收件人，請核對建立者與會簽權限。");
+  const link = new URL("/admin/inquiries/" + caseId + "/nda/", config.origin);
+  await sendBusinessCaseMessage({
+    subject: "PV Circulator | 客戶已簽署 NDA，待我方會簽 · " + agreement.reference,
+    body: {
+      contentType: "Text",
+      content: [
+        "客戶已完成 NDA 電子簽署，請由 PV Circonomy Company 授權代表核對條文並完成會簽。",
+        "案件編號　" + agreement.reference,
+        "會簽期限　" + ndaDate(new Date(row.deadline).toISOString()),
+        "請以 Microsoft 帳號登入後台查看案件。",
+        link.toString(),
+      ].join("\n\n"),
+    },
+    toRecipients: addresses.map((address) => ({ emailAddress: { address } })),
+  }, []);
+  await sql`UPDATE pv_mutual_ndas SET notice_accepted=now(),notice_recipients=${JSON.stringify(addresses)}::jsonb
+    WHERE id=${id}::uuid`;
 }
 
 export function anniversary(iso: string, years: number) {

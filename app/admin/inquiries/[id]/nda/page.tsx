@@ -102,6 +102,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
                 <p>
                   寄給 {agreement.contact}（{agreement.email}）。客戶須先完成信箱驗證。雙方須在寄出後 14 天內完成簽署。
                 </p>
+                <p>客戶簽署後，系統會通知本案建立者及我方授權簽署人。</p>
                 <Operation
                   action="invite"
                   caseId={key}
@@ -203,6 +204,31 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
                           </dd>
                         </div>
                       ),
+                  )}
+                  {r.customer && (r.noticeAccepted || (r.active && !r.seller)) && (
+                    <div>
+                      <dt>內部會簽通知</dt>
+                      <dd>
+                        {r.noticeAccepted ? (
+                          <>
+                            Microsoft 已接受寄送 · {ndaDate(r.noticeAccepted)}
+                            <br />
+                            {r.noticeRecipients.join("、")}
+                          </>
+                        ) : (
+                          <>
+                            尚未確認寄出，請重新整理並核對寄件備份。
+                            {r.noticeStarted && <p>上次嘗試　{ndaDate(r.noticeStarted)}</p>}
+                            <Operation
+                              caseId={key}
+                              id={r.id}
+                              action="notify"
+                              confirm="已核對寄件備份，確認需要補寄給內部人員。每次重試請間隔 5 分鐘。"
+                            />
+                          </>
+                        )}
+                      </dd>
+                    </div>
                   )}
                   {r.closedBy && (
                     <div>
