@@ -18,7 +18,8 @@ function display(panel, model, station) {
   renderer ??= new WebGLRenderer({antialias: true});
   const camera = new OrthographicCamera(-1, 1, 1, -1, 0.01, 100);
   const controls = new OrbitControls(camera, canvas);
-  controls.zoomToCursor = true;
+  // Keep zoom centered. Touch coordinates include the manual’s scroll offset,
+  // which would move the model out of view with cursor-based zoom.
   const scene = new Scene();
   scene.background = new Color(0xf3f6f7);
   const key = new DirectionalLight(0xfff8f2, 2.2);
