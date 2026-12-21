@@ -105,6 +105,10 @@ async function form(id) {
   const model = await prepareDraft(id);
   assert.equal(model.kind,"ready");
   assert.equal(model.buyers.length,1);
+  data.set("machine",String(model.lines[0].id));
+  data.set("quantity",String(model.lines[0].quantity));
+  if (model.lines[1]) data.set("plusQty", String(model.lines[1].quantity));
+  data.set("discount","0");
   for (const [k,v] of Object.entries({version:model.version,buyer:"3",confirm:"yes",price_unit:"1",state:"sale",company_id:"30"})) data.set(k,v);
   return data;
 }
@@ -205,7 +209,7 @@ async function main() {
   await assert.rejects(createDraft(id,"admin",data),/無法另建/);
   existing=[];
   assert.equal(writes.length,0);
-  data.set("tool","yes");
+  data.set("toolQty","1");
   const attempts=await Promise.allSettled([createDraft(id,"admin",data),createDraft(id,"admin2",data)]);
   assert.equal(attempts.filter(a=>a.status==="fulfilled").length,1);
   assert.equal(writes.length,1);
@@ -281,6 +285,23 @@ async function main() {
   status=200;
   const fromStandard = await insert();
   const changed = await form(fromStandard);
+  const {lineCents,equipmentComparison} = require("../lib/equipment-quote.ts");
+  assert.equal(lineCents({price:5,quantity:1},12.5),438);
+  assert.equal(lineCents({price:500,quantity:1.25},10),56250);
+  assert.equal(lineCents({price:3500,quantity:1},100),0);
+  // Both lines have half-cent remainders. Odoo rounds each before summing.
+  assert.equal(lineCents({price:500,quantity:1.25},12.5) + lineCents({price:5,quantity:21},12.5),63876);
+  assert.equal(equipmentComparison([{price:2000,quantity:2}],50,{currency:"USD",msrp:2000}).priceDiffers,false);
+  for (const [field,value,reason] of [
+    ["machine","5",/品項/],["machine","999",/品項/],["quantity","0",/數量/],["quantity","2.5",/數量/],
+    ["plusQty","-1",/數量/],["toolQty","10001",/數量/],["discount","-1",/折扣/],["discount","100.01",/折扣/],
+    ["discount","1.333",/折扣/],["discount","NaN",/折扣/]
+  ]) {
+    const saved = changed.get(field);
+    changed.set(field,value);
+    await assert.rejects(createDraft(fromStandard,"admin",changed),reason);
+    if (saved === null) changed.delete(field); else changed.set(field,saved);
+  }
   changed.set("purchaseMode","invalid");
   await assert.rejects(createDraft(fromStandard,"admin",changed),/交易方式/);
   changed.set("purchaseMode","tbp");
@@ -290,6 +311,8 @@ async function main() {
   changed.set("days","20");
   changed.set("deposit","75");
   changed.set("panels","10");
+  changed.set("plusQty","3");
+  changed.set("discount","7.25");
   changed.set("remarks","a".repeat(2001));
   await assert.rejects(createDraft(fromStandard,"admin",changed),/備註/);
   changed.set("remarks","  Line one\r\nLine two  ");
@@ -297,7 +320,9 @@ async function main() {
   const toTrial = writes.at(-1).vals_list[0];
   assert.equal(toTrial.payment_term_id,34);
   assert.deepEqual(toTrial.order_line.at(-1)[2],{display_type:"line_note",name:"Line one\nLine two"});
-  assert.deepEqual(toTrial.order_line.slice(0,-2).map(([,,v])=>v.product_id),[1,2,5]);
+  assert.deepEqual(toTrial.order_line.slice(0,-2).map(([,,v])=>[v.product_id,v.product_uom_qty,v.discount]),
+    [[1,2,7.25],[2,3,7.25],[5,10,7.25]]);
+  assert.match(toTrial.order_line.at(-2)[2].name,/5.00 per panel before discount/);
   const fromTrial = await insert(true);
   const sale = await form(fromTrial);
   sale.set("purchaseMode","standard");
@@ -306,9 +331,16 @@ async function main() {
   await assert.rejects(createDraft(fromTrial,"admin",sale),/計費片數/);
   sale.delete("panels");
   sale.set("remarks","Standard note");
+  sale.set("machine","6");
+  sale.set("quantity","3");
+  sale.delete("plusQty");
+  sale.set("toolQty","2");
+  sale.set("discount","12.50");
   await createDraft(fromTrial,"admin",sale);
   const toStandard = writes.at(-1).vals_list[0];
   assert.equal(toStandard.payment_term_id,33);
+  assert.deepEqual(toStandard.order_line.slice(0,-2).map(([,,v])=>[v.product_id,v.product_uom_qty,v.price_unit,v.discount]),
+    [[6,3,150,12.5],[3,2,3,12.5]]);
   assert.equal(toStandard.order_line.at(-1)[2].name,"Standard note");
   assert.doesNotMatch(JSON.stringify(toStandard.order_line),/trial|TBP|deposit/i);
   assert.match(toStandard.order_line.at(-2)[2].name,/Standard sales.*[\s\S]*50\/35\/15/);

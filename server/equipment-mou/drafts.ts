@@ -1,4 +1,5 @@
 import "server-only";
+import { equipmentComparison } from "../../lib/equipment-quote";
 import { customerAddress } from "./address";
 import { createHash } from "node:crypto";
 import { equipmentCaseNumber } from "../../lib/equipment-sales-case";
@@ -65,8 +66,7 @@ export async function prepareDraft(id: string) {
   ]);
   const catalog = await draftCatalog(seller.id, source.variant, source.plus, source.quantity);
   // Compare only the main line and PLUS. Services and accessories are outside MOU MSRP.
-  const equipmentTotal = catalog.lines.reduce((sum, item) => sum + Math.round(item.price * 100) * item.quantity, 0) / 100;
-  const priceDiffers = source.currency === "USD" && source.msrp !== null && Math.abs(source.msrp - equipmentTotal) >= 0.005;
+  const { equipmentTotal, priceDiffers } = equipmentComparison(catalog.lines, 0, source);
   const validUntil = new Date(Date.now() + template.days * 86400000).toISOString().slice(0, 10);
   const data = { source, seller, ...customer, terms, template, ...catalog, equipmentTotal, priceDiffers, validUntil };
   const version = createHash("sha256").update(JSON.stringify(data)).digest("hex");
@@ -137,8 +137,34 @@ function draftValues(preview: DraftPreview, form: FormData) {
   if (form.get("version") !== preview.version) throw new QuoteError("案件、價格或客戶已變更，請重新整理後再核對。");
   const partner = preview.buyers.find(b => String(b.id) === form.get("buyer"));
   if (!partner || form.get("confirm") !== "yes") throw new QuoteError("請選擇正確的 Odoo 客戶並確認報價內容。");
-  const { source, lines, tool } = preview;
-  if (preview.priceDiffers && form.get("confirmPrice") !== "yes") {
+  const { source, machines, extension, tool } = preview;
+  function field(key: string, fallback = "") {
+    const values = form.getAll(key);
+    if (values.length > 1 || (values.length && typeof values[0] !== "string")) throw new QuoteError("請核對報價欄位。");
+    return String(values[0] ?? fallback);
+  }
+  const id = field("machine");
+  const main = machines.find(item => String(item.id) === id);
+  if (!main) throw new QuoteError("請選擇可用的 Odoo 主機品項。");
+  function units(key: string, min: number) {
+    const raw = field(key, "0");
+    if (!/^\d{1,5}$/.test(raw) || Number(raw) < min || Number(raw) > 10000) throw new QuoteError("請核對設備及選配數量。");
+    return Number(raw);
+  }
+  const quantity = units("quantity", 1);
+  const plusQty = units("plusQty", 0);
+  const toolQty = units("toolQty", 0);
+  const rawDiscount = field("discount");
+  if (!/^\d{1,3}(\.\d{1,2})?$/.test(rawDiscount) || Number(rawDiscount) > 100) {
+    throw new QuoteError("折扣請填 0 至 100%，最多兩位小數。");
+  }
+  const discount = Number(rawDiscount);
+  const items = [{ ...main, quantity }];
+  if (plusQty) {
+    if (!extension) throw new QuoteError("無法取得 PLUS 單價。");
+    items.push({ ...extension, quantity: plusQty });
+  }
+  if (equipmentComparison(items, discount, source).priceDiffers && form.get("confirmPrice") !== "yes") {
     throw new QuoteError("Odoo 設備小計與 MOU 參考價不同，請確認差額。");
   }
   const modes = form.getAll("purchaseMode");
@@ -147,19 +173,18 @@ function draftValues(preview: DraftPreview, form: FormData) {
   const trial = mode === "tbp";
   const term = preview.terms[mode];
   if (!term) throw new QuoteError("請在 Odoo 核對所選交易方式的付款條件。");
-  const items = [...lines];
-  if (form.get("tool") === "yes") {
+  if (toolQty) {
     if (!tool) throw new QuoteError("無法取得 JB Removal Tool 單價。");
-    items.push(tool);
+    items.push({ ...tool, quantity: toolQty });
   }
-  const manDays = String(form.get("manDays") || "0");
+  const manDays = field("manDays", "0");
   if (!/^\d{1,6}(\.\d{1,2})?$/.test(manDays)) throw new QuoteError("請輸入有效的安裝人日數。");
   if (Number(manDays)) items.push({ ...preview.installation, quantity: Number(manDays) });
-  const panels = String(form.get("panels") || "0");
+  const panels = field("panels", "0");
   if (!/^\d{1,9}$/.test(panels) || (!trial && Number(panels))) throw new QuoteError("請核對 TBP 計費片數。");
   const notes = [trial ? "Trial-based PO (TBP)" : "Standard sales", `Installation site: ${source.site}`];
   notes.push(`Applicable payment terms: ${term.name}.`);
-  if (form.get("tool") === "yes") notes.push("Handheld JB Removal Tool: DDP to the agreed destination.");
+  if (toolQty) notes.push("Handheld JB Removal Tool: DDP to the agreed destination.");
   if (trial) {
     if (form.get("permit") !== "yes") throw new QuoteError("請先確認客戶的太陽能板回收許可及試用名額。");
     const days = Number(form.get("days"));
@@ -168,11 +193,11 @@ function draftValues(preview: DraftPreview, form: FormData) {
     if (Number(panels)) items.push({ ...preview.usage, quantity: Number(panels) });
     notes.push(`Trial: ${days} days. Deposit: USD ${amount(form, "deposit")} (separate from subtotal).`,
       "Equipment prices are for reference. The equipment total is not the trial payment due.",
-      `TBP usage fee: USD ${preview.usage.price.toFixed(2)} per panel.`);
+      `TBP usage fee: USD ${preview.usage.price.toFixed(2)} per panel${discount ? " before discount" : ""}.`);
   }
   if (!Number(manDays)) notes.push("Installation, commissioning and training are excluded from this subtotal.");
   const orderLine: [number, number, Record<string, unknown>][] = items.map(item => [0, 0, {
-    product_id: item.id, product_uom_qty: item.quantity, price_unit: item.price, discount: 0,
+    product_id: item.id, product_uom_qty: item.quantity, price_unit: item.price, discount,
   }]);
   orderLine.push([0, 0, { display_type: "line_note", name: notes.join("\n") }]);
   const remarks = form.get("remarks") ?? "";

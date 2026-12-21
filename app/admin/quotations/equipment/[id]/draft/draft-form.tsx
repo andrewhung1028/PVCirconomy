@@ -2,6 +2,7 @@
 
 import { useActionState, useState } from "react";
 import type { DraftPreview } from "../../../../../../server/equipment-mou/drafts";
+import { equipmentComparison, lineCents } from "../../../../../../lib/equipment-quote";
 import { mouAddress } from "../../../../../../lib/mou-address";
 import { submitCustomer, submitDraft } from "./actions";
 
@@ -64,21 +65,45 @@ export function DraftForm({ preview }: { preview: DraftPreview }) {
 function QuotationForm({ preview }: { preview: DraftPreview }) {
   const { source, buyers, seller, list, lines, tool, installation, terms, validUntil, version } = preview;
   const [message, submit, pending] = useActionState(submitDraft.bind(null, source.id), "");
-  const [withTool, setWithTool] = useState(false);
+  const [machine, setMachine] = useState(lines[0].id);
+  const [quantities, setQuantities] = useState<Record<string, string>>({
+    quantity: String(source.quantity), ...(source.plus ? { plusQty: String(source.quantity) } : {}),
+  });
+  const [discountInput, setDiscount] = useState("0");
   const [buyer, setBuyer] = useState(buyers.length === 1 ? String(buyers[0].id) : "");
-  const [manDays, setManDays] = useState("");
-  const [panels, setPanels] = useState("");
   const [trial, setTrial] = useState(source.trial);
   const mode = trial ? "tbp" : "standard";
   const [remarks, setRemarks] = useState({ tbp: "", standard: "" });
   const term = terms[mode];
   const usage = trial ? preview.usage : null;
   const unavailable = !term || (trial && !usage);
-  const items = [...lines];
-  if (withTool && tool) items.push(tool);
-  if (Number(manDays) > 0) items.push({ ...installation, quantity: Number(manDays) });
-  if (usage && Number(panels) > 0) items.push({ ...usage, quantity: Number(panels) });
-  const total = items.reduce((sum, item) => sum + Math.round(item.price * item.quantity * 100), 0) / 100;
+  const main = preview.machines.find(item => item.id === machine)!;
+  const products = [
+    { name: "quantity", item: main, unit: "台", max: 10000 },
+    { name: "plusQty", item: preview.extension, unit: "套", max: 10000 },
+    { name: "toolQty", item: tool, unit: "台", max: 10000 },
+    { name: "manDays", item: installation, unit: "人日", max: 999999.99 },
+    { name: "panels", item: usage, unit: "片", max: 999999999 },
+  ];
+  function changeQuantity(name: string, value?: string) {
+    const updated = { ...quantities };
+    if (value === undefined) delete updated[name];
+    else updated[name] = value;
+    setQuantities(updated);
+  }
+  const discount = Math.min(100, Math.max(0, Number(discountInput) || 0));
+  const items = products.flatMap(({name, item, unit, max}) => {
+    if (!item || quantities[name] === undefined) return [];
+    const quantity = Math.min(max, Math.max(0, Number(quantities[name]) || 0));
+    return [{ ...item, name, unit, max, quantity }];
+  });
+  const equipment = items.filter(item => item.name === "quantity" || item.name === "plusQty");
+  const { equipmentTotal, priceDiffers } = equipmentComparison(equipment, discount, source);
+  const subtotal = items.reduce((sum, item) => sum + lineCents(item), 0);
+  const total = items.reduce((sum, item) => sum + lineCents(item, discount), 0);
+  const edited = machine !== lines[0].id || Number(quantities.quantity) !== source.quantity ||
+    Number(quantities.plusQty || 0) !== (lines[1]?.quantity ?? 0);
+  const reviewKey = JSON.stringify([buyer, mode, machine, quantities, discountInput]);
   return <form action={submit} className="eq-draft">
     <input type="hidden" name="version" value={version} />
     <section className="eq-sheet">
@@ -88,11 +113,17 @@ function QuotationForm({ preview }: { preview: DraftPreview }) {
         <div><dt>安裝地點</dt><dd>{source.site}</dd></div>
         <div><dt>報價有效至</dt><dd>{validUntil}（{preview.template.days} 天）</dd></div>
       </dl>
-      <div className="eq-trial">
+      <div className="eq-terms">
+        <label>Odoo 客戶
+          <select name="buyer" value={buyer} onChange={event => setBuyer(event.target.value)} required>
+            <option value="">請選擇對應的客戶</option>
+            {buyers.map(b => <option key={b.id} value={b.id}>{b.label}</option>)}
+          </select>
+        </label>
         <label>報價交易方式
           <select name="purchaseMode" value={mode} disabled={pending} onChange={event => {
             setTrial(event.target.value === "tbp");
-            setPanels("");
+            changeQuantity("panels");
           }}>
             <option value="tbp">TBP · 試用採購</option>
             <option value="standard">Standard · 標準採購</option>
@@ -107,49 +138,60 @@ function QuotationForm({ preview }: { preview: DraftPreview }) {
       <p>{trial
         ? "試用採購單開立時收取 50% 押金。驗收通過且試用期結束後 14 天內收取 50% 尾款。"
         : "訂單確認時收取 50%，廠內驗收通過後於出貨前收取 35%，現場驗收通過後 15 天內收取 15%。"}</p>
-      <label>Odoo 客戶
-        <select name="buyer" value={buyer} onChange={event => setBuyer(event.target.value)} required>
-          <option value="">請選擇對應的客戶</option>
-          {buyers.map(b => <option key={b.id} value={b.id}>{b.label}</option>)}
-        </select>
-      </label>
     </section>
     <section className="eq-sheet">
       <div className="eq-title"><h2>設備與選配</h2><span>{seller.name} · {list.name}（USD）</span></div>
       {source.currency && source.currency !== "USD" && <p className="eq-note">MOU 試算採用 {source.currency}。這份草稿採用美元價目表，請確認客戶接受美元報價。</p>}
-      {source.msrp !== null && source.currency === "USD" && <div className={preview.priceDiffers ? "eq-note" : undefined}>
-        <p>MOU 設備參考總價 {money.format(source.msrp)}　·　Odoo 同配置 {money.format(preview.equipmentTotal)}</p>
-        {preview.priceDiffers && <label className="eq-choice">
-          <input type="checkbox" name="confirmPrice" value="yes" required />
-          我已核對差額 {money.format(Math.abs(preview.equipmentTotal - source.msrp))}，同意採用 Odoo 價目表。
-        </label>}
-      </div>}
-      <p>已依 MOU 帶入主機{source.plus ? "與 PLUS" : ""}。其他服務請依實際需求填寫，留空或填 0 即不列入。</p>
-      <div className="eq-trial">
-        <label>安裝、試車及教育訓練（人日）
-          <input type="number" name="manDays" min="0" max="999999.99" step="0.01" placeholder="0" value={manDays} onChange={e => setManDays(e.target.value)} />
-          <small>{money.format(installation.price)}／人日</small>
-        </label>
-        {usage && <label>TBP 計費片數
-          <input type="number" name="panels" min="0" max="999999999" step="1" placeholder="0" value={panels} onChange={e => setPanels(e.target.value)} />
-          <small>{money.format(usage.price)}／片</small>
-        </label>}
-      </div>
-      <table>
-        <thead><tr><th>品項</th><th>數量</th><th>單價</th><th>小計</th></tr></thead>
-        <tbody>{items.map(item => <tr key={item.id}>
-          <td>{item.label}</td>
-          <td data-label="數量">{item.quantity}{item.id === installation.id ? " 人日" : item.id === usage?.id ? " 片" : ""}</td>
+      <p className={edited ? "eq-note" : undefined}>
+        已簽 MOU · {source.variant} × {source.quantity}{source.plus && `、PLUS × ${source.quantity}`}。
+        {edited ? "本次報價已調整設備配置，已簽 MOU 維持原文。" : "可直接修改機型與數量，單價依 Odoo 價目表帶入。"}
+      </p>
+      <table className="eq-lines" aria-label="報價明細">
+        <thead><tr><th>品項</th><th>數量</th><th>單價</th><th>折前小計</th><th aria-label="操作" /></tr></thead>
+        <tbody>{items.map(item => <tr key={item.name}>
+          <td>{item.name === "quantity" ?
+            <select aria-label="主機品項" name="machine" value={machine} onChange={e => setMachine(Number(e.target.value))}>
+              {preview.machines.map(product => <option key={product.id} value={product.id}>{product.label}</option>)}
+            </select> : item.label}</td>
+          <td data-label="數量"><span className="eq-quantity">
+            <input type="number" name={item.name} aria-label={item.label + " 數量"} required
+              min={item.name === "manDays" ? "0.01" : "1"} max={item.max} step={item.name === "manDays" ? "0.01" : "1"}
+              value={quantities[item.name]} onChange={e => changeQuantity(item.name, e.target.value)} />
+            {item.unit}
+          </span></td>
           <td data-label="單價">{money.format(item.price)}</td>
-          <td data-label="小計">{money.format(item.price * item.quantity)}</td>
+          <td data-label="折前小計">{money.format(lineCents(item) / 100)}</td>
+          <td>{item.name !== "quantity" &&
+            <button type="button" aria-label={"移除 " + item.label} onClick={() => changeQuantity(item.name)}>移除</button>}</td>
         </tr>)}</tbody>
       </table>
-      {source.variant === "Premium" && <p>Premium 已內建自動拆盒模組。只有客戶另需手持工具時才勾選加購。</p>}
-      {tool ? <label className="eq-choice">
-        <input type="checkbox" name="tool" value="yes" checked={withTool} onChange={event => setWithTool(event.target.checked)} />
-        加購 1 台手持式 JB Removal Tool（{money.format(tool.price)}）
-      </label> : <p>JB Removal Tool 尚無可用的美元固定單價，暫無法加購。</p>}
-      <dl className="eq-totals"><div><dt>{trial ? "設備與服務參考小計" : "未稅小計"}</dt><dd>{money.format(total)}</dd></div></dl>
+      <div className="eq-buttons eq-add">
+        {products.map(({ name, item }) => item && quantities[name] === undefined &&
+          <button key={name} type="button" onClick={() => changeQuantity(name, "1")}>＋ {item.label}</button>)}
+      </div>
+      {main.label.endsWith("Premium") && <p>Premium 已內建自動拆盒模組。只有客戶另需手持工具時才加購。</p>}
+      {(!tool || !preview.extension) && <p>無法確認美元固定單價的選配暫不開放加購。</p>}
+      <div className="eq-pricing">
+        <div>
+          <label>整單折扣（%）
+            <input type="number" name="discount" required min="0" max="100" step="0.01"
+              value={discountInput} onChange={e => setDiscount(e.target.value)} />
+          </label>
+          <small>折扣適用於所有報價明細，逐項計算。{trial && "押金另計。"}</small>
+        </div>
+        <dl className="eq-totals" aria-live="polite">
+          <div><dt>折前小計</dt><dd>{money.format(subtotal / 100)}</dd></div>
+          <div><dt>折扣金額</dt><dd>{money.format((total - subtotal) / 100)}</dd></div>
+          <div><dt>{trial ? "折後未稅參考小計" : "折後未稅小計"}</dt><dd>{money.format(total / 100)}</dd></div>
+        </dl>
+      </div>
+      {source.msrp !== null && source.currency === "USD" && <div className={priceDiffers ? "eq-note" : undefined}>
+        <p>MOU 設備參考總價 {money.format(source.msrp)}　·　本次設備折後小計 {money.format(equipmentTotal)}</p>
+        {priceDiffers && <label className="eq-choice">
+          <input key={reviewKey} type="checkbox" name="confirmPrice" value="yes" required />
+          我已核對設備差額 {money.format(Math.abs(equipmentTotal - source.msrp))}，同意本次報價。
+        </label>}
+      </div>}
       <p>以上未含稅。Equipment Sales 通用條款列有兩種付款方式，本次採用 {term?.name ?? "待核對的付款條件"}。寄出前請在 Odoo 核對適用稅率、交貨條件與付款金額。出口案件請另確認是否適用零稅率。</p>
     </section>
     {trial && <section className="eq-sheet">
@@ -162,7 +204,7 @@ function QuotationForm({ preview }: { preview: DraftPreview }) {
       <div className="eq-trial">
         <label>試用天數（最多 180 天）<input name="days" required type="number" min="1" max="180" /></label>
         <label>押金（USD）<input name="deposit" required type="number" min="0.01" step="0.01" max="9999999999.99" />
-          <small>主機{source.plus ? "與 PLUS" : ""}價格的 50% 為 {money.format(preview.equipmentTotal / 2)}，請依議定計價範圍填寫。</small>
+          <small>主機{quantities.plusQty ? "與 PLUS" : ""}折後價格的 50% 為 {money.format(equipmentTotal / 2)}，請依議定計價範圍填寫。</small>
         </label>
       </div>
     </section>}
@@ -174,8 +216,8 @@ function QuotationForm({ preview }: { preview: DraftPreview }) {
     </section>
     <div className="eq-note">
       <label className="eq-choice">
-        <input key={mode} type="checkbox" name="confirm" value="yes" required />
-        我已核對客戶、交易方式、付款條件、機型與金額。建立草稿後仍須在 Odoo 審核，網站不會寄信或確認訂單。
+        <input key={reviewKey} type="checkbox" name="confirm" value="yes" required />
+        我已核對客戶、交易方式、付款條件、品項、數量、折扣與金額。建立草稿後仍須在 Odoo 審核，網站不會寄信或確認訂單。
       </label>
       <div className="eq-buttons">
         <button className="pa-primary" type="submit" disabled={pending || !buyer || unavailable}>{pending ? "建立中…" : "在 Odoo 建立草稿"}</button>

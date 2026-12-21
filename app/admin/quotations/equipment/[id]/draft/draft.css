@@ -22,3 +22,27 @@
 .eq-draft .pa-order-summary dd { overflow-wrap: anywhere; }
 .eq-draft .eq-payment { display: flex; align-items: center; margin-top: 8px; min-height: 44px; }
 .eq-draft textarea { resize: vertical; }
+.eq-terms, .eq-pricing {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 16px 20px;
+  margin-top: 20px;
+}
+.eq-terms select { max-width: none; text-overflow: ellipsis; }
+.eq-lines :is(select, input[type="number"]) { margin: 0; min-height: 40px; padding: 8px; }
+.eq-lines td { vertical-align: middle; font-variant-numeric: tabular-nums; }
+.eq-quantity { display: inline-flex; gap: 8px; align-items: center; justify-content: flex-end; white-space: nowrap; }
+.eq-draft .eq-quantity input { width: 106px; text-align: right; }
+.eq-lines td:last-child { width: 1%; }
+.eq-lines button, .eq-add button { min-height: 36px; padding: 6px 10px; white-space: nowrap; }
+.eq-add:not(:empty) { margin-top: 14px; gap: 8px; }
+.eq-pricing { grid-template-columns: 1fr 1fr; border-top: 1px solid var(--pa-line); padding-top: 14px; }
+.eq-pricing .eq-totals { width: 100%; margin-top: 0; }
+.eq-pricing input[type="number"] { max-width: 150px; text-align: right; margin-bottom: 6px; }
+@media (max-width: 700px) {
+  .eq-terms, .eq-pricing { grid-template-columns: minmax(0, 1fr); }
+  .eq-lines td:last-child { display: block; width: auto; text-align: right; }
+  .eq-lines td:last-child:empty { display: none; }
+  .eq-lines td[data-label] { align-items: center; }
+  .eq-pricing .eq-totals { max-width: none; }
+}

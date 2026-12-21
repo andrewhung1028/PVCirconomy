@@ -1,4 +1,5 @@
 import "server-only";
+import { equipmentConfigurationLabels } from "../../lib/equipment-configurations";
 import { contextFor, normalize, QuoteError, search } from "./odoo";
 
 type Relation = [number, string];
@@ -78,9 +79,8 @@ export async function draftCatalog(companyId: number, variant: string, plus: boo
   if (rules.length >= 100) throw new QuoteError("價格規則過多，請在 Odoo 核對。");
 
   function item(label: string, qty: number, code?: string, unit?: string): DraftItem {
-    const matches = products.filter(p => code ? p.default_code === code && (!unit || p.uom_id[1] === unit) : label === variant
-      ? /^PV Circulator 3\b/i.test(p.name) && p.display_name.endsWith(`(${variant})`)
-      : p.name === label);
+    const matches = products.filter(p => code ? p.default_code === code && (!unit || p.uom_id[1] === unit)
+      : /^PV Circulator 3\b/i.test(p.name) && p.display_name.endsWith(`(${label})`));
     if (matches.length !== 1) throw new QuoteError(`無法確認 ${label} 的 Odoo 品項，請核對產品設定。`);
     const product = matches[0];
     const applicable = rules.filter(rule => rule.product_id
@@ -90,16 +90,26 @@ export async function draftCatalog(companyId: number, variant: string, plus: boo
         rule.date_start || rule.date_end || !Number.isFinite(rule.fixed_price) || rule.fixed_price <= 0) {
       throw new QuoteError(`請在 Odoo 核對 ${label} 的美元固定單價。`);
     }
-    return { id: product.id, label: label === variant ? `PV Circulator 3 · ${variant}` : label,
+    return { id: product.id, label: code ? label : `PV Circulator 3 · ${label}`,
       price: rule.fixed_price, quantity: qty };
   }
-  const lines = [item(variant, quantity)];
-  if (plus) lines.push(item("PLUS", quantity, "PVC-PLUS"));
-  let tool: DraftItem | null = null;
-  try { tool = item("JB Removal Tool", 1, "PVC-JBTOOL"); } catch (e) { if (!(e instanceof QuoteError)) throw e; }
+  // Keep a missing optional product from blocking unrelated configurations.
+  function optional(label: string, code?: string, unit?: string) {
+    try { return item(label, 1, code, unit); }
+    catch (error) {
+      if (!(error instanceof QuoteError)) throw error;
+      return null;
+    }
+  }
+  const { economic, basic, premium } = equipmentConfigurationLabels;
+  const main = item(variant, quantity);
+  const machines = [economic, basic, premium]
+    .map(label => label === variant ? main : optional(label))
+    .filter((entry): entry is DraftItem => entry !== null);
+  const extension = plus ? item("PLUS", quantity, "PVC-PLUS") : optional("PLUS", "PVC-PLUS");
+  const lines = plus && extension ? [main, extension] : [main];
+  const tool = optional("JB Removal Tool", "PVC-JBTOOL");
   const installation = item("安裝、試車及教育訓練", 1, "PVC-INST", "Man-day");
-  // An unavailable trial fee must not prevent a standard sale.
-  let usage: DraftItem | null = null;
-  try { usage = item("TBP Usage Fee", 1, "PVC-TBP-USAGE", "Panel"); } catch (e) { if (!(e instanceof QuoteError)) throw e; }
-  return { list: lists[0], lines, tool, installation, usage };
+  const usage = optional("TBP Usage Fee", "PVC-TBP-USAGE", "Panel");
+  return { list: lists[0], lines, machines, extension, tool, installation, usage };
 }
