@@ -3,7 +3,10 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "manual:viewer": "esbuild server/equipment-manuals/viewer.js --bundle --minify --loader:.css=text --outfile=public/manual-viewer.js",
+    "predev": "npm run manual:viewer",
     "dev": "next dev",
+    "prebuild": "npm run manual:viewer",
     "build": "next build",
     "start": "next start",
     "db:migrate": "node --env-file-if-exists=.env.local server/db/migrate.mjs",
@@ -31,8 +34,10 @@
     "@types/node": "^22.7.4",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
+    "esbuild": "0.25.10",
     "pg": "^8.23.1",
     "playwright": "^1.65.1",
+    "three": "0.180.0",
     "typescript": "^5.6.2"
   },
   "engines": {

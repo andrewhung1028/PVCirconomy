@@ -1,3 +1,4 @@
+import { randomBytes } from "node:crypto";
 import { internalBookPath, type InternalBook } from "../../lib/internal-manuals";
 import { privateHeaders } from "./internal";
 import { escapeText as esc, ReviewDocument } from "./review-document";
@@ -103,7 +104,7 @@ const readerLayout = `
 }
 `;
 
-export function readerPage(source: string, editMode: boolean, saved: boolean) {
+export function readerPage(book: InternalBook, source: string, editMode: boolean, saved: boolean) {
   const tagged = source.replace(/<blockquote>(?=\s*<p>\s*<strong>\s*(?:⚠️?\s*)?【警告\s*[／/]\s*WARNING】)/gi, '<blockquote class="manual-warning">');
   const html = editMode ? new ReviewDocument(tagged).markEditable() : tagged;
   const tools = editMode ? '<a href="?">結束編輯</a>' : '<a href="?edit=1">編輯審議稿</a>';
@@ -111,8 +112,17 @@ export function readerPage(source: string, editMode: boolean, saved: boolean) {
   const reader = html.replace("</style>", editorCss + readerLayout + "</style>").replace("</nav>",
     tools + ' <a href="?history=1">修訂紀錄</a></nav>' + message);
   // Both navigation modes use the links stored with this edition, including edited titles.
-  return htmlResponse(reader.replace(/<details><summary>([^<]+)<\/summary>(<ul>[\s\S]*?<\/ul>)<\/details>/,
-    (mobile, title, links) => `<nav class="manual-sidebar" aria-label="手冊目錄"><strong>${title}</strong>${links}</nav>${mobile}`));
+  const layout = reader.replace(/<details><summary>([^<]+)<\/summary>(<ul>[\s\S]*?<\/ul>)<\/details>/,
+    (mobile, title, links) => `<nav class="manual-sidebar" aria-label="手冊目錄"><strong>${title}</strong>${links}</nav>${mobile}`);
+  if (book !== "operation" || !layout.includes('class="manual-step22"')) return htmlResponse(layout);
+
+  // Only the reader's own bundle can run. Draft HTML and edited text never supply scripts.
+  const nonce = randomBytes(18).toString("base64");
+  const script = `<script defer nonce="${nonce}" src="/manual-viewer.js"></script>`;
+  const response = htmlResponse(layout.replace("</head>", script + "</head>"));
+  response.headers.set("Content-Security-Policy",
+    privateHeaders["Content-Security-Policy"] + `; script-src 'nonce-${nonce}'; connect-src 'self'`);
+  return response;
 }
 
 function page(book: InternalBook, heading: string, body: string, status = 200, form = false) {

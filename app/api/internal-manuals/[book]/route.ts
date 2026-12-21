@@ -28,7 +28,7 @@ export async function GET(request: Request, {params}: Context) {
   const source = await getReviewSource(book);
   if (!source) return failure(404, "找不到手冊。");
   if (query.has("block")) return editPage(book, source, blockIndex(query.get("block")));
-  return readerPage(source, query.get("edit") === "1", query.get("saved") === "1");
+  return readerPage(book, source, query.get("edit") === "1", query.get("saved") === "1");
 }
 
 export async function POST(request: Request, {params}: Context) {

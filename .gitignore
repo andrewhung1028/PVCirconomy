@@ -24,3 +24,6 @@
 
 # TypeScript
 *.tsbuildinfo
+
+# Generated browser bundle for the internal reader
+/public/manual-viewer.js

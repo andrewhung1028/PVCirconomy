@@ -1,0 +1,37 @@
+@media screen {
+  .manual-step22 {scroll-margin-top: 1rem}
+  .mv-active > a, .mv-active > figcaption,
+  .manual-step22:not(.mv-active) .mv-body,
+  .manual-step22:not(.mv-active) .mv-tools,
+  .mv:fullscreen .mv-sheet {display: none}
+  .mv {font-size: .92rem; color: #1a303d; background: white; border: 1px solid #ccd6da}
+  .mv-bar, .mv-parts, .mv-tools {display: flex; align-items: center; gap: .4rem; flex-wrap: wrap}
+  .mv-bar, .mv-parts {padding: .6rem .75rem}
+  .mv-tools {margin-inline-start: auto}
+  .mv button {font: inherit; font-weight: 550; padding: .3rem .7rem; border: 1px solid #c6d1d4;
+    background: #fff; color: inherit; min-height: 2.4rem; border-radius: 4px; cursor: pointer}
+  .mv button:hover {background: #edf2f4}
+  .mv button[aria-pressed=true] {color: #161f24; background: #fac724; border-color: #fac724}
+  .mv .mv-in, .mv .mv-out {font: 600 1.2rem system-ui; min-width: 2.45rem}
+  .mv-stage {position: relative; background: #f3f6f7}
+  .mv canvas {display: block; width: 100%; height: clamp(290px, 48vw, 490px); cursor: grab}
+  .mv canvas:focus-visible {outline: 2px solid #246b9b; outline-offset: -3px}
+  .mv canvas:active {cursor: grabbing}
+  .mv-status {position: absolute; inset: 45% 0 auto; text-align: center; pointer-events: none}
+  .mv-parts b {display: inline-block; margin-right: .4em; width: 1.45em; text-align: center;
+    font: 700 .87em/1.45 system-ui; border-radius: 50%; color: white; background: #007f84}
+  .mv-parts button:nth-child(3) b {background: #ffbb12; color: #172632; outline: 1px solid #b97e00}
+  .mv-parts button:nth-child(4) b {background: #2758c9}
+  .mv-help {font-size: .86rem; color: #475865; padding: 0 .8rem .65rem}
+  .mv:fullscreen {display: flex; flex-direction: column}
+  .mv:fullscreen .mv-body {display: flex; flex-direction: column; flex: 1; min-height: 0}
+  .mv:fullscreen .mv-stage {flex: 1; min-height: 0}
+  .mv:fullscreen canvas {position: absolute; inset: 0; height: 100%}
+}
+@media screen and (max-width: 600px) {
+  .mv-bar, .mv-parts {padding: .45rem; gap: .3rem}
+  .mv button {font-size: .86rem; padding: .3rem .5rem}
+  .mv-tools {margin: 0}
+  .mv-help {padding-inline: .5rem}
+}
+@media print { .mv {display: none} }
