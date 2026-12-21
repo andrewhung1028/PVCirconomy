@@ -9,7 +9,7 @@ export const metadata = { title: "設備報價 | PV Circonomy", robots: { index:
 export default function Layout({ children }: { children: React.ReactNode }) {
   return <div className={font.className}>
     <main className="pa" lang="zh-Hant">
-      <AdminNavigation active="quotations">
+      <AdminNavigation active="inquiries">
       <div className="eq-quotes">{children}</div>
     </AdminNavigation></main>
   </div>;

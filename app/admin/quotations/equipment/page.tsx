@@ -14,10 +14,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ q
   const cases = await listedQuotes(query).catch(() => null);
   return <>
     <div className="pa-heading">
-      <a href="/admin/quotations/">返回報價管理</a>
+      {canQuoteEquipment(staff.adminRole) && <a href="/admin/inquiries/#sales-cases">← 返回 MOU 業務案件</a>}
       <h1>PV Circulator 設備報價</h1>
       <p>選擇已登錄報價編號的 MOU 案件，查看 Odoo 已寄出的報價、後續確認的訂單與附件。</p>
-      {canQuoteEquipment(staff.adminRole) && <a href="/admin/inquiries/#sales-cases">從已簽 MOU 連結報價</a>}
     </div>
     <form className="eq-search">
       <label>報價編號或 MOU 編號<input name="q" defaultValue={query} maxLength={120} required placeholder="輸入完整編號" /></label>

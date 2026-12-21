@@ -6,7 +6,11 @@ import { ourSolutionParameterMarkets } from "../../lib/our-solution/market";
 import "./admin-shortcuts.css";
 
 type Link = [string, string];
-function shortcuts(active: string, admin: boolean, path: string): Link[] {
+export const equipmentQuotesPath = "/admin/quotations/equipment/";
+const equipmentLink: Link = ["設備報價 · Odoo", equipmentQuotesPath];
+
+function shortcuts(active: string, role: string | undefined, path: string): Link[] {
+  const admin = role === "admin";
   switch (active) {
     case "system":
       if (!admin) return [];
@@ -35,8 +39,10 @@ function shortcuts(active: string, admin: boolean, path: string): Link[] {
       ];
     }
     case "inquiries":
+      if (path.startsWith(equipmentQuotesPath) && !admin && role !== "sales") return [equipmentLink];
       return [
         ["MOU 業務案件", "/admin/inquiries/#sales-cases"],
+        equipmentLink,
         ["新增獨立 NDA", "/admin/inquiries/nda/"],
         ["獨立 NDA 清單", "/admin/inquiries/nda/#standalone"],
         ...(path.endsWith("/nda/") && path !== "/admin/inquiries/nda/" ? [["本案簽署紀錄", "#records"] as Link] : []),
@@ -46,14 +52,13 @@ function shortcuts(active: string, admin: boolean, path: string): Link[] {
       return [
         ["回收報價", "/admin/quotations/"],
         ["代客報價", "/admin/quotations/new/"],
-        ["設備報價 · Odoo", "/admin/quotations/equipment/"],
       ];
     default:
       return [];
   }
 }
 
-export function AdminShortcuts({ active, admin, children }: { active: string; admin: boolean; children?: ReactNode }) {
+export function AdminShortcuts({ active, role, children }: { active: string; role?: string; children?: ReactNode }) {
   const path = usePathname().replace(/\/?$/, "/");
   const [hash, setHash] = useState("");
   const [open, setOpen] = useState(false);
@@ -63,10 +68,10 @@ export function AdminShortcuts({ active, admin, children }: { active: string; ad
     window.addEventListener("hashchange", sync);
     return () => window.removeEventListener("hashchange", sync);
   }, []);
-  const items = shortcuts(active, admin, path);
+  const items = shortcuts(active, role, path);
   const selected =
     items.find(([, href]) => href === path + hash || href === hash) ??
-    items.find(([, href]) => href === path || (href.endsWith("/equipment/") && path.startsWith(href))) ??
+    items.find(([, href]) => href === path || (href === equipmentQuotesPath && path.startsWith(href))) ??
     items.find(([, href]) => href === "#records") ??
     (active === "recycling" ? items.find(([, href]) => href.startsWith("#")) : null) ??
     (active === "system" || active === "orders" ? null : items[0]);

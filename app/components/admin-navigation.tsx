@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState, type ReactNode } from "react";
 
-import { AdminShortcuts } from "./admin-shortcuts";
+import { AdminShortcuts, equipmentQuotesPath } from "./admin-shortcuts";
 
 const links = [
   ["system", "系統管理"], ["recycling", "回收管理"],
@@ -39,11 +39,17 @@ export function AdminNavigation({ active, quick, children }: {
     }
   }
 
+  const role = staff?.adminRole;
   return <><header className="pa-header">
     <a href="/">PV Circonomy</a>
     <nav aria-label="後台導航">
-      {links.filter(([id]) => staff?.adminRole === "admin" || (staff?.adminRole === "sales" && id === "inquiries") || id === "orders" || id === "quotations")
-        .map(([id, label]) => <a key={id} href={`/admin/${id}/`} title={id === "recycling" ? "Recycling" : undefined} aria-current={active === id ? "page" : undefined}>{label}</a>)}
+      {links.map(([id, label]) => {
+        if (id === "inquiries" && role === "viewer") {
+          return <a key={id} href={equipmentQuotesPath} aria-current={active === id ? "page" : undefined}>PV Circulator 設備報價</a>;
+        }
+        if (role !== "admin" && !(role === "sales" && id === "inquiries") && id !== "orders" && id !== "quotations") return null;
+        return <a key={id} href={`/admin/${id}/`} title={id === "recycling" ? "Recycling" : undefined} aria-current={active === id ? "page" : undefined}>{label}</a>;
+      })}
     </nav>
     {staff && <div className="pa-header-session">
       <span>{staff.email}</span>
@@ -52,7 +58,7 @@ export function AdminNavigation({ active, quick, children }: {
     </div>}
   </header>
   <div className="pa-dashboard">
-    <AdminShortcuts active={active} admin={staff?.adminRole === "admin"}>{quick}</AdminShortcuts>
+    <AdminShortcuts active={active} role={role}>{quick}</AdminShortcuts>
     <div className="pa-content">{children}</div>
   </div></>;
 }
