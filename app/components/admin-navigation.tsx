@@ -5,7 +5,7 @@ import { AdminShortcuts } from "./admin-shortcuts";
 
 const links = [
   ["system", "系統管理"], ["recycling", "回收管理"],
-  ["inquiries", "詢價管理"], ["quotations", "報價管理"], ["orders", "訂單管理"],
+  ["inquiries", "PV Circulator 詢價管理"], ["quotations", "Recycling 報價"], ["orders", "Recycling 訂單"],
 ] as const;
 type Staff = { email: string; adminRole: string };
 
