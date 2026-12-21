@@ -28,7 +28,7 @@ export function quoteMessage(error: unknown) {
 }
 
 type Model = "res.country" | "res.country.state" | "sale.order" | "sale.order.line" | "res.partner" | "ir.attachment" | "res.company"
-  | "sale.order.template" | "account.payment.term" | "product.product" | "product.pricelist" | "product.pricelist.item";
+  | "sale.order.template" | "account.incoterms" | "account.payment.term" | "product.product" | "product.pricelist" | "product.pricelist.item";
 
 // This server-only client only creates customers and quotation drafts.
 export async function odooRequest(method: `${Model}/search_read` | "sale.order/create" | "res.partner/create", body: object) {

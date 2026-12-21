@@ -47,6 +47,16 @@ export async function paymentTerms(companyId: number) {
   return { tbp: unique(tbp), standard: unique(standard) };
 }
 
+export async function equipmentIncoterm(companyId: number) {
+  const matches = await search<{ id: number; code: string }>("account.incoterms",
+    [["code", "=", "FOB"]], ["id", "code"], 2, "id", contextFor(companyId));
+  const term = matches[0];
+  if (matches.length !== 1 || term.code !== "FOB" || !Number.isSafeInteger(term.id) || term.id < 1) {
+    throw new QuoteError("請在 Odoo 核對 FOB 交貨條件。");
+  }
+  return { id: term.id, code: term.code, location: "Taiwan" };
+}
+
 export async function equipmentTemplate(companyId: number) {
   const templates = await search<{ id: number; number_of_days: number; note: string | false }>(
     "sale.order.template", [["company_id", "=", companyId], ["name", "=", "Equipment Sales"]],

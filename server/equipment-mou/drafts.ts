@@ -7,7 +7,7 @@ import { equipmentConfigurationLabels } from "../../lib/equipment-configurations
 import type { EquipmentMouInput } from "../../lib/equipment-mou";
 import { database } from "../db/client";
 import { directEquipmentCase, initializeSigningStore, salesCaseId } from "./cases";
-import { draftBuyers, draftCatalog, equipmentTemplate, paymentTerms } from "./draft-catalog";
+import { draftBuyers, draftCatalog, equipmentIncoterm, equipmentTemplate, paymentTerms } from "./draft-catalog";
 import { contextFor, draftCompany, normalize, odooRequest, QuoteError, search } from "./odoo";
 
 type Existing = { id: number; name: string; state: string };
@@ -61,14 +61,14 @@ export async function prepareDraft(id: string) {
   }
   if (source.started) throw new QuoteError(pending);
   const customer = await draftBuyers(seller.id, source.company, source.email);
-  const [terms, template] = await Promise.all([
-    paymentTerms(seller.id), equipmentTemplate(seller.id),
+  const [terms, template, incoterm] = await Promise.all([
+    paymentTerms(seller.id), equipmentTemplate(seller.id), equipmentIncoterm(seller.id),
   ]);
   const catalog = await draftCatalog(seller.id, source.variant, source.plus, source.quantity);
   // Compare only the main line and PLUS. Services and accessories are outside MOU MSRP.
   const { equipmentTotal, priceDiffers } = equipmentComparison(catalog.lines, 0, source);
   const validUntil = new Date(Date.now() + template.days * 86400000).toISOString().slice(0, 10);
-  const data = { source, seller, ...customer, terms, template, ...catalog, equipmentTotal, priceDiffers, validUntil };
+  const data = { source, seller, ...customer, terms, template, incoterm, ...catalog, equipmentTotal, priceDiffers, validUntil };
   const version = createHash("sha256").update(JSON.stringify(data)).digest("hex");
   return { kind: "ready" as const, ...data, version };
 }
@@ -199,6 +199,17 @@ function draftValues(preview: DraftPreview, form: FormData) {
   const orderLine: [number, number, Record<string, unknown>][] = items.map(item => [0, 0, {
     product_id: item.id, product_uom_qty: item.quantity, price_unit: item.price, discount,
   }]);
+  // Reference models are display-only. Never take their prices or quantities from the form.
+  const included = new Set([main.id]);
+  for (const reference of form.getAll("referenceMachine")) {
+    const product = machines.find(item => String(item.id) === reference);
+    if (!product || included.has(product.id)) throw new QuoteError("請核對參考機型，不可重複或與主機相同。");
+    included.add(product.id);
+    orderLine.push([0, 0, {
+      product_id: product.id, name: `${product.label} (unit price for reference only)`,
+      product_uom_qty: 0, price_unit: product.price, discount: 0,
+    }]);
+  }
   orderLine.push([0, 0, { display_type: "line_note", name: notes.join("\n") }]);
   const remarks = form.get("remarks") ?? "";
   if (typeof remarks !== "string" || remarks.replace(/\r\n?/g, "\n").length > 2000 ||
@@ -207,6 +218,7 @@ function draftValues(preview: DraftPreview, form: FormData) {
   return { partner_id: partner.id, company_id: preview.seller.id, pricelist_id: preview.list.id, state: "draft",
     // Do not preload the Equipment Sales template's other machines or optional lines.
     sale_order_template_id: false, note: preview.template.note, payment_term_id: term.id,
+    incoterm: preview.incoterm.id, incoterm_location: preview.incoterm.location,
     origin: source.number, validity_date: preview.validUntil, order_line: orderLine };
 }
 

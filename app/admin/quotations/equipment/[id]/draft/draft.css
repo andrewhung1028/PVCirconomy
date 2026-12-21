@@ -31,6 +31,14 @@
 .eq-terms select { max-width: none; text-overflow: ellipsis; }
 .eq-lines :is(select, input[type="number"]) { margin: 0; min-height: 40px; padding: 8px; }
 .eq-lines td { vertical-align: middle; font-variant-numeric: tabular-nums; }
+.eq-reference small {
+  display: inline-block;
+  padding: 2px 6px;
+  background: #fff8dc;
+  color: var(--pa-ink);
+  font-size: 12px;
+  white-space: nowrap;
+}
 .eq-quantity { display: inline-flex; gap: 8px; align-items: center; justify-content: flex-end; white-space: nowrap; }
 .eq-draft .eq-quantity input { width: 106px; text-align: right; }
 .eq-lines td:last-child { width: 1%; }

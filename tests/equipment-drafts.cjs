@@ -25,6 +25,7 @@ const { submitDraft, submitCustomer } = require("../app/admin/quotations/equipme
 Module._load = load;
 const calls = [], writes = [];
 let clause = "<p>Equipment sales terms</p>";
+let incoterms = [{id:47,code:"FOB"}];
 let status = 200, existing = [], price = 1000, blocked = false;
 const products = ["Premium","Renamed extension","Renamed tool","Installation","TBP Usage Fee","Basic","Economic"].map((label,i) => {
   const main = [0,5,6].includes(i);
@@ -78,6 +79,9 @@ global.fetch = async (url, init) => {
       assert.ok(body.domain.some(([k,,v])=>k==="company_id" && v===8));
       assert.ok(body.domain.some(([k,,v])=>k==="name" && v==="Equipment Sales"));
       return Response.json([{id:4,number_of_days:21,note:clause}]);
+    case "account.incoterms":
+      assert.deepEqual(body.domain,[["code","=","FOB"]]);
+      return Response.json(incoterms);
     case "account.payment.term":return Response.json([{id:34,name:"PVC TBP 50/50"},{id:33,name:"PVC Standard 50/35/15"}]);
     case "product.product": return Response.json(products);
     case "product.pricelist":
@@ -183,6 +187,15 @@ async function main() {
   assert.equal(comparison.priceDiffers,true);
   await assert.rejects(createDraft(delta,"a",await form(delta)),/差額/);
   const data=await form(id);
+  data.set("incoterm","999");
+  data.set("incoterm_location","Other");
+  incoterms=[];
+  await assert.rejects(createDraft(id,"admin",data),/FOB/);
+  incoterms=[{id:47,code:"FOB"},{id:48,code:"FOB"}];
+  await assert.rejects(createDraft(id,"admin",data),/FOB/);
+  incoterms=[{id:48,code:"FOB"}];
+  await assert.rejects(createDraft(id,"admin",data),/變更/);
+  incoterms=[{id:47,code:"FOB"}];
   assert.equal((await prepareDraft(id)).priceDiffers,false);
   clause="<p>Revised terms</p>";
   await assert.rejects(createDraft(id,"admin",data),/變更/);
@@ -215,6 +228,9 @@ async function main() {
   assert.equal(writes.length,1);
   const [vals]=writes[0].vals_list;
   assert.equal(vals.sale_order_template_id,false);
+  assert.equal(vals.incoterm,47);
+  assert.equal(vals.incoterm_location,"Taiwan");
+  assert.match(vals.order_line.at(-1)[2].name,/JB Removal Tool: DDP/);
   assert.equal(vals.note,clause);
   assert.equal(vals.validity_date,new Date(Date.now()+21*86400000).toISOString().slice(0,10));
   assert.equal(vals.payment_term_id,33);
@@ -319,6 +335,8 @@ async function main() {
   await createDraft(fromStandard,"admin",changed);
   const toTrial = writes.at(-1).vals_list[0];
   assert.equal(toTrial.payment_term_id,34);
+  assert.equal(toTrial.incoterm,47);
+  assert.equal(toTrial.incoterm_location,"Taiwan");
   assert.deepEqual(toTrial.order_line.at(-1)[2],{display_type:"line_note",name:"Line one\nLine two"});
   assert.deepEqual(toTrial.order_line.slice(0,-2).map(([,,v])=>[v.product_id,v.product_uom_qty,v.discount]),
     [[1,2,7.25],[2,3,7.25],[5,10,7.25]]);
@@ -336,11 +354,23 @@ async function main() {
   sale.delete("plusQty");
   sale.set("toolQty","2");
   sale.set("discount","12.50");
+  for (const ids of [["6"], ["1","1"], ["2"], ["999"]]) {
+    sale.delete("referenceMachine");
+    for (const id of ids) sale.append("referenceMachine",id);
+    await assert.rejects(createDraft(fromTrial,"admin",sale),/參考機型/);
+  }
+  sale.delete("referenceMachine");
+  sale.append("referenceMachine","7");
+  sale.append("referenceMachine","1");
+  sale.set("referenceQuantity","5");
+  sale.set("referencePrice","1");
   await createDraft(fromTrial,"admin",sale);
   const toStandard = writes.at(-1).vals_list[0];
   assert.equal(toStandard.payment_term_id,33);
   assert.deepEqual(toStandard.order_line.slice(0,-2).map(([,,v])=>[v.product_id,v.product_uom_qty,v.price_unit,v.discount]),
-    [[6,3,150,12.5],[3,2,3,12.5]]);
+    [[6,3,150,12.5],[3,2,3,12.5],[7,0,120,0],[1,0,1000,0]]);
+  assert.match(toStandard.order_line[2][2].name,/Economic .*reference only/);
+  assert.match(toStandard.order_line[3][2].name,/Premium .*reference only/);
   assert.equal(toStandard.order_line.at(-1)[2].name,"Standard note");
   assert.doesNotMatch(JSON.stringify(toStandard.order_line),/trial|TBP|deposit/i);
   assert.match(toStandard.order_line.at(-2)[2].name,/Standard sales.*[\s\S]*50\/35\/15/);

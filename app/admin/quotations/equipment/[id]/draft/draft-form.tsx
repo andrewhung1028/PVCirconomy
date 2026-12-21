@@ -66,6 +66,11 @@ function QuotationForm({ preview }: { preview: DraftPreview }) {
   const { source, buyers, seller, list, lines, tool, installation, terms, validUntil, version } = preview;
   const [message, submit, pending] = useActionState(submitDraft.bind(null, source.id), "");
   const [machine, setMachine] = useState(lines[0].id);
+  const [referenceIds, setReferenceIds] = useState<number[]>([]);
+  const alternatives = preview.machines.filter(product => product.id !== machine);
+  function removeReference(id: number) {
+    setReferenceIds(previous => previous.filter(value => value !== id));
+  }
   const [quantities, setQuantities] = useState<Record<string, string>>({
     quantity: String(source.quantity), ...(source.plus ? { plusQty: String(source.quantity) } : {}),
   });
@@ -103,7 +108,7 @@ function QuotationForm({ preview }: { preview: DraftPreview }) {
   const total = items.reduce((sum, item) => sum + lineCents(item, discount), 0);
   const edited = machine !== lines[0].id || Number(quantities.quantity) !== source.quantity ||
     Number(quantities.plusQty || 0) !== (lines[1]?.quantity ?? 0);
-  const reviewKey = JSON.stringify([buyer, mode, machine, quantities, discountInput]);
+  const reviewKey = JSON.stringify([buyer, mode, machine, quantities, discountInput, referenceIds]);
   return <form action={submit} className="eq-draft">
     <input type="hidden" name="version" value={version} />
     <section className="eq-sheet">
@@ -150,7 +155,11 @@ function QuotationForm({ preview }: { preview: DraftPreview }) {
         <thead><tr><th>品項</th><th>數量</th><th>單價</th><th>折前小計</th><th aria-label="操作" /></tr></thead>
         <tbody>{items.map(item => <tr key={item.name}>
           <td>{item.name === "quantity" ?
-            <select aria-label="主機品項" name="machine" value={machine} onChange={e => setMachine(Number(e.target.value))}>
+            <select aria-label="主機品項" name="machine" value={machine} onChange={e => {
+              const next = Number(e.target.value);
+              removeReference(next);
+              setMachine(next);
+            }}>
               {preview.machines.map(product => <option key={product.id} value={product.id}>{product.label}</option>)}
             </select> : item.label}</td>
           <td data-label="數量"><span className="eq-quantity">
@@ -163,9 +172,24 @@ function QuotationForm({ preview }: { preview: DraftPreview }) {
           <td data-label="折前小計">{money.format(lineCents(item) / 100)}</td>
           <td>{item.name !== "quantity" &&
             <button type="button" aria-label={"移除 " + item.label} onClick={() => changeQuantity(item.name)}>移除</button>}</td>
-        </tr>)}</tbody>
+        </tr>)}
+        {alternatives.filter(product => referenceIds.includes(product.id)).map(product =>
+          <tr key={product.id} className="eq-reference">
+            <td><input type="hidden" name="referenceMachine" value={product.id} />
+              {product.label} <small>僅供比價</small></td>
+            <td data-label="數量">0 台</td>
+            <td data-label="單價">{money.format(product.price)}</td>
+            <td data-label="折前小計">{money.format(0)}</td>
+            <td><button type="button" aria-label={"移除 " + product.label + " 參考價"}
+              onClick={() => removeReference(product.id)}>移除</button></td>
+          </tr>)}
+        </tbody>
       </table>
       <div className="eq-buttons eq-add">
+        {alternatives.filter(product => !referenceIds.includes(product.id)).map(product =>
+          <button key={product.id} type="button" onClick={() => setReferenceIds(previous => [...previous, product.id])}>
+            ＋ {product.label} 參考價
+          </button>)}
         {products.map(({ name, item }) => item && quantities[name] === undefined &&
           <button key={name} type="button" onClick={() => changeQuantity(name, "1")}>＋ {item.label}</button>)}
       </div>
@@ -177,7 +201,7 @@ function QuotationForm({ preview }: { preview: DraftPreview }) {
             <input type="number" name="discount" required min="0" max="100" step="0.01"
               value={discountInput} onChange={e => setDiscount(e.target.value)} />
           </label>
-          <small>折扣適用於所有報價明細，逐項計算。{trial && "押金另計。"}</small>
+          <small>折扣按計價品項逐項計算，參考價維持原價。{trial && "押金另計。"}</small>
         </div>
         <dl className="eq-totals" aria-live="polite">
           <div><dt>折前小計</dt><dd>{money.format(subtotal / 100)}</dd></div>
@@ -192,6 +216,9 @@ function QuotationForm({ preview }: { preview: DraftPreview }) {
           我已核對設備差額 {money.format(Math.abs(equipmentTotal - source.msrp))}，同意本次報價。
         </label>}
       </div>}
+      <p>設備交貨條件　<strong>{preview.incoterm.code} {preview.incoterm.location}</strong>
+        {quantities.toolQty && "　手持式 JB Removal Tool 依原條款採 DDP。"}
+      </p>
       <p>以上未含稅。Equipment Sales 通用條款列有兩種付款方式，本次採用 {term?.name ?? "待核對的付款條件"}。寄出前請在 Odoo 核對適用稅率、交貨條件與付款金額。出口案件請另確認是否適用零稅率。</p>
     </section>
     {trial && <section className="eq-sheet">
