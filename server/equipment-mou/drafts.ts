@@ -7,7 +7,7 @@ import { equipmentConfigurationLabels } from "../../lib/equipment-configurations
 import type { EquipmentMouInput } from "../../lib/equipment-mou";
 import { database } from "../db/client";
 import { directEquipmentCase, initializeSigningStore, salesCaseId } from "./cases";
-import { draftBuyers, draftCatalog, equipmentIncoterm, equipmentTemplate, paymentTerms } from "./draft-catalog";
+import { draftBuyers, draftCatalog, equipmentIncoterms, equipmentTemplate, paymentTerms } from "./draft-catalog";
 import { contextFor, draftCompany, normalize, odooRequest, QuoteError, search } from "./odoo";
 
 type Existing = { id: number; name: string; state: string };
@@ -62,7 +62,7 @@ export async function prepareDraft(id: string) {
   if (source.started) throw new QuoteError(pending);
   const customer = await draftBuyers(seller.id, source.company, source.email);
   const [terms, template, incoterm] = await Promise.all([
-    paymentTerms(seller.id), equipmentTemplate(seller.id), equipmentIncoterm(seller.id),
+    paymentTerms(seller.id), equipmentTemplate(seller.id), equipmentIncoterms(seller.id),
   ]);
   const catalog = await draftCatalog(seller.id, source.variant, source.plus, source.quantity);
   // Compare only the main line and PLUS. Services and accessories are outside MOU MSRP.
@@ -143,6 +143,13 @@ function draftValues(preview: DraftPreview, form: FormData) {
     if (values.length > 1 || (values.length && typeof values[0] !== "string")) throw new QuoteError("請核對報價欄位。");
     return String(values[0] ?? fallback);
   }
+  const code = field("incoterm", preview.incoterm.code);
+  const termOfDelivery = preview.incoterm.options.find(option => option.code === code);
+  if (!termOfDelivery) throw new QuoteError("請選擇有效的 Odoo 交貨條件。");
+  const location = field("incoterm_location", preview.incoterm.location).trim();
+  if (!location || location.length > 255 || /[\x00-\x1F\x7F]/.test(location)) {
+    throw new QuoteError("請填寫交貨地點，最多 255 字。");
+  }
   const id = field("machine");
   const main = machines.find(item => String(item.id) === id);
   if (!main) throw new QuoteError("請選擇可用的 Odoo 主機品項。");
@@ -218,7 +225,7 @@ function draftValues(preview: DraftPreview, form: FormData) {
   return { partner_id: partner.id, company_id: preview.seller.id, pricelist_id: preview.list.id, state: "draft",
     // Do not preload the Equipment Sales template's other machines or optional lines.
     sale_order_template_id: false, note: preview.template.note, payment_term_id: term.id,
-    incoterm: preview.incoterm.id, incoterm_location: preview.incoterm.location,
+    incoterm: termOfDelivery.id, incoterm_location: location,
     origin: source.number, validity_date: preview.validUntil, order_line: orderLine };
 }
 

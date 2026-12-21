@@ -77,6 +77,11 @@ function QuotationForm({ preview }: { preview: DraftPreview }) {
   const [discountInput, setDiscount] = useState("0");
   const [buyer, setBuyer] = useState(buyers.length === 1 ? String(buyers[0].id) : "");
   const [trial, setTrial] = useState(source.trial);
+  const [incoterm, setIncoterm] = useState(preview.incoterm.code);
+  const [location, setLocation] = useState(preview.incoterm.location);
+  const [customLocation, setCustomLocation] = useState("");
+  const locations = [...new Set([preview.incoterm.location, "Kaohsiung, Taiwan", source.site])]
+    .filter(place => place && place.length <= 255);
   const mode = trial ? "tbp" : "standard";
   const [remarks, setRemarks] = useState({ tbp: "", standard: "" });
   const term = terms[mode];
@@ -108,7 +113,7 @@ function QuotationForm({ preview }: { preview: DraftPreview }) {
   const total = items.reduce((sum, item) => sum + lineCents(item, discount), 0);
   const edited = machine !== lines[0].id || Number(quantities.quantity) !== source.quantity ||
     Number(quantities.plusQty || 0) !== (lines[1]?.quantity ?? 0);
-  const reviewKey = JSON.stringify([buyer, mode, machine, quantities, discountInput, referenceIds]);
+  const reviewKey = JSON.stringify([buyer, mode, machine, quantities, discountInput, referenceIds, incoterm, location, customLocation]);
   return <form action={submit} className="eq-draft">
     <input type="hidden" name="version" value={version} />
     <section className="eq-sheet">
@@ -216,9 +221,27 @@ function QuotationForm({ preview }: { preview: DraftPreview }) {
           我已核對設備差額 {money.format(Math.abs(equipmentTotal - source.msrp))}，同意本次報價。
         </label>}
       </div>}
-      <p>設備交貨條件　<strong>{preview.incoterm.code} {preview.incoterm.location}</strong>
-        {quantities.toolQty && "　手持式 JB Removal Tool 依原條款採 DDP。"}
-      </p>
+      <div className="eq-trial">
+        <label>設備交貨條件（Incoterm）
+          <select name="incoterm" value={incoterm} onChange={event => setIncoterm(event.target.value)} required>
+            {preview.incoterm.options.map(term =>
+              <option key={term.id} value={term.code}>{term.code} · {term.name}</option>)}
+          </select>
+        </label>
+        <label>交貨地點（Incoterm Location）
+          <select name={location ? "incoterm_location" : undefined} value={location} onChange={event => setLocation(event.target.value)}>
+            {locations.map(place => <option key={place} value={place}>{place}</option>)}
+            <option value="">其他地點（自行輸入）</option>
+          </select>
+        </label>
+        {!location && <label>指定港口或地點
+          <input name="incoterm_location" required maxLength={255} value={customLocation}
+            onChange={event => setCustomLocation(event.target.value)} />
+        </label>}
+      </div>
+      {incoterm === "FOB" && <p>FOB 請確認裝運港。Equipment Sales 通用條款預設為高雄港。</p>}
+      {incoterm !== "FOB" && <p className="eq-note">本次交貨條件與通用條款預設的 FOB 不同，請在 Odoo 核對運費、保險與稅費。</p>}
+      {quantities.toolQty && <p>手持式 JB Removal Tool 依原條款採 DDP。</p>}
       <p>以上未含稅。Equipment Sales 通用條款列有兩種付款方式，本次採用 {term?.name ?? "待核對的付款條件"}。寄出前請在 Odoo 核對適用稅率、交貨條件與付款金額。出口案件請另確認是否適用零稅率。</p>
     </section>
     {trial && <section className="eq-sheet">
@@ -244,7 +267,7 @@ function QuotationForm({ preview }: { preview: DraftPreview }) {
     <div className="eq-note">
       <label className="eq-choice">
         <input key={reviewKey} type="checkbox" name="confirm" value="yes" required />
-        我已核對客戶、交易方式、付款條件、品項、數量、折扣與金額。建立草稿後仍須在 Odoo 審核，網站不會寄信或確認訂單。
+        我已核對客戶、交易方式、付款條件、交貨條件與地點、品項、數量、折扣與金額。建立草稿後仍須在 Odoo 審核，網站不會寄信或確認訂單。
       </label>
       <div className="eq-buttons">
         <button className="pa-primary" type="submit" disabled={pending || !buyer || unavailable}>{pending ? "建立中…" : "在 Odoo 建立草稿"}</button>

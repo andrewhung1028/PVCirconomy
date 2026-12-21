@@ -25,7 +25,8 @@ const { submitDraft, submitCustomer } = require("../app/admin/quotations/equipme
 Module._load = load;
 const calls = [], writes = [];
 let clause = "<p>Equipment sales terms</p>";
-let incoterms = [{id:47,code:"FOB"}];
+const deliveryTerms = [{id:47,code:"FOB",name:"Free On Board"},{id:51,code:"CIF",name:"Cost, Insurance and Freight"}];
+let incoterms = deliveryTerms;
 let status = 200, existing = [], price = 1000, blocked = false;
 const products = ["Premium","Renamed extension","Renamed tool","Installation","TBP Usage Fee","Basic","Economic"].map((label,i) => {
   const main = [0,5,6].includes(i);
@@ -80,7 +81,7 @@ global.fetch = async (url, init) => {
       assert.ok(body.domain.some(([k,,v])=>k==="name" && v==="Equipment Sales"));
       return Response.json([{id:4,number_of_days:21,note:clause}]);
     case "account.incoterms":
-      assert.deepEqual(body.domain,[["code","=","FOB"]]);
+      assert.deepEqual(body.domain,[]);
       return Response.json(incoterms);
     case "account.payment.term":return Response.json([{id:34,name:"PVC TBP 50/50"},{id:33,name:"PVC Standard 50/35/15"}]);
     case "product.product": return Response.json(products);
@@ -188,14 +189,20 @@ async function main() {
   await assert.rejects(createDraft(delta,"a",await form(delta)),/差額/);
   const data=await form(id);
   data.set("incoterm","999");
-  data.set("incoterm_location","Other");
+  await assert.rejects(createDraft(id,"admin",data),/交貨條件/);
+  data.delete("incoterm");
+  for (const place of [" ", "A".repeat(256), "Harbor\nOther"]) {
+    data.set("incoterm_location",place);
+    await assert.rejects(createDraft(id,"admin",data),/交貨地點/);
+  }
+  data.delete("incoterm_location");
   incoterms=[];
   await assert.rejects(createDraft(id,"admin",data),/FOB/);
-  incoterms=[{id:47,code:"FOB"},{id:48,code:"FOB"}];
+  incoterms=[...deliveryTerms,{...deliveryTerms[0],id:48}];
   await assert.rejects(createDraft(id,"admin",data),/FOB/);
-  incoterms=[{id:48,code:"FOB"}];
+  incoterms=[{...deliveryTerms[0],id:48}];
   await assert.rejects(createDraft(id,"admin",data),/變更/);
-  incoterms=[{id:47,code:"FOB"}];
+  incoterms=deliveryTerms;
   assert.equal((await prepareDraft(id)).priceDiffers,false);
   clause="<p>Revised terms</p>";
   await assert.rejects(createDraft(id,"admin",data),/變更/);
@@ -349,6 +356,8 @@ async function main() {
   await assert.rejects(createDraft(fromTrial,"admin",sale),/計費片數/);
   sale.delete("panels");
   sale.set("remarks","Standard note");
+  sale.set("incoterm","CIF");
+  sale.set("incoterm_location","  Genoa, Italy  ");
   sale.set("machine","6");
   sale.set("quantity","3");
   sale.delete("plusQty");
@@ -367,6 +376,8 @@ async function main() {
   await createDraft(fromTrial,"admin",sale);
   const toStandard = writes.at(-1).vals_list[0];
   assert.equal(toStandard.payment_term_id,33);
+  assert.equal(toStandard.incoterm,51);
+  assert.equal(toStandard.incoterm_location,"Genoa, Italy");
   assert.deepEqual(toStandard.order_line.slice(0,-2).map(([,,v])=>[v.product_id,v.product_uom_qty,v.price_unit,v.discount]),
     [[6,3,150,12.5],[3,2,3,12.5],[7,0,120,0],[1,0,1000,0]]);
   assert.match(toStandard.order_line[2][2].name,/Economic .*reference only/);

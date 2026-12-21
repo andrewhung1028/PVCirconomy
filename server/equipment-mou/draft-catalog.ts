@@ -47,14 +47,15 @@ export async function paymentTerms(companyId: number) {
   return { tbp: unique(tbp), standard: unique(standard) };
 }
 
-export async function equipmentIncoterm(companyId: number) {
-  const matches = await search<{ id: number; code: string }>("account.incoterms",
-    [["code", "=", "FOB"]], ["id", "code"], 2, "id", contextFor(companyId));
-  const term = matches[0];
-  if (matches.length !== 1 || term.code !== "FOB" || !Number.isSafeInteger(term.id) || term.id < 1) {
-    throw new QuoteError("請在 Odoo 核對 FOB 交貨條件。");
+export async function equipmentIncoterms(companyId: number) {
+  const options = await search<{ id: number; code: string; name: string }>("account.incoterms",
+    [], ["id", "code", "name"], 100, "code, id", contextFor(companyId));
+  const codes = new Set(options.map(term => term.code));
+  if (options.length >= 100 || codes.size !== options.length || !codes.has("FOB") ||
+      options.some(term => !term.code || !Number.isSafeInteger(term.id) || term.id < 1)) {
+    throw new QuoteError("請在 Odoo 核對交貨條件代碼及預設的 FOB。");
   }
-  return { id: term.id, code: term.code, location: "Taiwan" };
+  return { code: "FOB", location: "Taiwan", options };
 }
 
 export async function equipmentTemplate(companyId: number) {
