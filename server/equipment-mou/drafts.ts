@@ -1,11 +1,12 @@
 import "server-only";
+import { customerAddress } from "./address";
 import { createHash } from "node:crypto";
 import { equipmentCaseNumber } from "../../lib/equipment-sales-case";
 import { equipmentConfigurationLabels } from "../../lib/equipment-configurations";
 import type { EquipmentMouInput } from "../../lib/equipment-mou";
 import { database } from "../db/client";
 import { directEquipmentCase, initializeSigningStore, salesCaseId } from "./cases";
-import { draftBuyers, draftCatalog, equipmentTemplate, paymentTerm } from "./draft-catalog";
+import { draftBuyers, draftCatalog, equipmentTemplate, paymentTerms } from "./draft-catalog";
 import { contextFor, draftCompany, normalize, odooRequest, QuoteError, search } from "./odoo";
 
 type Existing = { id: number; name: string; state: string };
@@ -59,15 +60,15 @@ export async function prepareDraft(id: string) {
   }
   if (source.started) throw new QuoteError(pending);
   const customer = await draftBuyers(seller.id, source.company, source.email);
-  const [term, template] = await Promise.all([
-    paymentTerm(seller.id, source.trial), equipmentTemplate(seller.id),
+  const [terms, template] = await Promise.all([
+    paymentTerms(seller.id), equipmentTemplate(seller.id),
   ]);
-  const catalog = await draftCatalog(seller.id, source.variant, source.plus, source.quantity, source.trial);
+  const catalog = await draftCatalog(seller.id, source.variant, source.plus, source.quantity);
   // Compare only the main line and PLUS. Services and accessories are outside MOU MSRP.
   const equipmentTotal = catalog.lines.reduce((sum, item) => sum + Math.round(item.price * 100) * item.quantity, 0) / 100;
   const priceDiffers = source.currency === "USD" && source.msrp !== null && Math.abs(source.msrp - equipmentTotal) >= 0.005;
   const validUntil = new Date(Date.now() + template.days * 86400000).toISOString().slice(0, 10);
-  const data = { source, seller, ...customer, term, template, ...catalog, equipmentTotal, priceDiffers, validUntil };
+  const data = { source, seller, ...customer, terms, template, ...catalog, equipmentTotal, priceDiffers, validUntil };
   const version = createHash("sha256").update(JSON.stringify(data)).digest("hex");
   return { kind: "ready" as const, ...data, version };
 }
@@ -81,6 +82,7 @@ export async function createCustomer(id: string, staffOid: string, form: FormDat
   if (!preview || preview.kind !== "ready" || !preview.createFor || form.get("confirmCustomer") !== "yes" ||
       form.get("version") !== preview.version) throw new QuoteError("請重新核對 MOU 與 Odoo 客戶資料。");
   const { source, seller, createFor } = preview;
+  const address = createFor.parentId ? {} : await customerAddress(source.address, form, seller.id);
   const digest = (value: string) => createHash("sha256").update(normalize(value)).digest("hex");
   const sql = database();
   await sql`CREATE TABLE IF NOT EXISTS pv_odoo_customer_claims (
@@ -99,12 +101,12 @@ export async function createCustomer(id: string, staffOid: string, form: FormDat
     const current = await draftBuyers(seller.id, source.company, source.email);
     if (current.createFor?.parentId !== createFor.parentId) throw new QuoteError("客戶已變更，請重新整理。");
     const contact = {
-      company_id: seller.id, name: source.name.trim(), email: source.email, is_company: false, type: "contact",
+      company_id: seller.id, name: source.name.trim(), email: source.email, is_company: false, type: "contact", lang: "en_US",
       ...(source.jobTitle && { function: source.jobTitle }), ...(source.phone && { phone: source.phone }),
     };
     const vals = createFor.parentId ? { ...contact, parent_id: createFor.parentId } : {
       name: source.company.trim(), company_id: seller.id, is_company: true,
-      ...(source.address && { street: source.address }), child_ids: [[0, 0, contact]],
+      lang: "en_US", ...address, child_ids: [[0, 0, contact]],
     };
     release = false;
     const response = await odooRequest("res.partner/create", {
@@ -139,6 +141,12 @@ function draftValues(preview: DraftPreview, form: FormData) {
   if (preview.priceDiffers && form.get("confirmPrice") !== "yes") {
     throw new QuoteError("Odoo 設備小計與 MOU 參考價不同，請確認差額。");
   }
+  const modes = form.getAll("purchaseMode");
+  const mode = modes[0] ?? (source.trial ? "tbp" : "standard");
+  if (modes.length > 1 || (mode !== "tbp" && mode !== "standard")) throw new QuoteError("請核對交易方式。");
+  const trial = mode === "tbp";
+  const term = preview.terms[mode];
+  if (!term) throw new QuoteError("請在 Odoo 核對所選交易方式的付款條件。");
   const items = [...lines];
   if (form.get("tool") === "yes") {
     if (!tool) throw new QuoteError("無法取得 JB Removal Tool 單價。");
@@ -148,10 +156,11 @@ function draftValues(preview: DraftPreview, form: FormData) {
   if (!/^\d{1,6}(\.\d{1,2})?$/.test(manDays)) throw new QuoteError("請輸入有效的安裝人日數。");
   if (Number(manDays)) items.push({ ...preview.installation, quantity: Number(manDays) });
   const panels = String(form.get("panels") || "0");
-  if (!/^\d{1,9}$/.test(panels) || (!preview.usage && Number(panels))) throw new QuoteError("請核對 TBP 計費片數。");
-  const notes = [source.trial ? "Trial-based PO (TBP)" : "Standard sales", `Installation site: ${source.site}`];
+  if (!/^\d{1,9}$/.test(panels) || (!trial && Number(panels))) throw new QuoteError("請核對 TBP 計費片數。");
+  const notes = [trial ? "Trial-based PO (TBP)" : "Standard sales", `Installation site: ${source.site}`];
+  notes.push(`Applicable payment terms: ${term.name}.`);
   if (form.get("tool") === "yes") notes.push("Handheld JB Removal Tool: DDP to the agreed destination.");
-  if (source.trial) {
+  if (trial) {
     if (form.get("permit") !== "yes") throw new QuoteError("請先確認客戶的太陽能板回收許可及試用名額。");
     const days = Number(form.get("days"));
     if (!Number.isInteger(days) || days < 1 || days > 180) throw new QuoteError("試用天數須為 1 至 180 天。");
@@ -166,9 +175,13 @@ function draftValues(preview: DraftPreview, form: FormData) {
     product_id: item.id, product_uom_qty: item.quantity, price_unit: item.price, discount: 0,
   }]);
   orderLine.push([0, 0, { display_type: "line_note", name: notes.join("\n") }]);
+  const remarks = form.get("remarks") ?? "";
+  if (typeof remarks !== "string" || remarks.replace(/\r\n?/g, "\n").length > 2000 ||
+      /[\x00-\x08\x0B\x0C\x0E-\x1F]/.test(remarks)) throw new QuoteError("請核對報價備註，最多 2,000 字。");
+  if (remarks.trim()) orderLine.push([0, 0, { display_type: "line_note", name: remarks.trim().replace(/\r\n?/g, "\n") }]);
   return { partner_id: partner.id, company_id: preview.seller.id, pricelist_id: preview.list.id, state: "draft",
     // Do not preload the Equipment Sales template's other machines or optional lines.
-    sale_order_template_id: false, note: preview.template.note, payment_term_id: preview.term.id,
+    sale_order_template_id: false, note: preview.template.note, payment_term_id: term.id,
     origin: source.number, validity_date: preview.validUntil, order_line: orderLine };
 }
 

@@ -35,3 +35,26 @@
   .mv-help {padding-inline: .5rem}
 }
 @media print { .mv {display: none} }
+.mv-motion {border-block: 1px solid #ccd6da; padding: .65rem .8rem; background: #f8fafb}
+.mv-transport, .mv-scrub, .mv-caption {display: flex; gap: .5rem; align-items: center; flex-wrap: wrap}
+.mv .mv-play {background: #fac724; border-color: #e7b61c; color: #162535; min-width: 6.2em}
+.mv .mv-play:hover {background: #ffd753}
+.mv-transport select {margin-inline-start: auto; font: inherit; background: white; color: inherit; border: 1px solid #c6d1d4; border-radius: 4px; padding: .45rem}
+.mv-motion button:disabled {opacity: .48; cursor: default}
+.mv-scrub {margin-block: .5rem; font-weight: 600; font-variant-numeric: tabular-nums}
+.mv-scrub input {flex: 1; min-width: 4rem; accent-color: #007f84; cursor: pointer}
+.mv-caption strong {color: #005e64}
+.mv-motion small {display: block; color: #526471; margin-top: .3rem}
+.mv-wait .mv-caption {background: #fff2bb; padding: .35rem}
+.mv-parts button.mv-cue {border-color: #007f84; box-shadow: inset 0 -3px #007f84}
+@media screen and (max-width: 600px) {
+  .mv-motion {padding: .5rem}
+  .mv-transport {gap: .35rem}
+  .mv-transport button, .mv-transport select {padding: .3rem .4rem; min-height: 2.1rem}
+  .mv-caption {display: block}
+  .mv-caption strong {margin-right: .5rem}
+}
+@media screen and (max-height: 620px) {
+  .mv:fullscreen .mv-body {overflow-y: auto}
+  .mv:fullscreen .mv-stage {min-height: 52dvh}
+}

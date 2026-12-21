@@ -1,4 +1,4 @@
-.eq-draft :is(select, input[type="number"]) {
+.eq-draft :is(select, textarea, input[type="number"], .eq-trial input:not([type])) {
   display: block;
   margin-top: 8px;
   width: 100%;
@@ -10,7 +10,7 @@
   font: inherit;
 }
 .eq-draft select { max-width: 580px; }
-.eq-draft :is(select,input):focus-visible { outline: 3px solid var(--pa-yellow); outline-offset: 3px; }
+.eq-draft :is(select,input,textarea):focus-visible { outline: 3px solid var(--pa-yellow); outline-offset: 3px; }
 .eq-draft table { margin-top: 20px; }
 .eq-draft .eq-choice { display: flex; gap: 12px; align-items: flex-start; line-height: 1.6; padding-block: 15px; cursor: pointer; }
 .eq-draft .eq-choice input { width: 18px; height: 18px; margin: 2px 0; flex-shrink: 0; accent-color: var(--pa-ink); }
@@ -20,3 +20,5 @@
 .eq-draft .eq-trial small { display: block; margin-top: 6px; font-weight: 400; }
 .eq-draft .eq-trial { margin-top: 16px; }
 .eq-draft .pa-order-summary dd { overflow-wrap: anywhere; }
+.eq-draft .eq-payment { display: flex; align-items: center; margin-top: 8px; min-height: 44px; }
+.eq-draft textarea { resize: vertical; }

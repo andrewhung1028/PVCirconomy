@@ -20,14 +20,16 @@ Module._load = load;
 async function test() {
   const asset = (file, book = "operation") => GET(null, {params: Promise.resolve({book, asset: file})});
   assert.equal((await asset("step22-1.glb")).status, 401);
+  assert.equal((await asset("motion22-1.glb")).status, 401);
   staff = {};
-  for (const name of ["step22-0.glb", "step22-8.glb", "other.glb", "../step22-1.glb"]) {
+  for (const name of ["motion22-0.glb", "motion22-8.glb", "step22-0.glb", "step22-8.glb", "other.glb", "../step22-1.glb"]) {
     assert.equal((await asset(name)).status, 404);
   }
   assert.equal((await asset("step22-1.glb", "installation")).status, 404);
+  assert.equal((await asset("motion22-1.glb", "installation")).status, 404);
   assert.equal(queries.length, 0);
-  for (let i = 1; i <= 7; i++) {
-    const file = "step22-" + i + ".glb";
+  for (const prefix of ["step22", "motion22"]) for (let i = 1; i <= 7; i++) {
+    const file = prefix + "-" + i + ".glb";
     const response = await asset(file);
     assert.equal(response.headers.get("content-type"), "model/gltf-binary");
     assert.match(response.headers.get("cache-control"), /private, no-store/);

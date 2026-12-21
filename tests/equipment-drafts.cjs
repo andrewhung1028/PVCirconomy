@@ -67,12 +67,18 @@ global.fetch = async (url, init) => {
       return Response.json(existing);
     case "sale.order.line":
     case "ir.attachment": return Response.json([]);
+    case "res.country":
+      assert.deepEqual(body.domain, [["code","=ilike","US"]]);
+      return Response.json([{id:17, code:"US", name:"United States"}]);
+    case "res.country.state":
+      assert.deepEqual(body.domain[0],["country_id","=",17]);
+      return Response.json([{id:31, code:"CA", name:"California"}]);
     case "res.partner":return Response.json(partners);
     case "sale.order.template":
       assert.ok(body.domain.some(([k,,v])=>k==="company_id" && v===8));
       assert.ok(body.domain.some(([k,,v])=>k==="name" && v==="Equipment Sales"));
       return Response.json([{id:4,number_of_days:21,note:clause}]);
-    case "account.payment.term":return Response.json([{id:body.domain[0][2].includes("TBP")?34:33,name:body.domain[0][2]}]);
+    case "account.payment.term":return Response.json([{id:34,name:"PVC TBP 50/50"},{id:33,name:"PVC Standard 50/35/15"}]);
     case "product.product": return Response.json(products);
     case "product.pricelist":
       assert.ok(body.domain.some(([k,,v])=>k==="currency_id.name" && v==="USD"));
@@ -137,9 +143,20 @@ async function main() {
   customerForm.set("version",(await prepareDraft(id)).version);
   await assert.rejects(createCustomer(id,"a",customerForm),/核對/);
   customerForm.set("confirmCustomer","yes");
+  const {customerAddress}=require("../server/equipment-mou/address.ts");
+  const formAddress = new FormData();
+  const sample = "12 Main St, Suite 103, Example City, CA 01234-5678";
+  assert.deepEqual(await customerAddress(sample,formAddress,8), {
+    street:"12 Main St",street2:"Suite 103",city:"Example City",zip:"01234-5678",country_id:17,state_id:31,
+  });
+  formAddress.set("state","NY");
+  await assert.rejects(customerAddress(sample,formAddress,8),/州／省/);
+  await assert.rejects(customerAddress("Via Roma 1, Roma, Italia",new FormData(),8),/街道地址/);
   const creation=await Promise.allSettled([createCustomer(id,"a",customerForm),createCustomer(id,"b",customerForm)]);
   assert.equal(creation.filter(c=>c.status==="fulfilled").length,1);
   assert.equal(partnerWrites.length,1);
+  assert.equal(partnerWrites[0].lang,"en_US");
+  assert.equal(partnerWrites[0].child_ids[0][2].lang,"en_US");
   assert.equal(partnerWrites[0].street,"Office 1");
   assert.equal(partnerWrites[0].name,"Buyer");
   assert.equal(partnerWrites[0].is_company,true);
@@ -150,6 +167,7 @@ async function main() {
   partners=[company];
   customerForm.set("version",(await prepareDraft(id)).version);
   await createCustomer(id,"a",customerForm);
+  assert.equal(partnerWrites[1].lang,"en_US");
   assert.equal(partnerWrites[1].parent_id,company.id);
   assert.equal(partnerWrites[1].child_ids,undefined);
   assert.equal(partnerWrites[1].street,undefined);
@@ -258,7 +276,42 @@ async function main() {
   await sql`UPDATE pv_equipment_mou_acceptances SET document=jsonb_set(document,'{input,configuration}','"basic"') WHERE id=${basic}`;
   const standard=await prepareDraft(basic);
   assert.deepEqual(standard.lines.map(i=>i.id),[6]);
-  assert.equal(standard.usage,null);
+  assert.equal(standard.source.trial,false);
+  assert.equal(standard.usage.price,5);
+  status=200;
+  const fromStandard = await insert();
+  const changed = await form(fromStandard);
+  changed.set("purchaseMode","invalid");
+  await assert.rejects(createDraft(fromStandard,"admin",changed),/交易方式/);
+  changed.set("purchaseMode","tbp");
+  changed.set("payment_term_id","33");
+  await assert.rejects(createDraft(fromStandard,"admin",changed),/回收許可/);
+  changed.set("permit","yes");
+  changed.set("days","20");
+  changed.set("deposit","75");
+  changed.set("panels","10");
+  changed.set("remarks","a".repeat(2001));
+  await assert.rejects(createDraft(fromStandard,"admin",changed),/備註/);
+  changed.set("remarks","  Line one\r\nLine two  ");
+  await createDraft(fromStandard,"admin",changed);
+  const toTrial = writes.at(-1).vals_list[0];
+  assert.equal(toTrial.payment_term_id,34);
+  assert.deepEqual(toTrial.order_line.at(-1)[2],{display_type:"line_note",name:"Line one\nLine two"});
+  assert.deepEqual(toTrial.order_line.slice(0,-2).map(([,,v])=>v.product_id),[1,2,5]);
+  const fromTrial = await insert(true);
+  const sale = await form(fromTrial);
+  sale.set("purchaseMode","standard");
+  sale.set("payment_term_id","34");
+  sale.set("panels","2");
+  await assert.rejects(createDraft(fromTrial,"admin",sale),/計費片數/);
+  sale.delete("panels");
+  sale.set("remarks","Standard note");
+  await createDraft(fromTrial,"admin",sale);
+  const toStandard = writes.at(-1).vals_list[0];
+  assert.equal(toStandard.payment_term_id,33);
+  assert.equal(toStandard.order_line.at(-1)[2].name,"Standard note");
+  assert.doesNotMatch(JSON.stringify(toStandard.order_line),/trial|TBP|deposit/i);
+  assert.match(toStandard.order_line.at(-2)[2].name,/Standard sales.*[\s\S]*50\/35\/15/);
   partners=[];
   customerTimeout=true;
   customerForm.set("version",(await prepareDraft(basic)).version);

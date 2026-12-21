@@ -1,3 +1,4 @@
+import { installMotion } from "./motion.js";
 import {
   Box3, Color, DirectionalLight, HemisphereLight, OrthographicCamera, Scene,
   Spherical, Vector3, WebGLRenderer,
@@ -12,7 +13,9 @@ let renderer;
 const loader = new GLTFLoader();
 const colors = [0xb9c5ce, 0x0ca4aa, 0xffbb12, 0x3a6ae0];
 
-function display(panel, model, station) {
+function display(panel, gltf, station) {
+  const model = gltf.scene;
+  let motion;
   const canvas = panel.querySelector("canvas");
   const ctx = canvas.getContext("2d", {alpha: false});
   renderer ??= new WebGLRenderer({antialias: true});
@@ -28,18 +31,23 @@ function display(panel, model, station) {
   rim.position.set(4, 4, -4);
   scene.add(model, key, rim, new HemisphereLight(0xffffff, 0xdee4f0, 1.57));
 
-  const parts = [...model.children].sort((a, b) => a.userData.groupIndex - b.userData.groupIndex);
+  const parts = model.children.filter(child => child.userData.groupIndex < 4)
+    .sort((a, b) => a.userData.groupIndex - b.userData.groupIndex);
   if (parts.length !== 4) throw Error("Missing part");
-  for (const [i, part] of parts.entries()) {
-    const material = part.material.clone();
-    material.color.setHex(colors[i]);
-    material.roughness = .68;
-    material.metalness = .12;
-    material.flatShading = true;
-    material.transparent = i === 0;
-    material.opacity = i ? 1 : .31;
-    material.depthWrite = !!i;
-    part.material = material;
+  for (const group of model.children) {
+    const i = group.userData.groupIndex;
+    group.traverse(part => {
+      if (!part.isMesh) return;
+      const material = part.material.clone();
+      material.color.setHex(part.userData.paint ?? colors[i]);
+      material.roughness = .68;
+      material.metalness = .12;
+      material.flatShading = true;
+      material.transparent = i === 0;
+      material.opacity = i ? 1 : .26;
+      material.depthWrite = !!i;
+      part.material = material;
+    });
   }
 
   let pending = false;
@@ -65,7 +73,7 @@ function display(panel, model, station) {
       badge.textContent = "ABC"[i - 1];
       button.append(badge, part.name);
     } else button.textContent = "全站";
-    button.onclick = () => select(i);
+    button.onclick = () => { motion?.reset(); select(i); };
     options.append(button);
     return button;
   });
@@ -134,6 +142,8 @@ function display(panel, model, station) {
   });
   resize.observe(canvas);
   select(0);
+  motion = installMotion(panel, gltf, draw, () => { if (selected) select(0); });
+  return motion;
 }
 
 function enhance(figure, station) {
@@ -162,7 +172,9 @@ function enhance(figure, station) {
   const sheet = panel.querySelector(".mv-sheet");
   const status = panel.querySelector(".mv-status");
   const full = panel.querySelector(".mv-full");
+  let motion;
   function switchMode(enabled) {
+    if (!enabled) motion?.pause();
     figure.classList.toggle("mv-active", enabled);
     model.setAttribute("aria-pressed", String(enabled));
     sheet.setAttribute("aria-pressed", String(!enabled));
@@ -183,10 +195,13 @@ function enhance(figure, station) {
     if (!entries.some(entry => entry.isIntersecting)) return;
     observer.disconnect();
     try {
-      const response = await fetch(`/api/internal-manuals/operation/step22-${station}.glb`);
-      if (!response.ok) throw Error("Model unavailable");
-      const gltf = await loader.parseAsync(await response.arrayBuffer(), "");
-      display(panel, gltf.scene, station);
+      const load = async prefix => {
+        const response = await fetch(`/api/internal-manuals/operation/${prefix}-${station}.glb`);
+        if (!response.ok) throw Error("Model unavailable");
+        return loader.parseAsync(await response.arrayBuffer(), "");
+      };
+      const gltf = await load("motion22").catch(() => load("step22"));
+      motion = display(panel, gltf, station);
       status.hidden = true;
     } catch {
       switchMode(false);

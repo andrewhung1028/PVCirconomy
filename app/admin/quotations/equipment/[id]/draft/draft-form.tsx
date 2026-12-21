@@ -2,6 +2,7 @@
 
 import { useActionState, useState } from "react";
 import type { DraftPreview } from "../../../../../../server/equipment-mou/drafts";
+import { mouAddress } from "../../../../../../lib/mou-address";
 import { submitCustomer, submitDraft } from "./actions";
 
 const money = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", currencyDisplay: "code" });
@@ -9,7 +10,17 @@ const money = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD
 function CustomerForm({ preview }: { preview: DraftPreview }) {
   const { source, createFor, version } = preview;
   const [error, submit, pending] = useActionState(submitCustomer.bind(null, source.id), "");
+  const [address, setAddress] = useState(() => mouAddress(source.address));
   if (!createFor) return null;
+  function addressField(name: Exclude<keyof typeof address, "review">) {
+    return {
+      name, value: address[name], maxLength: 255,
+      onChange(event: React.ChangeEvent<HTMLInputElement>) {
+        const value = event.currentTarget.value;
+        setAddress(previous => ({ ...previous, [name]: value }));
+      },
+    };
+  }
   const action = createFor.parentId ? "新增公司聯絡人" : "建立公司與聯絡人";
   return <form action={submit} className="eq-draft">
     <input type="hidden" name="version" value={version} />
@@ -21,6 +32,18 @@ function CustomerForm({ preview }: { preview: DraftPreview }) {
         <div><dt>聯絡人</dt><dd>{source.name}<br />{source.jobTitle}</dd></div>
         <div><dt>聯絡方式</dt><dd>{source.email}<br />{source.phone}</dd></div>
       </dl>
+      <p>新建資料的 Odoo 語言預設為 English (US)。</p>
+      {!createFor.parentId && <>
+        {address.review && <p className="eq-note">請依上方 MOU 原文分欄填寫公司地址。請勿使用設備安裝地址代替。</p>}
+        <div className="eq-trial">
+          <label>街道地址 Street<input {...addressField("street")} required={!!source.address} /></label>
+          <label>樓層或室號 Street 2<input {...addressField("street2")} /></label>
+          <label>城市 City<input {...addressField("city")} /></label>
+          <label>州／省 State<input {...addressField("state")} placeholder="CA" /></label>
+          <label>郵遞區號 ZIP<input {...addressField("zip")} /></label>
+          <label>國家 Country<input {...addressField("country")} required={address.review || !!address.country} placeholder="兩碼國別或英文名稱" /></label>
+        </div>
+      </>}
       <label className="eq-choice">
         <input type="checkbox" name="confirmCustomer" value="yes" required />
         我已核對公司與聯絡人，同意將以上資料新增至 Odoo。
@@ -39,12 +62,18 @@ export function DraftForm({ preview }: { preview: DraftPreview }) {
 }
 
 function QuotationForm({ preview }: { preview: DraftPreview }) {
-  const { source, buyers, seller, list, lines, tool, installation, usage, term, validUntil, version } = preview;
+  const { source, buyers, seller, list, lines, tool, installation, terms, validUntil, version } = preview;
   const [message, submit, pending] = useActionState(submitDraft.bind(null, source.id), "");
   const [withTool, setWithTool] = useState(false);
   const [buyer, setBuyer] = useState(buyers.length === 1 ? String(buyers[0].id) : "");
   const [manDays, setManDays] = useState("");
   const [panels, setPanels] = useState("");
+  const [trial, setTrial] = useState(source.trial);
+  const mode = trial ? "tbp" : "standard";
+  const [remarks, setRemarks] = useState({ tbp: "", standard: "" });
+  const term = terms[mode];
+  const usage = trial ? preview.usage : null;
+  const unavailable = !term || (trial && !usage);
   const items = [...lines];
   if (withTool && tool) items.push(tool);
   if (Number(manDays) > 0) items.push({ ...installation, quantity: Number(manDays) });
@@ -53,14 +82,29 @@ function QuotationForm({ preview }: { preview: DraftPreview }) {
   return <form action={submit} className="eq-draft">
     <input type="hidden" name="version" value={version} />
     <section className="eq-sheet">
-      <div className="eq-title"><h2>客戶與安裝資訊</h2><span>{source.trial ? "試用採購（TBP）" : "標準採購"}</span></div>
+      <div className="eq-title"><h2>客戶與安裝資訊</h2><span>已簽 MOU · {source.trial ? "TBP" : "Standard"}</span></div>
       <dl className="pa-order-summary">
         <div><dt>MOU 聯絡人</dt><dd>{source.name}<br />{source.email}</dd></div>
         <div><dt>安裝地點</dt><dd>{source.site}</dd></div>
         <div><dt>報價有效至</dt><dd>{validUntil}（{preview.template.days} 天）</dd></div>
       </dl>
-      <p>付款條件　{term.name}</p>
-      <p>{source.trial
+      <div className="eq-trial">
+        <label>報價交易方式
+          <select name="purchaseMode" value={mode} disabled={pending} onChange={event => {
+            setTrial(event.target.value === "tbp");
+            setPanels("");
+          }}>
+            <option value="tbp">TBP · 試用採購</option>
+            <option value="standard">Standard · 標準採購</option>
+          </select>
+        </label>
+        <div aria-live="polite">付款條件
+          <strong className="eq-payment">{term?.name ?? "請核對 Odoo 付款條件"}</strong>
+        </div>
+      </div>
+      {trial !== source.trial && <p className="eq-note">此報價的交易方式與已簽 MOU 不同。變更只套用於本次報價，MOU 原文不變。</p>}
+      {unavailable && <p role="alert">請先在 Odoo 核對{!term ? "付款條件" : "TBP 計費單價"}，再重新整理。</p>}
+      <p>{trial
         ? "試用採購單開立時收取 50% 押金。驗收通過且試用期結束後 14 天內收取 50% 尾款。"
         : "訂單確認時收取 50%，廠內驗收通過後於出貨前收取 35%，現場驗收通過後 15 天內收取 15%。"}</p>
       <label>Odoo 客戶
@@ -105,10 +149,10 @@ function QuotationForm({ preview }: { preview: DraftPreview }) {
         <input type="checkbox" name="tool" value="yes" checked={withTool} onChange={event => setWithTool(event.target.checked)} />
         加購 1 台手持式 JB Removal Tool（{money.format(tool.price)}）
       </label> : <p>JB Removal Tool 尚無可用的美元固定單價，暫無法加購。</p>}
-      <dl className="eq-totals"><div><dt>{source.trial ? "設備與服務參考小計" : "未稅小計"}</dt><dd>{money.format(total)}</dd></div></dl>
-      <p>以上未含稅。草稿採用 Odoo 的 Equipment Sales 條款。寄出前請在 Odoo 核對適用稅率、交貨條件與付款金額。出口案件請另確認是否適用零稅率。</p>
+      <dl className="eq-totals"><div><dt>{trial ? "設備與服務參考小計" : "未稅小計"}</dt><dd>{money.format(total)}</dd></div></dl>
+      <p>以上未含稅。Equipment Sales 通用條款列有兩種付款方式，本次採用 {term?.name ?? "待核對的付款條件"}。寄出前請在 Odoo 核對適用稅率、交貨條件與付款金額。出口案件請另確認是否適用零稅率。</p>
     </section>
-    {source.trial && <section className="eq-sheet">
+    {trial && <section className="eq-sheet">
       <h2>TBP 試用條件</h2>
       <label className="eq-choice">
         <input type="checkbox" name="permit" value="yes" required />
@@ -122,13 +166,19 @@ function QuotationForm({ preview }: { preview: DraftPreview }) {
         </label>
       </div>
     </section>}
+    <section className="eq-sheet">
+      <label htmlFor="quotation-remarks"><strong>報價備註（選填）</strong> · {trial ? "TBP" : "Standard"}</label>
+      <p id="remarks-help">此備註會列在 Odoo 報價明細，客戶可見。僅帶入目前交易方式的備註，請勿填寫內部資訊。</p>
+      <textarea id="quotation-remarks" aria-describedby="remarks-help" name="remarks" rows={4} maxLength={2000}
+        value={remarks[mode]} onChange={event => setRemarks({ ...remarks, [mode]: event.target.value })} />
+    </section>
     <div className="eq-note">
       <label className="eq-choice">
-        <input type="checkbox" name="confirm" value="yes" required />
-        我已核對客戶、機型與金額。建立草稿後仍須在 Odoo 審核，網站不會寄信或確認訂單。
+        <input key={mode} type="checkbox" name="confirm" value="yes" required />
+        我已核對客戶、交易方式、付款條件、機型與金額。建立草稿後仍須在 Odoo 審核，網站不會寄信或確認訂單。
       </label>
       <div className="eq-buttons">
-        <button className="pa-primary" type="submit" disabled={pending || !buyer}>{pending ? "建立中…" : "在 Odoo 建立草稿"}</button>
+        <button className="pa-primary" type="submit" disabled={pending || !buyer || unavailable}>{pending ? "建立中…" : "在 Odoo 建立草稿"}</button>
         <a href={`/admin/quotations/equipment/${source.id}/`}>查詢已寄出的報價</a>
       </div>
       {message && <p role="alert">{message} <a href={`/admin/quotations/equipment/${source.id}/draft/`}>重新整理</a></p>}

@@ -34,13 +34,16 @@ export async function draftBuyers(companyId: number, company: string, email: str
   return { buyers, createFor: { parentId: parent?.id ?? null, company: parent?.display_name ?? company } };
 }
 
-export async function paymentTerm(companyId: number, trial: boolean) {
-  const name = trial ? "PVC TBP 50/50" : "PVC Standard 50/35/15";
+export async function paymentTerms(companyId: number) {
+  const tbp = "PVC TBP 50/50", standard = "PVC Standard 50/35/15";
   const terms = await search<{ id: number; name: string }>("account.payment.term", [
-    ["name", "=", name], "|", ["company_id", "=", false], ["company_id", "=", companyId],
-  ], ["id", "name"], 2, "id", contextFor(companyId));
-  if (terms.length !== 1) throw new QuoteError(`請在 Odoo 核對付款條件 ${name}。`);
-  return terms[0];
+    ["name", "in", [tbp, standard]], "|", ["company_id", "=", false], ["company_id", "=", companyId],
+  ], ["id", "name"], 100, "id", contextFor(companyId));
+  function unique(name: string) {
+    const matches = terms.filter(term => term.name === name);
+    return matches.length === 1 && terms.length < 100 ? matches[0] : null;
+  }
+  return { tbp: unique(tbp), standard: unique(standard) };
 }
 
 export async function equipmentTemplate(companyId: number) {
@@ -55,7 +58,7 @@ export async function equipmentTemplate(companyId: number) {
 }
 
 // Only use unambiguous, fixed USD rules. The shared product list price may be in TWD.
-export async function draftCatalog(companyId: number, variant: string, plus: boolean, quantity: number, trial: boolean) {
+export async function draftCatalog(companyId: number, variant: string, plus: boolean, quantity: number) {
   const ctx = contextFor(companyId);
   const [lists, products] = await Promise.all([
     search<{ id: number; name: string }>("product.pricelist", [
@@ -95,6 +98,8 @@ export async function draftCatalog(companyId: number, variant: string, plus: boo
   let tool: DraftItem | null = null;
   try { tool = item("JB Removal Tool", 1, "PVC-JBTOOL"); } catch (e) { if (!(e instanceof QuoteError)) throw e; }
   const installation = item("安裝、試車及教育訓練", 1, "PVC-INST", "Man-day");
-  const usage = trial ? item("TBP Usage Fee", 1, "PVC-TBP-USAGE", "Panel") : null;
+  // An unavailable trial fee must not prevent a standard sale.
+  let usage: DraftItem | null = null;
+  try { usage = item("TBP Usage Fee", 1, "PVC-TBP-USAGE", "Panel"); } catch (e) { if (!(e instanceof QuoteError)) throw e; }
   return { list: lists[0], lines, tool, installation, usage };
 }

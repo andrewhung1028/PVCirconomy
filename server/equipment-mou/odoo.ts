@@ -27,7 +27,7 @@ export function quoteMessage(error: unknown) {
   return error instanceof QuoteError ? error.message : "暫時無法從 Odoo 讀取報價，請稍後再試。";
 }
 
-type Model = "sale.order" | "sale.order.line" | "res.partner" | "ir.attachment" | "res.company"
+type Model = "res.country" | "res.country.state" | "sale.order" | "sale.order.line" | "res.partner" | "ir.attachment" | "res.company"
   | "sale.order.template" | "account.payment.term" | "product.product" | "product.pricelist" | "product.pricelist.item";
 
 // This server-only client only creates customers and quotation drafts.
