@@ -70,9 +70,11 @@ global.fetch = async (url, init) => {
     case "sale.order.line":
     case "ir.attachment": return Response.json([]);
     case "res.country":
+      if (body.domain[0][2] === "IT") return Response.json([{id:71,code:"IT",name:"Italy"}]);
       assert.deepEqual(body.domain, [["code","=ilike","US"]]);
       return Response.json([{id:17, code:"US", name:"United States"}]);
     case "res.country.state":
+      if (body.domain[0][2] === 71) return Response.json([{id:72,code:"CT",name:"Catania"}]);
       assert.deepEqual(body.domain[0],["country_id","=",17]);
       return Response.json([{id:31, code:"CA", name:"California"}]);
     case "res.partner":return Response.json(partners);
@@ -160,7 +162,42 @@ async function main() {
   });
   formAddress.set("state","NY");
   await assert.rejects(customerAddress(sample,formAddress,8),/州／省/);
-  await assert.rejects(customerAddress("Via Roma 1, Roma, Italia",new FormData(),8),/街道地址/);
+  const { mouAddress }=require("../lib/mou-address.ts");
+  assert.deepEqual(mouAddress("Via Roma 1, Roma, Italia"), {
+    street:"Via Roma 1",street2:"",city:"Roma",state:"",zip:"",country:"IT",review:true,
+  });
+  await assert.rejects(customerAddress("Via Roma 1, Scala B, interno 2",new FormData(),8),/街道地址/);
+  assert.equal(mouAddress("1 Main St, Ottawa ON K1A 0B1, Canada").country,"CA");
+  assert.equal(mouAddress("1 Main St, Arcadia CA 91006").city,"Arcadia");
+  assert.equal(mouAddress("1 Main St, Arcadia, CA, 91006, USA").state,"CA");
+  assert.equal(mouAddress("Via Roma 69, Carmiano (LE), 73041, Italy").state,"LE");
+  assert.equal(mouAddress("1 Main St, Sydney NSW 2000, Australia").state,"NSW");
+  assert.equal(mouAddress("Hauptstraße 1, 01234 Dresden, Deutschland").zip,"01234");
+  assert.equal(mouAddress("1 Main St, Somewhere, CA 91006, Italy").review,true);
+  const { addressSuggestion }=require("../server/equipment-mou/address.ts");
+  const contact={company:"Buyer",email:"a@example.org",address:"Office 1"};
+  assert.equal((await prepareDraft(id)).office.fields.city,""); // Never use the installation site.
+  await sql`INSERT INTO pv_equipment_offices(company,domain,address,source_url)
+    VALUES('Buyer','example.org','Office 1, 95047 Paternò (CT), Italy','https://www.example.org/')`;
+  const suggested=(await prepareDraft(id)).office;
+  assert.equal(suggested.source,"office");
+  assert.deepEqual(suggested.fields,{
+    street:"Office 1",street2:"",city:"Paternò",state:"CT",zip:"95047",country:"IT",review:false,
+  });
+  assert.deepEqual(await customerAddress(contact.address,new FormData(),8,suggested.fields),{
+    street:"Office 1",city:"Paternò",zip:"95047",country_id:71,state_id:72,
+  });
+  for(const change of [{address:"Office 11"},{company:"Other"},{email:"a@other.org"},{address:"Office 1, France"}])
+    assert.equal((await addressSuggestion({...contact,...change})).source,"mou");
+  await assert.rejects(createCustomer(id,"a",customerForm),/核對/); // stale suggestion
+  const otherId=await insert();
+  await sql`UPDATE pv_equipment_mou_acceptances SET document=jsonb_set(document,'{contact,address}',
+    '"Office 1, 73041 Carmiano (LE), Italy"') WHERE id=${otherId}`;
+  assert.equal((await addressSuggestion(contact)).source,"mou"); // different cities, never guess
+  await sql`DELETE FROM pv_equipment_offices`;
+  assert.equal((await addressSuggestion(contact)).source,"previous");
+  await sql`UPDATE pv_equipment_mou_acceptances SET completed_at=NULL WHERE id=${otherId}`;
+  assert.equal((await addressSuggestion(contact)).source,"mou");
   const creation=await Promise.allSettled([createCustomer(id,"a",customerForm),createCustomer(id,"b",customerForm)]);
   assert.equal(creation.filter(c=>c.status==="fulfilled").length,1);
   assert.equal(partnerWrites.length,1);

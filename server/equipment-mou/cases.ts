@@ -11,6 +11,12 @@ export function initializeSigningStore() {
       id uuid PRIMARY KEY, document jsonb NOT NULL,
       signed_at timestamptz NOT NULL DEFAULT now(), completed_at timestamptz
     )`;
+    // Independently verified public offices. Never amend a signed document to enrich its address.
+    await sql`CREATE TABLE IF NOT EXISTS pv_equipment_offices (
+      company text NOT NULL, domain text NOT NULL, address text NOT NULL,
+      source_url text NOT NULL, verified_at timestamptz NOT NULL DEFAULT now(),
+      PRIMARY KEY (company, domain, address)
+    )`;
     await sql`ALTER TABLE pv_equipment_mou_acceptances
       ADD COLUMN IF NOT EXISTS completed_at timestamptz,
       ADD COLUMN IF NOT EXISTS quotation_reference text,

@@ -9,15 +9,17 @@ import { submitCustomer, submitDraft } from "./actions";
 const money = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", currencyDisplay: "code" });
 
 function CustomerForm({ preview }: { preview: DraftPreview }) {
-  const { source, createFor, version } = preview;
+  const { source, createFor, version, office } = preview;
   const [error, submit, pending] = useActionState(submitCustomer.bind(null, source.id), "");
-  const [address, setAddress] = useState(() => mouAddress(source.address));
+  const [address, setAddress] = useState(() => office?.fields ?? mouAddress(source.address));
+  const [confirmed, setConfirmed] = useState(false);
   if (!createFor) return null;
   function addressField(name: Exclude<keyof typeof address, "review">) {
     return {
       name, value: address[name], maxLength: 255,
       onChange(event: React.ChangeEvent<HTMLInputElement>) {
         const value = event.currentTarget.value;
+        setConfirmed(false);
         setAddress(previous => ({ ...previous, [name]: value }));
       },
     };
@@ -35,18 +37,24 @@ function CustomerForm({ preview }: { preview: DraftPreview }) {
       </dl>
       <p>新建資料的 Odoo 語言預設為 English (US)。</p>
       {!createFor.parentId && <>
-        {address.review && <p className="eq-note">請依上方 MOU 原文分欄填寫公司地址。請勿使用設備安裝地址代替。</p>}
+        <p>
+          {office?.source === "office" ? <>已依<a href={office.url} target="_blank" rel="noopener noreferrer">公司官網</a>補齊地址，請核對後再建立。</>
+            : office?.source === "previous" ? "已依同公司、同街址的已簽 MOU 補齊地址，請核對後再建立。"
+            : address.review || !office?.fields.city || !office.fields.zip || !office.fields.country
+              ? "公司地址資料不足，請核對 MOU 原文並補填缺少的欄位。請勿以安裝地點代替。"
+              : "已依 MOU 自動分欄，請核對公司地址。"}
+        </p>
         <div className="eq-trial">
           <label>街道地址 Street<input {...addressField("street")} required={!!source.address} /></label>
           <label>樓層或室號 Street 2<input {...addressField("street2")} /></label>
           <label>城市 City<input {...addressField("city")} /></label>
-          <label>州／省 State<input {...addressField("state")} placeholder="CA" /></label>
+          <label>州／省 State<input {...addressField("state")} placeholder="州／省代碼或名稱" /></label>
           <label>郵遞區號 ZIP<input {...addressField("zip")} /></label>
           <label>國家 Country<input {...addressField("country")} required={address.review || !!address.country} placeholder="兩碼國別或英文名稱" /></label>
         </div>
       </>}
       <label className="eq-choice">
-        <input type="checkbox" name="confirmCustomer" value="yes" required />
+        <input type="checkbox" name="confirmCustomer" value="yes" required checked={confirmed} onChange={event => setConfirmed(event.currentTarget.checked)} />
         我已核對公司與聯絡人，同意將以上資料新增至 Odoo。
       </label>
       <div className="eq-buttons">
@@ -59,7 +67,7 @@ function CustomerForm({ preview }: { preview: DraftPreview }) {
 }
 
 export function DraftForm({ preview }: { preview: DraftPreview }) {
-  return preview.createFor ? <CustomerForm preview={preview} /> : <QuotationForm preview={preview} />;
+  return preview.createFor ? <CustomerForm key={preview.version} preview={preview} /> : <QuotationForm preview={preview} />;
 }
 
 function QuotationForm({ preview }: { preview: DraftPreview }) {

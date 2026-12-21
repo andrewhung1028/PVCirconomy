@@ -1,6 +1,6 @@
 import "server-only";
 import { equipmentComparison } from "../../lib/equipment-quote";
-import { customerAddress } from "./address";
+import { addressSuggestion, customerAddress } from "./address";
 import { createHash } from "node:crypto";
 import { equipmentCaseNumber } from "../../lib/equipment-sales-case";
 import { equipmentConfigurationLabels } from "../../lib/equipment-configurations";
@@ -61,14 +61,15 @@ export async function prepareDraft(id: string) {
   }
   if (source.started) throw new QuoteError(pending);
   const customer = await draftBuyers(seller.id, source.company, source.email);
-  const [terms, template, incoterm] = await Promise.all([
+  const [terms, template, incoterm, office] = await Promise.all([
     paymentTerms(seller.id), equipmentTemplate(seller.id), equipmentIncoterms(seller.id),
+    customer.createFor && !customer.createFor.parentId ? addressSuggestion(source) : null,
   ]);
   const catalog = await draftCatalog(seller.id, source.variant, source.plus, source.quantity);
   // Compare only the main line and PLUS. Services and accessories are outside MOU MSRP.
   const { equipmentTotal, priceDiffers } = equipmentComparison(catalog.lines, 0, source);
   const validUntil = new Date(Date.now() + template.days * 86400000).toISOString().slice(0, 10);
-  const data = { source, seller, ...customer, terms, template, incoterm, ...catalog, equipmentTotal, priceDiffers, validUntil };
+  const data = { source, seller, ...customer, office, terms, template, incoterm, ...catalog, equipmentTotal, priceDiffers, validUntil };
   const version = createHash("sha256").update(JSON.stringify(data)).digest("hex");
   return { kind: "ready" as const, ...data, version };
 }
@@ -82,7 +83,7 @@ export async function createCustomer(id: string, staffOid: string, form: FormDat
   if (!preview || preview.kind !== "ready" || !preview.createFor || form.get("confirmCustomer") !== "yes" ||
       form.get("version") !== preview.version) throw new QuoteError("請重新核對 MOU 與 Odoo 客戶資料。");
   const { source, seller, createFor } = preview;
-  const address = createFor.parentId ? {} : await customerAddress(source.address, form, seller.id);
+  const address = createFor.parentId ? {} : await customerAddress(source.address, form, seller.id, preview.office?.fields);
   const digest = (value: string) => createHash("sha256").update(normalize(value)).digest("hex");
   const sql = database();
   await sql`CREATE TABLE IF NOT EXISTS pv_odoo_customer_claims (
