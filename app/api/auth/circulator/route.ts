@@ -1,3 +1,4 @@
+import { canUseSimulator } from '../../../../server/auth/staff-directory';
 import { randomBytes } from 'node:crypto';
 import { cookies } from 'next/headers';
 import { authConfig, sessionCookie, staffSession, verify } from '../../../../server/auth/microsoft';
@@ -13,7 +14,7 @@ export async function GET(request: Request) {
   try {
     const c = authConfig();
     const staff = await staffSession();
-    if (!c || !staff || !['admin','sales','viewer'].includes(staff.adminRole)) return back('denied');
+    if (!c || !staff || !await canUseSimulator(staff.email)) return back('denied');
     const current = await verify((await cookies()).get(sessionCookie)?.value || '', 'staff-session');
     if (typeof current?.exp !== 'number') return back('expired');
     const code = await issue('code', {...staff,tenant:c.tenant}, current.exp, challenge);
@@ -30,7 +31,7 @@ export async function GET(request: Request) {
 }
 
 // Server-to-server only. Re-read the staff directory on each request, so a
-// withdrawn role also stops a still-valid session on its next request.
+// withdrawn simulator grant also stops a still-valid session on its next request.
 export async function POST(request: Request) {
   if (request.headers.has('origin') || request.headers.get('content-type') !== 'application/json' ||
       Number(request.headers.get('content-length')) > 5000) return result(400);

@@ -23,11 +23,11 @@ export default async function Page({searchParams}: {searchParams: Promise<{saved
     <div className="pa-heading">
       <a href="/admin/system/">← 返回系統管理</a>
       <h1>使用者管理</h1>
-      <p>使用 Microsoft 登入時的完整信箱設定權限。兩個公司網域的帳號分別管理，變更會在下次存取後台時生效。</p>
+      <p>依 Microsoft 公司信箱分別授權。勾選或取消「模擬器」並儲存，後台角色維持不變。</p>
     </div>
     {!directory ? <p role="alert">無法載入使用者清單，請重新整理。</p> : <>
-      {saved && <p role="status">已儲存後台權限。</p>}
-      <Directory current={staff.email.toLowerCase()} users={directory.users} />
+      {saved && <p role="status">已儲存使用者權限。</p>}
+      <Directory key={directory.users.map(u => u.revision).join(",")} current={staff.email.toLowerCase()} users={directory.users} />
       <details>
         <summary>各角色的操作權限</summary>
         {Object.values(roles).map(info => <p key={info.label}><strong>{info.label}</strong>　{info.description}</p>)}
@@ -38,7 +38,11 @@ export default async function Page({searchParams}: {searchParams: Promise<{saved
           <p>最近 20 筆，時間以台北時間顯示。</p>
           {directory.events.map((e,i) => <div className="users-event" key={i}>
             <time dateTime={e.time}>{dates.format(new Date(e.time))}</time>
-            <span>{e.email}<br />{e.before ? roles[e.before].label : "新增"} → {roles[e.after].label}</span>
+            <span>{e.email}
+              {e.before !== e.after && <><br />{e.before ? roles[e.before].label : "新增"} → {roles[e.after].label}</>}
+              {e.simulatorAfter != null && e.simulatorBefore !== e.simulatorAfter &&
+                <><br />模擬器　{e.simulatorAfter ? "已開通" : "已停用"}</>}
+            </span>
             <span>操作人　{e.actor}</span>
           </div>)}
         </> : <p>目前沒有權限變更紀錄。</p>}

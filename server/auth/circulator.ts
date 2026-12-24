@@ -1,7 +1,7 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { SignJWT, jwtVerify } from 'jose';
 import { authConfig, companyEmail } from './microsoft';
-import { effectiveRole } from './staff-directory';
+import { canUseSimulator } from './staff-directory';
 
 export const simulator = 'https://pvcirculator.pvcirconomy.com';
 export const broker = '/api/auth/circulator/';
@@ -44,6 +44,6 @@ export async function authorize(kind: Kind, token: string, verifier?: string) {
     !Number.isSafeInteger(p.until) || p.until <= Date.now()/1000) return null;
   if (kind === 'code' && (!validChallenge(verifier) ||
     createHash('sha256').update(verifier).digest('base64url') !== p.challenge)) return null;
-  if (!['admin','sales','viewer'].includes(await effectiveRole(p.email))) return null;
+  if (!await canUseSimulator(p.email)) return null;
   return {staff:{tenant:c.tenant, oid:p.sub, email:p.email}, until:p.until};
 }

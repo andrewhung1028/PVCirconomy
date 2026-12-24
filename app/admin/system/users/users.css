@@ -4,7 +4,7 @@
 .pa-users .users-tools input[type=search] { margin: 0; width: min(60%, 360px); min-width: 0 }
 .pa-users .users-tools button { flex-shrink: 0 }
 .pa-users ul { list-style: none; margin: 0; padding: 0 }
-.users-head, .users-row { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) 88px; align-items: center; gap: 16px; padding-block: 12px; border-bottom: 1px solid var(--pa-line) }
+.users-head, .users-row { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) 80px 88px; align-items: center; gap: 16px; padding-block: 12px; border-bottom: 1px solid var(--pa-line) }
 .users-head { font-size: 14px; font-weight: 800; border-bottom: 3px solid var(--pa-yellow) }
 .users-row > :last-child, .users-head > :last-child { justify-self: end }
 .pa-users details { padding-block: 20px }
@@ -16,13 +16,21 @@
 .pa-users dialog label { margin-top: 18px }
 .pa-users dialog .pa-actions { justify-content: end }
 .pa-users dialog input[readonly] { background: #f5f5f2 }
-.pa-users dialog input[type=checkbox] { accent-color: var(--pa-ink) }
+.pa-users input[type=checkbox] { width: 19px; height: 19px; margin: 0; accent-color: var(--pa-ink); cursor: pointer }
+.pa-users .users-head > :nth-child(3) { text-align: center }
+.pa-users :is(.users-toggle,.users-simulator,.users-confirm) { display: flex; align-items: center; gap: 10px; min-height: 42px; cursor: pointer }
+.pa-users .users-toggle { justify-content: center }
+.pa-users .users-toggle span { display: none }
+.pa-users .users-simulator { padding: 12px; background: #f5f5f2; border-left: 4px solid var(--pa-yellow); font-weight: 700 }
+.pa-users .users-simulator:has(input:checked) { background: #fff9df }
 .pa-users [role=status] { border-left: 4px solid var(--pa-yellow); padding: 8px 16px }
 .pa-users [role=alert] { color: #912816 }
 @media (max-width: 680px) {
   .users-head { display: none }
   .pa-users ul { border-top: 3px solid var(--pa-yellow) }
   .users-row { grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; font-size: 14px }
+  .pa-users .users-toggle { grid-column: 1; justify-content: start }
+  .pa-users .users-toggle span { display: inline }
   .users-row > :last-child { grid-area: 1 / 2 / 3 / 3 }
   .users-row > :nth-child(2) { color: #505455 }
   .users-event { grid-template-columns: minmax(0, 1fr); gap: 5px }

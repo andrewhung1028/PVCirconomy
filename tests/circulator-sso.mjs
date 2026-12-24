@@ -21,11 +21,11 @@ const verifier = randomBytes(32).toString('base64url');
 const challenge = createHash('sha256').update(verifier).digest('base64url');
 
 function fixture() {
-  let role = 'viewer', cookie;
+  let role = 'viewer', simulator = false, cookie;
   const mocks = {
     jose, 'node:crypto':require('node:crypto'), 'next/server':{NextResponse},
     'next/headers':{cookies:async()=>({get:()=>cookie})},
-    'staff-directory':{effectiveRole:async()=>role}, roles:{staffHome:()=>'/admin/orders/'},
+    'staff-directory':{effectiveRole:async()=>role,canUseSimulator:async()=>simulator}, roles:{staffHome:()=>'/admin/orders/'},
     google:{customerCookie:'customer'}, 'internal-manuals':{internalBook:()=>undefined},
   };
   function load(file) {
@@ -55,7 +55,7 @@ function fixture() {
     login:(value=challenge)=>login.GET(new Request(env.AUTH_ORIGIN+'/api/auth/microsoft/login/?circulator='+value)),
     callback:(state,cookie)=>callback.GET(new NextRequest(env.AUTH_ORIGIN+'/api/auth/microsoft/callback/?state='+state+'&code=stub',
       {headers:{cookie:microsoft.stateCookie+'='+cookie}})),
-    setCookie:value=>{cookie=value}, setRole:value=>{role=value},
+    setCookie:value=>{cookie=value}, setRole:value=>{role=value}, setSimulator:value=>{simulator=value},
   };
 }
 
@@ -78,11 +78,17 @@ test('Microsoft login binds the simulator challenge to signed state and a fixed 
   assert.equal((await f.login('https://example.org')).headers.get('location'),env.AUTH_ORIGIN+'/admin/orders/');
 });
 
-test('only active staff can exchange a bound code, and role withdrawal applies immediately',async()=>{
+test('a simulator-only employee can sign in and a backend admin with the box unchecked cannot',async()=>{
   const f = fixture();
   assert.equal((await f.get()).headers.get('location'),f.bridge.simulator+'/?auth=denied');
   const signed = await f.microsoft.sign(staff,'staff-session','10m');
   f.setCookie({value:signed});
+  for (const role of ['admin','sales','viewer','denied']) {
+    f.setRole(role);
+    assert.equal((await f.get()).headers.get('location'),f.bridge.simulator+'/?auth=denied');
+  }
+  f.setSimulator(true);
+  assert.equal((await f.microsoft.staffSession()).adminRole,'denied');
   const response = await f.get();
   assert.equal(response.status,200);
   assert.match(response.headers.get('cache-control'),/no-store/);
@@ -98,7 +104,9 @@ test('only active staff can exchange a bound code, and role withdrawal applies i
   assert.equal(data.expires,jose.decodeJwt(signed).exp);
   assert.equal(await f.microsoft.verify(data.token,'staff-session'),null);
   assert.deepEqual(await (await f.post('check',data.token)).json(),{ok:true});
-  f.setRole('denied');
+  f.setRole('admin');
+  assert.equal((await f.post('check',data.token)).status,200);
+  f.setSimulator(false);
   assert.equal((await f.post('check',data.token)).status,403);
   assert.equal((await f.post('exchange',code,verifier)).status,403);
   assert.equal((await f.get()).headers.get('location'),f.bridge.simulator+'/?auth=denied');
