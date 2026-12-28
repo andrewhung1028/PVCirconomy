@@ -72,9 +72,9 @@ const topics: { id: string; title: Copy; articles: { question: Copy; answer: Cop
     title: ["Recycling services", "回收服務", "リサイクルサービス"],
     articles: [
       {
-        question: ["Where can I get a recycling estimate or ask about an order?", "如何試算回收費用或查詢訂單？", "回収費の試算や注文の問い合わせはどこからできますか？"],
-        answer: ["Start with the recycling estimate. For questions about an existing recycling order, contact our team and include your order reference.", "可先使用回收費用試算。若要詢問既有回收訂單，請聯絡團隊並提供訂單編號。", "まず回収費を試算できます。既存の回収注文については、注文番号を添えてお問い合わせください。"],
-        action: ["Get a recycling estimate", "試算回收費用", "回収費を試算"], destination: "recycling",
+        question: ["How can I request a recycling quote or check an order?", "如何洽詢回收報價或查詢訂單？", "回収の見積もりや注文について問い合わせるには？"],
+        answer: ["Email sales@pvcirconomy.com with your panel count, wattage, condition and ZIP code. For an existing order, include the order number.", "請將面板數量、瓦數、狀況及郵遞區號寄至 sales@pvcirconomy.com。查詢既有訂單時，請附上訂單編號。", "パネルの枚数、出力、状態、郵便番号を sales@pvcirconomy.com までお知らせください。ご注文に関するお問い合わせには注文番号をお書き添えください。"],
+        action: ["Request a recycling quote", "洽詢回收報價", "回収の見積もりを依頼"], destination: "recycling",
       },
     ],
   },

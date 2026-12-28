@@ -1,3 +1,4 @@
+import { publicRecyclingEstimates } from "../../../lib/recycling-availability";
 import {activePricing} from '../../../server/pricing/store';
 import { database } from '../../../server/db/client';
 import { estimateProcessing } from '../../../lib/batch-quote';
@@ -8,6 +9,7 @@ export async function POST(request: Request) {
   try { origin = new URL(request.headers.get('origin') || ''); } catch { return reply({ error: 'invalid_origin' }, 403); }
   if (!['http:', 'https:'].includes(origin.protocol) || origin.host !== request.headers.get('host')) return reply({ error: 'invalid_origin' }, 403);
   if (!request.headers.get('content-type')?.includes('application/json')) return reply({ error: 'invalid_content_type' }, 415);
+  if (!publicRecyclingEstimates) return reply({ error: "estimates_paused" }, 503);
   if (!process.env.DATABASE_URL) return reply({ error: 'database_unavailable' }, 503);
   let body;
   try {

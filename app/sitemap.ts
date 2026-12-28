@@ -1,3 +1,4 @@
+import { publicRecyclingEstimates } from "../lib/recycling-availability";
 import { materials } from "./material-upcycling/materials";
 import type { MetadataRoute } from "next";
 
@@ -7,7 +8,7 @@ const localized = ["", "investor", "solutions", "pv-circulator", "business-case"
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
     ...materials.map(({ slug }) => ({ url: `${origin}/material-upcycling/${slug}/` })),
-    ...["/recycling/", "/privacy-policy/", "/cookie-policy/", "/terms-and-conditions/", "/about-us/", "/mission/", "/shop/", "/recycling-estimate/"].map(path => ({ url: origin + path })),
+    ...["/recycling/", "/privacy-policy/", "/cookie-policy/", "/terms-and-conditions/", "/about-us/", "/mission/", "/shop/", ...(publicRecyclingEstimates ? ["/recycling-estimate/"] : [])].map(path => ({ url: origin + path })),
     ...localized.flatMap(slug => {
       const path = slug ? slug + "/" : "";
       const languages = {

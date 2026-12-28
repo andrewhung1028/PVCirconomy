@@ -1,4 +1,5 @@
 "use client";
+import { publicRecyclingEstimates } from "../../lib/recycling-availability";
 import {usePricing} from "./use-pricing";
 import {pricingMisc} from "../../lib/pricing-rules";
 import {ResidentialNote} from './residential-note';
@@ -30,7 +31,7 @@ function Arrow() {
   );
 }
 export function ReviewHome() {
-  const {pricing}=usePricing();
+  const {pricing}=usePricing(publicRecyclingEstimates);
   const defaults=pricingMisc(pricing?.rules);
   const [active, setActive] = useState("recycling");
   const [heroPlaying, setHeroPlaying] = useState(true);
@@ -129,7 +130,7 @@ export function ReviewHome() {
       }
     >
       <a className="pv-skip" href="#pricing">
-        Skip to estimate
+        Skip to pricing
       </a>
       <PublicHeader showMarketPicker onHomeJump={(section) => jump(section)} assistantInlineLinks assistantTechnologyAnchor="#traceability" />
       <nav className="pv-dots" aria-label="Quick section navigation">
@@ -210,7 +211,7 @@ export function ReviewHome() {
               Pay less.
             </h1>
             <p>
-              California DTSC-permitted recycling, with online quotes, pickup
+              California DTSC-permitted recycling, with pickup
               planning and traceable records that keep recovered materials circular.
             </p>
           </div>
@@ -253,10 +254,20 @@ export function ReviewHome() {
               <br />
               it cost?
             </h2>
-            <BatchEstimator
-              onPlanDelivery={planDelivery}
-              onQuoteInvalidated={invalidateDeliveryQuote}
-            />
+            {publicRecyclingEstimates ? (
+              <BatchEstimator
+                onPlanDelivery={planDelivery}
+                onQuoteInvalidated={invalidateDeliveryQuote}
+              />
+            ) : (
+              <div className="pv-quote-contact">
+                <p>Online estimates are temporarily unavailable.</p>
+                <p>For a recycling quote, email our team with your panel count, wattage, condition and ZIP code.</p>
+                <a className="pv-button" href="mailto:sales@pvcirconomy.com?subject=Solar%20panel%20recycling%20quote">
+                  Email sales@pvcirconomy.com <Arrow />
+                </a>
+              </div>
+            )}
           </div>
         </section>
         <section
@@ -280,28 +291,30 @@ export function ReviewHome() {
               Plan your <br />
               delivery.
             </h2>
-            <ol className="pv-delivery-steps" aria-label="Delivery progress">
-              {[
-                "Review your recycling quotation",
-                "Choose delivery method & time windows",
-                "Submit your recycling order request",
-              ].map((label, index) => (
-                <li
-                  key={label}
-                  className={deliveryProgress >= index + 1 ? "is-reached" : ""}
-                  aria-current={
-                    deliveryProgress === index + 1 ? "step" : undefined
-                  }
-                >
-                  {label}
-                </li>
-              ))}
-            </ol>
-            <DeliveryPlanner
-              quotation={deliveryQuotation}
-              onBookingOpenChange={setBookingExpanded}
-              onProgressChange={setDeliveryProgress}
-            />
+            {(publicRecyclingEstimates || deliveryQuotation) && <>
+              <ol className="pv-delivery-steps" aria-label="Delivery progress">
+                {[
+                  "Review your recycling quotation",
+                  "Choose delivery method & time windows",
+                  "Submit your recycling order request",
+                ].map((label, index) => (
+                  <li
+                    key={label}
+                    className={deliveryProgress >= index + 1 ? "is-reached" : ""}
+                    aria-current={
+                      deliveryProgress === index + 1 ? "step" : undefined
+                    }
+                  >
+                    {label}
+                  </li>
+                ))}
+              </ol>
+              <DeliveryPlanner
+                quotation={deliveryQuotation}
+                onBookingOpenChange={setBookingExpanded}
+                onProgressChange={setDeliveryProgress}
+              />
+            </>}
             <details className="pv-details">
               <summary>Acceptance &amp; packaging</summary>
               <p>
@@ -314,7 +327,7 @@ export function ReviewHome() {
               <summary>Batch scheduling</summary>
               <p>
                 Deliveries may be divided into scheduled batches with specified
-                dates and quantities; batches may be {defaults.batchIntervalDays} days apart. Agree a
+                dates and quantities.{pricing && ` Batches may be ${defaults.batchIntervalDays} days apart.`} Agree a
                 minimum delivered quantity for any volume rate. We confirm exact
                 delivery windows, reservation length and any below-minimum rate
                 with you before shipment.
@@ -332,8 +345,8 @@ export function ReviewHome() {
             <details className="pv-details">
               <summary>Is my estimate a confirmed order?</summary>
               <p>
-                Your processing quotation is valid for {defaults.quotationValidityDays} days from its issue
-                date. Choose your delivery method and time windows, then submit
+                {pricing ? `Your processing quotation is valid for ${defaults.quotationValidityDays} days from its issue date.`
+                  : "Check the expiry date on your processing quotation."} Choose your delivery method and time windows, then submit
                 a recycling order request. Selected windows are held pending
                 company confirmation. Transportation is priced separately.
                 Questions? Use Get Help at the top of the page.
@@ -429,7 +442,7 @@ export function ReviewHome() {
                 jump("pricing");
               }}
             >
-              Get your estimate <Arrow />
+              {publicRecyclingEstimates ? "Get your estimate" : "Request a quote"} <Arrow />
             </a>
           </div>
           <div className="pv-faq-answers">
@@ -438,14 +451,13 @@ export function ReviewHome() {
               <p>
                 Have your panel manufacturer and model, rated watts, quantity,
                 condition and US location ready. A label photo can help identify
-                the panel. Model lookup covers panels in our verified database.
-                Photo upload shows a preview only for now.
+                the panel.
               </p>
             </details>
             <details className="pv-details">
               <summary>Does the price include transport?</summary>
               <p>
-                No. Processing and transport are quoted separately. <ResidentialNote/> Truck
+                No. Processing and transport are quoted separately. {publicRecyclingEstimates && <ResidentialNote/>} Truck
                 processing rates are priced per accepted panel. Qualified
                 Trailer processing rates settle by measured weight, including
                 pallets and packaging; third-party scale tickets are accepted.
@@ -466,8 +478,7 @@ export function ReviewHome() {
             <details className="pv-details">
               <summary>Can I split a large delivery into batches?</summary>
               <p>
-                Yes, with agreed dates and quantities. Batches may be {defaults.batchIntervalDays} days
-                apart. Minimum delivered quantities and the applicable volume
+                Yes, with agreed dates and quantities. {pricing && `Batches may be ${defaults.batchIntervalDays} days apart. `} Minimum delivered quantities and the applicable volume
                 rate must be agreed before shipment; receiving slots are held
                 only after you submit an order request.
               </p>

@@ -4,8 +4,8 @@ export const SETTINGS_EVENT = 'pvcirconomy-settings-change';
 export const defaultSettings: SiteSettings = {
   announcementEnabled: false,
   announcementText: 'Give retired solar panels their next chapter.',
-  announcementLinkText: 'Estimate recycling costs',
-  announcementHref: '/recycling-estimate',
+  announcementLinkText: 'Request a recycling quote',
+  announcementHref: '/recycling/#pricing',
   assistantEnabled: true,
 };
 export function safeHref(value: string) {

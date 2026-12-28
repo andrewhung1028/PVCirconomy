@@ -324,7 +324,7 @@ function systemCardContent(data: OurSolutionView): Record<SystemTopic, {
             ] } };
 }
 const audienceTopics = {
-    owner: ["案場業主／EPC／施工單位", "以更低成本處理退役面板，並保留可查證的處理紀錄。", "建立專案估算", "/recycling/#pricing", "協助規劃數量、面板狀況、物流與報告需求。"],
+    owner: ["案場業主／EPC／施工單位", "以更低成本處理退役面板，並保留可查證的處理紀錄。", "洽詢回收報價", "/recycling/#pricing", "協助規劃數量、面板狀況、物流與報告需求。"],
     recycler: ["回收業者", "提升處理量，同時保住材料價值。", "評估PV Circulator", "/zh/pv-circulator/", "協助評估進料、材料組成、產出品質、設備安裝與合作方案。"],
     investor: ["投資人／策略夥伴", "參與建設支撐太陽光電循環經濟的基礎設施。", "討論市場拓展", "/support/", "協助評估市場時機、技術原理、營運里程碑與預期營收模式。"],
 } as const;

@@ -1,6 +1,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),os=require('node:os'),ts=require('typescript');
 const temp=fs.mkdtempSync(path.join(os.tmpdir(),'residential-tier-'));
-const files=['lib/pickup','lib/pickup-cargo','lib/panel-weight','lib/pricing-rules','lib/recycling-quote','lib/batch-quote','lib/recycling-estimate','lib/quotation-document','lib/delivery','lib/us-timezones','app/api/recycling-orders/route','app/api/estimates/route'];
+process.env.NEXT_PUBLIC_RECYCLING_ESTIMATES = "true";
+const files=['lib/recycling-availability','lib/pickup','lib/pickup-cargo','lib/panel-weight','lib/pricing-rules','lib/recycling-quote','lib/batch-quote','lib/recycling-estimate','lib/quotation-document','lib/delivery','lib/us-timezones','app/api/recycling-orders/route','app/api/estimates/route'];
 for(const file of files){const out=path.join(temp,file+'.js');fs.mkdirSync(path.dirname(out),{recursive:true});fs.writeFileSync(out,ts.transpileModule(fs.readFileSync(path.join(__dirname,'..',file+'.ts'),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020}}).outputText)}
 const stub=(file,exports)=>{const id=path.join(temp,file+'.js');fs.mkdirSync(path.dirname(id),{recursive:true});global.__residentialStubs??={};global.__residentialStubs[file]=exports;fs.writeFileSync(id,'module.exports=global.__residentialStubs['+JSON.stringify(file)+'];')};
 (async()=>{try{
@@ -29,7 +30,7 @@ const stub=(file,exports)=>{const id=path.join(temp,file+'.js');fs.mkdirSync(pat
  const document=generateQuote([line],new Date(),pricing);assert.match(document.text,/Processing basis: Residential/);assert.match(document.text,/Truck processing rate \+50%/);
  assert.match(quotationLineViews([line],pricing).rows[0].specifications.join(' '),/Residential/);
  assert.equal(quotationLineViews([line],{...pricing,transport:legacy}).subtotal,100);assert.doesNotMatch(quotationLineViews([line],{...pricing,transport:legacy}).rows[0].specifications.join(' '),/Residential/);
- let captured;const storedQuote={recordId:'11111111-1111-4111-8111-111111111111',lines:[line],pricing,processingTotal:150};
+ let captured;const storedQuote={document:{staffPrepared:false},recordId:'11111111-1111-4111-8111-111111111111',lines:[line],pricing,processingTotal:150};
  const sql=(parts,...values)=>{const text=parts.join('?');if(text.includes('INSERT INTO pv_recycling_order_requests'))captured={text,values};return Promise.resolve([])};
  sql.transaction=async()=>[[],[{id:'order-test',status:'pending'}]];
  stub('server/db/client',{database:()=>sql});stub('server/delivery/quotations',{readQuotation:async()=>storedQuote,validUuid:v=>typeof v==='string'&&v.length===36});

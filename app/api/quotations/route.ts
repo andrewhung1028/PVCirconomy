@@ -1,3 +1,4 @@
+import { publicRecyclingEstimates } from "../../../lib/recycling-availability";
 import { validQuotationContact } from "../../../lib/quotation-contact";
 import { staffSession } from "../../../server/auth/microsoft";
 import { createQuotation } from "../../../server/delivery/quotations";
@@ -11,6 +12,7 @@ export async function POST(request: Request) {
   try {
     const body = await jsonBody(request);
     const staffPrepared = body.staffPrepared === true;
+    if (!publicRecyclingEstimates && !staffPrepared) return reply({ error: "estimates_paused" }, 503);
     if (staffPrepared) {
       const staff = await staffSession();
       if (!staff || !["admin", "sales", "viewer"].includes(staff.adminRole)) {

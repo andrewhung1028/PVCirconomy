@@ -1800,3 +1800,7 @@ html.pv-section-scroll{scroll-snap-type:y mandatory;scroll-behavior:smooth}
 }
 @media (min-width: 761px) { html:has(#faq.pv-faq) #site-footer { scroll-snap-align: none; } }
 @media (max-width: 760px) { html.pv-section-scroll:has(#faq.pv-faq) { scroll-snap-type: y proximity; } }
+
+.pv-quote-contact { display: grid; justify-items: start; gap: 16px; line-height: 1.6; }
+.pv-quote-contact p { margin: 0; max-width: 46ch; }
+.pv-quote-contact .pv-button { margin-top: 8px; max-width: 100%; overflow-wrap: anywhere; }

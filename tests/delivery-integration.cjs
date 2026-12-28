@@ -50,7 +50,9 @@ tag.transaction = async (queries) => {
 };
 global.__deliverySql = tag;
 global.__staff = null;
+process.env.NEXT_PUBLIC_RECYCLING_ESTIMATES = "true";
 const files = [
+  "lib/recycling-availability",
   "app/api/recycling-orders/status/route",
   "lib/pickup",
   "lib/pickup-cargo",
