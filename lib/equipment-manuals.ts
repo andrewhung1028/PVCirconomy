@@ -1,6 +1,6 @@
 import { localizedPublicPath, type OurSolutionLocale, type PublicSolutionMarket } from "./our-solution/market";
 
-export const publicManualsEnabled = false;
+export const publicManualsEnabled = true;
 
 export const manualModels = ["Economic", "Basic", "Premium"] as const;
 type Model = (typeof manualModels)[number];

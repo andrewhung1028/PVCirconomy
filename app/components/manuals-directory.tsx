@@ -17,7 +17,8 @@ export async function ManualsDirectory({ locale, query }: { locale: OurSolutionL
   const index = locale === "zh-TW" ? 1 : locale === "ja-JP" ? 2 : 0;
   const t = (en: string, zh: string, ja: string) => [en, zh, ja][index];
   const market = publicSolutionMarketForPage(query.market, locale);
-  if (!publicManualsEnabled && !(await staffSession())) {
+  const staff = await staffSession();
+  if (!publicManualsEnabled && !staff) {
     redirect(localizedPublicPath(locale, "/support/") + "?market=" + market);
   }
   const destination = query.region && (euCountries.has(query.region) || publicSolutionMarkets.some(m => m === query.region)) ? query.region : market;
@@ -72,7 +73,7 @@ export async function ManualsDirectory({ locale, query }: { locale: OurSolutionL
         return <section className="pv-support-topic" id={doc.id} key={doc.id}>
           <h3>{title}</h3>
           <div>
-          {isLine && selectedMarket === "US" && version === "2.2" && model === "Premium" && <p>
+          {staff && isLine && selectedMarket === "US" && version === "2.2" && model === "Premium" && <p>
             <a className="pc-text-link" href={internalBookPath(doc.id)}>{t("Staff: read the Traditional Chinese draft", "公司同仁：閱讀繁中草稿", "社員用：繁体字中国語の草稿を読む")} · v1.1 →</a>
           </p>}
           {doc.id === "site" ? <div>
